@@ -27,6 +27,7 @@ if (version < 1) {
       title TEXT NOT NULL,
       content TEXT NOT NULL DEFAULT '{}',
       status TEXT,
+      completed INTEGER NOT NULL DEFAULT 0,
       due_date TEXT,
       category_id TEXT REFERENCES categories(id) ON DELETE SET NULL,
       created_at TEXT DEFAULT (datetime('now')),
@@ -54,6 +55,11 @@ if (version < 1) {
 	seedCols.run("done", "Done", 2);
 
 	db.pragma("user_version = 1");
+}
+
+if (version < 2) {
+	db.exec(`ALTER TABLE entities ADD COLUMN completed INTEGER NOT NULL DEFAULT 0`);
+	db.pragma("user_version = 2");
 } else {
 	db.exec(`CREATE TABLE IF NOT EXISTS kanban_columns (
     id TEXT PRIMARY KEY,
