@@ -9,6 +9,7 @@ const ALLOWED_UPDATES = [
 	"title",
 	"content",
 	"status",
+	"completed",
 	"due_date",
 	"category_id",
 ];
@@ -121,8 +122,8 @@ router.post("/", (req, res) => {
 
 		db.prepare(
 			`
-      INSERT INTO entities (id, type, title, content, status, due_date, category_id, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO entities (id, type, title, content, status, completed, due_date, category_id, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
 		).run(
 			id,
@@ -130,6 +131,7 @@ router.post("/", (req, res) => {
 			title.trim(),
 			content || '{"type":"doc","content":[]}',
 			status || null,
+			req.body.completed !== undefined ? (req.body.completed ? 1 : 0) : 0,
 			due_date || null,
 			category_id || null,
 			now,

@@ -59,6 +59,7 @@ if (version < 1) {
 
 if (version < 2) {
 	db.exec(`ALTER TABLE entities ADD COLUMN completed INTEGER NOT NULL DEFAULT 0`);
+	db.exec(`UPDATE entities SET completed = 1, status = NULL WHERE status = 'done'`);
 	db.pragma("user_version = 2");
 } else {
 	db.exec(`CREATE TABLE IF NOT EXISTS kanban_columns (
