@@ -1,0 +1,138 @@
+{
+  "label": "before",
+  "env": "/private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/envs/fix-graph-api-before-large",
+  "dataset": "workspace.db",
+  "tag": "reference",
+  "startupMs": 473,
+  "endpoints": [
+    {
+      "name": "GET /api/graph",
+      "url": "/api/graph",
+      "runs": 7,
+      "ttfbMedianMs": 260.6,
+      "ttfbMinMs": 253.2,
+      "ttfbMaxMs": 296.4,
+      "totalMedianMs": 310.9,
+      "bytes": 53221015,
+      "mb": 53.22,
+      "nodes": 5135,
+      "edges": 3298,
+      "nodeKeys": [
+        "id",
+        "type",
+        "title",
+        "content",
+        "status",
+        "position",
+        "completed",
+        "due_date",
+        "category_id",
+        "created_at",
+        "updated_at",
+        "deleted_at",
+        "recurrence",
+        "tags",
+        "parent_id",
+        "favorited",
+        "icon",
+        "cover",
+        "search_text",
+        "remind_at",
+        "color",
+        "props"
+      ],
+      "hasContent": true,
+      "hasSearchText": true,
+      "hasProps": true
+    },
+    {
+      "name": "GET /api/graph?tag=reference",
+      "url": "/api/graph?tag=reference",
+      "runs": 7,
+      "ttfbMedianMs": 43.2,
+      "ttfbMinMs": 39,
+      "ttfbMaxMs": 117.4,
+      "totalMedianMs": 48.8,
+      "bytes": 4463635,
+      "mb": 4.46,
+      "nodes": 230,
+      "edges": 4,
+      "nodeKeys": [
+        "id",
+        "type",
+        "title",
+        "content",
+        "status",
+        "position",
+        "completed",
+        "due_date",
+        "category_id",
+        "created_at",
+        "updated_at",
+        "deleted_at",
+        "recurrence",
+        "tags",
+        "parent_id",
+        "favorited",
+        "icon",
+        "cover",
+        "search_text",
+        "remind_at",
+        "color",
+        "props"
+      ],
+      "hasContent": true,
+      "hasSearchText": true,
+      "hasProps": true
+    }
+  ],
+  "healthDuringGraph": {
+    "runs": 3,
+    "medianMaxMs": 279.4,
+    "worstMaxMs": 282.7,
+    "over100ms": [
+      1,
+      1,
+      1
+    ],
+    "over500ms": [
+      0,
+      0,
+      0
+    ]
+  },
+  "sqlSplit": [
+    {
+      "label": "old e.* + props (all)",
+      "nodes": 5135,
+      "sqlMedianMs": 76.72,
+      "jsonStringifyMedianMs": 127.19,
+      "bytes": 53221015,
+      "mb": 53.22
+    },
+    {
+      "label": "projected (all)",
+      "nodes": 5135,
+      "sqlMedianMs": 17.01,
+      "jsonStringifyMedianMs": 3.1,
+      "bytes": 1009371,
+      "mb": 1.01
+    },
+    {
+      "label": "old e.* + props (?tag)",
+      "nodes": 230,
+      "sqlMedianMs": 16.69,
+      "jsonStringifyMedianMs": 10.82,
+      "bytes": 4463635,
+      "mb": 4.46
+    },
+    {
+      "label": "projected (?tag)",
+      "nodes": 230,
+      "sqlMedianMs": 13.4,
+      "jsonStringifyMedianMs": 0.38,
+      "bytes": 33798,
+      "mb": 0.03
+    }
+  ]
+}

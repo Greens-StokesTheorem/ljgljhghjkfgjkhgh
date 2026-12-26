@@ -1,0 +1,104 @@
+{
+  "label": "after",
+  "env": "/private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/envs/fix-graph-api-graph",
+  "dataset": "workspace.db",
+  "tag": "work",
+  "startupMs": 185,
+  "endpoints": [
+    {
+      "name": "GET /api/graph",
+      "url": "/api/graph",
+      "runs": 7,
+      "ttfbMedianMs": 10.6,
+      "ttfbMinMs": 9.7,
+      "ttfbMaxMs": 13.2,
+      "totalMedianMs": 11.6,
+      "bytes": 988874,
+      "mb": 0.99,
+      "nodes": 3000,
+      "edges": 5830,
+      "nodeKeys": [
+        "id",
+        "title",
+        "type",
+        "status",
+        "tags"
+      ],
+      "hasContent": false,
+      "hasSearchText": false,
+      "hasProps": false
+    },
+    {
+      "name": "GET /api/graph?tag=work",
+      "url": "/api/graph?tag=work",
+      "runs": 7,
+      "ttfbMedianMs": 4.5,
+      "ttfbMinMs": 4,
+      "ttfbMaxMs": 5.3,
+      "totalMedianMs": 4.6,
+      "bytes": 35738,
+      "mb": 0.04,
+      "nodes": 234,
+      "edges": 33,
+      "nodeKeys": [
+        "id",
+        "title",
+        "type",
+        "status",
+        "tags"
+      ],
+      "hasContent": false,
+      "hasSearchText": false,
+      "hasProps": false
+    }
+  ],
+  "healthDuringGraph": {
+    "runs": 3,
+    "medianMaxMs": 1.3,
+    "worstMaxMs": 1.9,
+    "over100ms": [
+      0,
+      0,
+      0
+    ],
+    "over500ms": [
+      0,
+      0,
+      0
+    ]
+  },
+  "sqlSplit": [
+    {
+      "label": "old e.* + props (all)",
+      "nodes": 3000,
+      "sqlMedianMs": 20.46,
+      "jsonStringifyMedianMs": 18.29,
+      "bytes": 12892944,
+      "mb": 12.89
+    },
+    {
+      "label": "projected (all)",
+      "nodes": 3000,
+      "sqlMedianMs": 3.14,
+      "jsonStringifyMedianMs": 1.91,
+      "bytes": 988874,
+      "mb": 0.99
+    },
+    {
+      "label": "old e.* + props (?tag)",
+      "nodes": 234,
+      "sqlMedianMs": 2.11,
+      "jsonStringifyMedianMs": 1.77,
+      "bytes": 884015,
+      "mb": 0.88
+    },
+    {
+      "label": "projected (?tag)",
+      "nodes": 234,
+      "sqlMedianMs": 0.68,
+      "jsonStringifyMedianMs": 0.22,
+      "bytes": 35738,
+      "mb": 0.04
+    }
+  ]
+}
