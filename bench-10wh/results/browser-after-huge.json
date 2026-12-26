@@ -1,0 +1,19 @@
+{
+  "label": "after-huge",
+  "base": "http://localhost:3972",
+  "windowSeconds": 68,
+  "notificationsOnFirstEnable": 0,
+  "notificationsDuringWindow": 2880,
+  "pollRequests": [
+    {
+      "at": 16.7,
+      "url": "/api/reminders",
+      "bytes": 82138
+    }
+  ],
+  "pollBytesTotal": 82138,
+  "byUrl": {
+    "/api/health": 13,
+    "/api/reminders": 1
+  }
+}

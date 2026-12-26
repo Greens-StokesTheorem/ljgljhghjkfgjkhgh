@@ -1,0 +1,20 @@
+{
+  "label": "before-huge",
+  "base": "http://localhost:3971",
+  "windowSeconds": 68,
+  "notificationsOnFirstEnable": 0,
+  "notificationsDuringWindow": 2880,
+  "pollRequests": [
+    {
+      "at": 18.4,
+      "url": "/api/entities",
+      "bytes": 160975653
+    }
+  ],
+  "pollBytesTotal": 160975653,
+  "byUrl": {
+    "/api/health": 13,
+    "/api/categories": 1,
+    "/api/entities": 1
+  }
+}

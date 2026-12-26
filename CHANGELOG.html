@@ -75,6 +75,31 @@
    <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
   </header>
 
+  <!-- ============ RELEASE: DEC 26 (REMINDER POLL LIGHTWEIGHT ENDPOINT) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Reminder polling stops downloading the whole workspace every minute</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">The 60-second reminder check now fetches a tiny projection of due/remind items instead of the full workspace, and reloads stop re-firing old overdue notifications.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li><code>useReminders</code> now polls the new <code>GET /api/reminders</code> instead of <code>GET /api/entities</code>: only <code>{id, title, due_date, remind_at, completed}</code> for live, uncompleted entities with a <code>remind_at</code> or a <code>due_date</code> before tomorrow, gzip-encoded above 1 KB. Same 60 s cadence and the same <code>remind_at</code>/due window checks; one poll drops from 53.3 MB → 23 KB on the large workspace and 161 MB → 82 KB on huge (measured wire bytes).</li>
+      <li>Fired-key dedupe (<code>ss-reminders-notified</code>) no longer truncates to the last 200 keys. A reload used to re-notify every overdue item whose key fell off the cap (564 duplicate notifications after reload on the large workspace); now 0, with all fired keys kept in that single <code>localStorage</code> entry.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li>New <code>backend/routes/reminders.js</code> mounted at <code>/api/reminders</code>; response rows expose exactly five fields and exclude completed, deleted, plain, and not-yet-due entities. No schema change.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-perf.spec.js</code>: asserts the <code>/api/reminders</code> contract (five fields; due today / overdue / <code>remind_at</code> included; future-due, completed, plain, and trashed excluded) and drives the hook with Playwright's fake clock to verify first-check notifications, a 60 s tick fetching only <code>/api/reminders</code>, and no duplicate or completed/future/trashed notifications. All fixtures are permanently deleted.</li>
+    </ul>
+  </section>
+
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">
     <div class="release-head">

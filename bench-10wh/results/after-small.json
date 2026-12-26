@@ -1,0 +1,39 @@
+{
+  "label": "after-small",
+  "path": "/api/reminders",
+  "datasetHint": "after-small",
+  "runs": 5,
+  "status": 200,
+  "rows": 2,
+  "encoding": "identity",
+  "medianMs": 1.6,
+  "minMs": 1.2,
+  "maxMs": 1.9,
+  "medianWireBytes": 269,
+  "medianRawBytes": 269,
+  "per10MinWireBytes": 2690,
+  "per10MinRawBytes": 2690,
+  "stall": {
+    "jobMs": 1.9,
+    "healthProbes": 0,
+    "maxHealthMsDuring": 0,
+    "healthOver100ms": 0,
+    "healthOver500ms": 0
+  },
+  "correctness": {
+    "entitiesLive": 7,
+    "oldWouldFire": 2,
+    "newRows": 2,
+    "oldWouldFireMissingFromNew": 0,
+    "newRowsNotCandidateInEntities": 0,
+    "rowFields": [
+      "id",
+      "title",
+      "due_date",
+      "remind_at",
+      "completed"
+    ],
+    "badFieldRows": 0,
+    "completedRows": 0
+  }
+}

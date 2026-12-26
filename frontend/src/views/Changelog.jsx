@@ -1,5 +1,31 @@
 const RELEASES = [
 	{
+		title: 'Reminder polling stops downloading the whole workspace every minute',
+		date: 'Dec 26, 2026',
+		desc: 'The 60-second reminder check now fetches a tiny projection of due/remind items instead of the full workspace, and reloads stop re-firing old overdue notifications.',
+		sections: [
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'useReminders now polls the new GET /api/reminders instead of GET /api/entities: only {id, title, due_date, remind_at, completed} for live, uncompleted entities with a remind_at or a due_date before tomorrow, gzip-encoded above 1 KB. Same 60 s cadence and the same remind_at/due window checks; one poll drops from 53.3 MB → 23 KB on the large workspace and 161 MB → 82 KB on huge (measured wire bytes).',
+					'Fired-key dedupe (ss-reminders-notified) no longer truncates to the last 200 keys. A reload used to re-notify every overdue item whose key fell off the cap (564 duplicate notifications after reload on the large workspace); now 0, with all fired keys kept in that single localStorage entry.',
+				],
+			},
+			{
+				label: '🗄️ Data',
+				items: [
+					'New backend/routes/reminders.js mounted at /api/reminders; response rows expose exactly five fields and exclude completed, deleted, plain, and not-yet-due entities. No schema change.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-perf.spec.js: asserts the /api/reminders contract (five fields; due today / overdue / remind_at included; future-due, completed, plain, and trashed excluded) and drives the hook with Playwright\'s fake clock to verify first-check notifications, a 60 s tick fetching only /api/reminders, and no duplicate or completed/future/trashed notifications. All fixtures are permanently deleted.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

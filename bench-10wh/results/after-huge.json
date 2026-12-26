@@ -1,0 +1,39 @@
+{
+  "label": "after-huge",
+  "path": "/api/reminders",
+  "datasetHint": "after-huge",
+  "runs": 5,
+  "status": 200,
+  "rows": 2880,
+  "encoding": "gzip",
+  "medianMs": 32.4,
+  "minMs": 29.5,
+  "maxMs": 35.7,
+  "medianWireBytes": 81793,
+  "medianRawBytes": 394303,
+  "per10MinWireBytes": 817930,
+  "per10MinRawBytes": 3943030,
+  "stall": {
+    "jobMs": 29.9,
+    "healthProbes": 1,
+    "maxHealthMsDuring": 17.7,
+    "healthOver100ms": 0,
+    "healthOver500ms": 0
+  },
+  "correctness": {
+    "entitiesLive": 23170,
+    "oldWouldFire": 2880,
+    "newRows": 2880,
+    "oldWouldFireMissingFromNew": 0,
+    "newRowsNotCandidateInEntities": 0,
+    "rowFields": [
+      "id",
+      "title",
+      "due_date",
+      "remind_at",
+      "completed"
+    ],
+    "badFieldRows": 0,
+    "completedRows": 0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "label": "before-small",
+  "path": "/api/entities",
+  "datasetHint": "before-small",
+  "runs": 5,
+  "status": 200,
+  "rows": 7,
+  "encoding": "identity",
+  "medianMs": 2.1,
+  "minMs": 1.7,
+  "maxMs": 2.3,
+  "medianWireBytes": 4213,
+  "medianRawBytes": 4213,
+  "per10MinWireBytes": 42130,
+  "per10MinRawBytes": 42130,
+  "stall": {
+    "jobMs": 2.1,
+    "healthProbes": 0,
+    "maxHealthMsDuring": 0,
+    "healthOver100ms": 0,
+    "healthOver500ms": 0
+  }
+}
