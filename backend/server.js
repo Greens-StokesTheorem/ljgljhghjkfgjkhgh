@@ -20,6 +20,7 @@ import viewsRouter from "./routes/views.js";
 import focusRouter from "./routes/focus.js";
 import insightsRouter from "./routes/insights.js";
 import aiRouter from "./routes/ai.js";
+import tagsRouter from "./routes/tags.js";
 import { initBackup } from "./backup.js";
 import { UPLOAD_DIR, ensureUploadDir } from "./uploads-store.js";
 
@@ -54,6 +55,7 @@ app.use("/api/views", viewsRouter);
 app.use("/api/focus", focusRouter);
 app.use("/api/insights", insightsRouter);
 app.use("/api/ai", aiRouter);
+app.use("/api/tags", tagsRouter);
 
 // Unknown /api routes must stay JSON — without this Express falls through to
 // its HTML 404, which the frontend's api.js cannot parse (empty toast).

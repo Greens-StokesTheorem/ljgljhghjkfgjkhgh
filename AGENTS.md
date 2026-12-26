@@ -108,7 +108,7 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 - **Offline banner** — App polls `/api/health` every 5s; shows a red banner when backend is down.
 - **Offline-first drafts** — note content AND metadata fields (title, completion, category, due date, recurrence, tags) persist to localStorage when the backend is down and replay on reconnect (`flushDrafts` on health-recover).
 - **Confirm dialog + toasts** — `confirm.jsx` (promise-based) + `toast.jsx` replace all `window.confirm`/`alert`.
-- **Freeform tags** — `tags` JSON-array column (schema v5); tag editor in EntityDetail, tag chips on Notes/Kanban cards, tag filter row in Notes, `?tag=` + search covers tags.
+- **Freeform tags** — `tags` JSON-array column (schema v5); tag editor in EntityDetail, tag chips on Notes/Kanban cards, tag filter row in Notes, `?tag=` + search covers tags. **Tag suggestions without the workspace**: `TagEditor` calls `GET /api/tags` (sorted unique tag names across live entities; malformed rows ignored, trashed excluded) instead of `GET /api/entities` — one cached list shared across editor mounts, invalidated on `entity-changed`; schema v18 adds the partial covering index `idx_entities_tags_live` so the lookup scans tags, not entity pages.
 - **Custom properties + table view** — `entity_props` key/value table (schema v6); `PropertyEditor` panel in EntityDetail; Notes has Grid/List/Table views with inline-editable columns, inferred column types (checkbox/date/number/text), add/remove column, sort + per-property filters. Props ride along on export/import and recurring tasks.
 - **Rich editor blocks** — callouts (info/tip/warning/danger, Enter exits on empty last paragraph), toggle lists (details), tables, text highlight, and **images** (toolbar picker, paste, or drag-drop → `POST /api/uploads` stores to `backend/uploads`, served at `/uploads`; clicking an image reveals an **Image size** bar — 25/50/75/100% presets persisted as a `width` attr on the image node, so high-res photos stop blowing out the column). Slash menu covers all of them, plus `/link` (web hyperlink via URL popup) and `/image-url` (embed an image by URL). Exact-match items sort to the top of slash results. `manualChunks` keeps the editor bundle deferred.
 - **Mobile drawer** — sidebar becomes a slide-in overlay ≤900px behind a hamburger button; kanban switches to horizontal scroll.
@@ -129,7 +129,7 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 syncedspace/
 ├── backend/
 │   ├── server.js            # Express entrypoint, CORS, route mount
-│   ├── db/database.js       # SQLite schema (user_version pragma migration, v14)
+│   ├── db/database.js       # SQLite schema (user_version pragma migration, v18)
 │   ├── ai.js                # OpenAI-compatible client + ai-config.json load/save
 │   ├── study.js             # 2357 study method: pure session-date math + model teaching block
 │   ├── backup.js            # Self-contained snapshots (VACUUM INTO + upload blobs), prune
@@ -151,6 +151,7 @@ syncedspace/
 │       ├── focus.js         # Focus sessions: start/stop/sessions/stats
 │       ├── insights.js      # GET /api/insights productivity aggregates
 │       ├── ai.js            # AI config/status + flashcards + ask (OpenAI-compatible)
+│       ├── tags.js          # GET /api/tags — sorted unique live tag names for TagEditor
 │       └── export.js        # Backup/restore (JSON, incl. uploads) + /markdown/:id
 ├── frontend/
 │   ├── src/
@@ -185,7 +186,7 @@ syncedspace/
 │   │   │   ├── DatabaseView.jsx      # Inline database block node view
 │   │   │   ├── TocView.jsx           # Table-of-contents node view
 │   │   │   ├── EmbeddedPageView.jsx  # /page embedded-note block node view
-│   │   │   ├── TagEditor.jsx         # Tag add/remove chips on an entity
+│   │   │   ├── TagEditor.jsx         # Tag add/remove chips; suggestions from GET /api/tags (cached)
 │   │   │   ├── CategoryManager.jsx   # Category CRUD modal (Sidebar)
 │   │   │   ├── TimelinePanel.jsx     # Daily-page day-planner rail (checkable plan items)
 │   │   │   ├── Settings.jsx          # Settings modal (font size, defaults, AI, vault)
@@ -235,6 +236,7 @@ syncedspace/
 - **Migration v15** — Adds `done` (INTEGER 0/1) to `daily_timeline` — plan items are checkable; stays struck in place
 - **Migration v16** — Adds `position` (REAL) + `kind` (TEXT) to `daily_timeline` with a backfill from `t`; carried by export/import and backup-restore
 - **Migration v17** — Adds `color` (TEXT) to entities — per-entity calendar color as a native `hsl(H S L)` string; whitelisted on PUT, carried by duplicate, recurrence clones and export/import
+- **Migration v18** — Adds partial covering index `idx_entities_tags_live ON entities(tags) WHERE deleted_at IS NULL` for `GET /api/tags` (live tag suggestions without scanning entity content pages)
 
 ## New API Endpoints
 
@@ -296,6 +298,7 @@ POST   /api/ai/flashcards             # { entity_id, count? } → { cards:[{fron
 POST   /api/ai/ask                    # { question } → { answer, sources:[{id,title,type}] }
 POST   /api/ai/prep                   # { date? } → { date, prep:{recap,review,schedule,suggestion}, counts } (read-only; client writes the suggestion to the timeline)
 POST   /api/ai/study-plan             # { entity_id } → { title, exam_date, sessions:[{n,date,past}] } from its Exam prop (deterministic, no model call)
+GET    /api/tags                      # Sorted unique tag strings across non-trashed entities (TagEditor suggestions)
 ```
 
 ## New Keyboard Shortcuts

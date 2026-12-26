@@ -328,6 +328,15 @@ if (db.pragma("user_version", { simple: true }) < 17) {
   db.pragma("user_version = 17");
 }
 
+// Covering partial index for GET /api/tags so collecting live tag suggestions
+// scans a tiny tag index instead of every entity leaf page (huge workspace).
+if (db.pragma("user_version", { simple: true }) < 18) {
+  db.exec(
+    "CREATE INDEX IF NOT EXISTS idx_entities_tags_live ON entities(tags) WHERE deleted_at IS NULL",
+  );
+  db.pragma("user_version = 18");
+}
+
 const seedCategories = db.prepare(
   "INSERT OR IGNORE INTO categories (id, name, color) VALUES (?, ?, ?)",
 );

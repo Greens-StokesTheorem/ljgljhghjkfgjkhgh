@@ -1,0 +1,21 @@
+{
+  "label": "after-small",
+  "url": "http://localhost:3987/api/tags",
+  "status": 200,
+  "bytes": 2,
+  "runs": 15,
+  "medianMs": 1.88,
+  "minMs": 1,
+  "maxMs": 42.92,
+  "firstMs": 42.92,
+  "compare": {
+    "count": 0,
+    "unique": 0,
+    "sorted": true,
+    "expectedCount": 0,
+    "matchesExpectedSet": true,
+    "missingSample": [],
+    "extraSample": []
+  },
+  "when": "2026-12-26T17:59:13.978Z"
+}

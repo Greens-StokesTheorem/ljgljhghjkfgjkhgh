@@ -1,0 +1,23 @@
+{
+  "label": "after-huge",
+  "url": "http://localhost:3987/api/tags",
+  "status": 200,
+  "bytes": 101,
+  "runs": 15,
+  "medianMs": 2.63,
+  "minMs": 2.05,
+  "maxMs": 32.07,
+  "firstMs": 32.07,
+  "compare": {
+    "count": 10,
+    "unique": 10,
+    "sorted": true,
+    "first": "exam",
+    "last": "work",
+    "expectedCount": 10,
+    "matchesExpectedSet": true,
+    "missingSample": [],
+    "extraSample": []
+  },
+  "when": "2026-12-26T17:59:21.122Z"
+}

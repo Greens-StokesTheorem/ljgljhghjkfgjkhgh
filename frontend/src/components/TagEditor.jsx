@@ -1,7 +1,40 @@
 import { useState, useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { api } from '../api.js';
-import { parseTags } from '../tags.js';
+
+// Tag names rarely change, so one tiny GET /api/tags is shared across editor
+// mounts. Any entity change (save/delete/restore) drops it for a fresh read.
+let cachedTags = null;
+let inflightTags = null;
+let tagsEpoch = 0;
+
+function clearTagsCache() {
+	tagsEpoch++;
+	cachedTags = null;
+	inflightTags = null;
+}
+
+if (typeof window !== 'undefined') {
+	window.addEventListener('entity-changed', clearTagsCache);
+}
+
+function loadTags() {
+	if (cachedTags) return Promise.resolve(cachedTags);
+	if (inflightTags) return inflightTags;
+	const epoch = tagsEpoch;
+	const req = api
+		.getTags()
+		.then((list) => {
+			const next = Array.isArray(list) ? list : [];
+			if (epoch === tagsEpoch) cachedTags = next;
+			return next;
+		})
+		.finally(() => {
+			if (epoch === tagsEpoch) inflightTags = null;
+		});
+	inflightTags = req;
+	return req;
+}
 
 export default function TagEditor({ tags = [], onChange }) {
 	const [input, setInput] = useState('');
@@ -10,13 +43,15 @@ export default function TagEditor({ tags = [], onChange }) {
 	const ref = useRef(null);
 
 	useEffect(() => {
-		api.getEntities()
+		let alive = true;
+		loadTags()
 			.then((list) => {
-				const set = new Set();
-				list.forEach((e) => parseTags(e.tags).forEach((t) => set.add(t)));
-				setAll([...set]);
+				if (alive) setAll(list);
 			})
 			.catch(() => {});
+		return () => {
+			alive = false;
+		};
 	}, []);
 
 	useEffect(() => {

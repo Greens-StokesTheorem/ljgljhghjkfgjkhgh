@@ -1,5 +1,32 @@
 const RELEASES = [
 	{
+		title: 'Opening a note stops downloading the whole workspace for tag suggestions',
+		date: 'Dec 26, 2026',
+		desc: 'TagEditor now reads a tiny tag index instead of every entity — opening a note no longer ships 53–161 MB just to suggest tags.',
+		sections: [
+			{
+				label: '🗄️ Data',
+				items: [
+					'New GET /api/tags returns the sorted, deduped tag names across live (non-trashed) entities: 101 B on the large/huge datasets instead of 52 MB / 161 MB for GET /api/entities. Malformed tag rows are ignored and trashed entities are excluded.',
+					'Schema v18 adds the partial covering index idx_entities_tags_live ON entities(tags) WHERE deleted_at IS NULL, so the tag list scans a small tag index instead of entity pages (huge cold/warm full scan was ~0.1–1.6 s; the endpoint now runs in ~2–7 ms median).',
+				],
+			},
+			{
+				label: '🎨 Views',
+				items: [
+					'TagEditor fetches GET /api/tags and shares one cached list across editor mounts, cleared on entity-changed. Opening a note from Notes drops its own request from 52,045.7 KB / ~894 ms to 101 B / ~3.5 ms on large (527,000× fewer bytes); adding a tag still saves and immediately shows up in other notes\u2019 suggestions.',
+					'Bad condition: with 3,500 extra distinct tags (3,510 total) the endpoint returns a 63.1 KB sorted unique list (2,552× smaller than the 161 MB entity list) in ~13 ms median and ~2.6 s on Slow 3G once per app session, then 0 B from cache.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-tags.spec.js covers GET /api/tags dedupe/sort/trashed exclusion plus TagEditor suggestions, adding a tag, persistence, and cached-list invalidation in a second note; all created entities are permanently deleted.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

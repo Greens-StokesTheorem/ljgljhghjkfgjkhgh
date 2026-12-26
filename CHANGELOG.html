@@ -72,8 +72,34 @@
 <div class="wrap">
   <header>
     <h1>SyncedSpace · Changelog</h1>
-   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
+   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 26, 2026</strong>.</div>
   </header>
+
+  <!-- ============ RELEASE: DEC 26 (TAG EDITOR / TAGS ENDPOINT) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Opening a note stops downloading the whole workspace for tag suggestions</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">TagEditor now reads a tiny tag index instead of every entity — opening a note no longer ships 53–161 MB just to suggest tags.</p>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li>New <code>GET /api/tags</code> returns the sorted, deduped tag names across live (non-trashed) entities: 101 B on the large/huge datasets instead of 52 MB / 161 MB for <code>GET /api/entities</code>. Malformed tag rows are ignored and trashed entities are excluded.</li>
+      <li>Schema v18 adds the partial covering index <code>idx_entities_tags_live ON entities(tags) WHERE deleted_at IS NULL</code>, so the tag list scans a small tag index instead of entity pages (huge cold/warm full scan was ~0.1–1.6 s; the endpoint now runs in ~2–7 ms median).</li>
+    </ul>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>TagEditor fetches <code>GET /api/tags</code> and shares one cached list across editor mounts, cleared on <code>entity-changed</code>. Opening a note from Notes drops its own request from 52,045.7 KB / ~894 ms to 101 B / ~3.5 ms on large (527,000× fewer bytes); adding a tag still saves and immediately shows up in other notes’ suggestions.</li>
+      <li>Bad condition: with 3,500 extra distinct tags (3,510 total) the endpoint returns a 63.1 KB sorted unique list (2,552× smaller than the 161 MB entity list) in ~13 ms median and ~2.6 s on Slow 3G once per app session, then 0 B from cache.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-tags.spec.js</code> covers <code>GET /api/tags</code> dedupe/sort/trashed exclusion plus TagEditor suggestions, adding a tag, persistence, and cached-list invalidation in a second note; all created entities are permanently deleted.</li>
+    </ul>
+  </section>
 
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">

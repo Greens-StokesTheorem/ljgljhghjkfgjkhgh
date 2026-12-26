@@ -1,0 +1,24 @@
+{
+  "label": "before-badhuge",
+  "url": "http://localhost:3987/api/entities",
+  "status": 200,
+  "bytes": 161055919,
+  "runs": 3,
+  "medianMs": 4797.79,
+  "minMs": 3252.13,
+  "maxMs": 7770.55,
+  "firstMs": 3252.13,
+  "compare": {
+    "responseCount": 23170,
+    "count": 3412,
+    "unique": 3412,
+    "sorted": true,
+    "first": "exam",
+    "last": "work",
+    "expectedCount": 3412,
+    "matchesExpectedSet": true,
+    "missingSample": [],
+    "extraSample": []
+  },
+  "when": "2026-12-26T18:01:42.646Z"
+}

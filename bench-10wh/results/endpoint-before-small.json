@@ -1,0 +1,22 @@
+{
+  "label": "before-small",
+  "url": "http://localhost:3987/api/entities",
+  "status": 200,
+  "bytes": 4213,
+  "runs": 5,
+  "medianMs": 6.94,
+  "minMs": 3.36,
+  "maxMs": 103.87,
+  "firstMs": 103.87,
+  "compare": {
+    "responseCount": 7,
+    "count": 0,
+    "unique": 0,
+    "sorted": true,
+    "expectedCount": 0,
+    "matchesExpectedSet": true,
+    "missingSample": [],
+    "extraSample": []
+  },
+  "when": "2026-12-26T18:00:49.421Z"
+}
