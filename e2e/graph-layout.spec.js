@@ -1,11 +1,15 @@
 import { test, expect } from "@playwright/test";
 
 // Graph view regression coverage for the Barnes-Hut layout rewrite.
-// 1) Small graphs keep the SVG renderer: edge path, orphan coloring, title
-//    labels, click-to-select + detail panel, double-click-to-open, tag filter.
-// 2) Graphs over 400 nodes switch to the canvas renderer (worker layout):
-//    still click-selects and double-click-opens. Every entity created here is
-//    permanently deleted in a finally block.
+// 1) Small graphs keep the original SVG DOM structure: one <line> per edge and
+//    <g>/<circle>/<text> per node, orphan coloring, title labels,
+//    click-to-select + detail panel, double-click-to-open, tag filter.
+// 2) Graphs over 400 nodes switch to the canvas renderer (worker layout).
+//    Canvas mode stays keyboard-operable (arrows/Home/End/Enter/Space/Escape),
+//    announces the selection through a live region, keeps mouse click-select /
+//    detail panel / double-click-open, and tag filtering still switches
+//    between canvas and SVG subsets. Every entity created here is permanently
+//    deleted in a finally block.
 
 const API = "http://localhost:3001/api";
 
@@ -25,7 +29,7 @@ async function cleanupEntities(request, ids) {
 	}
 }
 
-test("graph view: SVG nodes, orphan coloring, click/double-click, tag filter", async ({
+test("graph view: SVG nodes/lines, orphan coloring, click/double-click, tag filter", async ({
 	page,
 	request,
 }) => {
@@ -59,9 +63,10 @@ test("graph view: SVG nodes, orphan coloring, click/double-click, tag filter", a
 		await expect(page.locator(".graph-svg")).toBeVisible();
 		await expect(page.locator("canvas.graph-canvas")).toHaveCount(0);
 		await expect(page.locator(".graph-stats")).toContainText(expectedStats);
-		// All edges live in ONE <path>, not thousands of <line> elements.
-		await expect(page.locator(".graph-svg line")).toHaveCount(0);
-		await expect(page.locator(".graph-svg path.graph-edges")).toHaveCount(1);
+		// Original SVG DOM structure: one <line> per edge, one <g> per node.
+		await expect(page.locator(".graph-svg line")).toHaveCount(graph.edges.length);
+		await expect(page.locator(".graph-svg g")).toHaveCount(graph.nodes.length);
+		await expect(page.locator(".graph-svg path")).toHaveCount(0);
 
 		const groupA = page.locator(".graph-svg g", { hasText: titleA });
 		const groupB = page.locator(".graph-svg g", { hasText: titleB });
@@ -126,21 +131,25 @@ test("graph view: SVG nodes, orphan coloring, click/double-click, tag filter", a
 	}
 });
 
-test("graph view: 400+ nodes paints on canvas and still selects/opens", async ({
+test("graph view: 400+ nodes canvas supports keyboard, mouse, a11y, tag filter", async ({
 	page,
 	request,
 }) => {
 	test.setTimeout(60000);
 	const stamp = Date.now();
 	const suffix = String(stamp).slice(-6);
+	const tag = `glbig${suffix}`;
 	const ids = [];
 	try {
-		// 401 unlinked notes triggers the canvas renderer (> SVG_NODE_LIMIT 400).
+		// 401 notes triggers the canvas renderer (> SVG_NODE_LIMIT 400); the
+		// first one carries a unique tag for the canvas -> SVG filter switch.
 		for (let start = 0; start < 401; start += 40) {
 			const batch = [];
 			for (let i = start; i < Math.min(401, start + 40); i++) {
+				const data = { type: "note", title: `GL${i} ${suffix}` };
+				if (i === 0) data.tags = [tag];
 				batch.push(
-					createEntity(request, { type: "note", title: `GL${i} ${suffix}` }).then((id) => {
+					createEntity(request, data).then((id) => {
 						ids.push(id);
 						return id;
 					}),
@@ -158,18 +167,60 @@ test("graph view: 400+ nodes paints on canvas and still selects/opens", async ({
 		expect(graph.nodes.length).toBeGreaterThan(400);
 		const expectedStats = `${graph.nodes.length} nodes · ${graph.edges.length} links`;
 
+		const openGraphFromSidebar = async () => {
+			await page.locator(".sidebar-link", { hasText: "Graph" }).click();
+			await expect(page).toHaveURL(/\/graph/);
+			await expect(page.locator(".graph-canvas-wrap")).toHaveAttribute(
+				"data-graph-ready",
+				"true",
+			);
+			await expect(page.locator("canvas.graph-canvas")).toBeVisible();
+		};
+
 		await page.goto("/graph");
 		await expect(page.locator(".graph-canvas-wrap")).toHaveAttribute(
 			"data-graph-ready",
 			"true",
 		);
-		await expect(page.locator("canvas.graph-canvas")).toBeVisible();
+		const canvas = page.locator("canvas.graph-canvas");
+		await expect(canvas).toBeVisible();
 		await expect(page.locator(".graph-svg")).toHaveCount(0);
 		await expect(page.locator(".graph-stats")).toContainText(expectedStats);
+		// Accessible semantics: focusable graph widget + help text + live region.
+		await expect(canvas).toHaveAttribute("tabindex", "0");
+		await expect(canvas).toHaveAttribute("role", "application");
+		await expect(canvas).toHaveAttribute(
+			"aria-label",
+			`Graph of ${graph.nodes.length} nodes and ${graph.edges.length} links`,
+		);
+		await expect(canvas).toHaveAttribute("aria-describedby", /.+/);
+		await expect(page.locator(".graph-help")).toContainText("Left and Right arrow keys");
+		await expect(page.locator(".graph-live")).toHaveText("");
 
-		// The layout is too dense to address a specific node from the DOM, so
-		// probe a small grid around the middle of the canvas until a node is hit.
-		const box = await page.locator("canvas.graph-canvas").boundingBox();
+		// Keyboard: arrows select a node, live region announces it, Escape clears.
+		await canvas.focus();
+		await expect(canvas).toBeFocused();
+		await page.keyboard.press("ArrowRight");
+		await expect(page.locator(".graph-detail")).toBeVisible();
+		const kbFirst = (await page.locator(".graph-detail strong").textContent())?.trim();
+		expect(kbFirst).toBeTruthy();
+		await expect(page.locator(".graph-live")).toContainText(`Selected ${kbFirst}`);
+		await page.keyboard.press("Escape");
+		await expect(page.locator(".graph-detail")).toHaveCount(0);
+		await expect(page.locator(".graph-live")).toHaveText("");
+		// ArrowLeft with no selection lands on the last node; Enter opens it.
+		await page.keyboard.press("ArrowLeft");
+		await expect(page.locator(".graph-detail")).toBeVisible();
+		const kbLast = (await page.locator(".graph-detail strong").textContent())?.trim();
+		expect(kbLast).toBeTruthy();
+		await expect(page.locator(".graph-live")).toContainText(`Selected ${kbLast}`);
+		await page.keyboard.press("Enter");
+		await expect(page).toHaveURL(/\/entity\//);
+		await expect(page.locator(".entity-detail-title:visible")).toContainText(kbLast);
+
+		// Mouse: clicking a node selects it; the detail panel's Open works.
+		await openGraphFromSidebar();
+		const box = await canvas.boundingBox();
 		expect(box).toBeTruthy();
 		let hit = null;
 		const fx = [0.5, 0.45, 0.55, 0.4, 0.6, 0.35, 0.65, 0.3, 0.7];
@@ -189,21 +240,31 @@ test("graph view: 400+ nodes paints on canvas and still selects/opens", async ({
 		expect(hit, "clicking a node on the canvas selects it").toBeTruthy();
 		const selectedTitle = (await page.locator(".graph-detail strong").textContent())?.trim();
 		expect(selectedTitle).toBeTruthy();
-		// Selected node is drawn larger on canvas; the detail panel's Open works.
+		await expect(page.locator(".graph-live")).toContainText(`Selected ${selectedTitle}`);
 		await page.locator(".graph-detail button").click();
 		await expect(page).toHaveURL(/\/entity\//);
 		await expect(page.locator(".entity-detail-title:visible")).toContainText(selectedTitle);
 
 		// Double-clicking a node on the canvas opens it directly.
-		await page.locator(".sidebar-link", { hasText: "Graph" }).click();
-		await expect(page).toHaveURL(/\/graph/);
-		await expect(page.locator(".graph-canvas-wrap")).toHaveAttribute(
-			"data-graph-ready",
-			"true",
-		);
+		await openGraphFromSidebar();
 		await page.mouse.dblclick(hit.cx, hit.cy);
 		await expect(page).toHaveURL(/\/entity\//);
 		await expect(page.locator(".entity-detail-title:visible")).toContainText(selectedTitle);
+
+		// Tag filter on the large graph: 1 tagged node -> SVG subset, All -> canvas.
+		await openGraphFromSidebar();
+		await expect(page.locator(".filter-chip", { hasText: `#${tag}` })).toBeVisible();
+		await page.locator(".filter-chip", { hasText: `#${tag}` }).click();
+		const tagged = await (await request.get(`${API}/graph?tag=${tag}`)).json();
+		expect(tagged.nodes.length).toBe(1);
+		await expect(page.locator(".graph-stats")).toContainText(
+			`${tagged.nodes.length} nodes · ${tagged.edges.length} links`,
+		);
+		await expect(page.locator(".graph-svg g", { hasText: `GL0 ${suffix}` })).toBeVisible();
+		await expect(page.locator("canvas.graph-canvas")).toHaveCount(0);
+		await page.locator(".filter-chip", { hasText: "All" }).click();
+		await expect(page.locator(".graph-stats")).toContainText(expectedStats);
+		await expect(page.locator("canvas.graph-canvas")).toBeVisible();
 	} finally {
 		await cleanupEntities(request, ids);
 	}

@@ -1,13 +1,14 @@
-import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, useId } from 'react';
 import { api } from '../api.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import { layoutGraph, GRAPH_W, GRAPH_H } from './graphLayout.js';
 
 // Small graphs lay out inline (a few ms) and skip the worker round-trip.
 const SYNC_LAYOUT_LIMIT = 300;
-// Up to this size nodes stay real SVG <g>/<circle>/<text> elements. Above it
-// the whole graph paints on one <canvas>: at 3k nodes SVG needs 40k+ DOM nodes
-// and hundreds of ms to commit, while a batched canvas draw is a few ms.
+// Up to this size the graph keeps the original SVG DOM exactly: one <line> per
+// edge plus <g>/<circle>/<text> per node. Above it the whole graph paints on
+// one focusable <canvas>: at 3k nodes SVG needs 40k+ DOM nodes and hundreds of
+// ms to commit, while a batched canvas draw is a few ms.
 const SVG_NODE_LIMIT = 400;
 
 function readTheme(canvas) {
@@ -29,10 +30,15 @@ const TAU = Math.PI * 2;
 // Canvas renderer for large graphs. Draws the same thing as the SVG branch —
 // edges (one batched stroke), node circles (batched by fill), truncated title
 // labels, orphan coloring and selected styling — with hit-tested clicks.
+// Because the nodes are no longer DOM elements, the canvas itself is focusable
+// and keyboard-operable (arrows cycle nodes, Enter/Space opens, Escape clears)
+// and a polite live region + the DOM detail panel expose the selection to
+// assistive tech without adding thousands of hidden nodes.
 function GraphCanvas({ model, positions, selected, onSelect, onOpen }) {
 	const canvasRef = useRef(null);
 	const drawRef = useRef(null);
 	const drawnSizeRef = useRef('');
+	const helpId = useId();
 
 	const draw = useCallback(() => {
 		const canvas = canvasRef.current;
@@ -209,16 +215,83 @@ function GraphCanvas({ model, positions, selected, onSelect, onOpen }) {
 		canvas.style.cursor = hitTest(e) !== -1 ? 'pointer' : 'default';
 	};
 
+	const selectedIdx = selected != null ? model.index.get(selected) : undefined;
+	const selectedNode = selectedIdx !== undefined ? model.nodes[selectedIdx] : null;
+	const announcement = selectedNode
+		? `Selected ${selectedNode.title}, ${selectedNode.type || 'note'}${model.orphan[selectedIdx] ? ', orphan' : ''}. Press Enter to open.`
+		: '';
+
+	const handleKeyDown = (e) => {
+		const key = e.key;
+		if (
+			key !== 'ArrowRight' &&
+			key !== 'ArrowDown' &&
+			key !== 'ArrowLeft' &&
+			key !== 'ArrowUp' &&
+			key !== 'Home' &&
+			key !== 'End' &&
+			key !== 'Enter' &&
+			key !== ' ' &&
+			key !== 'Escape'
+		) {
+			return;
+		}
+		// Keep graph navigation from leaking to global shortcuts/page scroll.
+		e.preventDefault();
+		e.stopPropagation();
+		if (key === 'Escape') {
+			if (selected != null) onSelect(null);
+			return;
+		}
+		if (key === 'Enter' || key === ' ') {
+			if (selectedNode) onOpen(selectedNode);
+			else if (model.n > 0) onSelect(model.nodes[0].id);
+			return;
+		}
+		const n = model.n;
+		if (!n) return;
+		let next;
+		if (selectedIdx === undefined) {
+			next = key === 'ArrowLeft' || key === 'ArrowUp' || key === 'End' ? n - 1 : 0;
+		} else if (key === 'Home') {
+			next = 0;
+		} else if (key === 'End') {
+			next = n - 1;
+		} else if (key === 'ArrowRight' || key === 'ArrowDown') {
+			next = (selectedIdx + 1) % n;
+		} else {
+			next = (selectedIdx - 1 + n) % n;
+		}
+		onSelect(model.nodes[next].id);
+	};
+
 	return (
-		<canvas
-			ref={canvasRef}
-			className="graph-canvas"
-			onClick={handleClick}
-			onDoubleClick={handleDoubleClick}
-			onMouseMove={handleMouseMove}
-			role="img"
-			aria-label={`Graph of ${model.n} nodes and ${model.edgeCount} links`}
-		/>
+		<>
+			<canvas
+				ref={canvasRef}
+				className="graph-canvas"
+				tabIndex={0}
+				role="application"
+				aria-roledescription="interactive graph"
+				aria-label={`Graph of ${model.n} nodes and ${model.edgeCount} links`}
+				aria-describedby={helpId}
+				onClick={handleClick}
+				onDoubleClick={handleDoubleClick}
+				onMouseMove={handleMouseMove}
+				onKeyDown={handleKeyDown}
+			>
+				Graph of {model.n} nodes and {model.edgeCount} links. Use the Left and Right arrow
+				keys to select a node and Enter to open it.
+			</canvas>
+			<span id={helpId} className="graph-sr-only graph-help">
+				Use the Left and Right arrow keys to move between nodes, Home and End to jump to the
+				first or last node, Enter or Space to open the selected node, and Escape to clear
+				the selection. The selected node is also shown in the detail panel below the graph.
+			</span>
+			<span className="graph-sr-only graph-live" role="status" aria-live="polite">
+				{announcement}
+			</span>
+		</>
 	);
 }
 
@@ -353,19 +426,6 @@ export default function GraphView() {
 	const positions = layout && layout.model === model ? layout : null;
 	const useCanvas = model.n > SVG_NODE_LIMIT;
 
-	// All edges as one SVG path (instead of one <line> per link).
-	const edgesPath = useMemo(() => {
-		if (!positions || useCanvas || model.edgeCount === 0) return '';
-		const { x, y } = positions;
-		let d = '';
-		for (let e = 0; e < model.edgeCount; e++) {
-			const a = model.edgeSrc[e];
-			const b = model.edgeDst[e];
-			d += `M${Math.round(x[a] * 10) / 10} ${Math.round(y[a] * 10) / 10}L${Math.round(x[b] * 10) / 10} ${Math.round(y[b] * 10) / 10}`;
-		}
-		return d;
-	}, [positions, useCanvas, model]);
-
 	const handleOpen = useCallback(
 		(node) => {
 			openEntity(node.id, node.title, node.type || 'note', node.status, false);
@@ -428,23 +488,29 @@ export default function GraphView() {
 					/>
 				) : positions ? (
 					<svg viewBox="0 0 800 500" className="graph-svg">
-						{edgesPath && (
-							<path
-								className="graph-edges"
-								d={edgesPath}
-								fill="none"
-								stroke="var(--border)"
-								strokeWidth="1.2"
-								opacity="0.6"
-							/>
-						)}
+						{Array.from({ length: model.edgeCount }, (_, k) => {
+							const a = model.edgeSrc[k];
+							const b = model.edgeDst[k];
+							return (
+								<line
+									key={k}
+									x1={positions.x[a]}
+									y1={positions.y[a]}
+									x2={positions.x[b]}
+									y2={positions.y[b]}
+									stroke="var(--border)"
+									strokeWidth="1.2"
+									opacity="0.6"
+								/>
+							);
+						})}
 						{model.nodes.map((n, i) => {
 							const isSelected = selected === n.id;
 							const isOrphan = model.orphan[i] === 1;
 							return (
 								<g
 									key={n.id}
-									transform={`translate(${positions.x[i].toFixed(1)},${positions.y[i].toFixed(1)})`}
+									transform={`translate(${positions.x[i]},${positions.y[i]})`}
 									onClick={() => setSelected(n.id)}
 									onDoubleClick={() => handleOpen(n)}
 									style={{ cursor: 'pointer' }}

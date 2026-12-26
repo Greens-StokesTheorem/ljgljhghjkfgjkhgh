@@ -87,7 +87,7 @@
     <ul>
       <li>Graph layout is now Barnes-Hut (O(n log n) quadtree repulsion) instead of O(n²) all-pairs × 120 iterations, with the same spring attraction, centre gravity, velocity damping and 800×500 clamp. Starting positions are deterministic (golden-angle spiral + seeded jitter) and iterations adapt to graph size (80 / 64 / 48 with an early stop), so the same graph always draws the same picture and 3k nodes lay out in well under a second — a 20k-node workspace lays out in about 0.6s.</li>
       <li>Above 300 nodes the layout runs in a module Web Worker (<code>graphLayout.worker.js</code>); smaller graphs compute inline, and a worker failure falls back to the main thread. Changing the graph or leaving the page terminates the worker so stale jobs can never overwrite newer positions. A &ldquo;Laying out N nodes…&rdquo; placeholder holds the canvas height while a large graph computes.</li>
-      <li>Rendering is cheap too: edges are one SVG <code>&lt;path&gt;</code> (not thousands of <code>&lt;line&gt;</code>s); graphs over 400 nodes paint entirely on one <code>&lt;canvas&gt;</code> (batched edges, circles and labels) while keeping click-to-select, double-click-to-open, the detail panel, orphan coloring, selected styling and 18-char title labels. Typical small graphs keep the SVG <code>&lt;g&gt;/&lt;circle&gt;/&lt;text&gt;</code> nodes. Degree, orphan flags, labels and tags are computed once per payload instead of scanning every edge for every node on each render.</li>
+      <li>Rendering is cheap too: graphs up to 400 nodes keep the original SVG DOM (one <code>&lt;line&gt;</code> per edge plus <code>&lt;g&gt;/&lt;circle&gt;/&lt;text&gt;</code> per node); larger graphs paint entirely on one <code>&lt;canvas&gt;</code> (batched edges, circles and labels) while keeping click-to-select, double-click-to-open, the detail panel, orphan coloring, selected styling and 18-char title labels. Canvas mode stays accessible: it is focusable and keyboard-operable (arrows cycle nodes, Home/End jump, Enter/Space opens, Escape clears), a polite live region announces the selected node, and the regular DOM detail panel remains visible. Degree, orphan flags, labels and tags are computed once per payload instead of scanning every edge for every node on each render.</li>
     </ul>
 
     <h3>🛡️ Reliability</h3>
@@ -97,7 +97,7 @@
 
     <h3>🧪 Tests</h3>
     <ul>
-      <li>New <code>e2e/graph-layout.spec.js</code>: SVG mode checks one edges path, orphan circle fills, title labels, click-select with selected styling and detail panel, Open and double-click navigation, and tag filtering; the 401-node canvas test checks click-to-select and double-click-to-open. All created entities are permanently deleted in cleanup.</li>
+      <li>New <code>e2e/graph-layout.spec.js</code>: SVG mode checks the original DOM (one <code>&lt;line&gt;</code> per edge, one <code>&lt;g&gt;</code> per node), orphan circle fills, title labels, click-select with selected styling and detail panel, Open and double-click navigation, and tag filtering; the 401-node canvas test checks keyboard navigation with live-region announcements, mouse click-to-select, double-click-to-open, the Open button, and a tag filter switching canvas → SVG → canvas. All created entities are permanently deleted in cleanup.</li>
     </ul>
   </section>
 
