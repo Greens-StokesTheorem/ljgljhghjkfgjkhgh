@@ -1,5 +1,34 @@
 const RELEASES = [
 	{
+		title: 'Autosaves stop dragging the whole workspace with them',
+		date: 'Dec 26, 2026',
+		desc: "A typing pause now saves just the note you're editing — plus flashcards only when they changed — and toggling raw view with no edits writes nothing at all.",
+		sections: [
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'Content saves broadcast a scoped entity-changed event ({ entityId, source, contentOnly: true }). EntityDetail ignores saves from its own tab (it applies the fresh updated_at straight from the PUT response) and tabs showing a different entity skip them; metadata edits keep the plain event so titles, tags, due dates and favorites still propagate everywhere.',
+					"The editor remembers the last card set synced per entity and only calls POST /api/cards/sync when the note's flashcard/cloze blocks actually differ (first save still syncs once; deleting the last card still clears the server). A 50-card note no longer pays a wipe-and-reinsert on every autosave.",
+					'Alt+P raw view no longer schedules a save just for opening, and toggling back with no raw edits skips re-parsing and saving entirely — raw edits still apply and persist when you switch back.',
+				],
+			},
+			{
+				label: '🎨 Views',
+				items: [
+					"Content-only saves no longer refetch data they can't change: the Sidebar tree and category counts, Calendar, Agenda, MiniCalendar, Kanban, the Daily timeline, the Daily note list, embedded page cards and Workspace insights all ignore them.",
+					'Views that show content-derived data — Notes previews/sort/updated date, Dashboard recent list, Review cards and inline database tables — use TabActiveContext + hooks/useEntityRefresh.js to mark themselves stale while hidden and refetch exactly once when their tab becomes active (database blocks refresh on their next tab activation). Metadata events still refresh immediately as before.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-save-fanout.spec.js: a content-only autosave issues no entity-list/Sidebar refetch and no self GET /:id; a hidden Notes tab shows the edit after switching back; title edits still refresh the Sidebar tree; cards/sync fires only when cards are added/removed; and an unedited Alt+P round-trip fires zero PUTs while raw edits still persist. All test notes are permanently deleted.',
+					'bench-10wh/bench.mjs before/after: single-tab autosave on large 53.4 MB → 48 KB (1,110×), on bignote 6.01 MB → 529 KB (11.4×); 5 mounted tabs large 263.9 MB → 48 KB (5,482×), bignote 9.10 MB → 529 KB (17.2×); unedited raw toggle 10 requests / 106.8 MB → 0; a 50-card save drops the extra cards/sync round-trip (~3 ms vs ~27 ms total).',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

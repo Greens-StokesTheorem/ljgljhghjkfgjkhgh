@@ -10,7 +10,8 @@ import {
 	X,
 } from 'lucide-react';
 import { api } from '../api.js';
-import { onEntityChanged, dispatchEntityChanged, onSaveNow } from '../events.js';
+import { dispatchEntityChanged, onSaveNow } from '../events.js';
+import useEntityRefresh from '../hooks/useEntityRefresh.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import TipTapEditor from '../components/TipTapEditor.jsx';
 import TimelinePanel from '../components/TimelinePanel.jsx';
@@ -130,7 +131,8 @@ export default function DailyNote() {
 	useEffect(() => {
 		fetchDays();
 	}, [fetchDays]);
-	useEffect(() => onEntityChanged(fetchDays), [fetchDays]);
+	// Daily-note list/streak don't depend on note body content.
+	useEntityRefresh(fetchDays, { ignoreContentOnly: true });
 
 	// `:daily YYYY-MM-DD` while already on the daily page
 	useEffect(() => {

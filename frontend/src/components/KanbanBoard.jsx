@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Plus, X, ArrowLeft, ArrowRight, ChevronUp, ChevronDown } from 'lucide-react';
 import { api } from '../api.js';
 import { entityDotColor } from '../color.js';
-import { onEntityChanged, dispatchEntityChanged } from '../events.js';
+import { dispatchEntityChanged } from '../events.js';
+import useEntityRefresh from '../hooks/useEntityRefresh.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import { useConfirm } from '../confirm.jsx';
 import { useToast } from '../toast.jsx';
@@ -92,7 +93,8 @@ export default function KanbanBoard() {
 	useEffect(() => {
 		fetchAll();
 	}, [fetchAll]);
-	useEffect(() => onEntityChanged(fetchAll), [fetchAll]);
+	// Task cards show metadata (title/status/due/tags/progress), never note body.
+	useEntityRefresh(fetchAll, { ignoreContentOnly: true });
 
 	useEffect(() => {
 		if (addingCol && addInputRef.current) addInputRef.current.focus();

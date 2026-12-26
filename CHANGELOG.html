@@ -72,8 +72,36 @@
 <div class="wrap">
   <header>
     <h1>SyncedSpace · Changelog</h1>
-   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
+   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 26, 2026</strong>.</div>
   </header>
+
+  <!-- ============ RELEASE: DEC 26 (SCOPED AUTOSAVE EVENTS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Autosaves stop dragging the whole workspace with them</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">A typing pause now saves just the note you&rsquo;re editing — plus flashcards only when they changed — and toggling raw view with no edits writes nothing at all.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Content saves broadcast a scoped <code>entity-changed</code> event (<code>{ entityId, source, contentOnly: true }</code>). <code>EntityDetail</code> ignores saves from its own tab (it applies the fresh <code>updated_at</code> straight from the PUT response) and tabs showing a different entity skip them; metadata edits keep the plain event so titles, tags, due dates and favorites still propagate everywhere.</li>
+      <li>The editor remembers the last card set synced per entity and only calls <code>POST /api/cards/sync</code> when the note&rsquo;s flashcard/cloze blocks actually differ (first save still syncs once; deleting the last card still clears the server). A 50-card note no longer pays a wipe-and-reinsert on every autosave.</li>
+      <li><code>Alt+P</code> raw view no longer schedules a save just for opening, and toggling back with no raw edits skips re-parsing and saving entirely — raw edits still apply and persist when you switch back.</li>
+    </ul>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Content-only saves no longer refetch data they can&rsquo;t change: the Sidebar tree and category counts, Calendar, Agenda, MiniCalendar, Kanban, the Daily timeline, the Daily note list, embedded page cards and Workspace insights all ignore them.</li>
+      <li>Views that show content-derived data — Notes previews/sort/updated date, Dashboard recent list, Review cards and inline database tables — use <code>TabActiveContext</code> + <code>hooks/useEntityRefresh.js</code> to mark themselves stale while hidden and refetch exactly once when their tab becomes active (database blocks refresh on their next tab activation). Metadata events still refresh immediately as before.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-save-fanout.spec.js</code>: a content-only autosave issues no entity-list/Sidebar refetch and no self <code>GET /:id</code>; a hidden Notes tab shows the edit after switching back; title edits still refresh the Sidebar tree; <code>cards/sync</code> fires only when cards are added/removed; and an unedited <code>Alt+P</code> round-trip fires zero PUTs while raw edits still persist. All test notes are permanently deleted.</li>
+      <li><code>bench-10wh/bench.mjs</code> before/after: single-tab autosave on <code>large</code> 53.4 MB → 48 KB (1,110×), on <code>bignote</code> 6.01 MB → 529 KB (11.4×); 5 mounted tabs <code>large</code> 263.9 MB → 48 KB (5,482×), <code>bignote</code> 9.10 MB → 529 KB (17.2×); unedited raw toggle 10 requests / 106.8 MB → 0; a 50-card save drops the extra cards/sync round-trip (~3 ms vs ~27 ms total).</li>
+    </ul>
+  </section>
 
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">

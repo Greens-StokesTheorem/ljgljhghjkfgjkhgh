@@ -2,7 +2,8 @@ import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } fr
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { entityDotColor, entityHue } from '../color.js';
 import { api } from '../api.js';
-import { onEntityChanged, onCalendarJump, dispatchCalendarJump } from '../events.js';
+import { onCalendarJump, dispatchCalendarJump } from '../events.js';
+import useEntityRefresh from '../hooks/useEntityRefresh.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import CalendarTimeGrid from './CalendarTimeGrid.jsx';
 
@@ -139,7 +140,8 @@ export default function CalendarView() {
 		fetchEntities();
 	}, [fetchEntities]);
 
-	useEffect(() => onEntityChanged(fetchEntities), [fetchEntities]);
+	// Calendar items show due/title/color — content-only saves can't affect them.
+	useEntityRefresh(fetchEntities, { ignoreContentOnly: true });
 
 	// dayKey → entities (built once per entity change; cells just look up)
 	const byDay = useMemo(() => {

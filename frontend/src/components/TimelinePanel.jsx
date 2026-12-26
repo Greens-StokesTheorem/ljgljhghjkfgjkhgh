@@ -1,7 +1,8 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Check, Calendar, X } from 'lucide-react';
 import { api } from '../api.js';
-import { onEntityChanged, dispatchEntityChanged } from '../events.js';
+import { dispatchEntityChanged } from '../events.js';
+import useEntityRefresh from '../hooks/useEntityRefresh.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 
 const PX_PER_HOUR = 28;
@@ -162,7 +163,8 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 	};
 
 	useEffect(load, [entityId, date]);
-	useEffect(() => onEntityChanged(load), [entityId, date]);
+	// Planner rows show times/text/due titles — note content edits don't change them.
+	useEntityRefresh(load, { ignoreContentOnly: true });
 	useEffect(() => {
 		if (draft) draftInputRef.current?.focus();
 	}, [draft]);

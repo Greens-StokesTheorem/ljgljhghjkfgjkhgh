@@ -90,7 +90,10 @@ export default function Sidebar({
 	}, []);
 	useEffect(
 		() =>
-			onEntityChanged(() => {
+			onEntityChanged((e) => {
+				// Content-only autosaves never change titles/categories/folders —
+				// skip the full entity-list refetch on every typing pause.
+				if (e?.detail?.contentOnly) return;
 				Promise.all([api.getCategories(), api.getEntities()])
 					.then(([cats, ents]) => {
 						setCategories(cats);

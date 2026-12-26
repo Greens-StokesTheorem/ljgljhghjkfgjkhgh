@@ -856,6 +856,10 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 	}, []);
 
 	const rawSyncRef = useRef(null);
+	// Markdown text as it was serialized when entering raw view. Comparing the
+	// draft against this lets an untouched Alt+P round-trip skip setContent and
+	// the no-op autosave PUT it used to trigger.
+	const rawInitialRef = useRef(null);
 
 	const toggleView = useCallback(() => {
 		const ed = editorRef.current;
@@ -865,24 +869,29 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 			const md = turndown.turndown(html);
 			setRawDraft(md);
 			rawDraftRef.current = md;
+			rawInitialRef.current = md;
 			setViewMode('raw');
-			const json = JSON.stringify(ed.getJSON());
-			scheduleSave(json);
 		} else {
-			if (rawSyncRef.current) clearTimeout(rawSyncRef.current);
-			const draft = rawDraftRef.current;
-			if (draft === '') {
-				const { state } = ed;
-				const emptyPara = state.schema.nodes.paragraph.create();
-				const tr = state.tr.replaceWith(0, state.doc.content.size, emptyPara);
-				ed.view.dispatch(tr);
-			} else if (draft) {
-				const html = marked.parse(draft);
-				ed.commands.setContent(html, true);
+			if (rawSyncRef.current) {
+				clearTimeout(rawSyncRef.current);
+				rawSyncRef.current = null;
 			}
+			const draft = rawDraftRef.current;
+			if (draft !== rawInitialRef.current) {
+				if (draft === '') {
+					const { state } = ed;
+					const emptyPara = state.schema.nodes.paragraph.create();
+					const tr = state.tr.replaceWith(0, state.doc.content.size, emptyPara);
+					ed.view.dispatch(tr);
+				} else if (draft) {
+					const html = marked.parse(draft);
+					ed.commands.setContent(html, true);
+				}
+			}
+			rawInitialRef.current = null;
 			setViewMode('display');
 		}
-	}, [viewMode, scheduleSave]);
+	}, [viewMode]);
 
 	const handleRawChange = useCallback((e) => {
 		const md = e.target.value;
@@ -2071,6 +2080,7 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 			if (viewModeRef.current === 'raw') {
 				const md = turndown.turndown(ed.getHTML());
 				rawDraftRef.current = md;
+				rawInitialRef.current = md;
 				setRawDraft(md);
 			}
 			if (saveTimerRef.current) {

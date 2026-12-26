@@ -105,6 +105,7 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 - **Sidebar page tree + favorites** — Sidebar has a collapsible "Pages" tree (from `parent_id`) and a "Favorites" section. `favorited` column (schema v8); star toggle in the `EntityDetail` topbar. Expand state persists to `localStorage` (`ss-tree-expanded`).
 - **Database views + sort/filter** — Notes has Grid / List / Table views, a sort control (updated/created/title/any property, asc/desc), and per-property filters (checkbox tri-state, text contains). View + sort + filters persist to `localStorage` (`ss-notes-view`).
 - **Save retry** — `TipTapEditor` keeps unsaved content, toasts once, retries every 4s; entity top bar shows `Saving… / Saved / Unsaved` immediately to the left of Links.
+- **Scoped autosave events + freshness (Dec 26)** — content saves from `EntityDetail` broadcast `dispatchEntityChanged({ entityId, source: tabId, contentOnly: true })` (metadata edits keep `{ entityId, source }` or plain events). `EntityDetail` applies `updated_at` from the PUT response locally and ignores events from its own `source` tab and events scoped to another `entityId`, so typing no longer self-GETs `/:id`; other tabs viewing the same entity still refresh. `TabActiveContext` (in `TabContext.jsx`, provided per tab in `App.jsx`) + `hooks/useEntityRefresh.js` let listeners treat content-only saves specially: Sidebar tree/category counts, `CalendarView`, `AgendaView`, `MiniCalendar`, `KanbanBoard`, `TimelinePanel`, `DailyNote.fetchDays`, `EmbeddedPageView` and Workspace insights ignore them outright (their data can't change from body text); `Notes`, `Workspace` recent list and `Review` mark themselves stale while hidden and refetch once on tab activation; `DatabaseView` marks stale and refreshes on its next inactive→active transition; metadata/plain events still refresh immediately. Flashcard sync is skipped unless the extracted card list changed (`syncedCardsRef` signature per entity; first save syncs once, deleting all cards still syncs `[]`). `TipTapEditor.toggleView` never saves entering raw view, and leaving raw view with untouched markdown (`rawInitialRef`) skips `setContent`/save entirely. Regression: `e2e/10wh-save-fanout.spec.js`; benchmark in `bench-10wh/bench.mjs`.
 - **Offline banner** — App polls `/api/health` every 5s; shows a red banner when backend is down.
 - **Offline-first drafts** — note content AND metadata fields (title, completion, category, due date, recurrence, tags) persist to localStorage when the backend is down and replay on reconnect (`flushDrafts` on health-recover).
 - **Confirm dialog + toasts** — `confirm.jsx` (promise-based) + `toast.jsx` replace all `window.confirm`/`alert`.
@@ -162,9 +163,10 @@ syncedspace/
 │   │   ├── index.css        # Full design system, all component styles
 │   │   ├── api.js           # Fetch wrappers for all endpoints
 │   │   ├── cmd.js           # Ex-command registry + resolver + completer (pure)
-│   │   ├── events.js        # Custom event helpers (entity-changed)
-│   │   ├── contexts/TabContext.jsx  # Tab state (useReducer + localStorage)
+│   │   ├── events.js        # Custom event helpers (entity-changed with scoped { entityId, source, contentOnly } detail)
+│   │   ├── contexts/TabContext.jsx  # Tab state (useReducer + localStorage) + TabActiveContext (is this tab visible?)
 │   │   ├── hooks/useKeybinds.js     # Global keyboard shortcuts
+│   │   ├── hooks/useEntityRefresh.js # Scoped entity-changed refresh: ignore content-only / mark stale, refresh when tab activates
 │   │   ├── components/
 │   │   │   ├── Sidebar.jsx           # Nav + categories + shortcuts + export/import/trash/backups
 │   │   │   ├── TabBar.jsx            # Tab strip with scroll

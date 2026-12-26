@@ -5,8 +5,14 @@ export function onEntityChanged(handler) {
 	return () => window.removeEventListener(ENTITY_CHANGED, handler);
 }
 
-export function dispatchEntityChanged() {
-	window.dispatchEvent(new CustomEvent(ENTITY_CHANGED));
+// Broadcast that an entity changed. Optional `detail` lets listeners scope their
+// reaction: `{ entityId, source, contentOnly }` — `contentOnly` marks an autosave
+// of note body content (no title/fields changed), `source` is the originating
+// tab id (so a detail view can ignore its own saves), `entityId` scopes the target.
+export function dispatchEntityChanged(detail) {
+	window.dispatchEvent(
+		detail ? new CustomEvent(ENTITY_CHANGED, { detail }) : new CustomEvent(ENTITY_CHANGED),
+	);
 }
 
 // Force-save request (used by the `:w` ex-command).

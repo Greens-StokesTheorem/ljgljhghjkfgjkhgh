@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { NodeViewWrapper } from '@tiptap/react';
 import { FileText, X } from 'lucide-react';
 import { api } from '../api.js';
-import { onEntityChanged, dispatchEntityChanged } from '../events.js';
+import { dispatchEntityChanged } from '../events.js';
+import useEntityRefresh from '../hooks/useEntityRefresh.js';
 import { useToast } from '../toast.jsx';
 
 export default function EmbeddedPageView({ node, deleteNode, onNavigate }) {
@@ -28,17 +29,17 @@ export default function EmbeddedPageView({ node, deleteNode, onNavigate }) {
 	}, [node.attrs.id]);
 
 	// Keep the live title/icon in sync (rename, unfavorite, etc.).
-	useEffect(
-		() =>
-			onEntityChanged(() => {
-				api.getEntity(node.attrs.id)
-					.then((data) => {
-						setEntity(data);
-						setDeleted(false);
-					})
-					.catch(() => setDeleted(true));
-			}),
-		[node.attrs.id],
+	// Embedded card shows only title/icon/type — content-only autosaves skip it.
+	useEntityRefresh(
+		() => {
+			api.getEntity(node.attrs.id)
+				.then((data) => {
+					setEntity(data);
+					setDeleted(false);
+				})
+				.catch(() => setDeleted(true));
+		},
+		{ ignoreContentOnly: true },
 	);
 
 	const title = entity?.title || node.attrs.title || 'Deleted page';

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { NodeViewWrapper } from '@tiptap/react';
 import { X } from 'lucide-react';
 import { api } from '../api.js';
-import { onEntityChanged } from '../events.js';
+import useEntityRefresh from '../hooks/useEntityRefresh.js';
 
 function fmtDate(str) {
 	if (!str) return '';
@@ -25,15 +25,15 @@ export default function DatabaseViewComponent({ node, deleteNode, onNavigate }) 
 		};
 	}, []);
 
-	useEffect(
-		() =>
-			onEntityChanged(() => {
-				api.getEntities({ type: 'note' })
-					.then(setEntities)
-					.catch(() => {});
-			}),
-		[],
-	);
+	// Lives inside the note being edited, so content-only autosaves just mark the
+	// table stale; it refetches next time the tab is re-activated (or on metadata
+	// changes, which still refresh immediately).
+	const refresh = () => {
+		api.getEntities({ type: 'note' })
+			.then(setEntities)
+			.catch(() => {});
+	};
+	useEntityRefresh(refresh, { deferContent: true });
 
 	const shown = entities.slice(0, 30);
 

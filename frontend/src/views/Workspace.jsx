@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
-import { onEntityChanged } from '../events.js';
+import useEntityRefresh from '../hooks/useEntityRefresh.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import { yearlyCountdowns } from '../holidays.js';
 import { parseTags } from '../tags.js';
@@ -160,7 +160,9 @@ export default function Workspace() {
 		fetchAll();
 	}, [fetchAll]);
 
-	useEffect(() => onEntityChanged(fetchAll), [fetchAll]);
+	// Recent list shows updated_at order + previews — refresh content-only saves
+	// once when returning to a hidden Dashboard tab (not on every typing pause).
+	useEntityRefresh(fetchAll);
 
 	const fetchInsights = useCallback(() => {
 		api.getInsights()
@@ -172,7 +174,8 @@ export default function Workspace() {
 		fetchInsights();
 	}, [fetchInsights]);
 
-	useEffect(() => onEntityChanged(fetchInsights), [fetchInsights]);
+	// Insights metrics don't depend on note body edits.
+	useEntityRefresh(fetchInsights, { ignoreContentOnly: true });
 
 	if (loading) return <div className="loading">Loading workspace...</div>;
 	if (error) return <div className="error-message">{error}</div>;

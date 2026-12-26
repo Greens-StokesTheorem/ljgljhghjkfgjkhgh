@@ -1,0 +1,324 @@
+{
+  "label": "after",
+  "dataset": "large",
+  "baseUrl": "http://localhost:3984",
+  "results": [
+    {
+      "mode": "single",
+      "dataset": "large",
+      "label": "after",
+      "mount": {
+        "requests": 10,
+        "respBytes": 159947030,
+        "byKey": {
+          "GET /api/categories": {
+            "n": 3,
+            "bytes": 849,
+            "postBytes": 0,
+            "maxMs": 414
+          },
+          "GET /api/entities": {
+            "n": 3,
+            "bytes": 159885569,
+            "postBytes": 0,
+            "maxMs": 2215
+          },
+          "GET /api/uploads/check": {
+            "n": 1,
+            "bytes": 280,
+            "postBytes": 0,
+            "maxMs": 536
+          },
+          "GET /api/settings": {
+            "n": 1,
+            "bytes": 267,
+            "postBytes": 0,
+            "maxMs": 537
+          },
+          "GET /api/focus/stats": {
+            "n": 1,
+            "bytes": 325,
+            "postBytes": 0,
+            "maxMs": 568
+          },
+          "GET /api/entities/:id": {
+            "n": 1,
+            "bytes": 59740,
+            "postBytes": 0,
+            "maxMs": 552
+          }
+        }
+      },
+      "runs": [
+        {
+          "requests": 2,
+          "respBytes": 48373,
+          "postBytes": 26316,
+          "put": {
+            "status": 200,
+            "respBytes": 48096,
+            "reqBytes": 26253,
+            "ms": 23
+          },
+          "byKey": {
+            "PUT /api/entities/:id": {
+              "n": 1,
+              "bytes": 48096,
+              "postBytes": 26253,
+              "maxMs": 23
+            },
+            "POST /api/cards/sync": {
+              "n": 1,
+              "bytes": 277,
+              "postBytes": 63,
+              "maxMs": 10
+            }
+          },
+          "saveState": "Saved"
+        },
+        {
+          "requests": 1,
+          "respBytes": 48110,
+          "postBytes": 26260,
+          "put": {
+            "status": 200,
+            "respBytes": 48110,
+            "reqBytes": 26260,
+            "ms": 11
+          },
+          "byKey": {
+            "PUT /api/entities/:id": {
+              "n": 1,
+              "bytes": 48110,
+              "postBytes": 26260,
+              "maxMs": 11
+            }
+          },
+          "saveState": "Saved"
+        },
+        {
+          "requests": 1,
+          "respBytes": 48120,
+          "postBytes": 26265,
+          "put": {
+            "status": 200,
+            "respBytes": 48120,
+            "reqBytes": 26265,
+            "ms": 5
+          },
+          "byKey": {
+            "PUT /api/entities/:id": {
+              "n": 1,
+              "bytes": 48120,
+              "postBytes": 26265,
+              "maxMs": 5
+            }
+          },
+          "saveState": "Saved"
+        }
+      ]
+    },
+    {
+      "mode": "tabs",
+      "dataset": "large",
+      "label": "after",
+      "mount": {
+        "requests": 25,
+        "respBytes": 370551200,
+        "byKey": {
+          "GET /api/categories": {
+            "n": 6,
+            "bytes": 1479,
+            "postBytes": 0,
+            "maxMs": 2563
+          },
+          "GET /api/entities": {
+            "n": 8,
+            "bytes": 370439023,
+            "postBytes": 0,
+            "maxMs": 7465
+          },
+          "GET /api/uploads/check": {
+            "n": 1,
+            "bytes": 280,
+            "postBytes": 0,
+            "maxMs": 559
+          },
+          "GET /api/settings": {
+            "n": 2,
+            "bytes": 476,
+            "postBytes": 0,
+            "maxMs": 1634
+          },
+          "GET /api/insights": {
+            "n": 1,
+            "bytes": 891,
+            "postBytes": 0,
+            "maxMs": 598
+          },
+          "GET /api/views": {
+            "n": 1,
+            "bytes": 267,
+            "postBytes": 0,
+            "maxMs": 543
+          },
+          "GET /api/focus/stats": {
+            "n": 1,
+            "bytes": 325,
+            "postBytes": 0,
+            "maxMs": 1085
+          },
+          "GET /api/daily/2026-12-26": {
+            "n": 1,
+            "bytes": 5781,
+            "postBytes": 0,
+            "maxMs": 359
+          },
+          "GET /api/daily/days": {
+            "n": 1,
+            "bytes": 41007,
+            "postBytes": 0,
+            "maxMs": 356
+          },
+          "GET /api/daily/streak/current": {
+            "n": 1,
+            "bytes": 278,
+            "postBytes": 0,
+            "maxMs": 389
+          },
+          "GET /api/entities/:id": {
+            "n": 1,
+            "bytes": 59778,
+            "postBytes": 0,
+            "maxMs": 400
+          },
+          "GET /api/entities/:id/timeline": {
+            "n": 1,
+            "bytes": 1615,
+            "postBytes": 0,
+            "maxMs": 724
+          }
+        }
+      },
+      "runs": [
+        {
+          "requests": 2,
+          "respBytes": 48411,
+          "postBytes": 26335,
+          "put": {
+            "status": 200,
+            "respBytes": 48134,
+            "reqBytes": 26272,
+            "ms": 14
+          },
+          "byKey": {
+            "PUT /api/entities/:id": {
+              "n": 1,
+              "bytes": 48134,
+              "postBytes": 26272,
+              "maxMs": 14
+            },
+            "POST /api/cards/sync": {
+              "n": 1,
+              "bytes": 277,
+              "postBytes": 63,
+              "maxMs": 7
+            }
+          },
+          "saveState": "Saved"
+        },
+        {
+          "requests": 1,
+          "respBytes": 48148,
+          "postBytes": 26279,
+          "put": {
+            "status": 200,
+            "respBytes": 48148,
+            "reqBytes": 26279,
+            "ms": 7
+          },
+          "byKey": {
+            "PUT /api/entities/:id": {
+              "n": 1,
+              "bytes": 48148,
+              "postBytes": 26279,
+              "maxMs": 7
+            }
+          },
+          "saveState": "Saved"
+        },
+        {
+          "requests": 1,
+          "respBytes": 48160,
+          "postBytes": 26285,
+          "put": {
+            "status": 200,
+            "respBytes": 48160,
+            "reqBytes": 26285,
+            "ms": 8
+          },
+          "byKey": {
+            "PUT /api/entities/:id": {
+              "n": 1,
+              "bytes": 48160,
+              "postBytes": 26285,
+              "maxMs": 8
+            }
+          },
+          "saveState": "Saved"
+        }
+      ]
+    },
+    {
+      "mode": "raw",
+      "dataset": "large",
+      "label": "after",
+      "requests": 0,
+      "respBytes": 0,
+      "postBytes": 0,
+      "putCount": 0,
+      "byKey": {},
+      "list": []
+    }
+  ],
+  "summary": [
+    {
+      "mode": "single",
+      "dataset": "large",
+      "label": "after",
+      "samples": 3,
+      "medianRequests": 1,
+      "medianRespBytes": 48120,
+      "medianPostBytes": 26265,
+      "medianPutMs": 11,
+      "medianCardSyncMs": null,
+      "cardSyncCalls": 0,
+      "putCalls": 3
+    },
+    {
+      "mode": "tabs",
+      "dataset": "large",
+      "label": "after",
+      "samples": 3,
+      "medianRequests": 1,
+      "medianRespBytes": 48160,
+      "medianPostBytes": 26285,
+      "medianPutMs": 8,
+      "medianCardSyncMs": null,
+      "cardSyncCalls": 0,
+      "putCalls": 3
+    },
+    {
+      "mode": "raw",
+      "dataset": "large",
+      "label": "after",
+      "requests": 0,
+      "respBytes": 0,
+      "postBytes": 0,
+      "putCount": 0,
+      "byKey": {},
+      "list": [],
+      "keyList": []
+    }
+  ]
+}

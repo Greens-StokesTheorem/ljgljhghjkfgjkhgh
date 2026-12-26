@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom';
 import { api } from '../api.js';
 import { entityDotColor, catColor } from '../color.js';
-import { onEntityChanged, dispatchEntityChanged } from '../events.js';
+import { dispatchEntityChanged } from '../events.js';
+import useEntityRefresh from '../hooks/useEntityRefresh.js';
 import Skeleton from '../components/Skeleton.jsx';
 import { useTabs } from '../contexts/TabContext.jsx';
 import {
@@ -385,7 +386,9 @@ export default function Notes() {
 	useEffect(() => {
 		fetchNotes();
 	}, [fetchNotes]);
-	useEffect(() => onEntityChanged(fetchNotes), [fetchNotes]);
+	// Cards show updated_at + content previews: a hidden Notes tab marks itself
+	// stale on content-only autosaves and refetches once when activated again.
+	useEntityRefresh(fetchNotes);
 
 	async function handleNewNote() {
 		try {

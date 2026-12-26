@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { api } from '../api.js';
-import { onEntityChanged, onCalendarJump, dispatchCalendarJump } from '../events.js';
+import { onCalendarJump, dispatchCalendarJump } from '../events.js';
+import useEntityRefresh from '../hooks/useEntityRefresh.js';
 
 function toISO(d) {
 	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
@@ -47,7 +48,8 @@ export default function MiniCalendar() {
 	}, []);
 
 	useEffect(loadDots, [loadDots]);
-	useEffect(() => onEntityChanged(loadDots), [loadDots]);
+	// Due-day dots don't depend on note body content — skip content-only saves.
+	useEntityRefresh(loadDots, { ignoreContentOnly: true });
 	useEffect(
 		() =>
 			onCalendarJump((ev) => {

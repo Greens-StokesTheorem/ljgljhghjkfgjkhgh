@@ -124,6 +124,33 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 	useEffect(() => {
 		idRef.current = id;
 	}, [id]);
+	// Last card set (front/back list) synced for this entity; cards sync only
+	// when the note's flashcard/cloze blocks actually changed.
+	const syncedCardsRef = useRef(null);
+	const syncedCardsEntityRef = useRef(null);
+	const staleOnActivateRef = useRef(false);
+	useEffect(() => {
+		syncedCardsRef.current = null;
+		syncedCardsEntityRef.current = null;
+		staleOnActivateRef.current = false;
+	}, [id]);
+
+	// Scoped broadcast: attach the source tab so this detail view can ignore its
+	// own saves (local state was already applied) while other listeners refresh.
+	function notifyChanged(extra = {}) {
+		dispatchEntityChanged({ ...(tabId ? { source: tabId } : {}), ...extra });
+	}
+
+	async function syncCardsIfChanged(entityId, content) {
+		const cards = extractCards(content);
+		const sig = JSON.stringify(cards);
+		if (syncedCardsEntityRef.current === entityId && syncedCardsRef.current === sig) return;
+		try {
+			await api.syncCards(entityId, cards);
+			syncedCardsEntityRef.current = entityId;
+			syncedCardsRef.current = sig;
+		} catch {}
+	}
 
 	useEffect(() => {
 		if (!isActive) return;
@@ -181,7 +208,28 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 	useEffect(() => {
 		loadEntity();
 	}, [id]);
-	useEffect(() => onEntityChanged(refreshEntity), [id]);
+	useEffect(() => {
+		function handleChanged(e) {
+			const detail = e?.detail;
+			if (detail) {
+				// Own save (state already applied locally) — no self GET /:id.
+				if (tabId && detail.source === tabId) return;
+				if (detail.entityId && detail.entityId !== id) {
+					// Another entity changed (e.g. a linked page renamed): don't
+					// refetch a hidden tab now; catch up when it becomes active.
+					if (!detail.contentOnly && !isActive) staleOnActivateRef.current = true;
+					return;
+				}
+			}
+			refreshEntity();
+		}
+		return onEntityChanged(handleChanged);
+	}, [id, tabId, isActive]);
+	useEffect(() => {
+		if (!isActive || !staleOnActivateRef.current) return;
+		staleOnActivateRef.current = false;
+		refreshEntity();
+	}, [isActive]);
 
 	// If the due date changed externally (reload, other device), drop any locally
 	// parked pending time so it can't resurrect onto the new date.
@@ -269,14 +317,18 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 				content,
 				ifUpdatedAt: expectedUpdatedAtRef.current || undefined,
 			});
-			if (updated?.updated_at) expectedUpdatedAtRef.current = updated.updated_at;
+			if (updated?.updated_at) {
+				expectedUpdatedAtRef.current = updated.updated_at;
+				setEntity((prev) =>
+					prev && prev.id === entity.id
+						? { ...prev, updated_at: updated.updated_at }
+						: prev,
+				);
+			}
 			clearDraft(entity.id);
-			dispatchEntityChanged();
-			// Sync flashcards extracted from content (non-blocking)
-			try {
-				const cards = extractCards(content);
-				await api.syncCards(entity.id, cards);
-			} catch {}
+			notifyChanged({ entityId: entity.id, contentOnly: true });
+			// Sync flashcards extracted from content only when the set changed
+			await syncCardsIfChanged(entity.id, content);
 		} catch (err) {
 			// Another tab changed this note since we loaded it — ask before overwriting.
 			if (err.status === 409) {
@@ -286,13 +338,17 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 				);
 				if (ok) {
 					const updated = await api.updateEntity(entity.id, { content });
-					if (updated?.updated_at) expectedUpdatedAtRef.current = updated.updated_at;
+					if (updated?.updated_at) {
+						expectedUpdatedAtRef.current = updated.updated_at;
+						setEntity((prev) =>
+							prev && prev.id === entity.id
+								? { ...prev, updated_at: updated.updated_at }
+								: prev,
+						);
+					}
 					clearDraft(entity.id);
-					dispatchEntityChanged();
-					try {
-						const cards = extractCards(content);
-						await api.syncCards(entity.id, cards);
-					} catch {}
+					notifyChanged({ entityId: entity.id, contentOnly: true });
+					await syncCardsIfChanged(entity.id, content);
 				} else {
 					toast('Discarded your unsaved edits — reloading the latest version', 'warning');
 					window.location.reload();
@@ -314,9 +370,14 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 		setEntity((prev) => (prev && prev.id === id ? { ...prev, ...patch } : prev));
 		try {
 			const updated = await api.updateEntity(id, patch);
-			if (updated?.updated_at) expectedUpdatedAtRef.current = updated.updated_at;
+			if (updated?.updated_at) {
+				expectedUpdatedAtRef.current = updated.updated_at;
+				setEntity((prev) =>
+					prev && prev.id === id ? { ...prev, updated_at: updated.updated_at } : prev,
+				);
+			}
 			clearDraft(id);
-			dispatchEntityChanged();
+			notifyChanged({ entityId: id });
 		} catch (err) {
 			setDraftPatch(id, patch);
 			toast('Offline — change kept locally and will sync', 'warning');
@@ -374,7 +435,7 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 		try {
 			await api.restoreVersion(entity.id, versionId);
 			setHistoryOpen(false);
-			dispatchEntityChanged();
+			notifyChanged();
 			refreshEntity();
 		} catch {}
 	}
@@ -391,11 +452,11 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 				label: 'Undo',
 				onClick: () => {
 					api.restoreEntity(entity.id)
-						.then(() => dispatchEntityChanged())
+						.then(() => notifyChanged())
 						.catch(() => {});
 				},
 			});
-			dispatchEntityChanged();
+			notifyChanged();
 			// If this is a sub-page, land on its parent instead of going back/blank
 			const parent = entity.ancestors?.[entity.ancestors.length - 1];
 			if (entity.parent_id && parent) {
@@ -419,7 +480,7 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 				title: 'Untitled',
 				parent_id: entity.id,
 			});
-			dispatchEntityChanged();
+			notifyChanged();
 			openEntity(child.id, child.title, 'note', null, false);
 		} catch (err) {
 			toast(`Failed to create subpage: ${err.message}`, 'error');
@@ -430,7 +491,7 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 		if (!entity) return;
 		try {
 			const copy = await api.duplicateEntity(entity.id);
-			dispatchEntityChanged();
+			notifyChanged();
 			openEntity(copy.id, copy.title, copy.type, copy.status, false);
 			toast('Page duplicated', 'success');
 		} catch (err) {

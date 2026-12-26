@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { api } from '../api.js';
-import { onEntityChanged } from '../events.js';
+import useEntityRefresh from '../hooks/useEntityRefresh.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 
 const MODE_KEY = 'ss-flash-mode';
@@ -56,7 +56,9 @@ export default function ReviewView() {
 	}
 
 	useEffect(load, [filterTag, showAll, mode]);
-	useEffect(() => onEntityChanged(load), []);
+	// Content saves can change the card set (cards sync) — refresh a hidden tab
+	// once when it becomes active again instead of on every autosave.
+	useEntityRefresh(load);
 
 	const card = cards[idx];
 
