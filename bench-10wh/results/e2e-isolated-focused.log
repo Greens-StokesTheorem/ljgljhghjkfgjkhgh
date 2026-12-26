@@ -1,0 +1,204 @@
+[WebServer] (node:22395) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:22400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 65 tests using 1 worker
+
+(node:22413) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/65] .e2e-tmp/e2e/10wh-perf.spec.js:7:5 › schema v18: index migration applied with all performance indexes
+[2/65] .e2e-tmp/e2e/10wh-perf.spec.js:43:5 › daily days/streak reflect timeline + content and stay identical via SQL EXISTS
+[3/65] .e2e-tmp/e2e/10wh-perf.spec.js:154:5 › insights reflects a just-completed task via the indexed date range
+[4/65] .e2e-tmp/e2e/smoke.spec.js:18:5 › app loads with sidebar navigation
+[5/65] .e2e-tmp/e2e/smoke.spec.js:37:5 › app renders when Google Fonts is unreachable (offline internet)
+[6/65] .e2e-tmp/e2e/smoke.spec.js:51:5 › create note via API appears in Notes grid and opens in editor
+[7/65] .e2e-tmp/e2e/smoke.spec.js:70:5 › edit a note and verify content persists
+[8/65] .e2e-tmp/e2e/smoke.spec.js:93:5 › dark mode toggle applies data-theme
+[9/65] .e2e-tmp/e2e/smoke.spec.js:104:5 › command palette opens with Alt+K and navigates to a page
+  1) .e2e-tmp/e2e/smoke.spec.js:104:5 › command palette opens with Alt+K and navigates to a page ───
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.command-palette-input')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for locator('.command-palette-input')
+
+
+      107 | 	await page.goto("/");
+      108 | 	await page.keyboard.press("Alt+K");
+    > 109 | 	await expect(page.locator(".command-palette-input")).toBeVisible();
+          | 	                                                     ^
+      110 | 	await page.keyboard.type("calendar");
+      111 | 	await page.keyboard.press("Enter");
+      112 | 	await expect(page).toHaveURL(/\/calendar/);
+        at /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/indexes-daily/.e2e-tmp/e2e/smoke.spec.js:109:55
+
+    Error Context: test-results/smoke-command-palette-open-2fc4b-t-K-and-navigates-to-a-page/error-context.md
+
+
+(node:22569) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[10/65] .e2e-tmp/e2e/smoke.spec.js:115:5 › slash menu opens when typing /
+[11/65] .e2e-tmp/e2e/smoke.spec.js:129:5 › kanban loads columns
+[12/65] .e2e-tmp/e2e/smoke.spec.js:135:5 › calendar renders month grid
+[13/65] .e2e-tmp/e2e/smoke.spec.js:142:5 › Alt+Shift+Arrow switches between tabs
+[14/65] .e2e-tmp/e2e/smoke.spec.js:159:5 › soft-deleted entity appears in trash and can be restored
+[15/65] .e2e-tmp/e2e/smoke.spec.js:182:5 › dragging a card to another column updates its status
+[16/65] .e2e-tmp/e2e/smoke.spec.js:216:5 › failed save drafts to localStorage and flushes when backend returns
+[17/65] .e2e-tmp/e2e/smoke.spec.js:260:5 › tags render as chips and filter the notes grid
+[18/65] .e2e-tmp/e2e/smoke.spec.js:296:5 › editor blocks: highlight, callout, toggle, table, and image upload
+[19/65] .e2e-tmp/e2e/smoke.spec.js:378:5 › slash menu inserts a web link and an image by URL
+[20/65] .e2e-tmp/e2e/smoke.spec.js:425:5 › nested pages show breadcrumb and sub-pages
+[21/65] .e2e-tmp/e2e/smoke.spec.js:478:5 › notes list view, sorting, and property filters persist
+[22/65] .e2e-tmp/e2e/smoke.spec.js:539:5 › backup and restore preserve uploaded images
+[23/65] .e2e-tmp/e2e/smoke.spec.js:601:5 › sidebar shows page tree and favorites
+[24/65] .e2e-tmp/e2e/smoke.spec.js:655:5 › changelog route renders
+[25/65] .e2e-tmp/e2e/smoke.spec.js:668:5 › star on a note card favorites it without opening the note
+[26/65] .e2e-tmp/e2e/smoke.spec.js:700:5 › toolbar labels and table row/column controls
+[27/65] .e2e-tmp/e2e/smoke.spec.js:740:5 › clicking a web link opens a popup to open / remove it
+[28/65] .e2e-tmp/e2e/smoke.spec.js:804:5 › deleting a sub-page redirects to its parent
+[29/65] .e2e-tmp/e2e/smoke.spec.js:840:5 › typing after a link stays outside the link
+[30/65] .e2e-tmp/e2e/smoke.spec.js:877:5 › typing after clicking a link and closing its popup goes outside the link
+[31/65] .e2e-tmp/e2e/smoke.spec.js:917:5 › mentions insert a page chip and create a backlink
+[32/65] .e2e-tmp/e2e/smoke.spec.js:970:5 › [[ opens the mention popup
+[33/65] .e2e-tmp/e2e/smoke.spec.js:998:5 › icons and covers render on the page and cards
+[34/65] .e2e-tmp/e2e/smoke.spec.js:1021:5 › gallery view renders note cards
+[35/65] .e2e-tmp/e2e/smoke.spec.js:1030:5 › inline database block embeds a notes table
+[36/65] .e2e-tmp/e2e/smoke.spec.js:1048:5 › conflict detection returns 409 when updated_at mismatches
+[37/65] .e2e-tmp/e2e/smoke.spec.js:1059:5 › search supports operators and full-text queries
+[38/65] .e2e-tmp/e2e/smoke.spec.js:1089:5 › templates: create from template copies content
+[39/65] .e2e-tmp/e2e/smoke.spec.js:1103:5 › duplicate page copies content and props
+[40/65] .e2e-tmp/e2e/smoke.spec.js:1131:5 › markdown export returns frontmatter and body
+[41/65] .e2e-tmp/e2e/smoke.spec.js:1157:5 › /page creates a sub-page and embeds it as a clickable block
+[42/65] .e2e-tmp/e2e/smoke.spec.js:1200:5 › /page embeds an existing note and creates a backlink
+[43/65] .e2e-tmp/e2e/smoke.spec.js:1240:5 › /cloze expands into one card per blank and syncs
+[44/65] .e2e-tmp/e2e/smoke.spec.js:1274:5 › cards export returns Anki-importable TSV
+[45/65] .e2e-tmp/e2e/smoke.spec.js:1287:5 › countdown widget shows upcoming date properties
+[46/65] .e2e-tmp/e2e/smoke.spec.js:1308:5 › dashboard customize hides a section and survives reload
+[47/65] .e2e-tmp/e2e/smoke.spec.js:1321:5 › Alt+; opens command mode and :notes navigates
+[48/65] .e2e-tmp/e2e/smoke.spec.js:1333:5 › leading ':' inside the palette switches to command mode
+[49/65] .e2e-tmp/e2e/smoke.spec.js:1346:5 › :new note creates and opens a note
+[50/65] .e2e-tmp/e2e/smoke.spec.js:1366:5 › :e opens an existing note
+  2) .e2e-tmp/e2e/smoke.spec.js:1366:5 › :e opens an existing note ─────────────────────────────────
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: locator('.command-palette-input')
+    Expected: focused
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeFocused" with timeout 5000ms
+      - waiting for locator('.command-palette-input')
+
+
+      1369 | 	await page.goto("/");
+      1370 | 	await page.keyboard.press("Alt+;");
+    > 1371 | 	await expect(page.locator(".command-palette-input")).toBeFocused();
+           | 	                                                     ^
+      1372 | 	await expect(page.locator(".command-palette-input")).toHaveValue(":");
+      1373 | 	await page.keyboard.type(`e ${title}`);
+      1374 | 	// Wait for the entity candidate (fetch race safety)
+        at /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/indexes-daily/.e2e-tmp/e2e/smoke.spec.js:1371:55
+
+    Error Context: test-results/smoke--e-opens-an-existing-note/error-context.md
+
+
+(node:23369) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[51/65] .e2e-tmp/e2e/smoke.spec.js:1383:5 › :w force-saves pending editor content
+[52/65] .e2e-tmp/e2e/smoke.spec.js:1419:5 › typing ':' lists the full command set
+[53/65] .e2e-tmp/e2e/smoke.spec.js:1439:5 › :tag filters Notes by tag
+  3) .e2e-tmp/e2e/smoke.spec.js:1439:5 › :tag filters Notes by tag ─────────────────────────────────
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: locator('.command-palette-input')
+    Expected: focused
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeFocused" with timeout 5000ms
+      - waiting for locator('.command-palette-input')
+
+
+      1447 | 	await page.goto("/");
+      1448 | 	await page.keyboard.press("Alt+;");
+    > 1449 | 	await expect(page.locator(".command-palette-input")).toBeFocused();
+           | 	                                                     ^
+      1450 | 	await expect(page.locator(".command-palette-input")).toHaveValue(":");
+      1451 | 	await page.keyboard.type("tag biology");
+      1452 | 	await page.keyboard.press("Enter");
+        at /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/indexes-daily/.e2e-tmp/e2e/smoke.spec.js:1449:55
+
+    Error Context: test-results/smoke--tag-filters-Notes-by-tag/error-context.md
+
+
+(node:23464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[54/65] .e2e-tmp/e2e/smoke.spec.js:1460:5 › :view applies a saved smart view
+  4) .e2e-tmp/e2e/smoke.spec.js:1460:5 › :view applies a saved smart view ──────────────────────────
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: locator('.command-palette-input')
+    Expected: focused
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeFocused" with timeout 5000ms
+      - waiting for locator('.command-palette-input')
+
+
+      1472 | 	await page.goto("/");
+      1473 | 	await page.keyboard.press("Alt+;");
+    > 1474 | 	await expect(page.locator(".command-palette-input")).toBeFocused();
+           | 	                                                     ^
+      1475 | 	await expect(page.locator(".command-palette-input")).toHaveValue(":");
+      1476 | 	await page.keyboard.type(`view ${vname}`);
+      1477 | 	const item = page.locator(".command-palette-item", { hasText: vname });
+        at /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/indexes-daily/.e2e-tmp/e2e/smoke.spec.js:1474:55
+
+    Error Context: test-results/smoke--view-applies-a-saved-smart-view/error-context.md
+
+
+(node:23537) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[55/65] .e2e-tmp/e2e/smoke.spec.js:1487:5 › :e shows a live preview of the highlighted match
+[56/65] .e2e-tmp/e2e/smoke.spec.js:1528:5 › :tag completes existing tags with a preview
+[57/65] .e2e-tmp/e2e/smoke.spec.js:1561:5 › :search suggests content matches with preview and applies
+[58/65] .e2e-tmp/e2e/smoke.spec.js:1601:5 › daily page splits notes + timeline and persists entries
+[59/65] .e2e-tmp/e2e/smoke.spec.js:1735:5 › timeline long text wraps with a more toggle and click-to-edit
+[60/65] .e2e-tmp/e2e/smoke.spec.js:1783:5 › AI config never leaks the key and generation is gated when unconfigured
+[61/65] .e2e-tmp/e2e/smoke.spec.js:1801:5 › AI flashcards on an empty note returns no cards without calling the model
+[62/65] .e2e-tmp/e2e/smoke.spec.js:1818:5 › AI prep validates its date without calling the model
+[63/65] .e2e-tmp/e2e/smoke.spec.js:1828:5 › 2357 study plan computes exact session dates, no model needed
+[64/65] .e2e-tmp/e2e/smoke.spec.js:1878:5 › Daily page shows the Prep my day trigger
+[65/65] .e2e-tmp/e2e/smoke.spec.js:1884:5 › Ask page renders
+  4 failed
+    .e2e-tmp/e2e/smoke.spec.js:104:5 › command palette opens with Alt+K and navigates to a page ────
+    .e2e-tmp/e2e/smoke.spec.js:1366:5 › :e opens an existing note ──────────────────────────────────
+    .e2e-tmp/e2e/smoke.spec.js:1439:5 › :tag filters Notes by tag ──────────────────────────────────
+    .e2e-tmp/e2e/smoke.spec.js:1460:5 › :view applies a saved smart view ───────────────────────────
+  61 passed (1.5m)

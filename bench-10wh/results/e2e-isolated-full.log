@@ -1,0 +1,191 @@
+[WebServer] (node:24335) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:24338) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 80 tests using 1 worker
+
+(node:24358) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/80] .e2e-tmp/e2e/10wh-perf.spec.js:7:5 › schema v18: index migration applied with all performance indexes
+[2/80] .e2e-tmp/e2e/10wh-perf.spec.js:43:5 › daily days/streak reflect timeline + content and stay identical via SQL EXISTS
+[3/80] .e2e-tmp/e2e/10wh-perf.spec.js:154:5 › insights reflects a just-completed task via the indexed date range
+[4/80] .e2e-tmp/e2e/calendar-scroll.spec.js:27:5 › calendar scrolls continuously without lurches or getting stuck
+[5/80] .e2e-tmp/e2e/calendar-scroll.spec.js:124:5 › calendar dims out-of-month days and header follows scroll
+[6/80] .e2e-tmp/e2e/calendar-scroll.spec.js:173:5 › calendar opens focused on the current month
+[7/80] .e2e-tmp/e2e/calendar-scroll.spec.js:199:5 › sidebar mini calendar swaps categories and jumps weeks
+[8/80] .e2e-tmp/e2e/calendar-scroll.spec.js:244:5 › day and week views render a 24h clock grid
+  1) .e2e-tmp/e2e/calendar-scroll.spec.js:244:5 › day and week views render a 24h clock grid ───────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('.cal-month-title-text')
+    Expected: "October 2026"
+    Received: "November 2026"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" with timeout 5000ms
+      - waiting for locator('.cal-month-title-text')
+        14 × locator resolved to <span class="cal-month-title-text">November 2026</span>
+           - unexpected value "November 2026"
+
+
+      339 | 		await page.waitForSelector(".cal-stream");
+      340 | 		await page.waitForTimeout(500);
+    > 341 | 		await expect(page.locator(".cal-month-title-text")).toHaveText(
+          | 		                                                    ^
+      342 | 			"October 2026",
+      343 | 		);
+      344 | 		await expect(page.locator(".mini-cal-day.sel")).toHaveAttribute(
+        at /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/indexes-daily/.e2e-tmp/e2e/calendar-scroll.spec.js:341:55
+
+    Error Context: test-results/calendar-scroll-day-and-week-views-render-a-24h-clock-grid/error-context.md
+
+
+(node:24643) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[9/80] .e2e-tmp/e2e/calendar-scroll.spec.js:359:5 › drag-create sketches an event on the clock grid
+[10/80] .e2e-tmp/e2e/calendar-scroll.spec.js:419:5 › clock grid events select on click, open on double click
+[11/80] .e2e-tmp/e2e/calendar-scroll.spec.js:459:5 › backspace arms delete on selected event, second backspace confirms
+  2) .e2e-tmp/e2e/calendar-scroll.spec.js:459:5 › backspace arms delete on selected event, second backspace confirms 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.toast-message')
+    Expected substring: "Smoke delbs 1798306396238"
+    Error: strict mode violation: locator('.toast-message') resolved to 2 elements:
+        1) <span class="toast-message">1 image referenced in notes are missing from uplo…</span> aka getByText('1 image referenced in notes')
+        2) <span class="toast-message">Press ⌫ again to delete “Smoke delbs 179830639623…</span> aka getByText('Press ⌫ again to delete “')
+
+    Call log:
+      - Expect "toContainText" with timeout 5000ms
+      - waiting for locator('.toast-message')
+
+
+      484 | 		await page.keyboard.press("Backspace");
+      485 | 		await expect(ev).toHaveClass(/armed/);
+    > 486 | 		await expect(page.locator(".toast-message")).toContainText(title);
+          | 		                                             ^
+      487 |
+      488 | 		// Second ⌫ confirms → gone from the grid, present in Trash
+      489 | 		await page.keyboard.press("Backspace");
+        at /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/indexes-daily/.e2e-tmp/e2e/calendar-scroll.spec.js:486:48
+
+    Error Context: test-results/calendar-scroll-backspace--03b00-t-second-backspace-confirms/error-context.md
+
+
+(node:24734) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[12/80] .e2e-tmp/e2e/calendar-scroll.spec.js:513:5 › event colors use theme-pinned HSL hues
+[13/80] .e2e-tmp/e2e/calendar-scroll.spec.js:597:5 › short event blocks show title inline
+[14/80] .e2e-tmp/e2e/countdowns.spec.js:13:5 › yearly countdowns read Today on the day and roll the day after
+[15/80] .e2e-tmp/e2e/countdowns.spec.js:55:5 › yearly countdowns stay visible when nearer countdowns fill the list
+[16/80] .e2e-tmp/e2e/editor-warnings.spec.js:6:5 › opening a page with node views logs no flushSync warning
+[17/80] .e2e-tmp/e2e/image-resize.spec.js:10:5 › uploaded images load instead of rendering broken
+[18/80] .e2e-tmp/e2e/image-resize.spec.js:58:5 › image size bar resizes and persists
+[19/80] .e2e-tmp/e2e/smoke.spec.js:18:5 › app loads with sidebar navigation
+[20/80] .e2e-tmp/e2e/smoke.spec.js:37:5 › app renders when Google Fonts is unreachable (offline internet)
+[21/80] .e2e-tmp/e2e/smoke.spec.js:51:5 › create note via API appears in Notes grid and opens in editor
+[22/80] .e2e-tmp/e2e/smoke.spec.js:70:5 › edit a note and verify content persists
+[23/80] .e2e-tmp/e2e/smoke.spec.js:93:5 › dark mode toggle applies data-theme
+[24/80] .e2e-tmp/e2e/smoke.spec.js:104:5 › command palette opens with Alt+K and navigates to a page
+[25/80] .e2e-tmp/e2e/smoke.spec.js:115:5 › slash menu opens when typing /
+[26/80] .e2e-tmp/e2e/smoke.spec.js:129:5 › kanban loads columns
+[27/80] .e2e-tmp/e2e/smoke.spec.js:135:5 › calendar renders month grid
+[28/80] .e2e-tmp/e2e/smoke.spec.js:142:5 › Alt+Shift+Arrow switches between tabs
+[29/80] .e2e-tmp/e2e/smoke.spec.js:159:5 › soft-deleted entity appears in trash and can be restored
+[30/80] .e2e-tmp/e2e/smoke.spec.js:182:5 › dragging a card to another column updates its status
+[31/80] .e2e-tmp/e2e/smoke.spec.js:216:5 › failed save drafts to localStorage and flushes when backend returns
+[32/80] .e2e-tmp/e2e/smoke.spec.js:260:5 › tags render as chips and filter the notes grid
+[33/80] .e2e-tmp/e2e/smoke.spec.js:296:5 › editor blocks: highlight, callout, toggle, table, and image upload
+[34/80] .e2e-tmp/e2e/smoke.spec.js:378:5 › slash menu inserts a web link and an image by URL
+[35/80] .e2e-tmp/e2e/smoke.spec.js:425:5 › nested pages show breadcrumb and sub-pages
+[36/80] .e2e-tmp/e2e/smoke.spec.js:478:5 › notes list view, sorting, and property filters persist
+[37/80] .e2e-tmp/e2e/smoke.spec.js:539:5 › backup and restore preserve uploaded images
+[38/80] .e2e-tmp/e2e/smoke.spec.js:601:5 › sidebar shows page tree and favorites
+[39/80] .e2e-tmp/e2e/smoke.spec.js:655:5 › changelog route renders
+[40/80] .e2e-tmp/e2e/smoke.spec.js:668:5 › star on a note card favorites it without opening the note
+[41/80] .e2e-tmp/e2e/smoke.spec.js:700:5 › toolbar labels and table row/column controls
+[42/80] .e2e-tmp/e2e/smoke.spec.js:740:5 › clicking a web link opens a popup to open / remove it
+[43/80] .e2e-tmp/e2e/smoke.spec.js:804:5 › deleting a sub-page redirects to its parent
+[44/80] .e2e-tmp/e2e/smoke.spec.js:840:5 › typing after a link stays outside the link
+[45/80] .e2e-tmp/e2e/smoke.spec.js:877:5 › typing after clicking a link and closing its popup goes outside the link
+[46/80] .e2e-tmp/e2e/smoke.spec.js:917:5 › mentions insert a page chip and create a backlink
+[47/80] .e2e-tmp/e2e/smoke.spec.js:970:5 › [[ opens the mention popup
+[48/80] .e2e-tmp/e2e/smoke.spec.js:998:5 › icons and covers render on the page and cards
+[49/80] .e2e-tmp/e2e/smoke.spec.js:1021:5 › gallery view renders note cards
+[50/80] .e2e-tmp/e2e/smoke.spec.js:1030:5 › inline database block embeds a notes table
+[51/80] .e2e-tmp/e2e/smoke.spec.js:1048:5 › conflict detection returns 409 when updated_at mismatches
+[52/80] .e2e-tmp/e2e/smoke.spec.js:1059:5 › search supports operators and full-text queries
+[53/80] .e2e-tmp/e2e/smoke.spec.js:1089:5 › templates: create from template copies content
+[54/80] .e2e-tmp/e2e/smoke.spec.js:1103:5 › duplicate page copies content and props
+[55/80] .e2e-tmp/e2e/smoke.spec.js:1131:5 › markdown export returns frontmatter and body
+[56/80] .e2e-tmp/e2e/smoke.spec.js:1157:5 › /page creates a sub-page and embeds it as a clickable block
+[57/80] .e2e-tmp/e2e/smoke.spec.js:1200:5 › /page embeds an existing note and creates a backlink
+[58/80] .e2e-tmp/e2e/smoke.spec.js:1240:5 › /cloze expands into one card per blank and syncs
+[59/80] .e2e-tmp/e2e/smoke.spec.js:1274:5 › cards export returns Anki-importable TSV
+[60/80] .e2e-tmp/e2e/smoke.spec.js:1287:5 › countdown widget shows upcoming date properties
+[61/80] .e2e-tmp/e2e/smoke.spec.js:1308:5 › dashboard customize hides a section and survives reload
+[62/80] .e2e-tmp/e2e/smoke.spec.js:1321:5 › Alt+; opens command mode and :notes navigates
+[63/80] .e2e-tmp/e2e/smoke.spec.js:1333:5 › leading ':' inside the palette switches to command mode
+[64/80] .e2e-tmp/e2e/smoke.spec.js:1346:5 › :new note creates and opens a note
+[65/80] .e2e-tmp/e2e/smoke.spec.js:1366:5 › :e opens an existing note
+[66/80] .e2e-tmp/e2e/smoke.spec.js:1383:5 › :w force-saves pending editor content
+[67/80] .e2e-tmp/e2e/smoke.spec.js:1419:5 › typing ':' lists the full command set
+[68/80] .e2e-tmp/e2e/smoke.spec.js:1439:5 › :tag filters Notes by tag
+[69/80] .e2e-tmp/e2e/smoke.spec.js:1460:5 › :view applies a saved smart view
+[70/80] .e2e-tmp/e2e/smoke.spec.js:1487:5 › :e shows a live preview of the highlighted match
+  3) .e2e-tmp/e2e/smoke.spec.js:1487:5 › :e shows a live preview of the highlighted match ──────────
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: locator('.command-palette-input')
+    Expected: focused
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeFocused" with timeout 5000ms
+      - waiting for locator('.command-palette-input')
+
+
+      1511 | 	await page.goto("/");
+      1512 | 	await page.keyboard.press("Alt+;");
+    > 1513 | 	await expect(page.locator(".command-palette-input")).toBeFocused();
+           | 	                                                     ^
+      1514 | 	await expect(page.locator(".command-palette-input")).toHaveValue(":");
+      1515 | 	await page.keyboard.type(`e ${title}`);
+      1516 | 	const item = page.locator(".command-palette-item", { hasText: title });
+        at /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/indexes-daily/.e2e-tmp/e2e/smoke.spec.js:1513:55
+
+    Error Context: test-results/smoke--e-shows-a-live-preview-of-the-highlighted-match/error-context.md
+
+
+(node:25748) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[71/80] .e2e-tmp/e2e/smoke.spec.js:1528:5 › :tag completes existing tags with a preview
+[72/80] .e2e-tmp/e2e/smoke.spec.js:1561:5 › :search suggests content matches with preview and applies
+[73/80] .e2e-tmp/e2e/smoke.spec.js:1601:5 › daily page splits notes + timeline and persists entries
+[74/80] .e2e-tmp/e2e/smoke.spec.js:1735:5 › timeline long text wraps with a more toggle and click-to-edit
+[75/80] .e2e-tmp/e2e/smoke.spec.js:1783:5 › AI config never leaks the key and generation is gated when unconfigured
+[76/80] .e2e-tmp/e2e/smoke.spec.js:1801:5 › AI flashcards on an empty note returns no cards without calling the model
+[77/80] .e2e-tmp/e2e/smoke.spec.js:1818:5 › AI prep validates its date without calling the model
+[78/80] .e2e-tmp/e2e/smoke.spec.js:1828:5 › 2357 study plan computes exact session dates, no model needed
+[79/80] .e2e-tmp/e2e/smoke.spec.js:1878:5 › Daily page shows the Prep my day trigger
+[80/80] .e2e-tmp/e2e/smoke.spec.js:1884:5 › Ask page renders
+  3 failed
+    .e2e-tmp/e2e/calendar-scroll.spec.js:244:5 › day and week views render a 24h clock grid ────────
+    .e2e-tmp/e2e/calendar-scroll.spec.js:459:5 › backspace arms delete on selected event, second backspace confirms 
+    .e2e-tmp/e2e/smoke.spec.js:1487:5 › :e shows a live preview of the highlighted match ───────────
+  77 passed (2.5m)

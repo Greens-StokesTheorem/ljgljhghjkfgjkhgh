@@ -328,6 +328,33 @@ if (db.pragma("user_version", { simple: true }) < 17) {
   db.pragma("user_version = 17");
 }
 
+// Schema v18 — indexes for the hot read paths: daily-note find-or-create and
+// date-title lookup, nested-page children, backlinks, version history, the
+// day-planner timeline, flashcards, 30-day review stats (covering
+// (reviewed_at, grade) so both the all-reviews and grade>=2 counts are
+// index-only) and the insights dashboard aggregates (partial indexes match
+// each query's WHERE clause). CREATE INDEX IF NOT EXISTS runs unconditionally
+// so a DB whose user_version was bumped past 18 by another migration still
+// gets every index; once they exist it is a cheap no-op. Only bump
+// user_version when it is still < 18 so we never downgrade a newer schema.
+const ensureV18Indexes = db.transaction(() => {
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_entities_parent ON entities(parent_id);
+    CREATE INDEX IF NOT EXISTS idx_entities_note_title ON entities(title) WHERE type = 'note' AND deleted_at IS NULL;
+    CREATE INDEX IF NOT EXISTS idx_entity_links_target ON entity_links(target_id, source_id);
+    CREATE INDEX IF NOT EXISTS idx_entity_versions_entity ON entity_versions(entity_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_daily_timeline_entity ON daily_timeline(entity_id, position, created_at);
+    CREATE INDEX IF NOT EXISTS idx_cards_entity ON cards(entity_id);
+    CREATE INDEX IF NOT EXISTS idx_reviews_reviewed_at ON reviews(reviewed_at, grade);
+    CREATE INDEX IF NOT EXISTS idx_entities_completed_updated ON entities(updated_at) WHERE completed = 1 AND deleted_at IS NULL;
+    CREATE INDEX IF NOT EXISTS idx_entities_note_created ON entities(created_at) WHERE type = 'note' AND deleted_at IS NULL;
+  `);
+  if (db.pragma("user_version", { simple: true }) < 18) {
+    db.pragma("user_version = 18");
+  }
+});
+ensureV18Indexes();
+
 const seedCategories = db.prepare(
   "INSERT OR IGNORE INTO categories (id, name, color) VALUES (?, ?, ?)",
 );

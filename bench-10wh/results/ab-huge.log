@@ -1,0 +1,13 @@
+[huge] startup: before=2734ms after=2124.2ms (includes auto-backup; after includes one-time v18 index build)
+daily/days                               before= 101.28ms after=  4.68ms   21.64x  stall before=104.1ms after=3.6ms  bytes=77965
+daily/streak/current                     before=  93.24ms after=  3.29ms   28.34x  stall before=79.3ms after=0.6ms  bytes=12
+daily/2026-12-26?create=0                before=  18.52ms after=   0.8ms   23.15x  stall before=14.1ms after=0.7ms  bytes=6292
+daily/1999-01-01?create=0 (virtual)      before=  23.92ms after=   0.8ms    29.9x  stall before=18.6ms after=0.7ms  bytes=331
+insights                                 before= 148.03ms after=  2.23ms   66.38x  stall before=141.5ms after=0.6ms  bytes=628
+entities/<hub 1200 bl>                   before= 321.56ms after=379.85ms    0.85x  stall before=304.6ms after=394.4ms  bytes=64976908
+entities/<maxchildren 7>/children        before=  18.94ms after=  0.71ms   26.68x  stall before=13.7ms after=0.6ms  bytes=3375
+entities/<versions 125>/versions         before=   2.74ms after=  2.25ms    1.22x  stall before=0.4ms after=0.4ms  bytes=661012
+entities/<max timeline 13>/timeline      before=   0.52ms after=  0.33ms    1.58x  stall before=0.4ms after=0.6ms  bytes=2920
+cards/due                                before=   7.42ms after=  7.38ms    1.01x  stall before=2.3ms after=2.7ms  bytes=33601
+graph?tag=exam                           before=  98.29ms after=104.99ms    0.94x  stall before=98.4ms after=105.3ms  bytes=12195622
+wrote /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/indexes-daily/bench-10wh/results/ab-huge.json

@@ -72,8 +72,37 @@
 <div class="wrap">
   <header>
     <h1>SyncedSpace · Changelog</h1>
-   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
+   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 26, 2026</strong>.</div>
   </header>
+
+  <!-- ============ RELEASE: DEC 26 (10WH: SCHEMA v18 INDEXES + DAILY / INSIGHTS QUERIES) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Daily and Insights queries get 10–35× faster on big workspaces</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">Schema v18 indexes the hot read paths and removes full-table scans from the daily views and the Insights dashboard.</p>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li>New <strong>schema v18</strong> adds nine indexes to <code>backend/db/database.js</code>: <code>entities(parent_id)</code>, partial <code>entities(title) WHERE type='note' AND deleted_at IS NULL</code>, <code>entity_links(target_id, source_id)</code>, <code>entity_versions(entity_id, created_at)</code>, <code>daily_timeline(entity_id, position, created_at)</code>, <code>cards(entity_id)</code>, covering <code>reviews(reviewed_at, grade)</code> (both 30-day review counts stay index-only), partial <code>entities(updated_at) WHERE completed=1 AND deleted_at IS NULL</code>, and partial <code>entities(created_at) WHERE type='note' AND deleted_at IS NULL</code>.</li>
+      <li>The <code>CREATE INDEX IF NOT EXISTS</code> block runs on every startup, so a DB whose <code>user_version</code> was already bumped past 18 by another migration still gets every index; <code>user_version</code> is only set to 18 when it is lower (never downgraded). Existing v17 DBs upgrade once in place (one-time index build median ~35 ms on large, ~160 ms on huge; warm open adds ~1 ms for the no-op checks; <code>EXPLAIN QUERY PLAN</code> confirms all hot queries use the new indexes).</li>
+      <li><code>GET /api/daily/days</code> and <code>GET /api/daily/streak/current</code> now compute timeline presence with an SQL <code>EXISTS</code> subquery instead of one <code>daily_timeline</code> scan per daily note (N+1 removed); responses are byte-for-byte identical. Interleaved A/B medians on huge: days ~101 ms → ~4.7 ms (~22×), streak ~93 ms → ~3.3 ms (~28×), single daily lookup ~18.5 ms → ~0.8 ms (~23×), virtual day stub ~24 ms → ~0.8 ms (~30×).</li>
+      <li><code>GET /api/insights</code> compares <code>updated_at</code>/<code>created_at</code>/<code>reviewed_at</code> directly against precomputed UTC <code>datetime('now', ?)</code>-format threshold strings instead of wrapping the column in <code>julianday()</code>, so the partial indexes are used while grouping by <code>date(updated_at)</code> stays unchanged. Interleaved A/B medians: huge ~148 ms → ~2.2 ms (~66×), large ~33 ms → ~1.2 ms (~27×).</li>
+    </ul>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Backlinks pin <code>ORDER BY el.rowid</code> so the new <code>entity_links(target_id, source_id)</code> index keeps their previous insertion order.</li>
+      <li>Sub-day boundary note: ISO-8601 timestamps with <code>T</code> sort after a space, so against a space-format UTC threshold a boundary calendar day lands on one side as a whole block. On huge, only boundary-day rows shift: <code>tasksCompletedPrev7</code> 682 → 640, <code>reviews30</code> 39950 → 40000, <code>correct30</code> 26342 → 26384; day keys, payload shapes and every other field are identical (daily responses are byte-for-byte identical).</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-perf.spec.js</code> checks schema v18 + all nine indexes, daily days/streak/<code>create=0</code> behaviour (with full cleanup), and that completing a task shows up in today's Insights bucket.</li>
+      <li><code>bench-10wh/</code> holds reproducible before/after HTTP benchmarks, response dumps/diff, and <code>migration-test.mjs</code> (fresh DB, v17 upgrade, idempotent re-run, v19-without-indexes repair, query plans).</li>
+    </ul>
+  </section>
 
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">

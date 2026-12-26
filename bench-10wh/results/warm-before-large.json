@@ -1,0 +1,235 @@
+{
+ "label": "warm-before-large",
+ "envName": "fix-indexes-before-large",
+ "backendDir": "/private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/envs/fix-indexes-before-large/backend",
+ "dataset": {
+  "userVersion": 17,
+  "entities": 6350,
+  "links": 3298,
+  "versions": 700,
+  "timeline": 2371,
+  "cards": 2000,
+  "reviews": 12000,
+  "dbBytes": 100970496,
+  "dailyCount": 365,
+  "hubId": "c9653374-2048-41cf-a396-d127dc65a058",
+  "hubBacklinks": 399,
+  "maxChildren": 5,
+  "tag": "reference",
+  "dailyDate": "2026-12-26"
+ },
+ "startupMs": 537.3,
+ "results": [
+  {
+   "name": "daily/days",
+   "url": "/api/daily/days",
+   "status": 200,
+   "ttfbMedian": 32.9,
+   "ttfbMin": 32.9,
+   "ttfbMax": 32.9,
+   "totalMedian": 33.07,
+   "bytes": 40735,
+   "healthDuringMs": 25.5,
+   "runs": 1
+  },
+  {
+   "name": "daily/streak/current",
+   "url": "/api/daily/streak/current",
+   "status": 200,
+   "ttfbMedian": 24.3,
+   "ttfbMin": 24.3,
+   "ttfbMax": 24.3,
+   "totalMedian": 24.57,
+   "bytes": 12,
+   "healthDuringMs": 17.4,
+   "runs": 1
+  },
+  {
+   "name": "daily/2026-12-26?create=0",
+   "url": "/api/daily/2026-12-26?create=0",
+   "status": 200,
+   "ttfbMedian": 1.4,
+   "ttfbMin": 1.4,
+   "ttfbMax": 1.4,
+   "totalMedian": 1.51,
+   "bytes": 5510,
+   "healthDuringMs": 0.6,
+   "runs": 1
+  },
+  {
+   "name": "daily/1999-01-01?create=0 (virtual)",
+   "url": "/api/daily/1999-01-01?create=0",
+   "status": 200,
+   "ttfbMedian": 1.28,
+   "ttfbMin": 1.28,
+   "ttfbMax": 1.28,
+   "totalMedian": 1.35,
+   "bytes": 331,
+   "healthDuringMs": 0.4,
+   "runs": 1
+  },
+  {
+   "name": "insights",
+   "url": "/api/insights",
+   "status": 200,
+   "ttfbMedian": 35.22,
+   "ttfbMin": 35.22,
+   "ttfbMax": 35.22,
+   "totalMedian": 35.31,
+   "bytes": 622,
+   "healthDuringMs": 28.7,
+   "runs": 1
+  },
+  {
+   "name": "entities/<hub 399 bl>",
+   "url": "/api/entities/c9653374-2048-41cf-a396-d127dc65a058",
+   "status": 200,
+   "ttfbMedian": 105.86,
+   "ttfbMin": 105.86,
+   "ttfbMax": 105.86,
+   "totalMedian": 132.77,
+   "bytes": 22383318,
+   "healthDuringMs": 109.1,
+   "runs": 1
+  },
+  {
+   "name": "entities/<maxchildren 5>/children",
+   "url": "/api/entities/9608fee1-401a-4fcc-961b-dd5f5b9dcb77/children",
+   "status": 200,
+   "ttfbMedian": 1.38,
+   "ttfbMin": 1.38,
+   "ttfbMax": 1.38,
+   "totalMedian": 1.43,
+   "bytes": 2411,
+   "healthDuringMs": 0.5,
+   "runs": 1
+  },
+  {
+   "name": "entities/<versions 35>/versions",
+   "url": "/api/entities/ea3de912-d981-4e53-b5a2-3b65d619bcab/versions",
+   "status": 200,
+   "ttfbMedian": 3.87,
+   "ttfbMin": 3.87,
+   "ttfbMax": 3.87,
+   "totalMedian": 4.56,
+   "bytes": 594436,
+   "healthDuringMs": 0.4,
+   "runs": 1
+  },
+  {
+   "name": "entities/<max timeline 13>/timeline",
+   "url": "/api/entities/fce59d1d-7e90-47c5-9d08-980e9780859e/timeline",
+   "status": 200,
+   "ttfbMedian": 0.48,
+   "ttfbMin": 0.48,
+   "ttfbMax": 0.48,
+   "totalMedian": 0.52,
+   "bytes": 2932,
+   "healthDuringMs": 0.4,
+   "runs": 1
+  },
+  {
+   "name": "cards/due",
+   "url": "/api/cards/due",
+   "status": 200,
+   "ttfbMedian": 3.29,
+   "ttfbMin": 3.29,
+   "ttfbMax": 3.29,
+   "totalMedian": 3.39,
+   "bytes": 33499,
+   "healthDuringMs": 0.4,
+   "runs": 1
+  },
+  {
+   "name": "graph?tag=reference",
+   "url": "/api/graph?tag=reference",
+   "status": 200,
+   "ttfbMedian": 34.19,
+   "ttfbMin": 34.19,
+   "ttfbMax": 34.19,
+   "totalMedian": 37.25,
+   "bytes": 4463635,
+   "healthDuringMs": 30.3,
+   "runs": 1
+  }
+ ],
+ "dumps": [
+  {
+   "name": "daily/days",
+   "url": "/api/daily/days",
+   "status": 200,
+   "file": "daily-days.json",
+   "bytes": 40735
+  },
+  {
+   "name": "daily/streak/current",
+   "url": "/api/daily/streak/current",
+   "status": 200,
+   "file": "daily-streak-current.json",
+   "bytes": 12
+  },
+  {
+   "name": "daily/2026-12-26?create=0",
+   "url": "/api/daily/2026-12-26?create=0",
+   "status": 200,
+   "file": "daily-2026-12-26-create-0.json",
+   "bytes": 5510
+  },
+  {
+   "name": "daily/1999-01-01?create=0 (virtual)",
+   "url": "/api/daily/1999-01-01?create=0",
+   "status": 200,
+   "file": "daily-1999-01-01-create-0-virtual.json",
+   "bytes": 331
+  },
+  {
+   "name": "insights",
+   "url": "/api/insights",
+   "status": 200,
+   "file": "insights.json",
+   "bytes": 622
+  },
+  {
+   "name": "entities/<hub 399 bl>",
+   "url": "/api/entities/c9653374-2048-41cf-a396-d127dc65a058",
+   "status": 200,
+   "file": "entities-hub-399-bl.json",
+   "bytes": 22383318
+  },
+  {
+   "name": "entities/<maxchildren 5>/children",
+   "url": "/api/entities/9608fee1-401a-4fcc-961b-dd5f5b9dcb77/children",
+   "status": 200,
+   "file": "entities-maxchildren-5-children.json",
+   "bytes": 2411
+  },
+  {
+   "name": "entities/<versions 35>/versions",
+   "url": "/api/entities/ea3de912-d981-4e53-b5a2-3b65d619bcab/versions",
+   "status": 200,
+   "file": "entities-versions-35-versions.json",
+   "bytes": 594436
+  },
+  {
+   "name": "entities/<max timeline 13>/timeline",
+   "url": "/api/entities/fce59d1d-7e90-47c5-9d08-980e9780859e/timeline",
+   "status": 200,
+   "file": "entities-max-timeline-13-timeline.json",
+   "bytes": 2932
+  },
+  {
+   "name": "cards/due",
+   "url": "/api/cards/due",
+   "status": 200,
+   "file": "cards-due.json",
+   "bytes": 33499
+  },
+  {
+   "name": "graph?tag=reference",
+   "url": "/api/graph?tag=reference",
+   "status": 200,
+   "file": "graph-tag-reference.json",
+   "bytes": 4463635
+  }
+ ]
+}

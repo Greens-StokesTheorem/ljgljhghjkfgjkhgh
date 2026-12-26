@@ -1,0 +1,5 @@
+scratch/
+dumps/
+*.db
+*.db-wal
+*.db-shm

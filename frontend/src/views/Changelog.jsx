@@ -1,5 +1,35 @@
 const RELEASES = [
 	{
+		title: 'Daily and Insights queries get 10–35× faster on big workspaces',
+		date: 'Dec 26, 2026',
+		desc: 'Schema v18 indexes the hot read paths and removes full-table scans from the daily views and the Insights dashboard.',
+		sections: [
+			{
+				label: '🗄️ Data',
+				items: [
+					"New schema v18 adds nine indexes to backend/db/database.js: entities(parent_id), partial entities(title) WHERE type='note' AND deleted_at IS NULL, entity_links(target_id, source_id), entity_versions(entity_id, created_at), daily_timeline(entity_id, position, created_at), cards(entity_id), covering reviews(reviewed_at, grade) (both 30-day review counts stay index-only), partial entities(updated_at) WHERE completed=1 AND deleted_at IS NULL, and partial entities(created_at) WHERE type='note' AND deleted_at IS NULL.",
+					'The CREATE INDEX IF NOT EXISTS block runs on every startup, so a DB whose user_version was already bumped past 18 by another migration still gets every index; user_version is only set to 18 when it is lower (never downgraded). Existing v17 DBs upgrade once in place (one-time index build median ~35 ms on large, ~160 ms on huge; warm open adds ~1 ms for the no-op checks; EXPLAIN QUERY PLAN confirms all hot queries use the new indexes).',
+					'GET /api/daily/days and GET /api/daily/streak/current now compute timeline presence with an SQL EXISTS subquery instead of one daily_timeline scan per daily note (N+1 removed); responses are byte-for-byte identical. Interleaved A/B medians on huge: days ~101 ms → ~4.7 ms (~22×), streak ~93 ms → ~3.3 ms (~28×), single daily lookup ~18.5 ms → ~0.8 ms (~23×), virtual day stub ~24 ms → ~0.8 ms (~30×).',
+					"GET /api/insights compares updated_at/created_at/reviewed_at directly against precomputed UTC datetime('now', ?)-format threshold strings instead of wrapping the column in julianday(), so the partial indexes are used while grouping by date(updated_at) stays unchanged. Interleaved A/B medians: huge ~148 ms → ~2.2 ms (~66×), large ~33 ms → ~1.2 ms (~27×).",
+				],
+			},
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'Backlinks pin ORDER BY el.rowid so the new entity_links(target_id, source_id) index keeps their previous insertion order.',
+					'Sub-day boundary note: ISO-8601 timestamps with T sort after a space, so against a space-format UTC threshold a boundary calendar day lands on one side as a whole block. On huge, only boundary-day rows shift: tasksCompletedPrev7 682 → 640, reviews30 39950 → 40000, correct30 26342 → 26384; day keys, payload shapes and every other field are identical (daily responses are byte-for-byte identical).',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-perf.spec.js checks schema v18 + all nine indexes, daily days/streak/create=0 behaviour (with full cleanup), and that completing a task shows up in today\'s Insights bucket.',
+					'bench-10wh/ holds reproducible before/after HTTP benchmarks, response dumps/diff, and migration-test.mjs (fresh DB, v17 upgrade, idempotent re-run, v19-without-indexes repair, query plans).',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',
