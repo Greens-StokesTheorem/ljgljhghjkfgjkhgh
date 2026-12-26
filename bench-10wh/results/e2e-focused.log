@@ -1,16 +1,18 @@
-[WebServer] (node:22721) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:38017) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
-[WebServer] (node:22730) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:38025) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
 
-Running 2 tests using 1 worker
+Running 4 tests using 1 worker
 
-(node:22742) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:38039) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 
-[1/2] .e2e-tmp/e2e/10wh-perf.spec.js:24:5 › entity list projects summary fields (no content/search_text) with include=content and limit
-[2/2] .e2e-tmp/e2e/10wh-perf.spec.js:152:5 › Notes grid/list previews render from excerpt, gallery from first_image, and body search finds deep matches
-  2 passed (4.3s)
+[1/4] .e2e-tmp/e2e/10wh-perf.spec.js:24:5 › entity list projects summary fields (no content/search_text) with include=content and limit
+[2/4] .e2e-tmp/e2e/10wh-perf.spec.js:152:5 › PUT title+content, restore-version, recurrence clone keep cached preview fields in sync
+[3/4] .e2e-tmp/e2e/10wh-perf.spec.js:279:5 › categorized notes render in list and gallery views without crashing
+[4/4] .e2e-tmp/e2e/10wh-perf.spec.js:352:5 › Notes grid/list previews render from excerpt, gallery from first_image, and body search finds deep matches
+  4 passed (8.9s)

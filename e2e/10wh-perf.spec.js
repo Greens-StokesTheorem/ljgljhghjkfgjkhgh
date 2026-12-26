@@ -149,6 +149,206 @@ test("entity list projects summary fields (no content/search_text) with include=
 	}
 });
 
+test("PUT title+content, restore-version, recurrence clone keep cached preview fields in sync", async ({
+	request,
+}) => {
+	const created = [];
+	const recurringTitle = `RecurringProj ${stamp}`;
+	try {
+		// PUT title + content together refreshes both preview fields and snapshots the old state.
+		const imgA = `/uploads/10wh-ver-a-${stamp}.png`;
+		const imgB = `/uploads/10wh-ver-b-${stamp}.png`;
+		const bodyA = `Version body A ${stamp}`;
+		const bodyB = `Version body B ${stamp}`;
+		const originalTitle = `VersionedProj ${stamp}`;
+		const note = await createEntity(request, {
+			type: "note",
+			title: originalTitle,
+			content: doc(para(bodyA), {
+				type: "paragraph",
+				content: [image(imgA)],
+			}),
+		});
+		created.push(note.id);
+		expect(note.excerpt).toBe(bodyA);
+		expect(note.first_image).toBe(imgA);
+
+		const renamedTitle = `VersionedProj renamed ${stamp}`;
+		const putRes = await request.put(`${API}/entities/${note.id}`, {
+			data: {
+				title: renamedTitle,
+				content: doc(para(bodyB), {
+					type: "paragraph",
+					content: [image(imgB)],
+				}),
+			},
+		});
+		expect(putRes.ok()).toBeTruthy();
+		const updated = await putRes.json();
+		expect(updated.title).toBe(renamedTitle);
+		expect(updated.excerpt).toBe(bodyB);
+		expect(updated.first_image).toBe(imgB);
+		const listB = await (
+			await request.get(`${API}/entities?limit=1000`)
+		).json();
+		const rowB = listB.find((e) => e.id === note.id);
+		expect(rowB.title).toBe(renamedTitle);
+		expect(rowB.excerpt).toBe(bodyB);
+		expect(rowB.first_image).toBe(imgB);
+		expect("content" in rowB).toBe(false);
+
+		// Restoring the snapshot reverts title + excerpt + first_image.
+		const versions = await (
+			await request.get(`${API}/entities/${note.id}/versions`)
+		).json();
+		expect(versions.length).toBeGreaterThanOrEqual(1);
+		const restoreRes = await request.post(
+			`${API}/entities/${note.id}/restore-version`,
+			{ data: { versionId: versions[0].id } },
+		);
+		expect(restoreRes.ok()).toBeTruthy();
+		const restored = await (
+			await request.get(`${API}/entities/${note.id}`)
+		).json();
+		expect(restored.title).toBe(originalTitle);
+		expect(restored.content).toContain(bodyA);
+		expect(restored.excerpt).toBe(bodyA);
+		expect(restored.first_image).toBe(imgA);
+		const listRestored = await (
+			await request.get(`${API}/entities?limit=1000`)
+		).json();
+		const rowRestored = listRestored.find((e) => e.id === note.id);
+		expect(rowRestored.title).toBe(originalTitle);
+		expect(rowRestored.excerpt).toBe(bodyA);
+		expect(rowRestored.first_image).toBe(imgA);
+
+		// Completing a recurring task creates the next occurrence with the cached preview.
+		const recImg = `/uploads/10wh-rec-${stamp}.png`;
+		const recBody = `Recurring body ${stamp}`;
+		const task = await createEntity(request, {
+			type: "task",
+			title: recurringTitle,
+			due_date: "2026-01-01",
+			content: doc(para(recBody), {
+				type: "paragraph",
+				content: [image(recImg)],
+			}),
+		});
+		created.push(task.id);
+		const recPut = await request.put(`${API}/entities/${task.id}`, {
+			data: { recurrence: "daily" },
+		});
+		expect(recPut.ok()).toBeTruthy();
+		const beforeTasks = await (
+			await request.get(`${API}/entities?type=task&limit=1000`)
+		).json();
+		const beforeIds = new Set(beforeTasks.map((e) => e.id));
+		const doneRes = await request.put(`${API}/entities/${task.id}`, {
+			data: { completed: 1 },
+		});
+		expect(doneRes.ok()).toBeTruthy();
+		const afterTasks = await (
+			await request.get(`${API}/entities?type=task&limit=1000`)
+		).json();
+		const clone = afterTasks.find(
+			(e) => !beforeIds.has(e.id) && e.title === recurringTitle,
+		);
+		expect(clone).toBeTruthy();
+		if (clone) {
+			created.push(clone.id);
+			expect(clone.excerpt).toBe(recBody);
+			expect(clone.first_image).toBe(recImg);
+			expect(clone.due_date.startsWith("2026-01-02")).toBe(true);
+			expect(clone.completed).toBe(0);
+			expect("content" in clone).toBe(false);
+		}
+	} finally {
+		for (const id of created.reverse()) await cleanup(request, id);
+		// Sweep any recurring clone left behind if an assertion failed mid-test.
+		try {
+			const tasks = await (
+				await request.get(`${API}/entities?type=task&limit=1000`)
+			).json();
+			for (const t of tasks.filter((e) => e.title === recurringTitle)) {
+				await cleanup(request, t.id);
+			}
+		} catch {}
+	}
+});
+
+test("categorized notes render in list and gallery views without crashing", async ({
+	page,
+	request,
+}) => {
+	const categoryName = `CatProj ${stamp}`;
+	const noteTitle = `CategorizedNote ${stamp}`;
+	let categoryId = null;
+	let noteId = null;
+	const pageErrors = [];
+	const consoleErrors = [];
+	page.on("pageerror", (err) => pageErrors.push(String(err)));
+	page.on("console", (msg) => {
+		if (msg.type() === "error") consoleErrors.push(msg.text());
+	});
+	try {
+		const catRes = await request.post(`${API}/categories`, {
+			data: { name: categoryName, color: "hsl(145 80% 45%)" },
+		});
+		expect(catRes.ok()).toBeTruthy();
+		const cat = await catRes.json();
+		categoryId = cat.id;
+		const note = await createEntity(request, {
+			type: "note",
+			title: noteTitle,
+			category_id: categoryId,
+			content: doc(para(`Categorized preview ${stamp}`)),
+		});
+		noteId = note.id;
+
+		await page.goto("/notes");
+		const gridCard = page.locator(".note-card", { hasText: noteTitle });
+		await expect(gridCard).toBeVisible();
+		await expect(
+			gridCard.locator(".note-tag", { hasText: categoryName }),
+		).toBeVisible();
+
+		// Grid → List: category dot must use `note` (regression: ReferenceError: ent is not defined).
+		await page.locator(".view-toggle-btn", { hasText: "List" }).click();
+		await expect(page.locator(".notes-list")).toBeVisible();
+		const listRow = page.locator(".note-list-row", { hasText: noteTitle });
+		await expect(listRow).toBeVisible();
+		await expect(
+			listRow.locator(".note-tag", { hasText: categoryName }),
+		).toBeVisible();
+		await expect(page.locator(".error-boundary")).toHaveCount(0);
+
+		// List → Gallery: same category dot path in gallery cards.
+		await page.locator(".view-toggle-btn", { hasText: "Gallery" }).click();
+		await expect(page.locator(".notes-gallery")).toBeVisible();
+		const galleryCard = page.locator(".gallery-card", { hasText: noteTitle });
+		await expect(galleryCard).toBeVisible();
+		await expect(
+			galleryCard.locator(".note-tag", { hasText: categoryName }),
+		).toBeVisible();
+		await expect(page.locator(".error-boundary")).toHaveCount(0);
+
+		// Back to Grid remains healthy.
+		await page.locator(".view-toggle-btn", { hasText: "Grid" }).click();
+		await expect(gridCard).toBeVisible();
+		await expect(page.locator(".error-boundary")).toHaveCount(0);
+
+		const crashes = [...pageErrors, ...consoleErrors].filter((e) =>
+			/ent is not defined|ErrorBoundary|crashed/i.test(e),
+		);
+		expect(crashes).toEqual([]);
+	} finally {
+		await cleanup(request, noteId);
+		if (categoryId) {
+			await request.delete(`${API}/categories/${categoryId}`).catch(() => {});
+		}
+	}
+});
+
 test("Notes grid/list previews render from excerpt, gallery from first_image, and body search finds deep matches", async ({
 	page,
 	request,
@@ -225,6 +425,41 @@ test("Notes grid/list previews render from excerpt, gallery from first_image, an
 		await expect(
 			page.locator(".note-card-title", { hasText: bodyTitle }),
 		).toBeVisible();
+
+		// Fail-safe offline: when the server FTS call fails, title/excerpt matches
+		// still filter locally and the page never crashes.
+		const ftsMatcher = (url) =>
+			url.pathname === "/api/entities" &&
+			url.searchParams.get("type") === "note" &&
+			url.searchParams.has("q");
+		const abortFts = (route) => route.abort();
+		await page.route(ftsMatcher, abortFts);
+		await searchInput.fill(`PreviewNeedle${stamp}`);
+		await expect(
+			page.locator(".note-card-title", { hasText: previewTitle }),
+		).toBeVisible();
+		await searchInput.fill(bodyNeedle);
+		await page.waitForTimeout(400); // debounce + aborted FTS request settle
+		await expect(
+			page.locator(".note-card-title", { hasText: bodyTitle }),
+		).toHaveCount(0);
+		await expect(
+			page.locator(".note-card-title", { hasText: previewTitle }),
+		).toHaveCount(0);
+		await expect(page.locator(".error-boundary")).toHaveCount(0);
+		await page.unroute(ftsMatcher, abortFts);
+
+		// Back online: the same deep body query resolves through server FTS again.
+		await searchInput.fill("");
+		await searchInput.fill(bodyNeedle);
+		await expect(
+			page.locator(".note-card-title", { hasText: bodyTitle }),
+		).toBeVisible({ timeout: 10000 });
+		await searchInput.fill("");
+		await expect(
+			page.locator(".note-card-title", { hasText: bodyTitle }),
+		).toBeVisible();
+		await expect(page.locator(".error-boundary")).toHaveCount(0);
 	} finally {
 		for (const id of created.reverse()) await cleanup(request, id);
 	}

@@ -76,6 +76,44 @@ function previewFor(entity) {
   return extractPreviewInfo(entity?.content);
 }
 
+// Self-heal rows whose cached preview columns are still NULL (e.g. written by
+// an external client or older tool that bypassed the routes): derive them from
+// content on read and persist, so list responses never lose previews.
+function hydrateMissingPreviews(entities) {
+  const missing = entities.filter(
+    (e) =>
+      e &&
+      (e.excerpt === null ||
+        e.excerpt === undefined ||
+        e.first_image === undefined),
+  );
+  if (missing.length === 0) return entities;
+  const getContent = db.prepare("SELECT content FROM entities WHERE id = ?");
+  const upd = db.prepare(
+    "UPDATE entities SET excerpt = ?, first_image = ? WHERE id = ?",
+  );
+  const derived = missing.map((row) => {
+    const raw =
+      row.content !== undefined ? row.content : getContent.get(row.id)?.content;
+    return { row, info: extractPreviewInfo(raw) };
+  });
+  try {
+    const txn = db.transaction(() => {
+      for (const { row, info } of derived) {
+        upd.run(info.excerpt, info.first_image, row.id);
+      }
+    });
+    txn();
+  } catch {
+    // Read-only or locked DB: still return the derived preview without persisting.
+  }
+  for (const { row, info } of derived) {
+    row.excerpt = info.excerpt;
+    row.first_image = info.first_image;
+  }
+  return entities;
+}
+
 function parseNonNegInt(value) {
   if (Array.isArray(value)) value = value[0];
   const s = String(value);
@@ -278,10 +316,12 @@ router.get("/", (req, res) => {
         sql += " OFFSET ?";
         ftsParams.push(offset);
       }
-      entities = db
-        .prepare(sql)
-        .all(...ftsParams)
-        .map(parseProps);
+      entities = hydrateMissingPreviews(
+        db
+          .prepare(sql)
+          .all(...ftsParams)
+          .map(parseProps),
+      );
     } else {
       const where =
         conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
@@ -297,10 +337,12 @@ router.get("/", (req, res) => {
         sql += " LIMIT -1 OFFSET ?";
         listParams.push(offset);
       }
-      entities = db
-        .prepare(sql)
-        .all(...listParams)
-        .map(parseProps);
+      entities = hydrateMissingPreviews(
+        db
+          .prepare(sql)
+          .all(...listParams)
+          .map(parseProps),
+      );
     }
     res.json(entities);
   } catch (err) {

@@ -9,22 +9,24 @@ const RELEASES = [
 				items: [
 					'Schema v19 adds cached excerpt (first 200 chars of extracted plain text, matching Notes card previews) and first_image (null when none) to entities, backfilled once at startup from existing content. The migration is guarded by both user_version < 19 and a PRAGMA table_info(entities) column check so it still applies on a DB whose version was bumped by a parallel migration, and only bumps user_version to 19 when it is lower.',
 					'Every write path keeps the cache fresh: create (POST /api/entities), update when content changes, duplicate, recurring-task clone, version restore, daily-note creation, vault import, and JSON export import / .db backup restore (older backups without the columns derive them from content). extractSearchText behavior is unchanged; new extractPreviewInfo(content) in backend/search-text.js returns { excerpt, first_image }.',
-					'GET /api/entities selects explicit summary columns (all entity metadata except content and search_text, plus excerpt, first_image, and the props subquery) for both the list and FTS branches. ?include=content (or ?full=1) returns the legacy full-row shape; ?limit= / ?offset= (validated non-negative integers, 400 otherwise) paginate both branches. GET /api/entities/:id still returns full content, and ordering is unchanged.',
+					'GET /api/entities selects explicit summary columns (all entity metadata except content and search_text, plus excerpt, first_image, and the props subquery) for both the list and FTS branches. Legacy escape hatch: ?include=content (or ?full=1) returns the old full-row shape; ?limit= / ?offset= (validated non-negative integers, 400 otherwise) paginate both branches. GET /api/entities/:id still returns full content, and ordering is unchanged.',
+					'Read-time self-heal for cached previews: if a row’s excerpt is still NULL (e.g. written by an external client or older tool that bypassed the routes), GET /api/entities derives excerpt/first_image from its content and persists them, in both the list and FTS branches.',
 				],
 			},
 			{
 				label: '🛡️ Reliability',
 				items: [
 					'Notes grid/list/gallery previews read excerpt / first_image from list rows with a fallback to parsing content for legacy/full entities; the command palette preview and :search text extraction use excerpt when content is absent.',
-					'Notes search still finds body matches beyond the 200-char cached excerpt: a debounced server FTS query (GET /api/entities?type=note&q=) supplies matching ids while instant local title/tag/excerpt matching keeps the input responsive. Renamed notes/tasks keep their cached preview.',
+					'Fixed a pre-existing crash in Notes List and Gallery views: any note with a category threw ReferenceError: ent is not defined while rendering its category dot (now uses the note).',
+					'Notes search still finds body matches beyond the 200-char cached excerpt: a debounced server FTS query (GET /api/entities?type=note&q=) supplies matching ids while instant local title/tag/excerpt matching keeps the input responsive. Renamed notes/tasks keep their cached preview. Fail-safe offline: if the FTS call fails, already-fetched hits for the exact query are kept and local matching still filters the list without crashing.',
 					'The onboarding emptiness check now fetches GET /api/entities?limit=1 instead of downloading the whole workspace on first launch.',
 				],
 			},
 			{
 				label: '🧪 Tests',
 				items: [
-					'New e2e/10wh-perf.spec.js: asserts list/FTS rows omit content/search_text and include excerpt/first_image; create/update/duplicate populate them; ?include=content restores content; limit/offset validate and paginate; entity detail keeps content; and Playwright checks Notes grid/list/gallery previews plus deep body search (creates >200-char + image notes, permanently cleans up).',
-					'bench-10wh/ contains reproducible before/after API + Playwright benchmarks, correctness checks (including old-backup import and every write path), and migration-guard tests (pre-existing user_version 18 and 25).',
+					'New e2e/10wh-perf.spec.js: asserts list/FTS rows omit content/search_text and include excerpt/first_image; create/update/duplicate populate them; PUT title+content, restore-version, and recurring-task clones keep them in sync; ?include=content restores content; limit/offset validate and paginate; entity detail keeps content; and Playwright checks Notes grid/list/gallery previews (including categorized notes switching Grid→List→Gallery with no ErrorBoundary/console crash), deep body search with an aborted-FTS offline fallback, and permanent cleanup.',
+					'bench-10wh/ contains reproducible before/after API + Playwright benchmarks, correctness checks (including read-time preview self-heal, old-backup import and every write path), and migration-guard tests (pre-existing user_version 18 and 25).',
 				],
 			},
 		],

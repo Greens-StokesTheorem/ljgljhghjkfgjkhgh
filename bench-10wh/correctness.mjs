@@ -4,10 +4,14 @@
 // contract, cleans up everything it creates, then kills the server.
 import { spawn } from "child_process";
 import path from "path";
+import { createRequire } from "module";
 
 const [envDir, portArg] = process.argv.slice(2);
 const PORT = Number(portArg || 3965);
 const backendDir = path.join(envDir, "backend");
+const Database = createRequire(path.join(backendDir, "package.json"))(
+  "better-sqlite3",
+);
 const base = `http://localhost:${PORT}`;
 const child = spawn(process.execPath, ["server.js"], {
   cwd: backendDir,
@@ -132,6 +136,49 @@ try {
   await req("PUT", `/api/entities/${id}`, { title: "10wh-renamed" });
   const afterMeta = await req("GET", `/api/entities/${id}`);
   check("PUT metadata-only keeps excerpt/first_image", afterMeta.json.excerpt === "updated body text" && afterMeta.json.first_image === "/uploads/10wh-b.png");
+
+  // ---- read-time self-heal: NULL cached previews are derived on read + persisted
+  {
+    const rawDb = new Database(path.join(backendDir, "workspace.db"));
+    rawDb
+      .prepare("UPDATE entities SET excerpt = NULL, first_image = NULL WHERE id = ?")
+      .run(id);
+    const healedList = await req("GET", "/api/entities?limit=1000");
+    const healedRow = healedList.json.find((r) => r.id === id);
+    check(
+      "read-time fallback hydrates null excerpt in list",
+      healedRow && healedRow.excerpt === "updated body text",
+      healedRow && { e: healedRow.excerpt, i: healedRow.first_image },
+    );
+    check(
+      "read-time fallback hydrates first_image",
+      healedRow && healedRow.first_image === "/uploads/10wh-b.png",
+      healedRow && healedRow.first_image,
+    );
+    const stored = rawDb
+      .prepare("SELECT excerpt, first_image FROM entities WHERE id = ?")
+      .get(id);
+    check(
+      "read-time fallback persists cached columns",
+      stored.excerpt === "updated body text" &&
+        stored.first_image === "/uploads/10wh-b.png",
+      stored,
+    );
+    // FTS branch self-heals too
+    rawDb
+      .prepare("UPDATE entities SET excerpt = NULL, first_image = NULL WHERE id = ?")
+      .run(id);
+    const healedFts = await req("GET", "/api/entities?q=updated");
+    const ftsRow = healedFts.json.find((r) => r.id === id);
+    check(
+      "read-time fallback hydrates null excerpt in FTS branch",
+      ftsRow &&
+        ftsRow.excerpt === "updated body text" &&
+        ftsRow.first_image === "/uploads/10wh-b.png",
+      ftsRow && { e: ftsRow.excerpt, i: ftsRow.first_image },
+    );
+    rawDb.close();
+  }
 
   // ---- duplicate copies excerpt / first_image
   const dup = await req("POST", `/api/entities/${id}/duplicate`);

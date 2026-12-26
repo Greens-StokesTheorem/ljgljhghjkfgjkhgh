@@ -1,4 +1,4 @@
-server up in 120ms
+server up in 442ms
   ok   GET /api/entities 200 array
   ok   list rows > 0
   ok   list rows omit content
@@ -36,6 +36,10 @@ server up in 120ms
   ok   PUT updates first_image
   ok   list reflects PUT excerpt/first_image
   ok   PUT metadata-only keeps excerpt/first_image
+  ok   read-time fallback hydrates null excerpt in list
+  ok   read-time fallback hydrates first_image
+  ok   read-time fallback persists cached columns
+  ok   read-time fallback hydrates null excerpt in FTS branch
   ok   duplicate 201
   ok   duplicate excerpt/first_image
   ok   versions exist after content edits

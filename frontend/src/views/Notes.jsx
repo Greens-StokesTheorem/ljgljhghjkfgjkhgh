@@ -404,7 +404,9 @@ export default function Notes() {
 
 	// Debounced server-side full-text search supplies ids for body matches that
 	// fall outside the cached excerpt; local title/tag/excerpt matching still
-	// filters instantly while this is in flight.
+	// filters instantly while this is in flight. Fail-safe offline: if the FTS
+	// call fails, keep any hits already fetched for this exact query and
+	// otherwise fall back to local matching only (search never crashes).
 	useEffect(() => {
 		const q = search.trim();
 		if (!q) {
@@ -416,10 +418,12 @@ export default function Notes() {
 			api.getEntities({ type: 'note', q })
 				.then((rows) => {
 					if (cancelled) return;
-					setSearchHits({ q, ids: new Set((rows || []).map((r) => r.id)) });
+					const list = Array.isArray(rows) ? rows : [];
+					setSearchHits({ q, ids: new Set(list.map((r) => r.id)) });
 				})
 				.catch(() => {
-					if (!cancelled) setSearchHits(null);
+					if (cancelled) return;
+					setSearchHits((prev) => (prev && prev.q === q ? prev : null));
 				});
 		}, 150);
 		return () => {
@@ -1202,7 +1206,7 @@ export default function Notes() {
 													<span
 														className="cal-event-dot"
 														style={{
-															background: entityDotColor(ent, cat),
+															background: entityDotColor(note, cat),
 														}}
 													/>
 													{cat.name}
@@ -1304,7 +1308,7 @@ export default function Notes() {
 												<span
 													className="cal-event-dot"
 													style={{
-														background: entityDotColor(ent, cat),
+														background: entityDotColor(note, cat),
 													}}
 												/>
 												{cat.name}
