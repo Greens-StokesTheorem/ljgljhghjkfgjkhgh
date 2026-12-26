@@ -1,0 +1,966 @@
+import { Router } from "express";
+import crypto from "crypto";
+import db from "../db/database.js";
+import { extractSearchText } from "../search-text.js";
+
+const router = Router();
+
+const VALID_TYPES = ["note", "task", "event", "folder"];
+const ALLOWED_UPDATES = [
+  "title",
+  "content",
+  "status",
+  "position",
+  "completed",
+  "due_date",
+  "category_id",
+  "recurrence",
+  "tags",
+  "parent_id",
+  "favorited",
+  "icon",
+  "cover",
+  "remind_at",
+  "color",
+];
+
+function normalizeTags(tags) {
+  if (Array.isArray(tags)) {
+    return JSON.stringify([
+      ...new Set(tags.map((t) => String(t).trim()).filter(Boolean)),
+    ]);
+  }
+  if (typeof tags === "string") {
+    try {
+      const parsed = JSON.parse(tags);
+      if (Array.isArray(parsed)) return normalizeTags(parsed);
+    } catch {}
+  }
+  return "[]";
+}
+
+const PROPS_SELECT = `(SELECT json_group_object(key, value) FROM entity_props p WHERE p.entity_id = e.id) AS props`;
+
+function parseProps(entity) {
+  if (!entity) return entity;
+  try {
+    entity.props = entity.props ? JSON.parse(entity.props) : {};
+  } catch {
+    entity.props = {};
+  }
+  return entity;
+}
+
+function selectEntity(id) {
+  return parseProps(
+    db
+      .prepare(`SELECT e.*, ${PROPS_SELECT} FROM entities e WHERE e.id = ?`)
+      .get(id),
+  );
+}
+
+// Ancestors from root → immediate parent (for breadcrumbs).
+function getAncestors(id) {
+  const chain = [];
+  const seen = new Set();
+  let cur = db
+    .prepare("SELECT id, parent_id FROM entities WHERE id = ?")
+    .get(id);
+  while (cur && cur.parent_id && !seen.has(cur.parent_id)) {
+    seen.add(cur.parent_id);
+    const parent = db
+      .prepare("SELECT id, title, type, parent_id FROM entities WHERE id = ?")
+      .get(cur.parent_id);
+    if (!parent) break;
+    chain.unshift(parent);
+    cur = parent;
+  }
+  return chain;
+}
+
+function collectDescendantIds(id) {
+  const ids = new Set();
+  const queue = [id];
+  while (queue.length) {
+    const cur = queue.pop();
+    const children = db
+      .prepare("SELECT id FROM entities WHERE parent_id = ?")
+      .all(cur);
+    for (const c of children) {
+      if (!ids.has(c.id)) {
+        ids.add(c.id);
+        queue.push(c.id);
+      }
+    }
+  }
+  return ids;
+}
+
+function wouldCreateCycle(id, parentId) {
+  if (id === parentId) return true;
+  let cur = parentId;
+  const seen = new Set();
+  while (cur) {
+    if (cur === id) return true;
+    if (seen.has(cur)) break;
+    seen.add(cur);
+    const row = db
+      .prepare("SELECT parent_id FROM entities WHERE id = ?")
+      .get(cur);
+    cur = row?.parent_id || null;
+  }
+  return false;
+}
+
+function advanceDueDate(due, recurrence) {
+  const hasTime = due.includes("T");
+  const [datePart, timePart] = hasTime ? due.split("T") : [due, null];
+  const [y, m, d] = datePart.split("-").map(Number);
+  const base = new Date(y, m - 1, d);
+  if (isNaN(base.getTime())) return null;
+
+  if (recurrence === "monthly") base.setMonth(base.getMonth() + 1);
+  else if (recurrence === "yearly") base.setFullYear(base.getFullYear() + 1);
+  else if (recurrence === "weekdays") {
+    do {
+      base.setDate(base.getDate() + 1);
+    } while (base.getDay() === 0 || base.getDay() === 6);
+  } else if (recurrence === "biweekly") {
+    base.setDate(base.getDate() + 14);
+  } else {
+    const days = { daily: 1, weekly: 7 }[recurrence];
+    if (!days) return null;
+    base.setDate(base.getDate() + days);
+  }
+
+  const nd = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(
+    2,
+    "0",
+  )}-${String(base.getDate()).padStart(2, "0")}`;
+  return timePart ? `${nd}T${timePart}` : nd;
+}
+
+router.get("/", (req, res) => {
+  try {
+    const conditions = [];
+    const params = [];
+    let freeText = "";
+
+    if (req.query.type) {
+      conditions.push("e.type = ?");
+      params.push(req.query.type);
+    }
+    if (req.query.category_id) {
+      conditions.push("e.category_id = ?");
+      params.push(req.query.category_id);
+    }
+    if (req.query.tag) {
+      conditions.push("e.tags LIKE ?");
+      params.push(`%"${req.query.tag}"%`);
+    }
+    if (req.query.trashed === "1") {
+      conditions.push("e.deleted_at IS NOT NULL");
+    } else {
+      conditions.push("e.deleted_at IS NULL");
+    }
+    // Hide daily notes (YYYY-MM-DD titles) from general listings —
+    // they live only in the Daily tab.
+    if (req.query.includeDaily !== "1" && req.query.includeDaily !== "true") {
+      conditions.push(
+        "e.title NOT GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'",
+      );
+    }
+
+    // Parse search operators out of `q` (type:, tag:/#, before:, after:).
+    const rawQ = String(req.query.q || "").trim();
+    const tokens = [];
+    for (const tok of rawQ.split(/\s+/)) {
+      if (!tok) continue;
+      let m;
+      if ((m = tok.match(/^type:(.+)$/))) {
+        conditions.push("e.type = ?");
+        params.push(m[1]);
+      } else if ((m = tok.match(/^tag:(.+)$/)) || (m = tok.match(/^#(.+)$/))) {
+        conditions.push("e.tags LIKE ?");
+        params.push(`%"${m[1]}"%`);
+      } else if ((m = tok.match(/^(before|after):(.+)$/))) {
+        const op = m[1] === "before" ? "<" : ">";
+        conditions.push(`e.due_date IS NOT NULL AND e.due_date ${op} ?`);
+        params.push(m[2]);
+      } else {
+        tokens.push(tok);
+      }
+    }
+    freeText = tokens.join(" ");
+
+    let entities;
+    if (freeText) {
+      // FTS5 full-text search with prefix matching, ranked by bm25.
+      const ftsQuery = tokens
+        .map((t) => `"${t.replace(/"/g, '""')}"*`)
+        .join(" ");
+      const where = conditions.length ? `AND ${conditions.join(" AND ")}` : "";
+      entities = db
+        .prepare(
+          `SELECT e.*, ${PROPS_SELECT} FROM entities_fts f
+           JOIN entities e ON e.rowid = f.rowid
+           WHERE entities_fts MATCH ? ${where}
+           ORDER BY bm25(entities_fts) LIMIT 100`,
+        )
+        .all(ftsQuery, ...params)
+        .map(parseProps);
+    } else {
+      const where =
+        conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+      entities = db
+        .prepare(
+          `SELECT e.*, ${PROPS_SELECT} FROM entities e ${where} ORDER BY e.position ASC, e.updated_at DESC`,
+        )
+        .all(...params)
+        .map(parseProps);
+    }
+    res.json(entities);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post("/links", (req, res) => {
+  try {
+    const { sourceId, targetId } = req.body;
+    if (!sourceId || !targetId) {
+      return res
+        .status(400)
+        .json({ error: "sourceId and targetId are required" });
+    }
+
+    const source = db
+      .prepare("SELECT id FROM entities WHERE id = ?")
+      .get(sourceId);
+    const target = db
+      .prepare("SELECT id FROM entities WHERE id = ?")
+      .get(targetId);
+    if (!source)
+      return res.status(404).json({ error: "Source entity not found" });
+    if (!target)
+      return res.status(404).json({ error: "Target entity not found" });
+
+    db.prepare(
+      "INSERT OR IGNORE INTO entity_links (source_id, target_id) VALUES (?, ?)",
+    ).run(sourceId, targetId);
+    res.status(201).json({ sourceId, targetId });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.delete("/links", (req, res) => {
+  try {
+    const { sourceId, targetId } = req.body;
+    if (!sourceId || !targetId) {
+      return res
+        .status(400)
+        .json({ error: "sourceId and targetId are required" });
+    }
+
+    const result = db
+      .prepare(
+        `
+      DELETE FROM entity_links
+      WHERE (source_id = ? AND target_id = ?) OR (source_id = ? AND target_id = ?)
+    `,
+      )
+      .run(sourceId, targetId, targetId, sourceId);
+
+    if (result.changes === 0)
+      return res.status(404).json({ error: "Link not found" });
+    res.json({ message: "Link deleted" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post("/", (req, res) => {
+  try {
+    const {
+      type,
+      title,
+      content,
+      status,
+      due_date,
+      category_id,
+      tags,
+      parent_id,
+      template_id,
+    } = req.body;
+
+    // Clone from a template: default content/props/icon/cover/category from it.
+    let template = null;
+    let titleValue = title;
+    let contentValue = content;
+    let categoryId = category_id;
+    if (template_id) {
+      template = db
+        .prepare("SELECT * FROM templates WHERE id = ?")
+        .get(template_id);
+      if (!template) {
+        return res.status(400).json({ error: "Template not found" });
+      }
+      titleValue = title && title.trim() ? title : template.name;
+      contentValue = content || template.content;
+      categoryId = category_id || template.category_id || null;
+    }
+
+    if (!type || !VALID_TYPES.includes(type)) {
+      return res.status(400).json({
+        error: `Invalid type. Must be one of: ${VALID_TYPES.join(", ")}`,
+      });
+    }
+    if (!titleValue || !String(titleValue).trim()) {
+      return res.status(400).json({ error: "Title is required" });
+    }
+    if (categoryId) {
+      const cat = db
+        .prepare("SELECT id FROM categories WHERE id = ?")
+        .get(categoryId);
+      if (!cat) return res.status(400).json({ error: "Category not found" });
+    }
+    if (parent_id) {
+      const parent = db
+        .prepare("SELECT id FROM entities WHERE id = ?")
+        .get(parent_id);
+      if (!parent) return res.status(400).json({ error: "Parent not found" });
+    }
+
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+    let position = 0;
+    if (type === "task") {
+      const row = status
+        ? db
+            .prepare(
+              `SELECT COALESCE(MAX(position), -1) as m FROM entities WHERE type='task' AND status = ?`,
+            )
+            .get(status)
+        : db
+            .prepare(
+              `SELECT COALESCE(MAX(position), -1) as m FROM entities WHERE type='task' AND status IS NULL`,
+            )
+            .get();
+      position = (row?.m ?? -1) + 1;
+    }
+
+    contentValue = contentValue || '{"type":"doc","content":[]}';
+    // POST must not silently drop settable fields — accept them at create
+    // time (template values remain the fallback, as before).
+    const iconValue = req.body.icon ?? template?.icon ?? null;
+    const coverValue = req.body.cover ?? null;
+    const remindAtValue = req.body.remind_at ?? null;
+    let templateProps = null;
+    if (template?.props) {
+      try {
+        templateProps = JSON.parse(template.props);
+      } catch {}
+    }
+    db.prepare(
+      `
+      INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, parent_id, created_at, updated_at, search_text, icon, cover, color, remind_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `,
+    ).run(
+      id,
+      type,
+      String(titleValue).trim(),
+      contentValue,
+      status || null,
+      position,
+      req.body.completed !== undefined ? (req.body.completed ? 1 : 0) : 0,
+      due_date || null,
+      categoryId || null,
+      normalizeTags(tags),
+      parent_id || null,
+      now,
+      now,
+      extractSearchText(contentValue),
+      iconValue,
+      coverValue,
+      req.body.color ?? null,
+      remindAtValue,
+    );
+
+    const propsToUse =
+      req.body.props &&
+      typeof req.body.props === "object" &&
+      !Array.isArray(req.body.props)
+        ? req.body.props
+        : templateProps;
+    if (
+      propsToUse &&
+      typeof propsToUse === "object" &&
+      !Array.isArray(propsToUse)
+    ) {
+      const insProp = db.prepare(
+        "INSERT INTO entity_props (entity_id, key, value) VALUES (?, ?, ?)",
+      );
+      for (const [k, v] of Object.entries(propsToUse)) {
+        if (k === "") continue;
+        insProp.run(id, k, v === undefined || v === null ? null : String(v));
+      }
+    }
+
+    res.status(201).json(selectEntity(id));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post("/reorder", (req, res) => {
+  try {
+    const { orderedIds, status } = req.body;
+    if (!Array.isArray(orderedIds)) {
+      return res.status(400).json({ error: "orderedIds must be an array" });
+    }
+    const now = new Date().toISOString();
+    const upd = db.prepare(
+      `UPDATE entities SET position = ?, status = ?, updated_at = ? WHERE id = ?`,
+    );
+    const txn = db.transaction(() => {
+      orderedIds.forEach((id, idx) => {
+        upd.run(idx, status || null, now, id);
+      });
+    });
+    txn();
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.get("/:id", (req, res) => {
+  try {
+    const entity = selectEntity(req.params.id);
+    if (!entity) return res.status(404).json({ error: "Entity not found" });
+
+    const links = db
+      .prepare(
+        `
+      SELECT e.* FROM entities e
+      JOIN entity_links el ON el.source_id = ? AND el.target_id = e.id
+      WHERE e.deleted_at IS NULL
+    `,
+      )
+      .all(req.params.id);
+
+    const backlinks = db
+      .prepare(
+        `
+      SELECT e.* FROM entities e
+      JOIN entity_links el ON el.target_id = ? AND el.source_id = e.id
+      WHERE e.deleted_at IS NULL
+    `,
+      )
+      .all(req.params.id);
+
+    res.json({
+      ...entity,
+      links,
+      backlinks,
+      ancestors: getAncestors(req.params.id),
+      children: db
+        .prepare(
+          "SELECT e.*, " +
+            PROPS_SELECT +
+            " FROM entities e WHERE e.parent_id = ? AND e.deleted_at IS NULL ORDER BY e.position ASC, e.updated_at DESC",
+        )
+        .all(req.params.id)
+        .map(parseProps),
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.get("/:id/children", (req, res) => {
+  try {
+    const entity = db
+      .prepare("SELECT id FROM entities WHERE id = ?")
+      .get(req.params.id);
+    if (!entity) return res.status(404).json({ error: "Entity not found" });
+    const children = db
+      .prepare(
+        `SELECT e.*, ${PROPS_SELECT} FROM entities e WHERE e.parent_id = ? AND e.deleted_at IS NULL ORDER BY e.position ASC, e.updated_at DESC`,
+      )
+      .all(req.params.id)
+      .map(parseProps);
+    res.json(children);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.get("/:id/versions", (req, res) => {
+  try {
+    const entity = db
+      .prepare("SELECT id FROM entities WHERE id = ?")
+      .get(req.params.id);
+    if (!entity) return res.status(404).json({ error: "Entity not found" });
+    const versions = db
+      .prepare(
+        "SELECT * FROM entity_versions WHERE entity_id = ? ORDER BY created_at DESC",
+      )
+      .all(req.params.id);
+    res.json(versions);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post("/:id/duplicate", (req, res) => {
+  try {
+    const src = db
+      .prepare("SELECT * FROM entities WHERE id = ?")
+      .get(req.params.id);
+    if (!src) return res.status(404).json({ error: "Entity not found" });
+    const now = new Date().toISOString();
+    const newId = crypto.randomUUID();
+    db.prepare(
+      `INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, parent_id, icon, cover, recurrence, remind_at, favorited, color, created_at, updated_at, search_text)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      newId,
+      src.type,
+      `${src.title} (copy)`,
+      src.content,
+      src.status ?? null,
+      src.position,
+      src.completed ?? 0,
+      src.due_date ?? null,
+      src.category_id ?? null,
+      src.tags ?? "[]",
+      src.parent_id ?? null,
+      src.icon ?? null,
+      src.cover ?? null,
+      src.recurrence ?? null,
+      src.remind_at ?? null,
+      src.favorited ?? 0,
+      src.color ?? null,
+      now,
+      now,
+      src.search_text ?? "",
+    );
+    // Copy custom props.
+    const props = db
+      .prepare("SELECT key, value FROM entity_props WHERE entity_id = ?")
+      .all(src.id);
+    const insProp = db.prepare(
+      "INSERT INTO entity_props (entity_id, key, value) VALUES (?, ?, ?)",
+    );
+    const txn = db.transaction(() => {
+      for (const p of props) insProp.run(newId, p.key, p.value);
+    });
+    txn();
+    res.status(201).json(selectEntity(newId));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post("/:id/restore-version", (req, res) => {
+  try {
+    const { versionId } = req.body;
+    const existing = db
+      .prepare("SELECT * FROM entities WHERE id = ?")
+      .get(req.params.id);
+    if (!existing) return res.status(404).json({ error: "Entity not found" });
+    const version = db
+      .prepare("SELECT * FROM entity_versions WHERE id = ? AND entity_id = ?")
+      .get(versionId, req.params.id);
+    if (!version) return res.status(404).json({ error: "Version not found" });
+
+    db.prepare(
+      "INSERT INTO entity_versions (id, entity_id, content, title) VALUES (?, ?, ?, ?)",
+    ).run(crypto.randomUUID(), existing.id, existing.content, existing.title);
+
+    db.prepare(
+      "UPDATE entities SET content = ?, title = ?, search_text = ?, updated_at = ? WHERE id = ?",
+    ).run(
+      version.content,
+      version.title,
+      extractSearchText(version.content),
+      new Date().toISOString(),
+      req.params.id,
+    );
+    res.json({ message: "Version restored" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post("/:id/restore", (req, res) => {
+  try {
+    const exists = db
+      .prepare("SELECT id, parent_id FROM entities WHERE id = ?")
+      .get(req.params.id);
+    if (!exists) return res.status(404).json({ error: "Entity not found" });
+
+    // Restore the node plus its ancestors so it is reachable again.
+    const ids = new Set([req.params.id]);
+    let cur = exists.parent_id;
+    while (cur) {
+      ids.add(cur);
+      const row = db
+        .prepare("SELECT parent_id FROM entities WHERE id = ?")
+        .get(cur);
+      cur = row?.parent_id || null;
+    }
+    const upd = db.prepare(
+      "UPDATE entities SET deleted_at = NULL WHERE id = ?",
+    );
+    const txn = db.transaction(() => ids.forEach((id) => upd.run(id)));
+    txn();
+    res.json({ message: "Entity restored", count: ids.size });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.put("/:id", (req, res) => {
+  try {
+    const existing = db
+      .prepare("SELECT * FROM entities WHERE id = ?")
+      .get(req.params.id);
+    if (!existing) return res.status(404).json({ error: "Entity not found" });
+
+    // Optimistic concurrency: if the caller provides the updated_at it loaded
+    // and it no longer matches, someone else changed the entity — return 409.
+    if (req.body.ifUpdatedAt !== undefined) {
+      if (String(req.body.ifUpdatedAt) !== String(existing.updated_at)) {
+        return res.status(409).json({
+          error: "This entity was modified elsewhere",
+          current: existing,
+        });
+      }
+    }
+
+    if (req.body.category_id) {
+      const cat = db
+        .prepare("SELECT id FROM categories WHERE id = ?")
+        .get(req.body.category_id);
+      if (!cat) return res.status(400).json({ error: "Category not found" });
+    }
+
+    if (req.body.parent_id !== undefined) {
+      if (req.body.parent_id !== null) {
+        const parent = db
+          .prepare("SELECT id FROM entities WHERE id = ?")
+          .get(req.body.parent_id);
+        if (!parent) return res.status(400).json({ error: "Parent not found" });
+        if (wouldCreateCycle(req.params.id, req.body.parent_id)) {
+          return res
+            .status(400)
+            .json({ error: "Cannot nest a page inside its own descendant" });
+        }
+      }
+    }
+
+    if (req.body.tags !== undefined) {
+      req.body.tags = normalizeTags(req.body.tags);
+    }
+
+    // Replace the entity's custom properties wholesale
+    if (req.body.props !== undefined) {
+      const props = req.body.props;
+      if (
+        props !== null &&
+        typeof props === "object" &&
+        !Array.isArray(props)
+      ) {
+        const del = db.prepare("DELETE FROM entity_props WHERE entity_id = ?");
+        const ins = db.prepare(
+          "INSERT OR REPLACE INTO entity_props (entity_id, key, value) VALUES (?, ?, ?)",
+        );
+        const txn = db.transaction(() => {
+          del.run(req.params.id);
+          for (const [k, v] of Object.entries(props)) {
+            if (k === "") continue;
+            ins.run(
+              req.params.id,
+              k,
+              v === undefined || v === null ? null : String(v),
+            );
+          }
+        });
+        txn();
+      }
+    }
+
+    // Snapshot the current state before a content/title edit so it can be reverted
+    if (
+      (req.body.content !== undefined &&
+        req.body.content !== existing.content) ||
+      (req.body.title !== undefined && req.body.title !== existing.title)
+    ) {
+      db.prepare(
+        "INSERT INTO entity_versions (id, entity_id, content, title) VALUES (?, ?, ?, ?)",
+      ).run(crypto.randomUUID(), existing.id, existing.content, existing.title);
+    }
+
+    const setClauses = [];
+    const params = [];
+
+    for (const field of ALLOWED_UPDATES) {
+      if (req.body[field] !== undefined) {
+        setClauses.push(`${field} = ?`);
+        params.push(req.body[field]);
+      }
+    }
+
+    // Keep the search index fresh whenever content changes.
+    if (req.body.content !== undefined) {
+      setClauses.push("search_text = ?");
+      params.push(extractSearchText(req.body.content));
+    }
+
+    if (setClauses.length === 0 && req.body.props === undefined) {
+      return res.status(400).json({ error: "No valid fields to update" });
+    }
+
+    setClauses.push("updated_at = ?");
+    params.push(new Date().toISOString());
+    params.push(req.params.id);
+
+    db.prepare(`UPDATE entities SET ${setClauses.join(", ")} WHERE id = ?`).run(
+      ...params,
+    );
+
+    const updated = selectEntity(req.params.id);
+
+    // Recurring tasks: completing this occurrence schedules the next one
+    if (
+      (req.body.completed === 1 || req.body.completed === true) &&
+      updated.recurrence &&
+      updated.due_date
+    ) {
+      const nextDue = advanceDueDate(updated.due_date, updated.recurrence);
+      if (nextDue) {
+        const now2 = new Date().toISOString();
+        const nextId = crypto.randomUUID();
+        db.prepare(
+          `
+        INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, created_at, updated_at, search_text, color)
+        VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        ).run(
+          nextId,
+          updated.type,
+          updated.title,
+          updated.content,
+          updated.status,
+          updated.position,
+          nextDue,
+          updated.category_id,
+          updated.tags,
+          now2,
+          now2,
+          extractSearchText(updated.content),
+          updated.color,
+        );
+        // Copy custom properties to the next occurrence
+        if (updated.props && Object.keys(updated.props).length > 0) {
+          const insProp = db.prepare(
+            "INSERT INTO entity_props (entity_id, key, value) VALUES (?, ?, ?)",
+          );
+          for (const [k, v] of Object.entries(updated.props)) {
+            insProp.run(nextId, k, v);
+          }
+        }
+      }
+    }
+
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.delete("/:id", (req, res) => {
+  try {
+    const exists = db
+      .prepare("SELECT id FROM entities WHERE id = ?")
+      .get(req.params.id);
+    if (!exists) return res.status(404).json({ error: "Entity not found" });
+
+    // Soft-delete the node and its whole subtree together.
+    const ids = [req.params.id, ...collectDescendantIds(req.params.id)];
+    const now = new Date().toISOString();
+    const upd = db.prepare(
+      "UPDATE entities SET deleted_at = ? WHERE id = ? AND deleted_at IS NULL",
+    );
+    const txn = db.transaction(() => ids.forEach((id) => upd.run(now, id)));
+    txn();
+    res.json({ message: "Entity moved to trash", count: ids.length });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.delete("/:id/permanent", (req, res) => {
+  try {
+    const result = db
+      .prepare("DELETE FROM entities WHERE id = ?")
+      .run(req.params.id);
+    if (result.changes === 0)
+      return res.status(404).json({ error: "Entity not found" });
+    res.json({ message: "Entity permanently deleted" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ---- Daily-note timeline ----
+// Isolated from entity_props/updated_at so timeline writes never trip the
+// note editor's ifUpdatedAt conflict detection.
+
+router.get("/:id/timeline", (req, res) => {
+  try {
+    const rows = db
+      .prepare(
+        "SELECT * FROM daily_timeline WHERE entity_id = ? ORDER BY position ASC, created_at ASC",
+      )
+      .all(req.params.id);
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post("/:id/timeline", (req, res) => {
+  try {
+    const exists = db
+      .prepare("SELECT id FROM entities WHERE id = ?")
+      .get(req.params.id);
+    if (!exists) return res.status(404).json({ error: "Entity not found" });
+    const text = String(req.body.text || "").trim();
+    if (!text) return res.status(400).json({ error: "text required" });
+    const done = req.body.done ? 1 : 0;
+    const rawKind = String(req.body.kind || "").trim();
+    const isOrdered =
+      rawKind === "ordered" ||
+      (req.body.t === "" && req.body.position !== undefined);
+    let t, position, kind;
+    if (isOrdered) {
+      kind = "ordered";
+      t = "";
+      if (
+        req.body.position !== undefined &&
+        req.body.position !== null &&
+        req.body.position !== ""
+      ) {
+        position = Number(req.body.position);
+        if (!Number.isFinite(position)) position = Date.now();
+      } else {
+        const maxPos = db
+          .prepare(
+            "SELECT MAX(position) as m FROM daily_timeline WHERE entity_id = ?",
+          )
+          .get(req.params.id)?.m;
+        position = Number.isFinite(maxPos) ? maxPos + 1 : 0;
+      }
+    } else {
+      kind = "timed";
+      t = String(req.body.t || "")
+        .trim()
+        .slice(0, 10);
+      if (!t) t = new Date().toTimeString().slice(0, 5);
+      const [hh, mm] = t.split(":").map(Number);
+      position =
+        (Number.isFinite(hh) ? hh : 0) * 60 + (Number.isFinite(mm) ? mm : 0);
+      // If custom position supplied (for reordering timed), respect it
+      if (
+        req.body.position !== undefined &&
+        req.body.position !== null &&
+        req.body.position !== ""
+      ) {
+        const p = Number(req.body.position);
+        if (Number.isFinite(p)) position = p;
+      }
+    }
+    const id = crypto.randomUUID();
+    db.prepare(
+      "INSERT INTO daily_timeline (id, entity_id, t, text, done, position, kind, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))",
+    ).run(id, req.params.id, t, text, done, position, kind);
+    res
+      .status(201)
+      .json({ id, entity_id: req.params.id, t, text, done, position, kind });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Toggle/update a plan item (done, t, text, position) — used by the checkbox.
+router.put("/:id/timeline/:entryId", (req, res) => {
+  try {
+    const entry = db
+      .prepare("SELECT * FROM daily_timeline WHERE id = ? AND entity_id = ?")
+      .get(req.params.entryId, req.params.id);
+    if (!entry)
+      return res.status(404).json({ error: "Timeline entry not found" });
+    const done =
+      req.body.done === undefined ? entry.done : req.body.done ? 1 : 0;
+    let t = entry.t;
+    let position = entry.position;
+    let kind = entry.kind || "timed";
+    if (req.body.t !== undefined) {
+      const rawT = String(req.body.t).trim().slice(0, 10);
+      // Allow clearing t to convert to ordered
+      if (rawT === "" && req.body.kind === "ordered") {
+        t = "";
+        kind = "ordered";
+      } else if (rawT) {
+        t = rawT;
+        kind = "timed";
+        const [hh, mm] = t.split(":").map(Number);
+        position =
+          (Number.isFinite(hh) ? hh : 0) * 60 + (Number.isFinite(mm) ? mm : 0);
+      }
+    }
+    if (
+      req.body.position !== undefined &&
+      req.body.position !== null &&
+      req.body.position !== ""
+    ) {
+      const p = Number(req.body.position);
+      if (Number.isFinite(p)) position = p;
+    }
+    if (req.body.kind !== undefined) {
+      const k = String(req.body.kind).trim();
+      if (k === "timed" || k === "ordered") kind = k;
+      if (kind === "ordered") t = "";
+    }
+    const text =
+      req.body.text !== undefined
+        ? String(req.body.text).trim().slice(0, 500) || entry.text
+        : entry.text;
+    db.prepare(
+      "UPDATE daily_timeline SET done = ?, t = ?, text = ?, position = ?, kind = ? WHERE id = ?",
+    ).run(done, t, text, position, kind, entry.id);
+    res.json({ ...entry, done, t, text, position, kind });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.delete("/:id/timeline/:entryId", (req, res) => {
+  try {
+    const info = db
+      .prepare("DELETE FROM daily_timeline WHERE id = ? AND entity_id = ?")
+      .run(req.params.entryId, req.params.id);
+    if (info.changes === 0)
+      return res.status(404).json({ error: "Timeline entry not found" });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+export default router;

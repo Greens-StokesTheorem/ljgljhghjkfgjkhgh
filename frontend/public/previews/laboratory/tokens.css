@@ -1,0 +1,26 @@
+/* Laboratory — tokens */
+:root {
+	--bg: #0d0f14;
+	--fg: #e8e4dc;
+	--muted: #151821;
+	--muted-fg: #8b8e99;
+	--border: #242836;
+	--border-strong: #323645;
+	--card: #161a23;
+	--card-2: #1c2130;
+	--accent: #e8c84a;
+	--accent-2: #6ee7b7;
+	--accent-fg: #0d0f14;
+	--accent-soft: rgba(232,200,74,0.11);
+	--accent-soft-2: rgba(110,231,183,0.10);
+	--font-display: 'Instrument Sans', 'Inter', system-ui, sans-serif;
+	--font-ui: 'Inter', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono', 'Geist Mono', monospace;
+	--radius: 4px;
+	--radius-lg: 8px;
+	--radius-sm: 3px;
+	--radius-pill: 999px;
+	--shadow-sm: 0 0 0 1px rgba(255,255,255,0.04) inset;
+	--shadow: 0 4px 16px rgba(0,0,0,0.45);
+	--shadow-lg: 0 16px 36px rgba(0,0,0,0.55);
+}

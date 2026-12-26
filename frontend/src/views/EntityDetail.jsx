@@ -1,0 +1,1178 @@
+import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { useParams, useNavigate } from 'react-router-dom';
+import {
+	ArrowLeft,
+	X,
+	History,
+	ChevronRight,
+	Plus,
+	FileText,
+	Star,
+	Smile,
+	MoreHorizontal,
+	Copy,
+	BookmarkPlus,
+	CalendarClock,
+	Sparkles,
+} from 'lucide-react';
+import { api } from '../api.js';
+import { catColor, HUES, toHsl, hueOf } from '../color.js';
+import { onEntityChanged, dispatchEntityChanged, onSaveNow } from '../events.js';
+import TipTapEditor from '../components/TipTapEditor.jsx';
+import TagEditor from '../components/TagEditor.jsx';
+import PropertyEditor from '../components/PropertyEditor.jsx';
+import AiFlashcards from '../components/AiFlashcards.jsx';
+import { useTabs } from '../contexts/TabContext.jsx';
+import { useConfirm } from '../confirm.jsx';
+import { useToast } from '../toast.jsx';
+import { getDraft, setDraft, setDraftPatch, clearDraft } from '../drafts.js';
+import { parseTags, normalizeTags } from '../tags.js';
+
+// Expand a cloze passage into one card per {{cN::answer}} marker:
+// front hides the target blank (others revealed), back reveals everything.
+function expandCloze(text) {
+	const ids = new Set();
+	const re = /\{\{(c\d+)::([\s\S]*?)\}\}/g;
+	let m;
+	while ((m = re.exec(text))) ids.add(m[1]);
+	if (ids.size === 0) return [];
+	const revealed = text.replace(/\{\{c\d+::([\s\S]*?)\}\}/g, '$1').trim();
+	return [...ids].map((id) => {
+		const hide = new RegExp(`\\{\\{${id}::([\\s\\S]*?)\\}\\}`, 'g');
+		const front = text
+			.replace(hide, '[...]')
+			.replace(/\{\{c\d+::([\s\S]*?)\}\}/g, '$1')
+			.trim();
+		return { front, back: revealed };
+	});
+}
+
+export function extractCards(content) {
+	try {
+		const doc = typeof content === 'string' ? JSON.parse(content) : content;
+		const cards = [];
+		function walk(node) {
+			if (!node) return;
+			if (node.type === 'flashcard') {
+				const front = (node.attrs?.front || '').trim();
+				const back = (node.attrs?.back || '').trim();
+				if (front && back) cards.push({ front, back });
+			} else if (node.type === 'clozeCard') {
+				cards.push(...expandCloze(node.attrs?.text || ''));
+			}
+			if (Array.isArray(node.content)) node.content.forEach(walk);
+		}
+		if (Array.isArray(doc?.content)) doc.content.forEach(walk);
+		return cards;
+	} catch {
+		return [];
+	}
+}
+
+function splitDatetime(v) {
+	if (!v) return { date: '', hour: '', minute: '' };
+	const date = v.slice(0, 10);
+	const time = v.includes('T') ? v.slice(11, 16) : '';
+	const [hour = '', minute = ''] = time.split(':');
+	return { date, hour, minute };
+}
+
+export default function EntityDetail({ entityId: propId, tabId, isActive }) {
+	const { id: paramId } = useParams();
+	const id = propId || paramId;
+	const navigate = useNavigate();
+	const { updateTab, openEntity, closeTab, tabs } = useTabs();
+	const confirm = useConfirm();
+	const toast = useToast();
+	const [entity, setEntity] = useState(null);
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState(null);
+	const [linkOpen, setLinkOpen] = useState(false);
+	const [candidates, setCandidates] = useState([]);
+	const [linkSearch, setLinkSearch] = useState('');
+	const [categories, setCategories] = useState([]);
+	const [catMenuOpen, setCatMenuOpen] = useState(false);
+	const [historyOpen, setHistoryOpen] = useState(false);
+	const [versions, setVersions] = useState([]);
+	const [appearanceOpen, setAppearanceOpen] = useState(false);
+	const [editingTitle, setEditingTitle] = useState(false);
+	const [titleDraft, setTitleDraft] = useState('');
+	const [moreOpen, setMoreOpen] = useState(false);
+	const [flashcardsOpen, setFlashcardsOpen] = useState(false);
+	const [dueOpen, setDueOpen] = useState(false);
+	const [duePos, setDuePos] = useState(null);
+	// Time typed before a date exists (the API needs a date, so park it locally
+	// until one is picked).
+	const [pendingTime, setPendingTime] = useState(null);
+	const [morePos, setMorePos] = useState(null);
+	const [propertiesOpen, setPropertiesOpen] = useState(false);
+	const [editorSaveState, setEditorSaveState] = useState('idle');
+	const [propsPos, setPropsPos] = useState(null);
+	const titleRef = useRef(null);
+	const linkRef = useRef(null);
+	const editorRef = useRef(null);
+	const catRef = useRef(null);
+	const moreRef = useRef(null);
+	const dueRef = useRef(null);
+	const appearanceRef = useRef(null);
+	const propsRef = useRef(null);
+	// Latest known updated_at, kept fresh after every save (used for conflict checks).
+	const expectedUpdatedAtRef = useRef(null);
+	// Always-current entity id, so in-flight fetches can detect navigation.
+	const idRef = useRef(id);
+	useEffect(() => {
+		idRef.current = id;
+	}, [id]);
+
+	useEffect(() => {
+		if (!isActive) return;
+		requestAnimationFrame(() => {
+			const ed = editorRef.current;
+			if (ed) ed.focus();
+		});
+	}, [isActive]);
+
+	async function refreshEntity() {
+		const fetchId = id;
+		try {
+			const data = await api.getEntity(fetchId);
+			// Navigated to a different entity while this fetch was in flight
+			// (e.g. delete → jump to parent) — applying it would clobber the view.
+			if (idRef.current !== fetchId) return;
+			// Ignore responses that raced behind a newer local save (e.g. rapid
+			// typing in the due popover) — applying them would revert the inputs.
+			if (
+				expectedUpdatedAtRef.current &&
+				data.updated_at &&
+				data.updated_at < expectedUpdatedAtRef.current
+			)
+				return;
+			// Offline-first: if a local draft exists and is newer than the server copy, surface it
+			const draft = getDraft(id);
+			if (draft) {
+				if (draft.content) data.content = draft.content;
+				if (draft.patches) Object.assign(data, draft.patches);
+			}
+			expectedUpdatedAtRef.current = data.updated_at || null;
+			setEntity(data);
+			setError(null);
+			if (tabId && updateTab) {
+				updateTab(tabId, { title: data.title, entityType: data.type, status: data.status });
+			}
+		} catch (err) {
+			// Offline: keep showing the last-known state if we already have one
+			if (!entity) setError(err.message);
+		}
+	}
+
+	async function loadEntity() {
+		setLoading(true);
+		// New entity — drop the previous one's timestamp so the stale-response
+		// guard in refreshEntity doesn't skip loading an "older" entity.
+		expectedUpdatedAtRef.current = null;
+		await refreshEntity();
+		api.getCategories()
+			.then(setCategories)
+			.catch(() => {});
+		setLoading(false);
+	}
+
+	useEffect(() => {
+		loadEntity();
+	}, [id]);
+	useEffect(() => onEntityChanged(refreshEntity), [id]);
+
+	// If the due date changed externally (reload, other device), drop any locally
+	// parked pending time so it can't resurrect onto the new date.
+	useEffect(() => {
+		setPendingTime(null);
+	}, [entity?.due_date]);
+
+	useEffect(() => {
+		if (!linkOpen) {
+			setLinkSearch('');
+			return;
+		}
+		api.getEntities()
+			.then(setCandidates)
+			.catch(() => {});
+	}, [linkOpen]);
+
+	useEffect(() => {
+		if (!historyOpen || !entity) return;
+		api.getVersions(entity.id)
+			.then(setVersions)
+			.catch(() => setVersions([]));
+	}, [historyOpen, entity]);
+
+	useEffect(() => {
+		function handleClick(e) {
+			// portals render outside the refs, so check portal nodes too
+			const inDuePortal = e.target.closest('.detail-due-popover');
+			const inMorePortal = e.target.closest('.detail-more-menu');
+			const inPropsPortal = e.target.closest('.detail-props-popover');
+			if (linkRef.current && !linkRef.current.contains(e.target)) setLinkOpen(false);
+			if (catRef.current && !catRef.current.contains(e.target)) setCatMenuOpen(false);
+			if (moreRef.current && !moreRef.current.contains(e.target) && !inMorePortal)
+				setMoreOpen(false);
+			if (dueRef.current && !dueRef.current.contains(e.target) && !inDuePortal)
+				setDueOpen(false);
+			if (propsRef.current && !propsRef.current.contains(e.target) && !inPropsPortal)
+				setPropertiesOpen(false);
+			if (appearanceRef.current && !appearanceRef.current.contains(e.target)) {
+				if (!moreRef.current || !moreRef.current.contains(e.target))
+					setAppearanceOpen(false);
+			}
+		}
+		if (linkOpen || catMenuOpen || moreOpen || dueOpen || appearanceOpen || propertiesOpen) {
+			document.addEventListener('mousedown', handleClick);
+			return () => document.removeEventListener('mousedown', handleClick);
+		}
+	}, [linkOpen, catMenuOpen, moreOpen, dueOpen, appearanceOpen, propertiesOpen]);
+
+	useEffect(() => {
+		if (!dueOpen || !dueRef.current) return;
+		const btn = dueRef.current.querySelector('.detail-due-trigger');
+		if (!btn) return;
+		const r = btn.getBoundingClientRect();
+		setDuePos({ left: r.left, top: r.bottom + 6 });
+	}, [dueOpen]);
+
+	useEffect(() => {
+		if (!moreOpen || !moreRef.current) return;
+		const btn = moreRef.current.querySelector('.detail-more-btn');
+		if (!btn) return;
+		const r = btn.getBoundingClientRect();
+		setMorePos({ left: r.right - 180, top: r.bottom + 6 });
+	}, [moreOpen]);
+
+	useEffect(() => {
+		if (!propertiesOpen || !moreRef.current) return;
+		const btn = moreRef.current.querySelector('.detail-more-btn');
+		if (!btn) return;
+		const r = btn.getBoundingClientRect();
+		setPropsPos({ left: r.right - 320, top: r.bottom + 6 });
+	}, [propertiesOpen]);
+
+	useEffect(() => {
+		if (editingTitle && titleRef.current) titleRef.current.focus();
+	}, [editingTitle]);
+
+	// `:w` command → flush the editor's pending content immediately
+	useEffect(() => onSaveNow(() => editorRef.current?.saveNow?.()), []);
+
+	async function handleSave(content) {
+		if (!entity) return;
+		try {
+			const updated = await api.updateEntity(entity.id, {
+				content,
+				ifUpdatedAt: expectedUpdatedAtRef.current || undefined,
+			});
+			if (updated?.updated_at) expectedUpdatedAtRef.current = updated.updated_at;
+			clearDraft(entity.id);
+			dispatchEntityChanged();
+			// Sync flashcards extracted from content (non-blocking)
+			try {
+				const cards = extractCards(content);
+				await api.syncCards(entity.id, cards);
+			} catch {}
+		} catch (err) {
+			// Another tab changed this note since we loaded it — ask before overwriting.
+			if (err.status === 409) {
+				const ok = await confirm(
+					'This note was changed elsewhere while you were editing. Overwrite those changes?',
+					{ title: 'Save conflict', confirmLabel: 'Overwrite' },
+				);
+				if (ok) {
+					const updated = await api.updateEntity(entity.id, { content });
+					if (updated?.updated_at) expectedUpdatedAtRef.current = updated.updated_at;
+					clearDraft(entity.id);
+					dispatchEntityChanged();
+					try {
+						const cards = extractCards(content);
+						await api.syncCards(entity.id, cards);
+					} catch {}
+				} else {
+					toast('Discarded your unsaved edits — reloading the latest version', 'warning');
+					window.location.reload();
+				}
+				return;
+			}
+			// Offline-first: persist the draft locally so a browser close doesn't lose it
+			setDraft(entity.id, content);
+			// Reject so TipTapEditor's retry loop keeps the draft safe
+			throw err;
+		}
+	}
+
+	// Field-level update (title, completion, category, due date, recurrence, tags).
+	// Applied optimistically to local state FIRST so controlled inputs (due date /
+	// time) keep up with typing instead of snapping back while the server round-trip
+	// completes. On failure, the change is kept locally as a draft patch and replayed.
+	async function updateEntitySafe(id, patch) {
+		setEntity((prev) => (prev && prev.id === id ? { ...prev, ...patch } : prev));
+		try {
+			const updated = await api.updateEntity(id, patch);
+			if (updated?.updated_at) expectedUpdatedAtRef.current = updated.updated_at;
+			clearDraft(id);
+			dispatchEntityChanged();
+		} catch (err) {
+			setDraftPatch(id, patch);
+			toast('Offline — change kept locally and will sync', 'warning');
+		}
+	}
+
+	// Hue slider: optimistic locally, but debounce the PUT (a drag fires it
+	// dozens of times — don't hammer the backend / refresh listeners)
+	const colorTimerRef = useRef(null);
+	useEffect(
+		() => () => {
+			if (colorTimerRef.current) clearTimeout(colorTimerRef.current);
+		},
+		[],
+	);
+	function saveColor(hue) {
+		setEntity((prev) =>
+			prev && prev.id === entity.id ? { ...prev, color: toHsl(hue) } : prev,
+		);
+		if (colorTimerRef.current) clearTimeout(colorTimerRef.current);
+		colorTimerRef.current = setTimeout(() => {
+			updateEntitySafe(entity.id, { color: toHsl(hue) });
+		}, 350);
+	}
+
+	async function saveTitle() {
+		if (!entity || !titleDraft.trim()) {
+			setEditingTitle(false);
+			return;
+		}
+		await updateEntitySafe(entity.id, { title: titleDraft.trim() });
+		setEditingTitle(false);
+	}
+
+	async function createLink(targetId) {
+		try {
+			await api.createLink(entity.id, targetId);
+			setLinkOpen(false);
+			dispatchEntityChanged();
+		} catch {}
+	}
+
+	async function deleteLink(targetId) {
+		try {
+			await api.deleteLink(entity.id, targetId);
+			dispatchEntityChanged();
+		} catch {}
+	}
+
+	async function saveTags(tags) {
+		await updateEntitySafe(entity.id, { tags: normalizeTags(tags) });
+	}
+
+	async function restoreVersion(versionId) {
+		try {
+			await api.restoreVersion(entity.id, versionId);
+			setHistoryOpen(false);
+			dispatchEntityChanged();
+			refreshEntity();
+		} catch {}
+	}
+
+	async function deleteEntity() {
+		const ok = await confirm(`Delete "${entity.title}"?`, {
+			title: 'Delete entity',
+			confirmLabel: 'Delete',
+		});
+		if (!ok) return;
+		try {
+			await api.deleteEntity(entity.id);
+			toast(`Deleted "${entity.title}"`, 'success', {
+				label: 'Undo',
+				onClick: () => {
+					api.restoreEntity(entity.id)
+						.then(() => dispatchEntityChanged())
+						.catch(() => {});
+				},
+			});
+			dispatchEntityChanged();
+			// If this is a sub-page, land on its parent instead of going back/blank
+			const parent = entity.ancestors?.[entity.ancestors.length - 1];
+			if (entity.parent_id && parent) {
+				openEntity(entity.parent_id, parent.title, 'note', null, false);
+				return;
+			}
+			const tab = tabs.find((t) => t.id === tabId);
+			if (tab && tab.type === 'entity') {
+				closeTab(tabId);
+			} else {
+				navigate(-1);
+			}
+		} catch {}
+	}
+
+	async function createSubpage() {
+		if (!entity) return;
+		try {
+			const child = await api.createEntity({
+				type: 'note',
+				title: 'Untitled',
+				parent_id: entity.id,
+			});
+			dispatchEntityChanged();
+			openEntity(child.id, child.title, 'note', null, false);
+		} catch (err) {
+			toast(`Failed to create subpage: ${err.message}`, 'error');
+		}
+	}
+
+	async function duplicateEntity() {
+		if (!entity) return;
+		try {
+			const copy = await api.duplicateEntity(entity.id);
+			dispatchEntityChanged();
+			openEntity(copy.id, copy.title, copy.type, copy.status, false);
+			toast('Page duplicated', 'success');
+		} catch (err) {
+			toast(`Duplicate failed: ${err.message}`, 'error');
+		}
+	}
+
+	async function saveAsTemplate() {
+		if (!entity) return;
+		try {
+			await api.createTemplate({
+				name: entity.title,
+				icon: entity.icon || null,
+				content: entity.content,
+				props: entity.props || {},
+				category_id: entity.category_id || null,
+			});
+			toast('Saved as template', 'success');
+		} catch (err) {
+			toast(`Save failed: ${err.message}`, 'error');
+		}
+	}
+
+	const [planning2357, setPlanning2357] = useState(false);
+
+	// 2357 study plan: deterministic session dates from the entity's Exam
+	// prop become review tasks (due-dated, tagged, backlinked). Past sessions
+	// are skipped; Undo permanently removes what was just created.
+	async function plan2357() {
+		if (!entity || planning2357) return;
+		setPlanning2357(true);
+		try {
+			const plan = await api.planStudy2357(entity.id);
+			const upcoming = (plan.sessions || []).filter((s) => !s.past);
+			if (upcoming.length === 0) {
+				toast('All 2357 sessions for this exam are already past', 'info');
+				return;
+			}
+			const created = [];
+			for (const s of upcoming) {
+				const task = await api.createEntity({
+					type: 'task',
+					title: `Review: ${entity.title} (2357 #${s.n}/5)`,
+					due_date: s.date,
+					tags: ['2357'],
+				});
+				created.push(task.id);
+				try {
+					await api.createLink(entity.id, task.id);
+				} catch {}
+			}
+			dispatchEntityChanged();
+			toast(
+				`Planned ${created.length} review session${created.length === 1 ? '' : 's'} for ${plan.exam_date}`,
+				'success',
+				{
+					label: 'Undo',
+					onClick: async () => {
+						for (const id of created) {
+							try {
+								await api.permanentDelete(id);
+							} catch {}
+						}
+						dispatchEntityChanged();
+					},
+				},
+			);
+		} catch (err) {
+			toast(`2357 planning failed: ${err.message}`, 'error');
+		} finally {
+			setPlanning2357(false);
+		}
+	}
+
+	if (loading) return <div className="loading">Loading...</div>;
+	if (error) return <div className="error-message">{error}</div>;
+	if (!entity) return <div className="error-message">Not found</div>;
+
+	const available = candidates.filter(
+		(e) =>
+			e.id !== entity.id &&
+			!entity.links.some((l) => l.id === e.id) &&
+			!(entity.backlinks || []).some((l) => l.id === e.id),
+	);
+	const filtered = linkSearch
+		? available.filter((e) => e.title.toLowerCase().includes(linkSearch.toLowerCase()))
+		: available;
+
+	const dueLabel = (() => {
+		if (!entity?.due_date) return 'Due';
+		try {
+			const d = new Date(entity.due_date);
+			if (Number.isNaN(d.getTime())) return entity.due_date.slice(0, 10);
+			const datePart = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+			const hasTime = entity.due_date.includes('T');
+			if (hasTime) {
+				const hm = entity.due_date.slice(11, 16);
+				return `${datePart} ${hm}`;
+			}
+			return datePart;
+		} catch {
+			return 'Due';
+		}
+	})();
+
+	return (
+		<div className="entity-detail">
+			<div className="entity-detail-topbar">
+				<button className="detail-back" onClick={() => navigate(-1)}>
+					<ArrowLeft size={13} />
+					Back
+				</button>
+				<span className="entity-badge">{entity.type}</span>
+				<span className="entity-date">
+					{new Date(entity.updated_at).toLocaleDateString('en-US', {
+						month: 'short',
+						day: 'numeric',
+						year: 'numeric',
+					})}
+				</span>
+				<span className="detail-topbar-spacer" />
+				{editorSaveState !== 'idle' && (
+					<span className={`editor-save-state ${editorSaveState}`}>
+						{editorSaveState === 'saving'
+							? 'Saving…'
+							: editorSaveState === 'error'
+								? 'Unsaved'
+								: 'Saved'}
+					</span>
+				)}
+				<div className="link-dropdown" ref={linkRef}>
+					<button className="detail-action" onClick={() => setLinkOpen(!linkOpen)}>
+						Links{entity.links.length > 0 && ` (${entity.links.length})`}
+					</button>
+					{linkOpen && (
+						<div className="link-dropdown-menu">
+							<input
+								className="link-dropdown-search"
+								placeholder="Search..."
+								value={linkSearch}
+								onChange={(e) => setLinkSearch(e.target.value)}
+								autoFocus
+							/>
+							<div className="link-dropdown-list">
+								{filtered.length === 0 ? (
+									<div className="link-dropdown-empty">No entities found</div>
+								) : (
+									filtered.map((e) => (
+										<div
+											key={e.id}
+											className="link-dropdown-item"
+											onClick={() => createLink(e.id)}
+										>
+											<span className={`entity-type-badge ${e.type}`}>
+												{e.type}
+											</span>
+											{e.title}
+										</div>
+									))
+								)}
+							</div>
+						</div>
+					)}
+				</div>
+				<div className="detail-more-wrap" ref={moreRef}>
+					<button
+						className="detail-action detail-more-btn"
+						onClick={() => setMoreOpen(!moreOpen)}
+						title="More"
+					>
+						<MoreHorizontal size={14} /> More
+					</button>
+					{moreOpen &&
+						morePos &&
+						createPortal(
+							<div
+								className="detail-more-menu"
+								style={{ left: morePos.left, top: morePos.top }}
+							>
+								<button
+									className="detail-more-item"
+									onClick={() => {
+										setHistoryOpen(!historyOpen);
+										if (historyOpen) setVersions([]);
+										setMoreOpen(false);
+									}}
+								>
+									<History size={13} /> History
+								</button>
+								<button
+									className="detail-more-item"
+									onClick={() => {
+										setAppearanceOpen(!appearanceOpen);
+										setMoreOpen(false);
+									}}
+								>
+									<Smile size={13} /> Icon / Cover
+								</button>
+								<button
+									className="detail-more-item"
+									onClick={() => {
+										setMoreOpen(false);
+										setPropertiesOpen(true);
+									}}
+								>
+									<Plus size={13} /> Properties
+									{Object.keys(entity.props || {}).length > 0 &&
+										` (${Object.keys(entity.props).length})`}
+								</button>
+								{entity.type === 'note' && (
+									<button
+										className="detail-more-item"
+										onClick={() => {
+											createSubpage();
+											setMoreOpen(false);
+										}}
+									>
+										<Plus size={13} /> New subpage
+									</button>
+								)}
+								{entity.type === 'note' && (
+									<button
+										className="detail-more-item"
+										onClick={() => {
+											setFlashcardsOpen(true);
+											setMoreOpen(false);
+										}}
+									>
+										<Sparkles size={13} /> Generate flashcards
+									</button>
+								)}
+								{(entity.props?.Exam || entity.props?.exam) && (
+									<button
+										className="detail-more-item"
+										disabled={planning2357}
+										onClick={() => {
+											setMoreOpen(false);
+											plan2357();
+										}}
+									>
+										<CalendarClock size={13} />{' '}
+										{planning2357 ? 'Planning…' : 'Plan 2357'}
+									</button>
+								)}
+								<button
+									className="detail-more-item"
+									onClick={() => {
+										duplicateEntity();
+										setMoreOpen(false);
+									}}
+								>
+									<Copy size={13} /> Duplicate
+								</button>
+								<button
+									className="detail-more-item"
+									onClick={() => {
+										saveAsTemplate();
+										setMoreOpen(false);
+									}}
+								>
+									<BookmarkPlus size={13} /> Save as template
+								</button>
+							</div>,
+							document.body,
+						)}
+					{propertiesOpen &&
+						propsPos &&
+						createPortal(
+							<div
+								ref={propsRef}
+								className="detail-props-popover"
+								style={{ left: propsPos.left, top: propsPos.top }}
+							>
+								<div className="detail-props-popover-title">Properties</div>
+								<PropertyEditor
+									key={entity.id}
+									props={entity.props || {}}
+									onChange={(props) => updateEntitySafe(entity.id, { props })}
+								/>
+							</div>,
+							document.body,
+						)}
+				</div>
+				<button
+					className="detail-action detail-star"
+					onClick={() =>
+						updateEntitySafe(entity.id, { favorited: entity.favorited ? 0 : 1 })
+					}
+					title={entity.favorited ? 'Remove from favorites' : 'Add to favorites'}
+				>
+					<Star size={13} className={entity.favorited ? 'star-on' : ''} />
+				</button>
+				<button className="detail-action detail-delete" onClick={deleteEntity}>
+					Delete
+				</button>
+			</div>
+
+			{entity.type === 'note' && (
+				<div className="entity-breadcrumb">
+					<span className="crumb" onClick={() => navigate('/notes')}>
+						Workspace
+					</span>
+					{(entity.ancestors || []).map((a) => (
+						<span key={a.id} className="crumb">
+							<ChevronRight size={12} className="crumb-sep" />
+							<span
+								className="crumb-link"
+								onClick={(e) =>
+									openEntity(
+										a.id,
+										a.title,
+										a.type || 'note',
+										a.status,
+										e.shiftKey,
+									)
+								}
+							>
+								{a.title}
+							</span>
+						</span>
+					))}
+					<span className="crumb crumb-current">
+						<ChevronRight size={12} className="crumb-sep" />
+						{entity.title}
+					</span>
+				</div>
+			)}
+
+			{historyOpen && (
+				<div className="history-panel">
+					<div className="history-panel-title">Version history</div>
+					{versions.length === 0 ? (
+						<div className="history-empty">No previous versions yet.</div>
+					) : (
+						versions.map((v) => (
+							<div key={v.id} className="history-row">
+								<span className="history-date">
+									{new Date(v.created_at).toLocaleString('en-US', {
+										month: 'short',
+										day: 'numeric',
+										hour: 'numeric',
+										minute: '2-digit',
+									})}
+								</span>
+								<span className="history-title">{v.title || ''}</span>
+								<button
+									className="history-restore"
+									onClick={() => restoreVersion(v.id)}
+								>
+									Restore
+								</button>
+							</div>
+						))
+					)}
+				</div>
+			)}
+
+			{appearanceOpen && (
+				<div className="detail-appearance" ref={appearanceRef}>
+					<div className="detail-appearance-title">Icon & cover</div>
+					<label className="detail-appearance-label">Icon (emoji)</label>
+					<input
+						className="detail-appearance-input"
+						value={entity.icon || ''}
+						placeholder="e.g. 📝"
+						onChange={(e) =>
+							updateEntitySafe(entity.id, { icon: e.target.value || null })
+						}
+					/>
+					<label className="detail-appearance-label">Cover image URL</label>
+					<input
+						className="detail-appearance-input"
+						value={entity.cover || ''}
+						placeholder="https://… or /uploads/…"
+						onChange={(e) =>
+							updateEntitySafe(entity.id, { cover: e.target.value || null })
+						}
+					/>
+					{entity.due_date && (
+						<>
+							<label className="detail-appearance-label">
+								Event color{' '}
+								<span className="detail-appearance-sub">
+									(overrides the category color on calendars)
+								</span>
+							</label>
+							{(() => {
+								const cat = categories.find((c) => c.id === entity.category_id);
+								const cur = hueOf(entity.color);
+								return (
+									<>
+										<div className="detail-appearance-hues">
+											{HUES.map((h) => (
+												<button
+													key={h}
+													className={`hue-dot${cur === h ? ' active' : ''}`}
+													style={{
+														background: `hsl(${h} var(--ev-s) var(--ev-l))`,
+													}}
+													onClick={() =>
+														updateEntitySafe(entity.id, {
+															color: toHsl(h),
+														})
+													}
+													title={`Hue ${h}°`}
+												/>
+											))}
+										</div>
+										<input
+											className="detail-appearance-hue-slider"
+											type="range"
+											min="0"
+											max="359"
+											value={cur ?? 4}
+											onChange={(e) => saveColor(Number(e.target.value))}
+										/>
+										<button
+											className="detail-appearance-clear"
+											disabled={cur === null}
+											onClick={() =>
+												updateEntitySafe(entity.id, { color: null })
+											}
+										>
+											Use category color
+										</button>
+									</>
+								);
+							})()}
+						</>
+					)}
+					<button
+						className="detail-appearance-clear"
+						onClick={() => {
+							updateEntitySafe(entity.id, { icon: null });
+							updateEntitySafe(entity.id, { cover: null });
+						}}
+					>
+						Clear icon & cover
+					</button>
+				</div>
+			)}
+
+			{entity.cover && (
+				<div className="entity-cover" style={{ backgroundImage: `url(${entity.cover})` }}>
+					<button
+						className="entity-cover-remove"
+						title="Remove cover"
+						onClick={() => updateEntitySafe(entity.id, { cover: null })}
+					>
+						<X size={14} />
+					</button>
+				</div>
+			)}
+
+			<div className="entity-detail-centered">
+				<div className="entity-detail-options">
+					<label className="detail-checkbox">
+						<input
+							type="checkbox"
+							checked={!!entity.completed}
+							onChange={(e) =>
+								updateEntitySafe(entity.id, {
+									completed: e.target.checked ? 1 : 0,
+								})
+							}
+						/>
+						<span className="detail-checkbox-visual" />
+					</label>
+					{entity.icon && <span className="entity-detail-icon">{entity.icon}</span>}
+					{editingTitle ? (
+						<input
+							ref={titleRef}
+							className="detail-title-input"
+							value={titleDraft}
+							onChange={(e) => setTitleDraft(e.target.value)}
+							onKeyDown={(e) => {
+								if (e.key === 'Enter') saveTitle();
+								if (e.key === 'Escape') setEditingTitle(false);
+							}}
+							onBlur={saveTitle}
+						/>
+					) : (
+						<div
+							className={`entity-detail-title${entity.completed ? ' done' : ''}`}
+							onClick={() => {
+								setEditingTitle(true);
+								setTitleDraft(entity.title);
+							}}
+						>
+							{entity.title}
+						</div>
+					)}
+					<div className="detail-opt-sep" />
+					<div className="detail-category" ref={catRef}>
+						<button
+							className="detail-category-trigger"
+							onClick={() => setCatMenuOpen(!catMenuOpen)}
+						>
+							{entity.category_id ? (
+								<>
+									<span
+										className="detail-category-dot"
+										style={{
+											background: catColor(
+												categories.find((c) => c.id === entity.category_id),
+											),
+										}}
+									/>
+									{categories.find((c) => c.id === entity.category_id)?.name ||
+										'Category'}
+								</>
+							) : (
+								'No category'
+							)}
+							<span className="detail-category-arrow">▾</span>
+						</button>
+						{catMenuOpen && (
+							<div className="detail-category-menu">
+								<button
+									className="detail-category-option none"
+									onClick={() => {
+										updateEntitySafe(entity.id, { category_id: null });
+										setCatMenuOpen(false);
+									}}
+								>
+									None
+								</button>
+								{categories.map((cat) => (
+									<button
+										key={cat.id}
+										className="detail-category-option"
+										onClick={() => {
+											updateEntitySafe(entity.id, { category_id: cat.id });
+											setCatMenuOpen(false);
+										}}
+									>
+										<span
+											className="detail-category-dot"
+											style={{ background: catColor(cat) }}
+										/>
+										{cat.name}
+									</button>
+								))}
+							</div>
+						)}
+					</div>
+					<TagEditor
+						tags={parseTags(entity.tags)}
+						onChange={(tags) => {
+							if (!tags.length && !parseTags(entity.tags).length) return;
+							saveTags(tags);
+						}}
+					/>
+					<div className="detail-due-wrap" ref={dueRef}>
+						<button
+							className={`detail-due-trigger${entity.due_date ? ' has-value' : ''}`}
+							onClick={() => setDueOpen(!dueOpen)}
+							title="Due date"
+						>
+							<CalendarClock size={12} />
+							{dueLabel}
+							<span className="detail-due-arrow">▾</span>
+						</button>
+						{dueOpen &&
+							duePos &&
+							createPortal(
+								<div
+									className="detail-due-popover"
+									style={{ left: duePos.left, top: duePos.top }}
+								>
+									<div className="detail-due-popover-title">Due date</div>
+									<div className="detail-due-popover-row">
+										<input
+											className="detail-input detail-date"
+											type="date"
+											value={splitDatetime(entity.due_date).date}
+											onChange={(e) => {
+												const d = e.target.value;
+												if (!d) {
+													updateEntitySafe(entity.id, { due_date: null });
+													return;
+												}
+												const time =
+													pendingTime ||
+													(entity.due_date?.includes('T')
+														? entity.due_date.slice(11, 16)
+														: '');
+												setPendingTime(null);
+												updateEntitySafe(entity.id, {
+													due_date: time ? `${d}T${time}` : d,
+												});
+											}}
+										/>
+									</div>
+									<div className="detail-due-popover-row">
+										<input
+											className="detail-input detail-time"
+											type="time"
+											value={
+												pendingTime ??
+												(entity.due_date?.includes('T')
+													? entity.due_date.slice(11, 16)
+													: '')
+											}
+											onChange={(e) => {
+												const val = e.target.value; // "HH:MM" or ""
+												const date = splitDatetime(entity.due_date).date;
+												if (!date) {
+													// No date yet — keep the typed time visible locally
+													setPendingTime(val || null);
+													return;
+												}
+												updateEntitySafe(entity.id, {
+													due_date: val ? `${date}T${val}` : date,
+												});
+											}}
+										/>
+									</div>
+									<div className="detail-due-popover-row">
+										<select
+											className="detail-input detail-recurrence-select"
+											value={entity.recurrence || ''}
+											onChange={(e) =>
+												updateEntitySafe(entity.id, {
+													recurrence: e.target.value || null,
+												})
+											}
+											title="Repeat after completion"
+										>
+											<option value="">No repeat</option>
+											<option value="daily">Daily</option>
+											<option value="weekdays">Every weekday</option>
+											<option value="weekly">Weekly</option>
+											<option value="biweekly">Every 2 weeks</option>
+											<option value="monthly">Monthly</option>
+											<option value="yearly">Yearly</option>
+										</select>
+									</div>
+									<button
+										className="detail-due-clear"
+										onClick={() => {
+											setPendingTime(null);
+											updateEntitySafe(entity.id, {
+												due_date: null,
+												recurrence: null,
+											});
+											setDueOpen(false);
+										}}
+									>
+										Clear
+									</button>
+								</div>,
+								document.body,
+							)}
+					</div>
+					{entity.status && (
+						<span className={`status-badge ${entity.status}`}>
+							{entity.status.replace('_', ' ')}
+						</span>
+					)}
+					{entity.links.length > 0 && (
+						<div className="detail-link-tags">
+							{entity.links.map((link) => (
+								<span key={link.id} className="link-tag">
+									<span
+										className="link-tag-content"
+										onClick={(e) => {
+											openEntity(
+												link.id,
+												link.title,
+												link.type || 'note',
+												link.status,
+												e.shiftKey,
+											);
+										}}
+									>
+										<span className={`entity-type-badge ${link.type}`}>
+											{link.type}
+										</span>
+										{link.title}
+									</span>
+									<button
+										className="link-tag-remove"
+										title="Remove link"
+										aria-label="Remove link"
+										onClick={() => deleteLink(link.id)}
+									>
+										<X size={12} strokeWidth={1.75} />
+									</button>
+								</span>
+							))}
+						</div>
+					)}
+					{entity.backlinks && entity.backlinks.length > 0 && (
+						<div className="detail-backlinks">
+							<span className="detail-backlinks-label">Linked from</span>
+							{entity.backlinks.map((link) => (
+								<span
+									key={link.id}
+									className="link-tag backlink"
+									onClick={(e) => {
+										openEntity(
+											link.id,
+											link.title,
+											link.type || 'note',
+											link.status,
+											e.shiftKey,
+										);
+									}}
+								>
+									<span className={`entity-type-badge ${link.type}`}>
+										{link.type}
+									</span>
+									{link.title}
+								</span>
+							))}
+						</div>
+					)}
+				</div>
+
+				<div className="entity-detail-body">
+					<TipTapEditor
+						ref={editorRef}
+						key={entity.id}
+						content={entity.content}
+						onSave={handleSave}
+						onSaveState={setEditorSaveState}
+						onEntityNavigate={openEntity}
+						entityId={entity.id}
+					/>
+				</div>
+			</div>
+			{flashcardsOpen && (
+				<AiFlashcards
+					entityId={entity.id}
+					entityTitle={entity.title}
+					onClose={() => setFlashcardsOpen(false)}
+					onAppend={async (cards) =>
+						(await editorRef.current?.insertFlashcards?.(cards)) ?? 0
+					}
+				/>
+			)}
+		</div>
+	);
+}

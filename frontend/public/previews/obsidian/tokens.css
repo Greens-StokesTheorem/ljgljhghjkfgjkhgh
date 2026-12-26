@@ -1,0 +1,29 @@
+/* Obsidian — tokens · charcoal phosphor / gold */
+:root {
+	--bg: #1a1a1a;
+	--bg-elevated: #1f1f1f;
+	--fg: #e8e6e1;
+	--fg-muted: #9a9a92;
+	--muted: #2a2d35;
+	--muted-fg: #8b8e96;
+	--border: #2e323d;
+	--border-soft: #262a34;
+	--card: #24272f;
+	--card-hover: #2c303c;
+	--accent: #d4af37;
+	--accent-2: #b8960c;
+	--accent-fg: #1a1a1a;
+	--accent-soft: rgba(212,175,55,0.12);
+	--accent-glow: rgba(212,175,55,0.22);
+	--danger: #e05a33;
+	--font-display: 'Newsreader', Georgia, serif;
+	--font-ui: 'Inter', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono', monospace;
+	--radius: 8px;
+	--radius-lg: 12px;
+	--radius-sm: 6px;
+	--radius-pill: 999px;
+	--shadow-sm: 0 1px 8px rgba(0,0,0,0.45);
+	--shadow-md: 0 8px 22px rgba(0,0,0,0.5);
+	--shadow-lg: 0 18px 44px rgba(0,0,0,0.6);
+}

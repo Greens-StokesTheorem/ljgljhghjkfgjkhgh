@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SyncedSpace · Newsprint Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Lora:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== NEWSPRINT DESIGN SYSTEM ===== */
+:root {
+	--bg-base: #f5f2eb;
+	--bg-surface: #faf8f2;
+	--bg-elevated: #f4f0e6;
+	--bg-inset: #e8e3d6;
+	--border: #1a1a1a;
+	--text-primary: #1a1a1a;
+	--text-secondary: #555;
+	--text-tertiary: #999;
+	--accent: #cc0000;
+	--accent-hover: #990000;
+	--accent-muted: rgba(204, 0, 0, 0.08);
+	--accent-subtle: rgba(204, 0, 0, 0.04);
+	--danger: #cc0000;
+	--danger-bg: rgba(204, 0, 0, 0.08);
+	--success: #1a7a3a;
+	--success-bg: rgba(26, 122, 58, 0.08);
+	--note: #cc0000;
+	--task: #cc0000;
+	--event: #cc0000;
+	--sidebar-width: 240px;
+	--hard-shadow: 4px 4px 0 #1a1a1a;
+	--hard-shadow-sm: 2px 2px 0 #1a1a1a;
+	--font-ui: 'Inter', -apple-system, sans-serif;
+	--font-body: 'Lora', Georgia, serif;
+	--font-display: 'Playfair Display', Georgia, serif;
+	--font-mono: 'JetBrains Mono', 'SF Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+	font-family: var(--font-ui);
+	background-color: var(--bg-base);
+	background-image: radial-gradient(circle, rgba(0,0,0,0.045) 0.5px, transparent 0.5px);
+	background-size: 20px 20px;
+	color: var(--text-primary);
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+}
+
+/* ===== LAYOUT ===== */
+.app {
+	display: grid;
+	grid-template-columns: var(--sidebar-width) 1fr;
+	min-height: 100vh;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+	background: var(--bg-surface);
+	border-right: 1px solid var(--border);
+	padding: 1.5rem 0;
+	display: flex;
+	flex-direction: column;
+	gap: 1.5rem;
+}
+
+.sidebar-title {
+	font-family: var(--font-display);
+	font-size: 1.5rem;
+	font-weight: 700;
+	padding: 0 1.25rem 0.75rem;
+	border-bottom: 3px solid var(--accent);
+	margin: 0 1.25rem 0.5rem;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+}
+
+.sidebar-title .vol {
+	font-size: 0.65rem;
+	font-family: var(--font-ui);
+	font-weight: 500;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--text-secondary);
+	display: block;
+	margin-top: 0.25rem;
+}
+
+.sidebar-nav {
+	display: flex;
+	flex-direction: column;
+	padding: 0 0.75rem;
+	gap: 0.125rem;
+}
+
+.sidebar-link {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	padding: 0.5rem 0.75rem;
+	color: var(--text-primary);
+	text-decoration: none;
+	font-size: 0.8125rem;
+	font-weight: 500;
+	font-family: var(--font-ui);
+	transition: background 0.1s;
+	border: 1px solid transparent;
+}
+
+.sidebar-link:hover {
+	background: var(--bg-elevated);
+}
+
+.sidebar-link.active {
+	background: var(--bg-base);
+	border-color: var(--border);
+	box-shadow: var(--hard-shadow-sm);
+	position: relative;
+}
+
+.sidebar-link.active::after {
+	content: '';
+	position: absolute;
+	left: -0.75rem;
+	top: 0;
+	bottom: 0;
+	width: 3px;
+	background: var(--accent);
+}
+
+.sidebar-link-icon {
+	width: 1.25rem;
+	height: 1.25rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.75rem;
+	flex-shrink: 0;
+}
+
+.sidebar-section-label {
+	font-size: 0.625rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--text-secondary);
+	padding: 0 1.25rem;
+	margin-top: 0.25rem;
+}
+
+.sidebar-categories {
+	display: flex;
+	flex-direction: column;
+	padding: 0 0.75rem;
+	gap: 0.125rem;
+}
+
+.category-item {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.375rem 0.75rem;
+	font-size: 0.75rem;
+	color: var(--text-secondary);
+	font-family: var(--font-ui);
+	cursor: pointer;
+	border: 1px solid transparent;
+	transition: background 0.1s;
+}
+
+.category-item:hover {
+	background: var(--bg-elevated);
+	color: var(--text-primary);
+}
+
+.category-dot {
+	width: 6px;
+	height: 6px;
+	background: var(--accent);
+	flex-shrink: 0;
+}
+
+.category-count {
+	margin-left: auto;
+	font-size: 0.625rem;
+	color: var(--text-tertiary);
+}
+
+.shortcuts-section {
+	padding: 0 1.25rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+}
+
+.shortcut-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 0.6875rem;
+	font-family: var(--font-ui);
+	color: var(--text-secondary);
+}
+
+.shortcut-row kbd {
+	font-family: var(--font-ui);
+	font-size: 0.625rem;
+	padding: 0.125rem 0.375rem;
+	background: var(--bg-base);
+	border: 1px solid var(--border);
+	font-weight: 500;
+	letter-spacing: 0.02em;
+}
+
+/* ===== MAIN ===== */
+.main {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+}
+
+/* ===== TAB BAR ===== */
+.tab-bar {
+	display: flex;
+	align-items: stretch;
+	background: var(--bg-surface);
+	border-bottom: 1px solid var(--border);
+	overflow-x: auto;
+	position: sticky;
+	top: 0;
+	z-index: 10;
+}
+
+.tab {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.625rem 1rem;
+	font-size: 0.75rem;
+	font-family: var(--font-ui);
+	font-weight: 500;
+	color: var(--text-tertiary);
+	cursor: pointer;
+	border-right: 1px solid var(--border);
+	border-bottom: 2px solid transparent;
+	transition: color 0.1s, border-color 0.1s;
+	white-space: nowrap;
+	background: transparent;
+}
+
+.tab:hover {
+	color: var(--text-primary);
+	background: var(--bg-base);
+}
+
+.tab.active {
+	color: var(--text-primary);
+	border-bottom-color: var(--accent);
+	background: var(--bg-base);
+}
+
+.tab-page-icon {
+	font-size: 0.75rem;
+	opacity: 0.6;
+}
+
+.tab-close {
+	width: 1rem;
+	height: 1rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.625rem;
+	cursor: pointer;
+	color: var(--text-tertiary);
+	transition: color 0.1s, background 0.1s;
+	border: none;
+	background: none;
+	font-family: var(--font-ui);
+}
+
+.tab-close:hover {
+	color: var(--accent);
+	background: var(--accent-muted);
+}
+
+.tab-add {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0 1rem;
+	cursor: pointer;
+	color: var(--text-tertiary);
+	font-size: 1rem;
+	font-family: var(--font-ui);
+	background: transparent;
+	border: none;
+	border-right: 1px solid var(--border);
+	transition: color 0.1s, background 0.1s;
+}
+
+.tab-add:hover {
+	color: var(--text-primary);
+	background: var(--bg-base);
+}
+
+/* ===== CONTENT ===== */
+.content {
+	padding: 2rem 2.5rem;
+	flex: 1;
+}
+
+/* ===== SECTION HEADERS ===== */
+.section-header {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	margin-bottom: 1.25rem;
+}
+
+.section-header h1 {
+	font-family: var(--font-display);
+	font-size: 1.75rem;
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+}
+
+.section-header .issue-line {
+	font-size: 0.65rem;
+	font-family: var(--font-ui);
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	color: var(--text-secondary);
+}
+
+.label {
+	font-size: 0.625rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--text-secondary);
+	font-family: var(--font-ui);
+}
+
+.label.accent {
+	color: var(--accent);
+}
+
+/* ===== ORNAMENTAL DIVIDER ===== */
+.divider {
+	border: none;
+	border-top: 2px solid var(--border);
+	margin: 1.5rem 0;
+	height: 0;
+}
+
+.divider.ornamental {
+	border-top: none;
+	height: 1px;
+	background: linear-gradient(to right, transparent 2%, var(--border) 10%, var(--border) 90%, transparent 98%);
+	margin: 2rem 0;
+	position: relative;
+}
+
+.divider.ornamental::after {
+	content: '\00B7\00A0\00B7\00A0\00B7';
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	background: var(--bg-base);
+	padding: 0 1rem;
+	font-size: 0.75rem;
+	color: var(--text-tertiary);
+	letter-spacing: 0.5em;
+}
+
+/* ===== SUMMARY CARDS ===== */
+.summary-grid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 1px;
+	border: 2px solid var(--border);
+	margin-bottom: 2rem;
+}
+
+.summary-card {
+	background: var(--bg-surface);
+	padding: 1.25rem;
+	position: relative;
+}
+
+.summary-card + .summary-card {
+	border-left: 1px solid var(--border);
+}
+
+.summary-card-label {
+	font-size: 0.625rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--text-secondary);
+	font-family: var(--font-ui);
+	margin-bottom: 0.5rem;
+}
+
+.summary-card-value {
+	font-family: var(--font-display);
+	font-size: 2rem;
+	font-weight: 700;
+	line-height: 1;
+	color: var(--text-primary);
+	letter-spacing: -0.03em;
+}
+
+.summary-card-value.accent {
+	color: var(--accent);
+}
+
+.summary-card-desc {
+	font-size: 0.75rem;
+	color: var(--text-secondary);
+	margin-top: 0.375rem;
+	font-family: var(--font-ui);
+}
+
+/* ===== FEED ===== */
+.feed {
+	margin-bottom: 2rem;
+}
+
+.feed-title {
+	font-size: 0.625rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--text-secondary);
+	font-family: var(--font-ui);
+	margin-bottom: 0.75rem;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid var(--border);
+}
+
+.feed-item {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: 0.5rem 0;
+	border-bottom: 1px solid var(--border);
+}
+
+.feed-item:last-child {
+	border-bottom: none;
+}
+
+.feed-item-icon {
+	color: var(--accent);
+	font-size: 0.875rem;
+	flex-shrink: 0;
+	font-family: var(--font-ui);
+}
+
+.feed-item-text {
+	font-size: 0.8125rem;
+	font-family: var(--font-body);
+	flex: 1;
+}
+
+.feed-item-text strong {
+	font-family: var(--font-ui);
+	font-weight: 600;
+}
+
+.feed-item-time {
+	font-size: 0.625rem;
+	font-family: var(--font-ui);
+	color: var(--text-tertiary);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	flex-shrink: 0;
+}
+
+/* ===== NOTES GRID ===== */
+.notes-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 1px;
+	border: 2px solid var(--border);
+	margin-bottom: 2rem;
+}
+
+.note-card {
+	background: var(--bg-surface);
+	padding: 1.25rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	cursor: pointer;
+	transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.note-card:hover {
+	box-shadow: var(--hard-shadow);
+	transform: translate(-2px, -2px);
+}
+
+.note-card + .note-card {
+	border-top: 1px solid var(--border);
+}
+
+.note-card:nth-child(3n+2),
+.note-card:nth-child(3n+3) {
+	border-left: 1px solid var(--border);
+}
+
+.note-card:nth-child(n+4) {
+	border-top: none;
+}
+
+.note-card-date {
+	font-size: 0.625rem;
+	font-family: var(--font-ui);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--text-tertiary);
+}
+
+.note-card-title {
+	font-family: var(--font-display);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.note-card-preview {
+	font-size: 0.75rem;
+	font-family: var(--font-body);
+	color: var(--text-secondary);
+	line-height: 1.5;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.note-card-tags {
+	display: flex;
+	gap: 0.5rem;
+	margin-top: auto;
+	padding-top: 0.5rem;
+}
+
+.note-tag {
+	font-size: 0.5625rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	color: var(--accent);
+	font-family: var(--font-ui);
+	padding: 0.125rem 0;
+}
+
+/* ===== ENTITY DETAIL ===== */
+.entity-detail {
+	background: var(--bg-surface);
+	border: 2px solid var(--border);
+}
+
+.entity-detail-header {
+	padding: 1.5rem 2rem;
+	border-bottom: 1px solid var(--border);
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.entity-detail-meta {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin-bottom: 0.75rem;
+}
+
+.entity-badge {
+	font-size: 0.5625rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	font-family: var(--font-ui);
+	padding: 0.1875rem 0.375rem;
+	color: var(--accent);
+	border: 1px solid var(--accent);
+}
+
+.entity-date {
+	font-size: 0.625rem;
+	font-family: var(--font-ui);
+	color: var(--text-tertiary);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+}
+
+.entity-detail-title {
+	font-family: var(--font-display);
+	font-size: 1.5rem;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+}
+
+.entity-detail-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.entity-detail-body {
+	padding: 1.5rem 2rem 2rem;
+	font-family: var(--font-body);
+	font-size: 0.9375rem;
+	line-height: 1.8;
+	color: var(--text-primary);
+}
+
+.editor-content p {
+	margin-bottom: 0.75rem;
+}
+
+.editor-content h2 {
+	font-family: var(--font-display);
+	font-size: 1.25rem;
+	font-weight: 700;
+	margin: 1.5rem 0 0.75rem;
+	letter-spacing: -0.01em;
+}
+
+.editor-content .drop-cap::first-letter {
+	font-family: var(--font-display);
+	font-size: 3.5em;
+	font-weight: 700;
+	float: left;
+	line-height: 0.85;
+	margin-right: 0.5rem;
+	margin-top: 0.125rem;
+	color: var(--accent);
+}
+
+.metadata-box {
+	border: 1px solid var(--border);
+	padding: 1rem 1.25rem;
+	margin-top: 1.5rem;
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0.5rem 1rem;
+	font-size: 0.75rem;
+	font-family: var(--font-ui);
+}
+
+.metadata-box dt {
+	color: var(--text-secondary);
+	text-transform: uppercase;
+	font-size: 0.625rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+}
+
+.metadata-box dd {
+	color: var(--text-primary);
+}
+
+.metadata-box dd a {
+	color: var(--accent);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+/* ===== KANBAN ===== */
+.kanban {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 1px;
+	border: 2px solid var(--border);
+	margin-bottom: 2rem;
+}
+
+.kanban-column {
+	background: var(--bg-surface);
+	min-height: 200px;
+}
+
+.kanban-column + .kanban-column {
+	border-left: 1px solid var(--border);
+}
+
+.kanban-column-header {
+	padding: 0.75rem 1rem;
+	font-size: 0.625rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	font-family: var(--font-ui);
+	color: var(--text-secondary);
+	border-bottom: 1px solid var(--border);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.kanban-column-count {
+	font-family: var(--font-ui);
+	font-weight: 500;
+	font-size: 0.625rem;
+	padding: 0.125rem 0.375rem;
+	border: 1px solid var(--border);
+	color: var(--text-primary);
+}
+
+.kanban-cards {
+	padding: 0.75rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.kanban-card {
+	border: 1px solid var(--border);
+	padding: 0.75rem;
+	background: var(--bg-surface);
+	cursor: pointer;
+	transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.kanban-card:hover {
+	box-shadow: var(--hard-shadow-sm);
+	transform: translate(-1px, -1px);
+}
+
+.kanban-card-title {
+	font-family: var(--font-ui);
+	font-size: 0.75rem;
+	font-weight: 500;
+	margin-bottom: 0.375rem;
+}
+
+.kanban-card-meta {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.5625rem;
+	color: var(--text-tertiary);
+	font-family: var(--font-ui);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+.kanban-card-priority {
+	color: var(--accent);
+	font-weight: 600;
+}
+
+.kanban-add-card {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.375rem;
+	padding: 0.5rem;
+	font-size: 0.6875rem;
+	font-family: var(--font-ui);
+	color: var(--text-tertiary);
+	cursor: pointer;
+	border: 1px dashed var(--border);
+	background: transparent;
+	margin-top: 0.25rem;
+	transition: color 0.1s, border-color 0.1s;
+}
+
+.kanban-add-card:hover {
+	color: var(--accent);
+	border-color: var(--accent);
+}
+
+/* ===== CALENDAR ===== */
+.calendar {
+	border: 2px solid var(--border);
+	margin-bottom: 2rem;
+}
+
+.calendar-header {
+	background: var(--bg-surface);
+	padding: 1rem 1.25rem;
+	border-bottom: 1px solid var(--border);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.calendar-header h3 {
+	font-family: var(--font-display);
+	font-size: 1.125rem;
+	font-weight: 700;
+}
+
+.calendar-nav {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.calendar-nav button {
+	width: 1.75rem;
+	height: 1.75rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--border);
+	background: var(--bg-surface);
+	cursor: pointer;
+	font-family: var(--font-ui);
+	font-size: 0.75rem;
+	color: var(--text-primary);
+	transition: box-shadow 0.1s;
+}
+
+.calendar-nav button:hover {
+	box-shadow: var(--hard-shadow-sm);
+}
+
+.calendar-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+}
+
+.calendar-day-header {
+	padding: 0.5rem;
+	font-size: 0.5625rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	font-family: var(--font-ui);
+	color: var(--text-tertiary);
+	text-align: center;
+	background: var(--bg-surface);
+	border-bottom: 1px solid var(--border);
+}
+
+.calendar-day-header + .calendar-day-header {
+	border-left: 1px solid var(--border);
+}
+
+.calendar-day {
+	background: var(--bg-surface);
+	min-height: 80px;
+	padding: 0.375rem;
+	border-bottom: 1px solid var(--border);
+	font-size: 0.6875rem;
+	font-family: var(--font-ui);
+	color: var(--text-tertiary);
+	position: relative;
+}
+
+.calendar-day + .calendar-day {
+	border-left: 1px solid var(--border);
+}
+
+.calendar-day.today {
+	background: var(--bg-base);
+}
+
+.calendar-day.today .calendar-day-num {
+	color: var(--accent);
+	font-weight: 600;
+}
+
+.calendar-day-num {
+	display: inline-block;
+	width: 1.5rem;
+	height: 1.5rem;
+	line-height: 1.5rem;
+	text-align: center;
+	font-size: 0.75rem;
+}
+
+.calendar-day-event {
+	font-size: 0.5625rem;
+	color: var(--accent);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	margin-top: 0.25rem;
+	padding: 0.125rem 0.25rem;
+	border-left: 2px solid var(--accent);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 500;
+}
+
+.calendar-day.other-month {
+	background: var(--bg-elevated);
+	color: var(--text-tertiary);
+}
+
+/* ===== QUICK NOTE ===== */
+.quick-note-fab {
+	position: fixed;
+	bottom: 2rem;
+	right: 2rem;
+	width: 3rem;
+	height: 3rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 2px solid var(--border);
+	background: var(--bg-surface);
+	cursor: pointer;
+	font-size: 1.25rem;
+	font-family: var(--font-ui);
+	font-weight: 400;
+	transition: box-shadow 0.15s, transform 0.15s;
+	z-index: 100;
+}
+
+.quick-note-fab:hover {
+	box-shadow: var(--hard-shadow);
+	transform: translate(-2px, -2px);
+}
+
+.quick-note-expanded {
+	position: fixed;
+	bottom: 5.5rem;
+	right: 2rem;
+	width: 320px;
+	border: 2px solid var(--border);
+	background: var(--bg-surface);
+	box-shadow: var(--hard-shadow);
+	z-index: 99;
+}
+
+.quick-note-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0.75rem 1rem;
+	border-bottom: 1px solid var(--border);
+}
+
+.quick-note-header .label {
+	font-size: 0.5625rem;
+}
+
+.quick-note-close {
+	width: 1.25rem;
+	height: 1.25rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: none;
+	background: none;
+	cursor: pointer;
+	font-size: 0.75rem;
+	color: var(--text-tertiary);
+	font-family: var(--font-ui);
+}
+
+.quick-note-close:hover {
+	color: var(--accent);
+}
+
+.quick-note-body {
+	padding: 1rem;
+}
+
+.quick-note-body textarea {
+	width: 100%;
+	min-height: 80px;
+	border: none;
+	background: transparent;
+	resize: vertical;
+	font-family: var(--font-body);
+	font-size: 0.8125rem;
+	line-height: 1.6;
+	color: var(--text-primary);
+	outline: none;
+}
+
+.quick-note-body textarea::placeholder {
+	color: var(--text-tertiary);
+}
+
+.quick-note-footer {
+	padding: 0.5rem 1rem;
+	border-top: 1px solid var(--border);
+	display: flex;
+	justify-content: flex-end;
+}
+
+.quick-note-hint {
+	font-size: 0.5625rem;
+	color: var(--text-tertiary);
+	font-family: var(--font-ui);
+	letter-spacing: 0.04em;
+}
+
+/* ===== BUTTON STYLES ===== */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	padding: 0.5rem 0.875rem;
+	font-family: var(--font-ui);
+	font-size: 0.75rem;
+	font-weight: 500;
+	border: 1px solid var(--border);
+	background: var(--bg-surface);
+	color: var(--text-primary);
+	cursor: pointer;
+	transition: box-shadow 0.1s, transform 0.1s, background 0.1s;
+}
+
+.btn:hover {
+	box-shadow: var(--hard-shadow-sm);
+	transform: translate(-1px, -1px);
+}
+
+.btn-primary {
+	background: var(--border);
+	color: var(--bg-surface);
+	border-color: var(--border);
+}
+
+.btn-primary:hover {
+	background: var(--accent);
+	border-color: var(--accent);
+	box-shadow: var(--hard-shadow-sm);
+}
+
+.btn-ghost {
+	border-color: transparent;
+	background: transparent;
+}
+
+.btn-ghost:hover {
+	background: var(--accent-muted);
+	box-shadow: none;
+	transform: none;
+}
+
+/* ===== SEARCH ===== */
+.search-bar {
+	display: flex;
+	align-items: center;
+	border-bottom: 2px solid var(--border);
+	padding: 0.5rem 0;
+	margin-bottom: 1.5rem;
+	background: transparent;
+}
+
+.search-bar input {
+	flex: 1;
+	border: none;
+	background: transparent;
+	font-family: var(--font-body);
+	font-size: 0.875rem;
+	color: var(--text-primary);
+	outline: none;
+	line-height: 1.5;
+}
+
+.search-bar input::placeholder {
+	color: var(--text-tertiary);
+}
+
+.search-bar-icon {
+	color: var(--text-tertiary);
+	font-size: 0.875rem;
+	margin-right: 0.625rem;
+	font-family: var(--font-ui);
+}
+
+/* ===== FILTER CHIPS ===== */
+.filter-row {
+	display: flex;
+	gap: 0.375rem;
+	margin-bottom: 1.25rem;
+	flex-wrap: wrap;
+}
+
+.filter-chip {
+	padding: 0.25rem 0.625rem;
+	font-size: 0.625rem;
+	font-family: var(--font-ui);
+	font-weight: 500;
+	color: var(--text-secondary);
+	border: 1px solid var(--border);
+	background: transparent;
+	cursor: pointer;
+	transition: background 0.1s, color 0.1s;
+}
+
+.filter-chip:hover {
+	background: var(--bg-elevated);
+}
+
+.filter-chip.active {
+	background: var(--border);
+	color: var(--bg-surface);
+	border-color: var(--border);
+}
+
+.filter-chip.accent {
+	color: var(--accent);
+	border-color: var(--accent);
+}
+
+.filter-chip.accent.active {
+	background: var(--accent);
+	color: var(--bg-surface);
+	border-color: var(--accent);
+}
+
+/* ===== KEYBIND HELP OVERLAY ===== */
+.overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(0,0,0,0.15);
+	z-index: 200;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.overlay-modal {
+	background: var(--bg-surface);
+	border: 2px solid var(--border);
+	box-shadow: var(--hard-shadow);
+	width: 420px;
+	max-width: 90vw;
+	max-height: 80vh;
+	overflow-y: auto;
+}
+
+.overlay-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 1rem 1.25rem;
+	border-bottom: 1px solid var(--border);
+}
+
+.overlay-header h2 {
+	font-family: var(--font-display);
+	font-size: 1.125rem;
+	font-weight: 700;
+}
+
+.overlay-close {
+	width: 1.5rem;
+	height: 1.5rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--border);
+	background: transparent;
+	cursor: pointer;
+	font-size: 0.75rem;
+	font-family: var(--font-ui);
+	transition: box-shadow 0.1s;
+}
+
+.overlay-close:hover {
+	box-shadow: var(--hard-shadow-sm);
+}
+
+.overlay-body {
+	padding: 1rem 1.25rem;
+}
+
+.overlay-section-title {
+	font-size: 0.5625rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--text-tertiary);
+	font-family: var(--font-ui);
+	margin: 1rem 0 0.5rem;
+	padding-bottom: 0.375rem;
+	border-bottom: 1px solid var(--border);
+}
+
+.overlay-section-title:first-child {
+	margin-top: 0;
+}
+
+.overlay-shortcut {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0.375rem 0;
+	font-size: 0.75rem;
+	font-family: var(--font-ui);
+	border-bottom: 1px solid var(--border-light, rgba(0,0,0,0.06));
+}
+
+.overlay-shortcut kbd {
+	font-family: var(--font-ui);
+	font-size: 0.625rem;
+	font-weight: 500;
+	padding: 0.125rem 0.375rem;
+	background: var(--bg-base);
+	border: 1px solid var(--border);
+	letter-spacing: 0.02em;
+}
+
+/* ===== FOOTNOTE / EDITION LINE ===== */
+.edition-line {
+	font-size: 0.5625rem;
+	font-family: var(--font-ui);
+	text-transform: uppercase;
+	letter-spacing: 0.15em;
+	color: var(--text-tertiary);
+	padding: 1rem 0;
+	border-top: 1px solid var(--border);
+	margin-top: 1rem;
+	text-align: center;
+}
+
+/* ===== RESPONSIVE HELPERS ===== */
+@media (max-width: 900px) {
+	.app {
+		grid-template-columns: 1fr;
+	}
+	.sidebar {
+		display: none;
+	}
+	.content {
+		padding: 1.25rem;
+	}
+	.summary-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	.notes-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	.kanban {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 600px) {
+	.summary-grid {
+		grid-template-columns: 1fr;
+	}
+	.notes-grid {
+		grid-template-columns: 1fr;
+	}
+	.summary-card + .summary-card {
+		border-left: none;
+		border-top: 1px solid var(--border);
+	}
+}
+
+/* ===== UTILITY ===== */
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mt-3 { margin-top: 1.5rem; }
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+.mb-3 { margin-bottom: 1.5rem; }
+</style>
+</head>
+<body>
+<div class="app">
+	<!-- ===== SIDEBAR ===== -->
+	<aside class="sidebar">
+		<div class="sidebar-title">
+			SyncedSpace
+			<span class="vol">Vol. I, No. 7 · July 2026</span>
+		</div>
+		<nav class="sidebar-nav">
+			<a href="#" class="sidebar-link active">
+				<span class="sidebar-link-icon">⌂</span>
+				Dashboard
+			</a>
+			<a href="#" class="sidebar-link">
+				<span class="sidebar-link-icon">↯</span>
+				Notes
+			</a>
+			<a href="#" class="sidebar-link">
+				<span class="sidebar-link-icon">☐</span>
+				Tasks
+			</a>
+			<a href="#" class="sidebar-link">
+				<span class="sidebar-link-icon">◐</span>
+				Calendar
+			</a>
+		</nav>
+		<div class="sidebar-section-label">Categories</div>
+		<div class="sidebar-categories">
+			<div class="category-item">
+				<span class="category-dot"></span>
+				Work
+				<span class="category-count">4</span>
+			</div>
+			<div class="category-item">
+				<span class="category-dot"></span>
+				Personal
+				<span class="category-count">6</span>
+			</div>
+			<div class="category-item">
+				<span class="category-dot"></span>
+				Ideas
+				<span class="category-count">7</span>
+			</div>
+			<div class="category-item">
+				<span class="category-dot"></span>
+				Reading
+				<span class="category-count">2</span>
+			</div>
+		</div>
+		<div class="sidebar-section-label">Shortcuts</div>
+		<div class="shortcuts-section">
+			<div class="shortcut-row"><span>New tab</span> <kbd>Ctrl+T</kbd></div>
+			<div class="shortcut-row"><span>Close tab</span> <kbd>Ctrl+W</kbd></div>
+			<div class="shortcut-row"><span>Quick note</span> <kbd>Ctrl+⇧+N</kbd></div>
+			<div class="shortcut-row"><span>Full reference</span> <kbd>?</kbd></div>
+		</div>
+	</aside>
+
+	<!-- ===== MAIN ===== -->
+	<div class="main">
+		<!-- TAB BAR -->
+		<div class="tab-bar">
+			<div class="tab active">
+				<span class="tab-page-icon">⌂</span>
+				Dashboard
+			</div>
+			<div class="tab">
+				<span class="tab-page-icon">↯</span>
+				Notes
+			</div>
+			<div class="tab">
+				<span class="tab-page-icon">☐</span>
+				Tasks
+				<button class="tab-close">✕</button>
+			</div>
+			<div class="tab">
+				<span class="tab-page-icon">↯</span>
+				Meeting Notes — Q3 Planning
+				<button class="tab-close">✕</button>
+			</div>
+			<button class="tab-add">+</button>
+		</div>
+
+		<!-- CONTENT -->
+		<div class="content">
+
+			<!-- SECTION HEADER -->
+			<div class="section-header">
+				<h1>Workspace</h1>
+				<span class="issue-line">Last updated 14 Jul 2026</span>
+			</div>
+
+			<!-- SUMMARY CARDS -->
+			<div class="summary-grid">
+				<div class="summary-card">
+					<div class="summary-card-label">Notes</div>
+					<div class="summary-card-value accent">12</div>
+					<div class="summary-card-desc">4 updated this week</div>
+				</div>
+				<div class="summary-card">
+					<div class="summary-card-label">Tasks</div>
+					<div class="summary-card-value">8</div>
+					<div class="summary-card-desc">3 due before Friday</div>
+				</div>
+				<div class="summary-card">
+					<div class="summary-card-label">Events</div>
+					<div class="summary-card-value accent">3</div>
+					<div class="summary-card-desc">1 upcoming event</div>
+				</div>
+				<div class="summary-card">
+					<div class="summary-card-label">Categories</div>
+					<div class="summary-card-value">6</div>
+					<div class="summary-card-desc">4 active this month</div>
+				</div>
+			</div>
+
+			<!-- FEED -->
+			<div class="feed">
+				<div class="feed-title">Recent Activity</div>
+				<div class="feed-item">
+					<span class="feed-item-icon">✎</span>
+					<span class="feed-item-text"><strong>Meeting Notes</strong> — Updated Q3 planning agenda with timeline review</span>
+					<span class="feed-item-time">2h ago</span>
+				</div>
+				<div class="feed-item">
+					<span class="feed-item-icon">☑</span>
+					<span class="feed-item-text"><strong>Design Review</strong> — Marked as complete</span>
+					<span class="feed-item-time">4h ago</span>
+				</div>
+				<div class="feed-item">
+					<span class="feed-item-icon">✎</span>
+					<span class="feed-item-text"><strong>Shopping List</strong> — Created new note in Personal</span>
+					<span class="feed-item-time">Yesterday</span>
+				</div>
+				<div class="feed-item">
+					<span class="feed-item-icon">☐</span>
+					<span class="feed-item-text"><strong>API Integration</strong> — Moved to In Progress</span>
+					<span class="feed-item-time">Yesterday</span>
+				</div>
+			</div>
+
+			<hr class="divider ornamental">
+
+			<!-- NOTES GRID -->
+			<div class="section-header">
+				<h1>Recent Notes</h1>
+				<a href="#" style="font-family:var(--font-ui);font-size:0.6875rem;color:var(--accent);text-decoration:underline;text-underline-offset:2px;">View all →</a>
+			</div>
+
+			<div class="notes-grid">
+				<div class="note-card">
+					<div class="note-card-date">12 Jul 2026</div>
+					<div class="note-card-title">Q3 Planning Agenda</div>
+					<div class="note-card-preview">Review quarterly objectives and key results, timeline adjustments for the product roadmap, and resource allocation for the upcoming sprint.</div>
+					<div class="note-card-tags">
+						<span class="note-tag">Work</span>
+						<span class="note-tag">Planning</span>
+					</div>
+				</div>
+				<div class="note-card">
+					<div class="note-card-date">11 Jul 2026</div>
+					<div class="note-card-title">Book Notes: The Design of Everyday Things</div>
+					<div class="note-card-preview">Key takeaways on affordances, signifiers, and mapping. The chapter on knowledge in the head vs. in the world was particularly striking — how much we offload cognition.</div>
+					<div class="note-card-tags">
+						<span class="note-tag">Reading</span>
+						<span class="note-tag">Ideas</span>
+					</div>
+				</div>
+				<div class="note-card">
+					<div class="note-card-date">10 Jul 2026</div>
+					<div class="note-card-title">Weekend Recipe Ideas</div>
+					<div class="note-card-preview">Looking for quick pasta dishes and maybe a new curry recipe to try. Something with coconut milk and lemongrass — a Thai green curry would be perfect.</div>
+					<div class="note-card-tags">
+						<span class="note-tag">Personal</span>
+					</div>
+				</div>
+			</div>
+
+			<hr class="divider ornamental">
+
+			<!-- ENTITY DETAIL -->
+			<div class="section-header">
+				<h1>Entity Detail</h1>
+				<span class="issue-line">Rich text view</span>
+			</div>
+
+			<div class="entity-detail">
+				<div class="entity-detail-header">
+					<div>
+						<div class="entity-detail-meta">
+							<span class="entity-badge">Note</span>
+							<span class="entity-date">12 Jul 2026 · Updated 2h ago</span>
+						</div>
+						<div class="entity-detail-title">Q3 Planning Agenda</div>
+					</div>
+					<div class="entity-detail-actions">
+						<button class="btn btn-ghost">Edit</button>
+						<button class="btn btn-primary">Save</button>
+					</div>
+				</div>
+				<div class="entity-detail-body">
+					<div class="editor-content">
+						<p class="drop-cap">The quarterly planning session is scheduled for next Monday, and we need to have a clear agenda before then. This document outlines the key discussion points, decisions needed, and the expected outcomes for each session.</p>
+						<h2>Objectives &amp; Key Results</h2>
+						<p>We will review the current OKR progress for Q2 and set targets for Q3. Each team lead should come prepared with a one-page summary of their team's achievements and challenges from the last quarter.</p>
+						<p>The product team has identified three main areas of focus for the coming quarter: improving onboarding retention, expanding the API platform, and reducing technical debt in the notification system.</p>
+						<h2>Timeline</h2>
+						<p>The planning will be split across two half-day sessions. Session one covers retrospective and OKR setting; session two focuses on resource allocation and roadmap prioritization. Lunch will be provided both days.</p>
+					</div>
+					<dl class="metadata-box">
+						<dt>Category</dt>
+						<dd>Work</dd>
+						<dt>Tags</dt>
+						<dd>Planning, OKRs, Q3</dd>
+						<dt>Linked to</dt>
+						<dd><a href="#">Q2 Retrospective</a>, <a href="#">Product Roadmap 2026</a></dd>
+					</dl>
+				</div>
+			</div>
+
+			<hr class="divider ornamental">
+
+			<!-- KANBAN BOARD -->
+			<div class="section-header">
+				<h1>Task Board</h1>
+				<span class="issue-line">3 columns · 8 tasks</span>
+			</div>
+
+			<div class="kanban">
+				<div class="kanban-column">
+					<div class="kanban-column-header">
+						Backlog
+						<span class="kanban-column-count">4</span>
+					</div>
+					<div class="kanban-cards">
+						<div class="kanban-card">
+							<div class="kanban-card-title">Set up CI/CD pipeline</div>
+							<div class="kanban-card-meta">
+								<span class="kanban-card-priority">High</span>
+								<span>Due 25 Jul</span>
+							</div>
+						</div>
+						<div class="kanban-card">
+							<div class="kanban-card-title">Write API documentation</div>
+							<div class="kanban-card-meta">
+								<span>Medium</span>
+								<span>Due 30 Jul</span>
+							</div>
+						</div>
+						<div class="kanban-card">
+							<div class="kanban-card-title">Database migration script</div>
+							<div class="kanban-card-meta">
+								<span>Low</span>
+								<span>Due 15 Aug</span>
+							</div>
+						</div>
+						<button class="kanban-add-card">+ Add card</button>
+					</div>
+				</div>
+				<div class="kanban-column">
+					<div class="kanban-column-header">
+						In Progress
+						<span class="kanban-column-count">2</span>
+					</div>
+					<div class="kanban-cards">
+						<div class="kanban-card">
+							<div class="kanban-card-title">User authentication flow</div>
+							<div class="kanban-card-meta">
+								<span class="kanban-card-priority">High</span>
+								<span>Due 18 Jul</span>
+							</div>
+						</div>
+						<div class="kanban-card">
+							<div class="kanban-card-title">Refactor notification system</div>
+							<div class="kanban-card-meta">
+								<span>Medium</span>
+								<span>Due 22 Jul</span>
+							</div>
+						</div>
+						<button class="kanban-add-card">+ Add card</button>
+					</div>
+				</div>
+				<div class="kanban-column">
+					<div class="kanban-column-header">
+						Done
+						<span class="kanban-column-count">2</span>
+					</div>
+					<div class="kanban-cards">
+						<div class="kanban-card">
+							<div class="kanban-card-title">Homepage redesign</div>
+							<div class="kanban-card-meta">
+								<span>Completed 10 Jul</span>
+							</div>
+						</div>
+						<div class="kanban-card">
+							<div class="kanban-card-title">Email template system</div>
+							<div class="kanban-card-meta">
+								<span>Completed 8 Jul</span>
+							</div>
+						</div>
+						<button class="kanban-add-card">+ Add card</button>
+					</div>
+				</div>
+			</div>
+
+			<hr class="divider ornamental">
+
+			<!-- CALENDAR -->
+			<div class="section-header">
+				<h1>Calendar</h1>
+				<span class="issue-line">July 2026</span>
+			</div>
+
+			<div class="calendar">
+				<div class="calendar-header">
+					<h3>July 2026</h3>
+					<div class="calendar-nav">
+						<button>←</button>
+						<button>→</button>
+					</div>
+				</div>
+				<div class="calendar-grid">
+					<div class="calendar-day-header">Sun</div>
+					<div class="calendar-day-header">Mon</div>
+					<div class="calendar-day-header">Tue</div>
+					<div class="calendar-day-header">Wed</div>
+					<div class="calendar-day-header">Thu</div>
+					<div class="calendar-day-header">Fri</div>
+					<div class="calendar-day-header">Sat</div>
+
+					<div class="calendar-day other-month"><span class="calendar-day-num">29</span></div>
+					<div class="calendar-day other-month"><span class="calendar-day-num">30</span></div>
+					<div class="calendar-day other-month"><span class="calendar-day-num">31</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">1</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">2</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">3</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">4</span></div>
+
+					<div class="calendar-day"><span class="calendar-day-num">5</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">6</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">7</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">8</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">9</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">10</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">11</span></div>
+
+					<div class="calendar-day"><span class="calendar-day-num">12</span></div>
+					<div class="calendar-day today"><span class="calendar-day-num">13</span><div class="calendar-day-event">Q3 Planning</div></div>
+					<div class="calendar-day"><span class="calendar-day-num">14</span><div class="calendar-day-event">Design Review</div></div>
+					<div class="calendar-day"><span class="calendar-day-num">15</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">16</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">17</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">18</span></div>
+
+					<div class="calendar-day"><span class="calendar-day-num">19</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">20</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">21</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">22</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">23</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">24</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">25</span></div>
+
+					<div class="calendar-day"><span class="calendar-day-num">26</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">27</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">28</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">29</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">30</span></div>
+					<div class="calendar-day"><span class="calendar-day-num">31</span></div>
+					<div class="calendar-day other-month"><span class="calendar-day-num">1</span></div>
+				</div>
+			</div>
+
+			<div class="edition-line">SyncedSpace · Newsprint Edition · Preview 1.0</div>
+		</div>
+	</div>
+</div>
+
+<!-- QUICK NOTE FAB -->
+<button class="quick-note-fab">+</button>
+
+<!-- KEYBIND HELP OVERLAY (hidden by default, shown as preview) -->
+<div class="overlay" style="display:none;">
+	<div class="overlay-modal">
+		<div class="overlay-header">
+			<h2>Keyboard Shortcuts</h2>
+			<button class="overlay-close">✕</button>
+		</div>
+		<div class="overlay-body">
+			<div class="overlay-section-title">Navigation</div>
+			<div class="overlay-shortcut"><span>New dashboard tab</span> <kbd>Ctrl+T</kbd></div>
+			<div class="overlay-shortcut"><span>Close current tab</span> <kbd>Ctrl+W</kbd></div>
+			<div class="overlay-shortcut"><span>Switch to tab 1–9</span> <kbd>Ctrl+1–9</kbd></div>
+			<div class="overlay-shortcut"><span>Previous / next tab</span> <kbd>Ctrl+← / →</kbd></div>
+			<div class="overlay-shortcut"><span>Back / forward in history</span> <kbd>Ctrl+[ / ]</kbd></div>
+			<div class="overlay-shortcut"><span>Switch to last tab</span> <kbd>Alt+Tab</kbd></div>
+
+			<div class="overlay-section-title">Views</div>
+			<div class="overlay-shortcut"><span>Dashboard</span> <kbd>Ctrl+⇧+D</kbd></div>
+			<div class="overlay-shortcut"><span>Notes</span> <kbd>Ctrl+⇧+N</kbd></div>
+			<div class="overlay-shortcut"><span>Tasks</span> <kbd>Ctrl+⇧+T</kbd></div>
+			<div class="overlay-shortcut"><span>Calendar</span> <kbd>Ctrl+⇧+C</kbd></div>
+
+			<div class="overlay-section-title">Help</div>
+			<div class="overlay-shortcut"><span>Toggle this reference</span> <kbd>? / Ctrl+/</kbd></div>
+		</div>
+	</div>
+</div>
+
+</body>
+</html>

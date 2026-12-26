@@ -1,0 +1,29 @@
+/* Tropic — tokens · off-white / teal + coral */
+:root {
+	--bg: #fdfbf7;
+	--bg-warm: #fef3e8;
+	--fg: #1a2e2a;
+	--fg-muted: #5a6b68;
+	--muted: #f0ece4;
+	--muted-fg: #8a9a96;
+	--border: #e8e0d3;
+	--border-strong: #ddd5c7;
+	--card: #ffffff;
+	--accent: #0d9488;
+	--accent-2: #ff6b6b;
+	--accent-3: #f59e0b;
+	--accent-fg: #ffffff;
+	--accent-soft: rgba(13,148,136,0.10);
+	--accent-soft-2: rgba(255,107,107,0.10);
+	--accent-soft-3: rgba(245,158,11,0.12);
+	--font-display: 'Elms Sans', system-ui, sans-serif;
+	--font-ui: 'Elms Sans', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono', monospace;
+	--radius: 16px;
+	--radius-lg: 22px;
+	--radius-sm: 10px;
+	--radius-pill: 999px;
+	--shadow-sm: 0 2px 10px rgba(26,46,42,0.06);
+	--shadow-md: 0 8px 24px rgba(26,46,42,0.08);
+	--shadow-lg: 0 16px 36px rgba(26,46,42,0.10);
+}

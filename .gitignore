@@ -1,0 +1,14 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+playwright/.cache/
+.DS_Store
+backend/uploads/
+backend/backups/
+backend/*-config.json
+backend/calendar-config.json
+backend/workspace.db
+backend/workspace.db-wal
+backend/workspace.db-shm
+backend/workspace.db.bak.*

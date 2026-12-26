@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SyncedSpace · Obsidian — Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./layout.css">
+<link rel="stylesheet" href="./components.css">
+</head>
+<body>
+<div class="app">
+	<aside class="sidebar">
+		<div class="sidebar-brand">
+			<div class="sidebar-brand-title">SyncedSpace</div>
+			<div class="sidebar-brand-sub">Workspace — Obsidian</div>
+		</div>
+		<nav class="sidebar-nav">
+			<a href="#" class="sidebar-link">
+				<span class="sidebar-link-icon">⌂</span>
+				Dashboard
+			</a>
+			<a href="#" class="sidebar-link active">
+				<span class="sidebar-link-icon">↯</span>
+				Notes
+			</a>
+			<a href="#" class="sidebar-link">
+				<span class="sidebar-link-icon">☐</span>
+				Tasks
+			</a>
+			<a href="#" class="sidebar-link">
+				<span class="sidebar-link-icon">◐</span>
+				Calendar
+			</a>
+		</nav>
+		<div class="sidebar-section">
+			<div class="sidebar-section-title">Categories</div>
+			<div class="category-item">
+				<span class="category-dot"></span>
+				Work
+				<span class="category-count">4</span>
+			</div>
+			<div class="category-item">
+				<span class="category-dot" style="background:#d98a2e;"></span>
+				Personal
+				<span class="category-count">6</span>
+			</div>
+			<div class="category-item">
+				<span class="category-dot" style="background:#8a9b6e;"></span>
+				Ideas
+				<span class="category-count">7</span>
+			</div>
+		</div>
+		<div class="sidebar-section">
+			<div class="sidebar-section-title">Shortcuts</div>
+			<div class="shortcuts">
+				<div class="shortcut-row"><span>New tab</span> <kbd>⌘T</kbd></div>
+				<div class="shortcut-row"><span>Close tab</span> <kbd>⌘W</kbd></div>
+				<div class="shortcut-row"><span>Quick note</span> <kbd>⌘⇧N</kbd></div>
+				<div class="shortcut-row"><span>Help</span> <kbd>?</kbd></div>
+			</div>
+		</div>
+	</aside>
+	<div class="main">
+		<div class="tab-bar">
+			<div class="tab">
+				<span class="tab-ic">◆</span>
+				Dashboard
+			</div>
+			<div class="tab active">
+				<span class="tab-ic">◇</span>
+				Notes
+			</div>
+			<div class="tab">
+				<span class="tab-ic">□</span>
+				Tasks
+				<button class="tab-close">✕</button>
+			</div>
+			<div class="tab">
+				<span class="tab-ic">↯</span>
+				Q3 Planning
+				<button class="tab-close">✕</button>
+			</div>
+			<button class="tab-add">+</button>
+		</div>
+		<div class="content">
+			<div class="animate-in">
+				<div class="section-label">
+					<span class="section-label-dot"></span>
+					<span class="section-label-text">03. Notes</span>
+				</div>
+			</div>
+			<div class="section-header animate-in animate-in-1">
+				<h2>Recent <span class="gradient-word">Notes</span></h2>
+				<a href="#" style="margin-top:0.5rem;display:inline-block;font-size:0.8125rem;font-weight:500;color:var(--accent);text-decoration:none;">View all 12 →</a>
+			</div>
+			<div class="search-bar">
+				<span class="search-bar-icon">⌕</span>
+				<input placeholder="Search notes — try &quot;Q3&quot; or &quot;recipe&quot;">
+			</div>
+			<div class="filter-row">
+				<button class="filter-chip active">All</button>
+				<button class="filter-chip">Work</button>
+				<button class="filter-chip">Personal</button>
+				<button class="filter-chip">Ideas</button>
+				<button class="filter-chip">Reading</button>
+			</div>
+			<div class="notes-grid section-gap">
+				<div class="note-card animate-in animate-in-1">
+					<div class="note-card-date">12 Jul 2026</div>
+					<div class="note-card-title">Q3 Planning Agenda</div>
+					<div class="note-card-preview">Review quarterly objectives and key results, timeline adjustments for the product roadmap, and resource allocation for the upcoming sprint.</div>
+					<div class="note-card-tags"><span class="note-tag">Work</span><span class="note-tag">Planning</span></div>
+				</div>
+				<div class="note-card animate-in animate-in-2">
+					<div class="note-card-date">11 Jul 2026</div>
+					<div class="note-card-title">The Design of Everyday Things</div>
+					<div class="note-card-preview">Key takeaways on affordances, signifiers, and mapping. The chapter on knowledge in the head vs. in the world was particularly striking.</div>
+					<div class="note-card-tags"><span class="note-tag">Reading</span><span class="note-tag">Ideas</span></div>
+				</div>
+				<div class="note-card animate-in animate-in-3">
+					<div class="note-card-date">10 Jul 2026</div>
+					<div class="note-card-title">Weekend Recipe Ideas</div>
+					<div class="note-card-preview">Quick pasta dishes and maybe a new curry recipe. Something with coconut milk and lemongrass — a Thai green curry would be perfect.</div>
+					<div class="note-card-tags"><span class="note-tag">Personal</span></div>
+				</div>
+				<div class="note-card">
+					<div class="note-card-date">09 Jul 2026</div>
+					<div class="note-card-title">Q2 Retrospective</div>
+					<div class="note-card-preview">What went well, what didn't, and what we'll carry forward. Team health check and delivery metrics attached.</div>
+					<div class="note-card-tags"><span class="note-tag">Work</span></div>
+				</div>
+				<div class="note-card">
+					<div class="note-card-date">08 Jul 2026</div>
+					<div class="note-card-title">Product Roadmap 2026</div>
+					<div class="note-card-preview">Sequencing the API platform, onboarding retention, and notification system rewrite across H2.</div>
+					<div class="note-card-tags"><span class="note-tag">Work</span><span class="note-tag">Roadmap</span></div>
+				</div>
+				<div class="note-card">
+					<div class="note-card-date">07 Jul 2026</div>
+					<div class="note-card-title">Shopping List — July</div>
+					<div class="note-card-preview">Oat milk, sourdough, lemongrass, coconut milk, basil. Check the pantry for rice noodles.</div>
+					<div class="note-card-tags"><span class="note-tag">Personal</span></div>
+				</div>
+				<div class="note-card">
+					<div class="note-card-date">06 Jul 2026</div>
+					<div class="note-card-title">Morning Pages — 06.07</div>
+					<div class="note-card-preview">Free-write on focus and deep work. Noticed how context switching drains momentum more than hours logged.</div>
+					<div class="note-card-tags"><span class="note-tag">Ideas</span><span class="note-tag">Journal</span></div>
+				</div>
+				<div class="note-card">
+					<div class="note-card-date">05 Jul 2026</div>
+					<div class="note-card-title">API Integration Notes</div>
+					<div class="note-card-preview">Endpoints, auth flow, and error handling. Need to confirm pagination contract with backend.</div>
+					<div class="note-card-tags"><span class="note-tag">Work</span><span class="note-tag">API</span></div>
+				</div>
+				<div class="note-card">
+					<div class="note-card-date">04 Jul 2026</div>
+					<div class="note-card-title">Book Club: Klara and the Sun</div>
+					<div class="note-card-preview">Notes on Ishiguro's pacing and the quiet melancholy of observed humanity.</div>
+					<div class="note-card-tags"><span class="note-tag">Reading</span><span class="note-tag">Ideas</span></div>
+				</div>
+				<div class="note-card">
+					<div class="note-card-date">03 Jul 2026</div>
+					<div class="note-card-title">Trip to Lisbon — Ideas</div>
+					<div class="note-card-preview">Alfama walks, pasteis de nata, and a day trip to Sintra. Collect references for photo essay.</div>
+					<div class="note-card-tags"><span class="note-tag">Personal</span><span class="note-tag">Travel</span></div>
+				</div>
+				<div class="note-card">
+					<div class="note-card-date">02 Jul 2026</div>
+					<div class="note-card-title">Design System Audit</div>
+					<div class="note-card-preview">Tokens, spacing scale, and component inventory. Proposal to unify elevation and radius.</div>
+					<div class="note-card-tags"><span class="note-tag">Work</span><span class="note-tag">Design</span></div>
+				</div>
+				<div class="note-card">
+					<div class="note-card-date">01 Jul 2026</div>
+					<div class="note-card-title">July Intentions</div>
+					<div class="note-card-preview">Three priorities: ship onboarding, read more fiction, cook twice a week. Keep it light.</div>
+					<div class="note-card-tags"><span class="note-tag">Personal</span><span class="note-tag">Ideas</span></div>
+				</div>
+			</div>
+			<div class="footer-line">SyncedSpace · Obsidian · Preview 1.0</div>
+		</div>
+	</div>
+</div>
+<button class="quick-note-fab">+</button>
+<div class="quick-note-expanded" style="display:none;">
+	<div class="quick-note-header">
+		<span class="quick-note-header-label">Quick Note</span>
+		<button class="quick-note-close">✕</button>
+	</div>
+	<div class="quick-note-body">
+		<textarea placeholder="Start typing your note..."></textarea>
+	</div>
+	<div class="quick-note-footer">
+		<span class="quick-note-hint">⌘↵ to save</span>
+	</div>
+</div>
+<div class="overlay" style="display:none;">
+	<div class="overlay-modal">
+		<div class="overlay-header">
+			<h2>Keyboard Shortcuts</h2>
+			<button class="overlay-close-btn">✕</button>
+		</div>
+		<div class="overlay-body">
+			<div class="overlay-section-title">Navigation</div>
+			<div class="overlay-shortcut"><span>New dashboard tab</span> <kbd>⌘T</kbd></div>
+			<div class="overlay-shortcut"><span>Close current tab</span> <kbd>⌘W</kbd></div>
+			<div class="overlay-shortcut"><span>Switch to tab 1–9</span> <kbd>⌘1–9</kbd></div>
+			<div class="overlay-shortcut"><span>Previous / next tab</span> <kbd>⌘← / →</kbd></div>
+			<div class="overlay-section-title">Views</div>
+			<div class="overlay-shortcut"><span>Dashboard</span> <kbd>⌘⇧D</kbd></div>
+			<div class="overlay-shortcut"><span>Notes</span> <kbd>⌘⇧N</kbd></div>
+			<div class="overlay-shortcut"><span>Tasks</span> <kbd>⌘⇧T</kbd></div>
+			<div class="overlay-shortcut"><span>Calendar</span> <kbd>⌘⇧C</kbd></div>
+			<div class="overlay-section-title">Help</div>
+			<div class="overlay-shortcut"><span>Toggle reference</span> <kbd>? / ⌘/</kbd></div>
+		</div>
+	</div>
+</div>
+</body>
+</html>

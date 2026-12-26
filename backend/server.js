@@ -1,0 +1,78 @@
+import express from "express";
+import cors from "cors";
+import path from "path";
+import fs from "fs";
+import { fileURLToPath } from "url";
+import entitiesRouter from "./routes/entities.js";
+import categoriesRouter from "./routes/categories.js";
+import columnsRouter from "./routes/columns.js";
+import exportRouter from "./routes/export.js";
+import backupsRouter from "./routes/backups.js";
+import uploadsRouter from "./routes/uploads.js";
+import syncRouter from "./routes/sync.js";
+import settingsRouter from "./routes/settings.js";
+import templatesRouter from "./routes/templates.js";
+import vaultRouter from "./routes/vault.js";
+import dailyRouter from "./routes/daily.js";
+import graphRouter from "./routes/graph.js";
+import cardsRouter from "./routes/cards.js";
+import viewsRouter from "./routes/views.js";
+import focusRouter from "./routes/focus.js";
+import insightsRouter from "./routes/insights.js";
+import aiRouter from "./routes/ai.js";
+import { initBackup } from "./backup.js";
+import { UPLOAD_DIR, ensureUploadDir } from "./uploads-store.js";
+
+ensureUploadDir();
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distPath = path.join(__dirname, "..", "frontend", "dist");
+
+app.use(cors());
+app.use(express.json({ limit: "50mb" }));
+
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
+
+app.use("/api/entities", entitiesRouter);
+app.use("/api/categories", categoriesRouter);
+app.use("/api/columns", columnsRouter);
+app.use("/api/export", exportRouter);
+app.use("/api/backups", backupsRouter);
+app.use("/api/uploads", uploadsRouter);
+app.use("/api/sync", syncRouter);
+app.use("/api/settings", settingsRouter);
+app.use("/api/templates", templatesRouter);
+app.use("/api/vault", vaultRouter);
+app.use("/api/daily", dailyRouter);
+app.use("/api/graph", graphRouter);
+app.use("/api/cards", cardsRouter);
+app.use("/api/views", viewsRouter);
+app.use("/api/focus", focusRouter);
+app.use("/api/insights", insightsRouter);
+app.use("/api/ai", aiRouter);
+
+// Unknown /api routes must stay JSON — without this Express falls through to
+// its HTML 404, which the frontend's api.js cannot parse (empty toast).
+app.use("/api", (_req, res) => {
+  res.status(404).json({ error: "Not found" });
+});
+app.use("/uploads", express.static(UPLOAD_DIR));
+
+// Serve the built frontend (production). Keep /api responses JSON.
+if (fs.existsSync(distPath)) {
+  app.use(express.static(distPath));
+  app.get("*", (req, res, next) => {
+    if (req.path.startsWith("/api/")) return next();
+    res.sendFile(path.join(distPath, "index.html"));
+  });
+}
+
+initBackup();
+
+app.listen(PORT, () => {
+  console.log(`SyncedSpace backend running on http://localhost:${PORT}`);
+});

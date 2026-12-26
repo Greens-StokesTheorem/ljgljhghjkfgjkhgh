@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SyncedSpace — Changelog</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --card: #fffdf8;
+    --fg: #22211e;
+    --muted: #6b675f;
+    --border: #e3ded3;
+    --accent: #2f6f62;
+    --accent-2: #c96f4a;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.6;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 3rem 1.5rem 6rem; }
+  header { margin-bottom: 2.5rem; }
+  h1 { font-size: 2rem; margin: 0 0 0.25rem; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); font-size: 0.95rem; }
+  .release {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .release-head { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.25rem; }
+  .release-title { font-size: 1.25rem; font-weight: 700; margin: 0; }
+  .release-date { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+  .release-desc { color: var(--muted); font-size: 0.9rem; margin: 0.2rem 0 1rem; }
+  h3 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 1.2rem 0 0.4rem; }
+  ul { margin: 0; padding-left: 1.2rem; }
+  li { margin-bottom: 0.45rem; font-size: 0.94rem; }
+  .badge {
+    display: inline-block;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    margin-right: 0.4rem;
+    vertical-align: 1px;
+  }
+  .b-shield { background: #dcefe9; color: #1d5c4f; }
+  .b-nav { background: #fde9dd; color: #a04a1e; }
+  .b-data { background: #e6ecf7; color: #2b4d8f; }
+  .b-views { background: #f0e7f7; color: #6a3d9e; }
+  .b-test { background: #eef0e4; color: #5c6b1e; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: #ece7db;
+    padding: 0.1rem 0.3rem;
+    border-radius: 4px;
+  }
+  .meta { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); margin-top: 2.5rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>SyncedSpace · Changelog</h1>
+   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
+  </header>
+
+  <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Backups and restores stop dropping your data</h2>
+      <span class="release-date">Oct 2, 2026</span>
+    </div>
+    <p class="release-desc">Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Export/import and backup-restore now preserve <code>remind_at</code> and calendar <code>color</code>. Previously a full round-trip silently stripped reminders everywhere and hues on <code>.db</code> restores — verified with a 71-entity export → import → export cycle that lands 71/71 with fields intact.</li>
+      <li>Cover images are now part of backups and the integrity check. <code>buildBackupPayload</code>, the <code>.db</code> snapshot embed, and <code>GET /api/uploads/check</code> all scanned content only; covers live in the <code>cover</code> column, so a restore on a clean machine broke every cover with no warning. New <code>scanCoverRef</code> helper covers all three paths; external URLs are ignored.</li>
+      <li><code>POST /api/entities</code> no longer drops <code>icon</code>, <code>cover</code>, and <code>remind_at</code> on create (template values remain the fallback). <code>PUT</code> already accepted them — creation just never passed them through.</li>
+      <li>Unknown <code>/api/*</code> routes now return JSON <code>{error: "Not found"}</code> (404) instead of Express's HTML page, which the frontend couldn't parse and surfaced as an empty toast.</li>
+      <li><code>DELETE /api/views/:id</code> returns 404 for a missing id instead of a false <code>{ok: true}</code>.</li>
+      <li>Focus timer: double-start resumes the open session (same id, <code>resumed: true</code>) instead of stacking overlapping sessions that double-counted stats; double-stop returns the recorded session instead of rewriting its duration.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 23 (YEARLY COUNTDOWN ROLLOVER) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">July 4th and Thanksgiving keep themselves up to date</h2>
+      <span class="release-date">Sep 23, 2026</span>
+    </div>
+    <p class="release-desc">The two yearly countdowns read &ldquo;Today&rdquo; on the day and switch to next year the day after — and can no longer be pushed off the list.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>The holiday countdown hero now says <strong>Today / is here</strong> on the day itself (instead of a bare <code>0</code>), sized to read as a word rather than a number.</li>
+      <li>July 4th and Thanksgiving are <strong>pinned</strong>: they always render, and the remaining rows up to six go to the soonest countdowns. A wall of nearer exams and deadlines can no longer squeeze them out of the section. The merged list stays in date order.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li>The rollover rule is now explicit and pure: on the day the card points at this year&rsquo;s occurrence, and the very next day it derives next year&rsquo;s from <code>new Date()</code> on every render. Nothing is written, no job runs, and nothing can go stale — <code>frontend/src/holidays.js</code> reduced to a documented <code>nextAnniversary()</code> helper over the two dates.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/countdowns.spec.js</code>: fakes the clock (Playwright <code>page.clock</code>) to assert July 4 2026 and Thanksgiving 2026 read &ldquo;Today&rdquo;, that July 5 and November 27 roll to 2027 on their own, and that seven nearer countdowns still leave both holiday cards on screen. Cleans up everything it creates.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 23 (CALENDAR SYNC + HOLIDAYS REMOVED) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Calendar sync and holiday events removed</h2>
+      <span class="release-date">Sep 23, 2026</span>
+    </div>
+    <p class="release-desc">One-way Google/ICS sync is gone, and the workspace holds nothing but your own notes and tasks.</p>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li>Permanently deleted all 233 generated events: 33 federal holidays, 42 observances, and 158 events imported from Google/ICS (plus their <code>ics_uid</code> props and the empty sync config). Your 8 notes, 3 tasks, and folder were untouched; a pre-delete snapshot is in <code>backend/backups/workspace-2026-09-23T14-56-59-405.db</code>.</li>
+    </ul>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li>Removed the calendar-sync feature end to end: the sidebar <em>Calendar sync</em> button and modal, the <code>/api/calendar/*</code> endpoints, the ICS parser/emitter, and the <code>:holidays [year]</code> command that bulk-imported a year of federal holidays. The calendar is now purely manual — drag, click, or double-click to make an event.</li>
+    </ul>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>July 4th and Thanksgiving stay visible as <strong>yearly countdowns</strong> on the dashboard — the same cards with the bunting, fireworks, falling leaves, and turkey, but computed from date math that rolls to next year by itself instead of living in the calendar as an event. They can't be dismissed, and they never appear in Due, Overdue, or AI prep.</li>
+    </ul>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Fixed a calendar jump bug: clicking a day in the sidebar mini month that was already loaded but scrolled off screen did nothing at all (the stream only re-windowed for weeks outside the loaded range). Any off-screen target now re-windows around the week and lands it under the masthead, while clicking a day already on screen still moves nothing.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 15 (FLASHCARDS MERGE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Review and Cards are one Flashcards section</h2>
+      <span class="release-date">Sep 15, 2026</span>
+    </div>
+    <p class="release-desc">View or review without switching pages.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li>The standalone Cards page folds into the Flashcards section (sidebar "Flashcards", <code>Alt+R</code>) as a <strong>Review / Browse</strong> toggle: grade the queue or see the read-only gallery grouped by note. Mode persists per browser; <code>:cards</code> and <code>Alt+Y</code> land directly in Browse via <code>/review?mode=browse</code>. The <code>/cards</code> route is gone.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 14 (CARDS PAGE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">New Cards page: see every flashcard</h2>
+      <span class="release-date">Sep 14, 2026</span>
+    </div>
+    <p class="release-desc">Browse-only gallery — no grading, just your cards.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li>New <strong>Cards</strong> page (<code>/cards</code>, sidebar entry, <code>Alt+Y</code>, <code>:cards</code>): every flashcard grouped by source note with front + back visible, due chips (overdue highlighted), live search across fronts/backs/notes, click-through to the note.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 14 (AI CARDS APPEND) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">AI flashcards can no longer vanish</h2>
+      <span class="release-date">Sep 14, 2026</span>
+    </div>
+    <p class="release-desc">Generated cards are appended to the note itself — unsavable-loss and silent wipes fixed.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li><strong>Fixed two card-loss bugs:</strong> the modal's "+ Add card" button only staged a local row (closing the window discarded it with no trace — now labeled "Blank card" with a hint that rows persist via the Add button below), and both the modal save and later note edits wrote through a replace-based sync that wiped DB-only cards. Saving now appends real flashcard blocks to the live doc (<code>insertFlashcards</code>: flushes pending raw text, dedupes, parks the caret in a trailing paragraph so the next keystroke can't replace a card), so AI cards persist exactly like hand-made ones with SM-2 intact. Verified end-to-end: generate → append → re-edit, 2/2 cards survive.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 14 (REVIEW ALL) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Review tab browses every card</h2>
+      <span class="release-date">Sep 14, 2026</span>
+    </div>
+    <p class="release-desc">A Due/All toggle — no more "caught up" wall hiding not-yet-due cards.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>New <strong>Due / All</strong> pill toggle in the Review header (<code>GET /api/cards/due?all=1</code> skips the due-date filter; grading still reschedules normally). Empty states now distinguish "no cards yet" from "nothing due".</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 14 (NO-CARD NEW NOTE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">New notes open full-bleed, not in a card</h2>
+      <span class="release-date">Sep 14, 2026</span>
+    </div>
+    <p class="release-desc">The Notes “New” flow wrapped the editor in a bordered card for no reason.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li><code>.inline-editor-wrapper</code> — which exists solely for the new-note flow — drops its card chrome (background, border, radius, shadow) so the editor flows directly on the page. Verified borderless via computed style plus screenshot; probe note cleaned up.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Probe asserted transparent background, zero border, no shadow on the wrapper. Full suite green.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 14 (FLASHCARD JSON HARDENING) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Flashcards stop choking on model prose</h2>
+      <span class="release-date">Sep 14, 2026</span>
+    </div>
+    <p class="release-desc">“AI response was not valid JSON” on an empty note.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>New <code>chatJson</code> helper (<code>backend/ai.js</code>): up to 3 attempts with a harder “JSON only” nudge on retries — providers without strict JSON mode intermittently answer in prose, and one bad sample no longer fails the whole request. Flashcards and Daily Prep both use it.</li>
+      <li>Empty notes short-circuit to <code>{cards: []}</code> without spending a model call — there is nothing to study, and the modal already renders that state honestly.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New spec: empty sandbox note returns <code>{cards: []}</code> with no model involved. Verified live against the reported note plus a content-bearing scratch note (real cards back, scratch deleted). Full suite green.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 14 (2357 STUDY METHOD) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">The 2357 study method, built in</h2>
+      <span class="release-date">Sep 14, 2026</span>
+    </div>
+    <p class="release-desc">Spaced repetition at gaps of 2, 3, 5, 7 days — planned for you, explained by the model.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li><strong>Plan 2357</strong> — any entity with an <code>Exam</code> property gets a More-menu action that creates its upcoming review sessions as due-dated, <code>2357</code>-tagged tasks (E−18, E−11, E−6, E−3, E−1), backlinked to the source note, skipping past sessions, with Undo. Daily Prep names today's session explicitly when the date matches (<em>review #N of 5</em>).</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li><code>POST /api/ai/study-plan {entity_id}</code> returns the five deterministic sessions (with <code>past</code> flags) from the entity's Exam prop — pure date math in <code>backend/study.js</code>, no model call, so dates can never be hallucinated. The same module teaches the model via a prompt block injected into Ask and Daily Prep.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New spec asserts the exact five dates for a known exam plus validation 400s, with no model calls. Test entity cleaned up; full suite green.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 12 (MEASURED MORE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Timeline more-button appears when needed</h2>
+      <span class="release-date">Sep 12, 2026</span>
+    </div>
+    <p class="release-desc">A 95-character item showed no way to expand — it sat under the old 100-char rule.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>The read-view <code>more</code> toggle is now driven by measured overflow (<code>scrollHeight &gt; clientHeight</code>, re-checked after webfont swaps) instead of a character-count guess, so narrow ordered cards offer expansion exactly when their text is actually clamped.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Browser probe with the reported ~95-char text: <code>more</code> appears, expands, full text shown. Probe row cleaned up; full suite green.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 12 (E2E STOPS WIPING TODAY) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Test suite stops deleting your real plan</h2>
+      <span class="release-date">Sep 12, 2026</span>
+    </div>
+    <p class="release-desc">The daily E2E test wiped today's actual timeline on every run.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Timeline rows are permanent data: plain rows with no expiry, carried by export/import and backups; the only in-app destruction is deleting the parent daily note (<code>ON DELETE CASCADE</code>) or the row × button.</li>
+      <li>The daily spec previously resolved <em>today's</em> real note and deleted all its rows for “idempotence” — every suite run emptied the user's actual plan. It now runs against a fixed sandbox date (<code>2099-06-15</code> via <code>/daily?date=</code>) and unconditionally removes the sandbox note afterwards; today's rows verified untouched (1 → 1) with zero sandbox residue.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Daily spec green on the sandbox date. Full suite green.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 12 (TIMELINE OVERFLOW) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Timeline overflow text reads properly</h2>
+      <span class="release-date">Sep 12, 2026</span>
+    </div>
+    <p class="release-desc">Long items in the narrow right half showed a ~91px sliver.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Ordered rows wrap their text onto a full-width second line, like lane-shared rows already do — the restored “Tackle…” item reads ~187px instead of ~91px.</li>
+      <li>Every timeline text (plan inputs and calendar auto-rows) carries its full text as a hover tooltip, so anything still truncated is one hover away.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Browser probes confirmed wrap + tooltips on ordered, laned, and single rows. Probe rows cleaned up (ZZ-only filter, user rows untouched); full suite green.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 12 (AI TRANSIENT RETRY) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">AI rides through transient provider blips</h2>
+      <span class="release-date">Sep 12, 2026</span>
+    </div>
+    <p class="release-desc">Ask worked while Daily Prep 503'd — same model, same minute.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>The AI client now retries once after a 3s pause when the provider answers 429 or 503, before surfacing an error. Free-tier endpoints flake per-request, so a single retry inside the existing 90s abort budget turns most transient blips into slow successes instead of failures.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Verified live: Daily Prep returned a full brief through the new path. Full suite green.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 11 (TIMELINE TEXT) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Timeline rows stop hiding their text</h2>
+      <span class="release-date">Sep 11, 2026</span>
+    </div>
+    <p class="release-desc">Piled-up plan items crushed their text field to ~11px wide.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Timed rows now use the full track width — the old blanket half-width dated from before the lane system existed, and the lanes already protect genuine collisions, so single rows lost half their text space for no reason. Ordered rows keep their right-half home.</li>
+      <li>Lane-shared rows wrap to two lines (time + checkbox on top, text full-width below) with compact chrome — 44px time field, order badge hidden (the coral dot still signals ordered), delete button overlaid — so a 4-wide pileup shows ~89px of text per card instead of 11, with every checkbox still clickable.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Browser probes with same-time collisions: text width 11px → 89px in a 4-wide pileup, 74px → 278px for single rows. Probe timeline entries cleaned up; full suite green.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 11 (HOLIDAYS ARE DATES) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Holidays are dates, not dues</h2>
+      <span class="release-date">Sep 11, 2026</span>
+    </div>
+    <p class="release-desc">Labor Day stops showing up as an overdue task.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li><code>holiday</code>/<code>observance</code>-tagged entities no longer count in the dashboard Due section (today / overdue / upcoming) — a past holiday is a day off, not overdue work. The timeline still renders them as markers on their day.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li><code>POST /api/ai/prep</code> excludes holidays from its due/overdue/open-task snapshot and instead names them on a separate “Holidays on {date}” context line, with a prompt rule forbidding them as plan items or overdue flags.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Verified live: an incomplete holiday-tagged event due Sep 7 no longer appears in prep's overdue set (2 → 1), and the holiday query names it for its date. Test entity permanently deleted; full suite green.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 11 (AI HANG + FORMAT FIX) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">AI stops hanging on flaky free models</h2>
+      <span class="release-date">Sep 11, 2026</span>
+    </div>
+    <p class="release-desc">A stalled provider now fails fast — and strict-JSON rejections heal themselves.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Every model call is bounded by a 90s timeout that surfaces as a clear 504 (“pick a different model in Settings → AI”) instead of hanging Ask / Prep / flashcards forever.</li>
+      <li>When a provider rejects <code>response_format: json_object</code>, the client retries the same prompt without it and parses JSON out of the prose — flashcards and Daily Prep now work on models like <code>ling-3.0-flash-fin-free</code> that refuse strict mode.</li>
+      <li>Default model moved to <code>ling-3.0-flash-fin-free</code> on <code>zen/v1</code>: <code>nemotron-*-free</code> stalled for minutes and <code>mimo-v2.5-free</code> hit its free rate limit at the time of writing.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 10 (AI ZEN FREE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">AI runs on the Zen free tier</h2>
+      <span class="release-date">Sep 10, 2026</span>
+    </div>
+    <p class="release-desc">Ask, flashcards, and Daily Prep now work without spending Go usage.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Default model switched to <code>nemotron-3-ultra-free</code> on <code>https://opencode.ai/zen/v1</code> — verified for plain answers and JSON mode. <code>muse-spark-1.3-contributor-free</code> returns a server-side 500 on Zen's end, so it can't be used until they fix it; <code>ling-3.0-flash-fin-free</code> answers but rejects JSON mode.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 10 (DAILY PREP) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Daily Prep: AI briefs your morning</h2>
+      <span class="release-date">Sep 10, 2026</span>
+    </div>
+    <p class="release-desc">One AI pass ties yesterday, today, reviews, and exams into a morning brief.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>A <strong>Prep my day</strong> trigger on the Daily page (<code>DailyPrep.jsx</code>) renders yesterday's recap, a review nudge (due cards × nearest exam), today's schedule notes, and one concrete suggested plan item with an <strong>Add to timeline</strong> button — nothing is written until you tap it.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li><code>POST /api/ai/prep {date}</code> gathers the snapshot server-side (yesterday's + today's daily text, dues, open tasks, cards-due by deck, upcoming Exam props) and returns strict <code>{recap, review, schedule, suggestion:{text,t,kind}}</code> plus counts. Read-only; invalid dates 400 before any model call, unconfigured backends 400.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Invalid-date prep 400s without touching the model; the Daily page shows the trigger. Full suite green.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 10 (AI GO SUPPORT) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">AI works with OpenCode Go</h2>
+      <span class="release-date">Sep 10, 2026</span>
+    </div>
+    <p class="release-desc">The AI client now speaks OpenCode Go's required session protocol.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>The OpenAI-compatible client sends a stable <code>x-opencode-session</code> header and a <code>SyncedSpace/1.0</code> user agent. OpenCode Go requires the session id for routing/prompt-caching; other providers ignore the extra header, so nothing changes for them.</li>
+      <li>Model guidance: Go's <code>muse-spark-*-contributor</code> ids are served on <code>/responses</code>, which this client doesn't use — pick a <code>/chat/completions</code> Go model instead (e.g. <code>glm-5.3-flash</code>, <code>deepseek-flash</code>, <code>mimo-v2.5</code>, <code>longcat-2.0</code>, <code>kimi-k2.6</code>).</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 10 (AI + CALENDAR SYNC) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Ask your workspace + pull in Google Calendar</h2>
+      <span class="release-date">Sep 10, 2026</span>
+    </div>
+    <p class="release-desc">Optional AI over your own notes, and a one-way Google Calendar → app sync.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li><strong>Ask</strong> (<code>/ask</code>, Sidebar “Ask”, <code>:ask</code>) — a Q/A page that answers only from your notes and cites its sources as clickable chips; the API key lives on the backend and never reaches the browser.</li>
+      <li><strong>Generate flashcards</strong> — EntityDetail → More → Generate flashcards opens an editable preview of AI-written cards; <em>Add to review</em> feeds the existing spaced-repetition queue (SM-2 progress preserved).</li>
+      <li><strong>Settings → AI</strong> — base URL / model / API key for any OpenAI-compatible endpoint (includes a local Ollama server at <code>http://localhost:11434/v1</code>).</li>
+      <li><strong>Calendar sync modal</strong> (Sidebar calendar-sync button) — paste a Google Calendar “Secret address in iCal format” URL, add sources, <em>Sync now</em> / <em>Sync all</em>, and download or import <code>.ics</code> files.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li><code>POST /api/ai/flashcards</code> and <code>POST /api/ai/ask</code> (FTS retrieval, non-daily notes, bm25 with a LIKE fallback); config lives in the gitignored <code>backend/ai-config.json</code>.</li>
+      <li>One-way ICS sync upserts events keyed by an <code>ics_uid</code> custom prop (timed → <code>YYYY-MM-DDTHH:mm</code> plus an <code>end</code> prop; all-day → <code>YYYY-MM-DD</code>), soft-deletes events dropped from the feed, and restores ones that come back. Source URLs live in the gitignored <code>backend/calendar-config.json</code> — the URL is a secret.</li>
+      <li>The sync is deliberately <strong>pull-only</strong>: nothing is ever written back to Google. Re-importing is idempotent, and <code>GET /api/calendar/export.ics</code> exports the app's dated entities.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>ICS import creates a timed event with its <code>end</code> prop and a second import updates instead of duplicating; the AI config endpoint never returns <code>apiKey</code> and unconfigured generation 400s; the Ask page and the calendar-sync modal render. 73/73 green; all test events permanently deleted.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 8 (BACKUP TEST HARDEN) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Backup test no longer assumes an empty workspace</h2>
+      <span class="release-date">Sep 8, 2026</span>
+    </div>
+    <p class="release-desc">Restore rewrites every embedded upload — the test counted them all.</p>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Restore does <code>clearUploads</code> + re-materializes <em>all</em> embedded blobs, so <code>restoredFiles</code> reflects the whole workspace, not just the test's file. The backup round-trip case now asserts <code>&gt;= 1</code> plus the test file's existence and content reference. Also purged 12 accumulated <code>BkImg</code> leftovers from earlier failed runs (test debris the suite is supposed to clean).</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 8 (UPLOADS PROXY) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Uploaded images load in dev</h2>
+      <span class="release-date">Sep 8, 2026</span>
+    </div>
+    <p class="release-desc">Slash-inserted uploads rendered as broken glyphs on the dev server.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>The Vite dev proxy only covered <code>/api</code> — every <code>/uploads/…</code> image 404d on <code>:5173</code> while working in production, so slash-inserted uploads showed the broken-image glyph in dev. <code>/uploads</code> is now proxied to the backend too (dev/prod parity).</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New case in <code>e2e/image-resize.spec.js</code>: real upload through the editor's file input asserts <code>naturalWidth &gt; 0</code> — insertion alone no longer passes; the bytes must actually serve (uploaded file + entity purged).</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 8 (IMAGE RESIZE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Resize images in the editor</h2>
+      <span class="release-date">Sep 8, 2026</span>
+    </div>
+    <p class="release-desc">High-res photos stop blowing out the column.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Clicking an image now reveals an <strong>Image size</strong> bar (25 / 50 / 75 / 100% presets, same styling as the table controls). The width persists as a <code>width</code> attribute on the image node — it saves with the doc and survives reloads. Existing images are unaffected (default = full width).</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/image-resize.spec.js</code>: select image → bar appears with 100% active → pick 50% → rendered width narrows → backend content carries <code>width: 50</code> after the debounced save → still 50% after reload (entity purged).</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 8 (GRAPH NOTES+TASKS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Graph shows notes and tasks only</h2>
+      <span class="release-date">Sep 8, 2026</span>
+    </div>
+    <p class="release-desc">Calendar holidays and elections no longer flood the link graph.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li><code>GET /api/graph</code> now returns non-trashed notes + tasks only, with <code>entity_links</code> pruned to visible nodes so counts stay true.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 7 (HOLIDAY TRUE DATES) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Holidays stay on their true dates</h2>
+      <span class="release-date">Sep 7, 2026</span>
+    </div>
+    <p class="release-desc">No more observed-day shifting — July 4th is July 4th.</p>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li>Fixed-date holidays no longer shift to the federal observed weekday: all six shifted rows moved to their true calendar dates and lost the "(observed)" suffix (including a bad <code>2028-01-00</code> row the old math produced for New Year's Day 2028). Future <code>:holidays</code> runs use the same rule, so re-running stays clean.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 7 (DISMISS COUNTDOWN) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Remove countdowns without deleting them</h2>
+      <span class="release-date">Sep 7, 2026</span>
+    </div>
+    <p class="release-desc">Dismiss a countdown from the dashboard, keep the date.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Each countdown row now has a hover × that removes it from the dashboard outright — the entity and its date property are untouched (persisted per browser in <code>ss-hidden-countdowns</code>). Re-adding the same countdown through the picker brings it back.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Verified end-to-end: dismiss → row gone + toggle appears + props intact → restore → row back; test entity purged after.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 7 (ADD COUNTDOWN) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Add countdowns from the dashboard</h2>
+      <span class="release-date">Sep 7, 2026</span>
+    </div>
+    <p class="release-desc">One click to count down to any note, task, or event.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>New <strong>Add</strong> button in the Countdowns header: search any note/task/event, reuse one of its existing dates (due date or date-valued property) or set a new named date, and it appears in the countdown list. The section now shows an empty state instead of hiding when there are no countdowns.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Verified end-to-end in the browser: create event → Add → search → save → countdown row appears with the right day count; test entity purged after.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 7 (HOLIDAYS OBSERVANCES) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">:holidays adds observances too</h2>
+      <span class="release-date">Sep 7, 2026</span>
+    </div>
+    <p class="release-desc">Federal holidays plus the widely-observed days, all computed locally.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li><code>:holidays [year]</code> now also adds Valentine's, St. Patrick's, Easter + Good Friday (computus), Mother's/Father's Day, Halloween, Black Friday, Election Day (even years), Christmas Eve and New Year's Eve — tagged <code>observance</code> so they filter apart from the federal <code>holiday</code> set. No network involved.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 7 (HOLIDAYS ONLINE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">:holidays now fetches online</h2>
+      <span class="release-date">Sep 7, 2026</span>
+    </div>
+    <p class="release-desc">Live US public holidays with the local list as offline backup.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li><code>:holidays [year]</code> now fetches from Nager.Date (free, no key, countrywide entries only — state-level observances like Lincoln's Birthday stay out) and falls back to the built-in federal math when offline. Dedupe is date-based, so online names ("Washington's Birthday", "Thanksgiving Day") never duplicate existing rows.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 7 (HOLIDAYS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">:holidays imports US federal holidays</h2>
+      <span class="release-date">Sep 7, 2026</span>
+    </div>
+    <p class="release-desc">One command fills the calendar with the year's holidays.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li>New <code>:holidays [year]</code> ex-command (defaults to the current year): creates all 11 US federal holidays as all-day events tagged <code>holiday</code>, skipping ones already present so re-running is safe. Past holidays arrive completed so they never surface as overdue on the dashboard; upcoming ones behave like any real event (due-soon, all-day chips, month cells).</li>
+      <li>Dates computed in a shared pure module (<code>holidays.js</code>): nth-weekday rules for floating holidays; fixed dates always land on the true calendar date (no observed-day shifting).</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New case drives <code>:holidays 2099</code> through the palette: 11 date-only events appear, a second run adds nothing, all purged after.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 7 (FLUSHSYNC WARNING) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Silenced the editor's flushSync warning</h2>
+      <span class="release-date">Sep 7, 2026</span>
+    </div>
+    <p class="release-desc">Dev console stays clean when opening pages with embedded blocks.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Initial <code>setContent</code> in <code>TipTapEditor</code> now runs deferred past the commit phase — mounting React node views (TOC, database, embeds, flashcards) no longer trips React's dev-only "flushSync called from inside a lifecycle method" warning. No behavior change; content still loads on open.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/editor-warnings.spec.js</code>: opens a page containing a TOC node view, fails on any <code>flushSync</code> console warning (verified it fails on the old code, passes on the new).</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 6 (DAY SINGLE DATE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Day view shows exactly one date</h2>
+      <span class="release-date">Sep 6, 2026</span>
+    </div>
+    <p class="release-desc">Kept the masthead, dropped the footer.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Day view no longer renders the footer date line — it tracked <em>selection</em>, which stays put while ‹ › arrows move the visible day, so the two lines could disagree after navigating. The big masthead always shows what's actually on screen, so it stays as the single date display. Month/week views keep the footer.</li>
+      <li>Day view also drops the single-column date header (the "MON 7" label duplicated the masthead). The header row now only renders as a home for all-day chips, and collapses entirely when there are none — the grid starts immediately under the masthead.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Day/week clock-grid case extended: footer + header date labels absent in day view while the all-day chip keeps its home; ArrowRight moves the masthead to the next day with nothing stale left behind. Short-blocks case: header row collapses fully with no all-day events.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 6 (INLINE SHORT TITLES) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Short event blocks show titles inline</h2>
+      <span class="release-date">Sep 6, 2026</span>
+    </div>
+    <p class="release-desc">A 15-minute block can no longer swallow its own title.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Blocks under 45 minutes now render time + title on one inline row (<code>09:00 Title…</code>, title ellipsizes) instead of two stacked lines that clipped the title away. Taller blocks keep the stacked time-range layout.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New case: a 15-min event renders the <code>.tg-event-inline</code> row with both time and title, while a 60-min event keeps the stacked range and no inline row (both entities purged).</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 6 (MODAL SCROLL) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Modals stop growing past the viewport</h2>
+      <span class="release-date">Sep 6, 2026</span>
+    </div>
+    <p class="release-desc">Long lists stay reachable.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Shared <code>.overlay-modal</code> is now capped at 85vh (flex column) with the body scrolling internally — a Trash with dozens of rows no longer grows taller than the screen with its lower rows unreachable by mouse or keyboard. Fixes the trash-restore smoke test once real trash accumulated.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 6 (VIVID HUES) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Event colors go vivid</h2>
+      <span class="release-date">Sep 6, 2026</span>
+    </div>
+    <p class="release-desc">Same hue-only system, much more color.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Theme pins raised from muted (55%/38% light, 62%/62% dark) to vivid (80%/45% light, 80%/62% dark) — rails, time labels, chips, and swatches all pop while tints stay readable. Because every stored color is hue-only, all existing picks brighten automatically; no data migration.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 6 (RANDOM EVENT HUES) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">New events roll a random color</h2>
+      <span class="release-date">Sep 6, 2026</span>
+    </div>
+    <p class="release-desc">No more walls of default coral — every new event is born with its own hue.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>New <code>rollEventColor()</code> in <code>color.js</code> picks a random hue from the same 12-hue palette (theme-pinned S/L, so always on-brand). Calendar drag-create and <code>:new event</code> both roll one at birth — the block renders it immediately via its per-block <code>--ev-h</code>, and it can be re-pinned any time via the Event color picker.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Drag-create case extended: the created entity's <code>color</code> parses as <code>hsl(H …)</code> with H in the palette, and the rendered block's <code>--ev-h</code> matches the rolled hue.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 6 (HSL EVENT COLORS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">HSL event & category colors — hue-only, theme-pinned</h2>
+      <span class="release-date">Sep 6, 2026</span>
+    </div>
+    <p class="release-desc">Custom colors finally look right everywhere: you pick the hue, the theme pins the rest.</p>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li>Schema v17 adds a <code>color</code> column on entities (native <code>hsl(H S L)</code> strings). Carried by duplicate, recurrence clones, and export/import; whitelisted on <code>PUT /api/entities/:id</code>.</li>
+      <li>Only the hue is meaningful — saturation/lightness are pinned per theme by <code>--ev-s</code>/<code>--ev-l</code> (deep tones in light, lifted in dark), so any picked hue stays on-brand in both themes. Legacy hex category colors keep working (hue extracted, near-grays → muted gray).</li>
+    </ul>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>New <code>color.js</code> module: hue extraction, the 12-hue pickable palette, and dot/block color resolution (event color → category color → coral default / gray fallback).</li>
+      <li>Clock-grid event blocks and all-day chips render from a per-block <code>--ev-h</code> hue; month-cell dots, note-card dots, agenda dots, kanban dots, sidebar + detail category dots all resolve through the same helpers.</li>
+      <li>Entity page: More → Icon / Cover gains an <strong>Event color</strong> picker (12 hue swatches + a full hue slider with a hue-wheel track built from the same tokens) with a debounced save and "Use category color" reset. Category manager palette re-based on the same 12 hues.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New case: default hue 4 renders coral, a per-event <code>hsl(205 …)</code> wins over its category, a legacy <code>#10B981</code> category maps to hue 160, and picking hue 205 in the picker persists after the debounce (all entities + category cleaned up).</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 6 (WEEK MASTHEAD) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Week view drops the big masthead</h2>
+      <span class="release-date">Sep 6, 2026</span>
+    </div>
+    <p class="release-desc">The oversized sticky title is now day-view only.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Week view no longer renders the big sticky date title — the seven dated columns of the clock grid's own day header already carry the same information, so the grid starts clean under the header.</li>
+      <li>Day view keeps its full weekday date masthead; month view keeps its big month label.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 6 (BACKSPACE DELETE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">⌫ to delete a selected event</h2>
+      <span class="release-date">Sep 6, 2026</span>
+    </div>
+    <p class="release-desc">Deleting from the clock grid is now keyboard-native — arm, confirm, undo.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>With an event selected (single click), pressing <code>⌫</code>/<code>Delete</code> arms the delete: the block flushes red in <code>--danger</code> and a hint toast shows "Press ⌫ again to delete "title"".</li>
+      <li>A second <code>⌫</code> within 5s confirms — the event soft-deletes to Trash, the grid refreshes, and the toast carries an <strong>Undo</strong> action that restores it. Escape, clicking another event/empty space, or letting the 5s window lapse disarms safely.</li>
+      <li>Held-key repeat is ignored (no accidental instant deletes), and typing in any input (e.g. the drag-create name box) never arms the delete.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New calendar-scroll.spec.js case: select → ⌫ asserts the <code>armed</code> class + hint toast → second ⌫ asserts the block is gone and the entity is in Trash → toast Undo restores it (entity purged either way).</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 6 (SELECT/OPEN EVENTS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Events: click to select, double-click to open</h2>
+      <span class="release-date">Sep 6, 2026</span>
+    </div>
+    <p class="release-desc">Clock-grid blocks no longer navigate on the first click — selection first, deliberate open second.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Single-clicking an event block (timed or all-day chip) selects it — a ring in the event's own color plus a deeper tint — without leaving the calendar. Clicking empty column space or another event moves/drops the selection.</li>
+      <li>Double-clicking a block opens the entity in a tab, as before.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New calendar-scroll.spec.js case: one click adds the <code>sel</code> ring and opens no tab, double click opens exactly one entity tab (entity cleaned up).</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 6 (DRAG CREATE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Drag-to-create events on the clock grid</h2>
+      <span class="release-date">Sep 6, 2026</span>
+    </div>
+    <p class="release-desc">Sketch an event straight onto the day/week columns: press, drag the hours, name it, done.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Press-drag on any clock column sketches a dashed teal ghost snapped to 15 minutes (a plain click quick-creates a one-hour block at that slot); the live ghost shows the time range while you drag.</li>
+      <li>Release opens an inline name box at the sketched slot — ↵ saves, esc cancels, clicking away saves. Saving creates a real event entity: <code>due_date</code> start + an <code>end</code> HH:mm custom prop.</li>
+      <li>Event blocks now render at true height using the <code>end</code> prop (tall blocks show "09:00 – 10:30"), and lane packing frees lanes at the real end time so overlaps sit side by side correctly.</li>
+      <li>Touch-safe: pointer capture + <code>pointercancel</code> aborts a sketch when a scroll gesture takes over, and text selection is suppressed while dragging.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New calendar-scroll.spec.js case: a mouse-dragged 09:00–10:30 sketch on Tuesday creates the event, renders the block at the right height, and the API entity carries <code>T09:00</code> + <code>end: "10:30"</code> (cleaned up).</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 6 (DAY/WEEK VIEWS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Calendar day &amp; week time views</h2>
+      <span class="release-date">Sep 6, 2026</span>
+    </div>
+    <p class="release-desc">The calendar gains a Day/Week/Month switch — a clock-column time grid in the same desk-diary language as the month stream.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>New <code>CalendarTimeGrid.jsx</code>: Apple-style clock columns with a 54px mono 24h ruler (<code>00:00</code> labels matching the daily timeline), hairline hour lines, and due-dated events as one-hour blocks with a category-colored inset rail. Overlapping events lane-pack side by side (same rule as the daily timeline) so nothing covers a neighbor; date-only due dates become all-day chips pinned in the day header.</li>
+      <li>A coral now-thread with a dot crosses the current hour in today's column (refreshes every minute); the grid lands at 07:00 — or an hour before the earliest scheduled item.</li>
+      <li>Day/Week/Month segmented control in the header (persists to <code>localStorage ss-cal-view</code>); ‹ Today › and the ←/→ keys step by the active mode (±1 day / ±1 week / ±1 month); the sticky masthead shows planner-spread week ranges ("October 11 – 17") or the full weekday date in day view.</li>
+      <li>The sidebar mini month jumps weeks in every mode, and clicking a column or day header syncs the mini's selection back; the month stream re-mounts focused on the selected date's week when returning to month view.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New calendar-scroll.spec.js case: week view renders 7 columns with today circled, a mini-month jump lands an API-created event at 13:30 in its column (position verified), day view collapses to one column with the weekday masthead, and returning to month re-focuses the picked month (entity cleaned up).</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 6 (MINI CALENDAR) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Sidebar mini month for quick week jumps</h2>
+      <span class="release-date">Sep 6, 2026</span>
+    </div>
+    <p class="release-desc">On the calendar page the sidebar Categories give way to a mini month — click any day to jump the week stream there.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li>New <code>MiniCalendar.jsx</code>: month grid with prev/next arrows, today circled, dots under days with due items, selected-day ring synced both ways via the <code>ss-calendar-jump</code> event. Swaps in for Categories only on <code>/calendar</code>; every other page keeps the sidebar unchanged.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>calendar-scroll.spec.js</code> case: mini visible + Categories hidden on the calendar page, flipping months and clicking a day selects it in the main stream, sidebar back to normal on Notes.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 6 (DIARY REDESIGN) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Calendar diary redesign</h2>
+      <span class="release-date">Sep 6, 2026</span>
+    </div>
+    <p class="release-desc">The calendar gets a desk-diary identity: oversized masthead, strong numerals, resting weekends.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Sticky month masthead scaled up (clamp 1.8–2.4rem, tight tracking) with landings offset below it so rows never rest underneath.</li>
+      <li>In-month day numbers set in large display type; out-of-month days drop to small muted mono; weekend columns get a warm wash.</li>
+      <li>Header gradient flattened to a quiet hairline divider.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 6 (JOINED CALENDAR NAV) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Joined calendar nav control</h2>
+      <span class="release-date">Sep 6, 2026</span>
+    </div>
+    <p class="release-desc">Previous, Today, and next are now one segmented ‹ Today › control.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Moved the previous-month chevron into the right-hand group and joined the three buttons with square inner edges and collapsed borders.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 6 (SELECTED DAY RING) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Selected calendar day is a circle again</h2>
+      <span class="release-date">Sep 6, 2026</span>
+    </div>
+    <p class="release-desc">The selection ring was stretching across the whole cell.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>The selected day number now gets the same fixed 1.4rem box as today's, so the ring renders as a circle instead of a full-width ellipse.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 5 (REMOVE JUMP BOX) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Calendar header slimmed down</h2>
+      <span class="release-date">Sep 5, 2026</span>
+    </div>
+    <p class="release-desc">The big month display already says where you are, so the redundant type-a-date box is gone.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Removed the header jump input (and its now-unused parsing); month/year selects remain for jumping.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 5 (BIG MONTH TITLE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Big month display</h2>
+      <span class="release-date">Sep 5, 2026</span>
+    </div>
+    <p class="release-desc">The floating month label is now a large top-left display title, pinned while you scroll.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li><code>.cal-month-title-text</code> raised to 1.35rem display type; the title is <code>sticky</code> (it previously scrolled away with the grid) and the scroll-window estimate accounts for its height.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 5 (TALLER CALENDAR DAYS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Taller calendar days</h2>
+      <span class="release-date">Sep 5, 2026</span>
+    </div>
+    <p class="release-desc">Day cells are roomier and the scroll window sizes itself to match.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Week-stream day <code>min-height</code> raised to 9rem (6rem on narrow screens); the ResizeObserver row estimate updated in step so the virtualized window stays correctly sized.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 5 (CALENDAR FULL-BLEED) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Calendar fills the content area</h2>
+      <span class="release-date">Sep 5, 2026</span>
+    </div>
+    <p class="release-desc">The calendar is no longer a floating card — the grid now reaches the content edges.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Dropped the card chrome (border, radius, shadow) around the calendar and pulled it to the content edges with negative margins (a <code>:has()</code> padding override couldn't be used — hidden inactive tabs stay mounted and would strip every other page's padding too); the stream still scrolls internally with no page scroll.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 5 (CALENDAR INITIAL FOCUS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Calendar opens on the current month</h2>
+      <span class="release-date">Sep 5, 2026</span>
+    </div>
+    <p class="release-desc">Fresh loads used to start at the top of the week window (weeks back), misfocusing the header and dimming the wrong month.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>First load now opens with the current week near the top, so the header and dimming start on the current month.</li>
+      <li>The focused month is read ~30% down the viewport (the month dominating the view), not a sliver at the edge; month stepping (buttons/arrow keys) also moves relative to the focused month.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 5 (CALENDAR FOCUS MONTH) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Calendar dims other months, header follows scroll</h2>
+      <span class="release-date">Sep 5, 2026</span>
+    </div>
+    <p class="release-desc">The calendar now reads like Apple Calendar: surrounding months fade out and the header tracks whatever month is in view.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Days outside the focused month (the month at the top edge of the stream) are dimmed, so the current month stands out at a glance.</li>
+      <li>The header month/year selects and the jump box now follow the focused month as you scroll, instead of staying stuck on the selected day.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>calendar-scroll.spec.js</code> case: dimmed out-of-month days render, and scrolling updates the header selects + jump box to the focused month.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 5 (CALENDAR SCROLL FIX) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Calendar scroll no longer jumps back</h2>
+      <span class="release-date">Sep 5, 2026</span>
+    </div>
+    <p class="release-desc">The continuous calendar keeps the viewport glued to the same days as weeks load, and close-together plan items no longer cover each other.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Reworked the calendar's week-window sliding: a fixed-size slice of weeks now moves ±4 weeks per sentinel crossing, sized from the actual scroller height so a post-slide landing always settles clear of the opposite sentinel (this was the scroll-down-then-bounce-back loop), with per-direction sentinel re-arming so the stream can never deadlock at a boundary.</li>
+      <li>Scroll compensation now uses each row's last measured height with the correct direction (pruning top rows shifts content up), fixing a ~4-week forward lurch on every downward slide.</li>
+    </ul>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Daily timeline rows within 90 minutes of each other now share the width side-by-side (calendar-style lanes) instead of overlapping — a later row used to paint over the earlier row's checkbox, making it unclickable. Also fixed the empty checkbox rendering a stray "0".</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/calendar-scroll.spec.js</code> regression: scrolls the calendar continuously down and back up, asserting no lurches, no backward jumps, and no pinned scroller.</li>
+      <li>Updated the stale "calendar renders month grid" smoke selector (<code>.calendar-grid</code> no longer exists) to the week-stream DOM (<code>.cal-stream</code> / <code>.cal-week</code>).</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 5 (AGENDA PAGE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Agenda is its own page</h2>
+      <span class="release-date">Sep 5, 2026</span>
+    </div>
+    <p class="release-desc">Calendar and Agenda split so each can be overhauled independently.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li>New <strong>Agenda</strong> page (<code>/agenda</code>, sidebar entry, <code>Alt+A</code>, <code>:agenda</code>): everything with a due date grouped by day — Overdue block first (red-tinted), then a rolling 14-day window with ←/→ week stepping and a Today reset.</li>
+      <li>Calendar is now grid-only: the selected-day agenda panel was removed from it.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 4 (CUSTOMIZE STAY IN PLACE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Customize keeps hidden sections in place</h2>
+      <span class="release-date">Sep 4, 2026</span>
+    </div>
+    <p class="release-desc">Toggling the eye in Customize no longer moves a section to the bottom — it stays where it was, just faded.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>The Customize panel now keeps hidden sections in their original order instead of collecting them at the bottom. The hint updated to “Hidden sections stay in place.”</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 4 (DASHBOARD HEADER) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Simplify dashboard header</h2>
+      <span class="release-date">Sep 4, 2026</span>
+    </div>
+    <p class="release-desc">Removed redundant header label — the page header already says it.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Removed the <code>DASHBOARD</code> pill at the top of the dashboard — it duplicated the <em>Your Workspace</em> header. Activity section restored and stays available in Customize.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 4 (TIMELINE CALENDAR PULL) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Calendar items appear on the daily timeline</h2>
+      <span class="release-date">Sep 4, 2026</span>
+    </div>
+    <p class="release-desc">Anything due on a date now shows up on that day's plan automatically.</p>
+
+    <h3>🗓️ Calendar & Daily</h3>
+    <ul>
+      <li>Every task or event whose due date falls on a day appears automatically on that Daily note's timeline at its due time (all-day items sit at 00:00) — no manual copying.</li>
+      <li>These calendar-pulled entries are read-only: no delete button (they're anchored to the calendar item), the time and title can't be edited, the dot is amber to mark them as calendar-sourced, and clicking the title opens the item.</li>
+      <li>Checking one marks the underlying task done, and it disappears from the plan when its due date moves.</li>
+      <li>Calendar entries are derived in memory rather than written into daily timelines, so merely viewing a Daily note never creates or edits a plan row; switching dates refreshes the derived items, including on dates whose Daily note does not exist yet.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 4 (KANBAN REDESIGN) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Kanban board redesign — workshop tracks</h2>
+      <span class="release-date">Sep 4, 2026</span>
+    </div>
+    <p class="release-desc">The task board gets a workbench feel: open lanes on a dot-grid surface, mono column headers, and rails that show how full each lane's work is.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>The board sits on a faint dot-grid "workbench" surface (light and dark); columns are soft translucent panels with a hairline border, so each lane's start and end is easy to see while the dots still show through.</li>
+      <li>Each column header is a colored band (teal, amber, or coral rotation) above a rail that <em>fills with the column's completion ratio</em>, so you can see how much of a lane is finished at a glance.</li>
+      <li>Cards are quieter job tickets: urgency-coded due chips (red = overdue, amber = due within 2 days), completed cards dim with a struck title, and actions (subtask, move, delete) live in a hover-revealed cluster so the card stays clean — always visible on touch screens.</li>
+      <li>Every lane ends with a ghost "+ New task" row, and empty lanes say "Drop a task here". Drag, reorder, rename, sub-tasks, and keyboard behavior are unchanged; the drag landing indicator is a floating line in the gap between cards rather than a highlight on a card's edge.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 4 (DRAG PREVIEW) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Drag preview highlights over folders</h2>
+      <span class="release-date">Sep 4, 2026</span>
+    </div>
+    <p class="release-desc">Dragging a note now shows a preview that tells you exactly what a release will do.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>When you drag a note (or folder) on the Notes page, the ghost that follows the cursor is now a custom pill showing the item's icon and title — the browser's default translucent snapshot is gone.</li>
+      <li>When the cursor gets close enough to a folder, the pill <em>and</em> the folder both highlight in teal, so you know releasing will move the note into that folder. Away from any folder the pill stays neutral.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 4 (SECTION SPACING) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Dashboard section spacing</h2>
+      <span class="release-date">Sep 4, 2026</span>
+    </div>
+    <p class="release-desc">Sections no longer stick together after reordering.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Countdowns and Course Hub now carry the same 2rem bottom margin as the other dashboard sections, so a reordered dashboard no longer has the countdown list pressed against the section below it. The Activity empty state got the same spacing.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 4 (DRAG REORDER CUSTOMIZE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Drag to reorder dashboard sections</h2>
+      <span class="release-date">Sep 4, 2026</span>
+    </div>
+    <p class="release-desc">The Customize panel's up/down arrow buttons are gone — grab any section and drop it where you want it.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Dashboard Customize panel rows are now drag-to-reorder: a grip handle appears on hover, and the drop point shows as a line <em>in the gap between</em> rows (not an edge highlight on the row) — with hairline dividers between rows so the list reads clearly while dragging. The order saves to <code>localStorage</code> exactly like before.</li>
+      <li>Hidden sections aren't draggable and always sort to the bottom of the panel; the arrow buttons were removed.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 4 (DASHBOARD RAYS REMOVED) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Dashboard rays removed</h2>
+      <span class="release-date">Sep 4, 2026</span>
+    </div>
+    <p class="release-desc">The experimental light-ray backdrop didn't fit the app — the dashboard is back to its clean, quiet self.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Removed the React Bits <code>SideRays</code> WebGL backdrop and its layering CSS from the Dashboard; the plain theme background is back.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (COMPACT SUB-PAGES) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Compact sub-pages strip</h2>
+      <span class="release-date">Sep 2, 2026</span>
+    </div>
+    <p class="release-desc">The sub-pages section on note pages shrank from a stacked panel into a single line of chips, leaving more room for writing.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Sub-pages now render as small wrapping pills (icon + title) on one row next to the section label and a compact "+ New" button, instead of a full-width vertical list with a separate header row.</li>
+      <li>Child pages with an emoji icon show it on the chip; the empty state is a subtle inline "None yet".</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>The "deleting a sub-page redirects to its parent" test now permanently purges its trashed child after the parent cleanup — soft-deleted children otherwise survived cleanup and accumulated in the trash between runs.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (SUB-PAGES SPACING) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Sub-pages move below the content</h2>
+      <span class="release-date">Sep 2, 2026</span>
+    </div>
+    <p class="release-desc">The compact sub-pages strip now has breathing room below the entity editor instead of sitting against the writing surface.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Added a clear gap above the sub-pages strip and kept it from shrinking, so it stays visually separated at the bottom of the entity page.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (SUB-PAGES EXTRA SPACING) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">More space before sub-pages</h2>
+      <span class="release-date">Sep 2, 2026</span>
+    </div>
+    <p class="release-desc">The sub-pages strip now sits substantially farther below the entity content.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Increased the separation above the compact sub-pages strip to five rem so it stays out of the writing area.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (REMOVE SUB-PAGES WHITESPACE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Remove empty space below sub-pages</h2>
+      <span class="release-date">Sep 2, 2026</span>
+    </div>
+    <p class="release-desc">Entity pages now end naturally after the compact sub-pages strip instead of filling the remaining viewport with blank space.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Removed the extra top gap and allowed the centered entity content to size to its actual content, eliminating the empty area below the sub-pages row.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (SUB-PAGES HEADER PLACEMENT) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Sub-pages sit with the page header</h2>
+      <span class="release-date">Sep 2, 2026</span>
+    </div>
+    <p class="release-desc">Sub-pages now appear between the entity header and editor, where they provide context without becoming a detached footer.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>The compact sub-pages row is visually ordered below the title/options and above the editor, with a subtle bottom divider.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (REMOVE INLINE SUB-PAGES) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Sub-pages move to navigation</h2>
+      <span class="release-date">Sep 2, 2026</span>
+    </div>
+    <p class="release-desc">The entity page is cleaner without an inline sub-pages row competing with the title or editor.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li>Sub-pages are now accessed through the existing Pages tree in the sidebar, while note pages keep a New subpage action in the More menu.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Nested-page coverage now verifies the sidebar tree and More-menu creation flow.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (AUTOSAVE STATUS PLACEMENT) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Autosave status joins the entity toolbar</h2>
+      <span class="release-date">Sep 2, 2026</span>
+    </div>
+    <p class="release-desc">The automatic save indicator is now visible beside the entity actions instead of taking up space beneath the editor.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Saved, Saving, and Unsaved status now appear immediately to the left of Links in the entity top bar; the duplicate editor-footer indicator is removed.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Editor toolbar coverage now targets the entity toolbar after the save-status relocation.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 4 (PLAN SURFACE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Plan surface reaches the edges</h2>
+      <span class="release-date">Sep 4, 2026</span>
+    </div>
+    <p class="release-desc">The daily planner now uses one continuous gray surface instead of stopping at the clock ruler.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Extended the planner background across the full rounded clock wall so the ruler and schedule area read as one intentional surface.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Updated the Trash smoke-test selector to match the sidebar action control.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (DUE DATE TYPING FIX) ============ -->
+  <!-- ============ RELEASE: SEP 5 (CALENDAR SCROLL GUARD) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Stop runaway calendar scrolling</h2>
+      <span class="release-date">Sep 5, 2026</span>
+    </div>
+    <p class="release-desc">The continuous calendar now advances only when you actually reach a new scroll boundary.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Locked each week sentinel after it triggers until it leaves the observer margin, preventing the calendar from continuously advancing while the sentinel remains visible.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (DUE DATE TYPING FIX) ============ -->
+  <!-- ============ RELEASE: SEP 4 (SHOW DONE ALIGNMENT) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Align Show done toggle</h2>
+      <span class="release-date">Sep 4, 2026</span>
+    </div>
+    <p class="release-desc">The Tasks toggle and label now share the same vertical centerline.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Removed a stray CSS brace that prevented the Show done flex alignment rules from applying.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (DUE DATE TYPING FIX) ============ -->
+  <!-- ============ RELEASE: SEP 4 (SHOW DONE TOGGLE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Fix Show done toggle</h2>
+      <span class="release-date">Sep 4, 2026</span>
+    </div>
+    <p class="release-desc">The Tasks page toggle now displays as a proper switch instead of collapsing into the label.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Made the toggle track an inline-block with fixed sizing so its knob and “Show done” label stay properly separated.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (DUE DATE TYPING FIX) ============ -->
+  <!-- ============ RELEASE: SEP 4 (PLAN LABEL ALIGNMENT) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Plan hour labels align consistently</h2>
+      <span class="release-date">Sep 4, 2026</span>
+    </div>
+    <p class="release-desc">The first and last planner labels now follow the same centered alignment as every other hour.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Removed the special 00:00 and 24:00 transforms so all time labels use the same vertical positioning.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (DUE DATE TYPING FIX) ============ -->
+  <!-- ============ RELEASE: SEP 4 (PLAN RULER SEPARATOR) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Plan ruler separator reaches the edges</h2>
+      <span class="release-date">Sep 4, 2026</span>
+    </div>
+    <p class="release-desc">The vertical separator beside the time labels now reaches the full top and bottom edges of the rounded planner.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Moved the ruler separator onto a pseudo-element that extends through the planner’s 12px vertical padding without shifting time labels.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (DUE DATE TYPING FIX) ============ -->
+  <!-- ============ RELEASE: SEP 4 (PLAN INCREMENT LINES) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Shorter plan increment lines</h2>
+      <span class="release-date">Sep 4, 2026</span>
+    </div>
+    <p class="release-desc">Both the main hour guides and smaller half-hour guides use the compact line treatment again.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Restored the compact 42% width for major hour lines and 24% width for minor planner lines.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (DUE DATE TYPING FIX) ============ -->
+  <!-- ============ RELEASE: SEP 4 (PLAN GRID LINES) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Plan grid lines span the schedule</h2>
+      <span class="release-date">Sep 4, 2026</span>
+    </div>
+    <p class="release-desc">The planner’s horizontal time guides now continue all the way to the right edge.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Major and minor clock lines now fill the entire schedule track instead of stopping partway across.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (DUE DATE TYPING FIX) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Due date fields accept typing again</h2>
+      <span class="release-date">Sep 2, 2026</span>
+    </div>
+    <p class="release-desc">The Due popover's date and time inputs snapped back with every keystroke — they now keep up with typing.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Field-level saves are applied optimistically to local state before the server round-trip, so controlled inputs (due date/time, and any other field edit) no longer revert while the PUT is in flight.</li>
+      <li>Stale re-fetches that race behind a newer local save are ignored instead of overwriting fresher input.</li>
+    </ul>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>The Due popover's two HH/MM number boxes became one native time picker that supports typing and arrow keys.</li>
+      <li>You can type a time before a date exists — it's kept locally and attaches the moment a date is picked.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 2 (ENTITY TOOLBAR CLEANUP) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Cleaner entity toolbar</h2>
+      <span class="release-date">Sep 2, 2026</span>
+    </div>
+    <p class="release-desc">The entity page top bar and options row are quieter — tags stay pinned, due hides until needed.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li>Top bar now shows only Back, type, date, Links, More ⋯, Star, Delete. History, Icon/Cover, Duplicate and Save as template live in More.</li>
+    </ul>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Due date + time + recurrence collapsed into a single Due pill. Tags and category stay pinned; due controls open in a popover only when you need them.</li>
+      <li>Editor toolbar grouped and quieted: Highlight/Callout/Toggle/Table/Image | Tasks | Raw/Link with subtler labels so the text has room.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 1 (CLEAN CODE BLOCK HEADERS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Cleaner code block headers</h2>
+      <span class="release-date">Sep 1, 2026</span>
+    </div>
+    <p class="release-desc">Code block headers now stay focused on the language and actions.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Removed the extra Lang label and reduced selector chrome so the header reads like the reference: language at left, Copy and Download at right.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 1 (CODE BLOCK HEADERS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Code block headers</h2>
+      <span class="release-date">Sep 1, 2026</span>
+    </div>
+    <p class="release-desc">Code blocks now have a clear header with language, copy, and download controls.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Each code block header shows its language selector on the left and Copy and Download actions on the right, matching the block boundary.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 1 (CODE LANGUAGE CONTROL) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Persistent code block language headers</h2>
+      <span class="release-date">Sep 1, 2026</span>
+    </div>
+    <p class="release-desc">Every code block now keeps its own language selector visible above it.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Removed the language selector from the global editor toolbar. Every code block now has its own persistent language selector directly above it.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 1 (CODE BLOCK CLARITY) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Clear code block boundaries</h2>
+      <span class="release-date">Sep 1, 2026</span>
+    </div>
+    <p class="release-desc">Code blocks now read as contained editor blocks instead of blending into the page.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Code blocks have a visible four-sided border, padded code surface, and horizontal scrolling for long lines, with the same treatment in dark mode and on mobile.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 1 (TAG NAVIGATION) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Tag navigation in the command palette</h2>
+      <span class="release-date">Sep 1, 2026</span>
+    </div>
+    <p class="release-desc">Jump from Alt+K directly to any tag without first opening Notes.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li><code>Alt+K</code> now searches tags alongside pages and entities. Select a <strong>Tag</strong> result (or search with <code>#tag</code>) to open Notes filtered to that tag; the result also shows its note count.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 31 (FOCUS & CLARITY) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Focused Notes, clearer navigation & structured slash</h2>
+      <span class="release-date">Aug 31, 2026</span>
+    </div>
+    <p class="release-desc">Impeccable critique fixes: reduce header overload, make the slash menu scannable, and give the sidebar a clear hierarchy — with Table view retired to keep the Notes surface tight.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Notes header is now two-tier: primary row (title + search + New + note count + Filters toggle) with secondary controls (view toggle Grid/List/Gallery, sort, Templates) always visible; property filters collapse behind the Filters panel (with active-dot) so custom props don't dominate the scan.</li>
+      <li>Removed <strong>Table view</strong> from Notes (grid/list/gallery remain). The view was duplicative and added ~12 filtering controls above the fold; inline prop editing now lives in the detail/property editor.</li>
+      <li>Slash menu groups 28 items into Text / List / Blocks / Media / Study with section headers (only when not filtering), reducing cognitive load from a flat 28-item wall.</li>
+      <li>Replaced <code>gradient-word</code> gradient text with solid accent (craft-floor ban on gradient text) — headings keep weight, not a decorative wash.</li>
+    </ul>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li>Sidebar footer is now two-tier: labeled primary actions (Export / Import / Trash) with accent Export, plus a secondary icon row (Backups / Sync / Settings — separator — Appearance / Shortcuts / Changelog) — no more 9 indistinguishable grey squares.</li>
+      <li>Dashboard section labels dropped numbered prefixes ("01. Dashboard" → "Dashboard") per craft floor.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Removed the Table-view E2E (no longer applicable) and updated the Notes list-view test to open the Filters panel before using property filters. Full suite green (43 tests).</li>
+      <li>Fixed soft-delete/restore test selector to match new sidebar primary button class.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 26 (PRODUCTIVITY LOOP) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Sub-tasks, saved views, focus timer &amp; insights</h2>
+      <span class="release-date">Aug 26, 2026</span>
+    </div>
+    <p class="release-desc">Closes the productivity loop: break work down, keep your favorite lenses one click away, and see where your time actually goes.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li><strong>Kanban sub-tasks</strong>: expand any card to add child tasks (<code>parent_id</code>) with checkboxes, live "n/m" progress pill (green when all done), inline add, and per-child open/delete. Column counts stay top-level only.</li>
+      <li><strong>Saved smart views</strong> in Notes: save the current search + category/tag filters + view mode + sort as a named lens from a new Views menu; apply or delete them anytime, with an active-state checkmark when the current state matches.</li>
+      <li><strong>Focus timer</strong>: floating pill (bottom-right) with 25/50/custom-minute pomodoro sessions, pause/resume, red overtime count-up, and a "today" minutes line. Toggle with <code>Alt+F</code>.</li>
+      <li><strong>Insights</strong> dashboard section (respects Customize): focus minutes today vs week, tasks done last 7d with ▲/▼ delta vs the previous week, 30-day review accuracy, and notes created this week vs last.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li><code>GET/POST /api/views</code>, <code>PUT/DELETE /api/views/:id</code>: named saved-view CRUD (query stored as JSON).</li>
+      <li><code>POST /api/focus/start</code>, <code>POST /api/focus/:id/stop</code>, <code>GET /api/focus/sessions</code>, <code>GET /api/focus/stats</code>: pomodoro session log.</li>
+      <li><code>GET /api/insights</code>: completed-per-day (14d), task deltas (7d vs prev 7d), notes-per-week, review accuracy (grade ≥ 2 in 30d).</li>
+      <li>Schema v13 adds <code>saved_views</code> + <code>focus_sessions</code>; JSON export/import and backup-restore now carry both.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: SEP 01 (DAILY SPLIT + TIMELINE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Daily page: notes + timeline</h2>
+      <span class="release-date">Sep 1, 2026</span>
+    </div>
+    <p class="release-desc">The daily note is now a two-halves workspace — your notes on one side, a time-stamped timeline on the other.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>The Daily page splits into two columns: a **zen writing surface** on the left (bare editor — no toolbar, date selector, tags, categories, properties, or entity chrome; just today's words with a faint date stamp) and a **day-planner rail** on the right — checkable "things to do" items with optional time slots; done items stay struck through in place. A ⤺ button swaps which half is on the left (persisted).</li>
+      <li>Stacks to a single column on narrow screens. <code>:daily YYYY-MM-DD</code> still opens past days even though the date nav is gone.</li>
+      <li>The planner is a column you <strong>type straight into</strong>: every line is a directly-editable slot (time + what-to-do), a <code>+</code> on any row opens a fresh slot right there, and an empty slot always trails at the bottom — no menu, just vertical spaces; edits save on Enter/blur/debounce, done items stay struck in place.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li>New <code>daily_timeline</code> table (schema v14) + <code>GET/POST/DELETE /api/entities/:id/timeline[/:entryId]</code>. Kept deliberately out of <code>entity_props</code> so timeline writes never bump <code>updated_at</code> and never trip the note editor's autosave conflict detection.</li>
+      <li>Timeline entries ride along in JSON export/import and backup-restore.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 31 (EX-COMMAND LINE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Vim-style `:` command line</h2>
+      <span class="release-date">Aug 31, 2026</span>
+    </div>
+    <p class="release-desc">Drive the whole workspace like Neovim — one `:` and a command that's always a keystroke away.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li><code>Alt+;</code> opens the command palette straight into <code>:</code> mode (typing <code>:</code> inside the palette works too). Commands: <code>:dashboard :notes :board :calendar :graph :review :daily :preview :changelog :open/:e :search :tag :view :tabnew :tabnext :tabprev</code>.</li>
+      <li>Tab / Shift+Tab complete command names or arguments (entity titles for <code>:e</code>, tags for <code>:tag</code>, content-matching notes for <code>:search</code>, kinds for <code>:new</code>, saved views for <code>:view</code>, choices for <code>:sync</code>/<code>:vault</code>); <kbd>↑</kbd>/<kbd>↓</kbd> recall command history. Entity matches are relevance-ranked (prefix first) and the highlighted one shows a live preview — icon, type, tags, and a content excerpt — as you type; tag candidates preview their notes, search candidates preview the matching note.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li>Create on the fly: <code>:new note|task|event &lt;title&gt;</code> creates and opens. <code>:w</code> force-saves the active note (bypasses the debounce).</li>
+      <li>Housekeeping from the keyboard: <code>:backup :backups :export :anki :sync push|pull :vault export|import :trash :settings :categories :templates :help</code>.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 21 (CLOZE, ANKI, COUNTDOWNS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Cloze cards, Anki export &amp; a dashboard you control</h2>
+      <span class="release-date">Aug 21, 2026</span>
+    </div>
+    <p class="release-desc">Active-recall upgrades plus a Workspace page that shows only what you want.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li><code>/cloze</code> inserts a Cloze block: write one passage with <code>{{c1::answer}}</code> markers and a live preview counts the generated cards. Each marker becomes its own card at sync time (front hides that blank, back reveals everything).</li>
+      <li>New <strong>Countdowns</strong> dashboard section: any future date-valued property (Exam, Deadline…) appears soonest-first with "in Nd" badges — urgent (≤7 days) in red.</li>
+      <li><strong>Customize</strong> your dashboard: show/hide any section (Overview, Glance, Courses, Countdowns, Due, Activity) and reorder them. Layout persists locally; new sections appear by default.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li><code>GET /api/cards/export</code>: download all cards as TSV that Anki imports natively (button in the Review header).</li>
+      <li><code>GET /api/cards/due</code> now prioritizes cards whose note has an upcoming <code>Exam</code> property — cram smarter.</li>
+    </ul>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Fixed the flashcard block failing to render ("Please use the NodeViewWrapper component") — node views now use the required wrapper.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 20 (STUDY OS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Study OS — Daily, Graph, Flashcards & Course Hub</h2>
+      <span class="release-date">Aug 20, 2026</span>
+    </div>
+    <p class="release-desc">Local-first study superpowers Notion can't be: daily habit, connected thinking, and active recall.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li><strong>Daily notes</strong> (<code>GET /api/daily/:date</code> + <code>/daily/streak/current</code>): auto-find-or-create a <code>YYYY-MM-DD</code> note. View has prev/next, "Go to today", streak badge (<code>Flame</code>), and tasks due that day. Sidebar adds <strong>Daily</strong> (<code>Alt+J</code>). Streak counts consecutive daily notes via <code>GLOB</code>.</li>
+      <li><strong>Graph view</strong> (<code>GET /api/graph</code>): force-directed SVG of notes + links (spring + repulsion, clamped). Filter by tag, orphans flagged, double-click opens note. Sidebar adds <strong>Graph</strong> (<code>Alt+G</code>).</li>
+      <li><strong>Review</strong> (<code>Alt+R</code>): spaced-repetition queue of due flashcards, stats (due/total/today), flip to reveal + 4 grades.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li>Schema <strong>v12</strong>: new <code>cards</code> (<code>id, entity_id, front, back, due, interval, ease, reps</code>) and <code>reviews</code> tables (FK cascade). Export/import and backup-restore now carry them.</li>
+      <li><strong>SRS engine</strong> (<code>POST /api/cards/sync</code> per entity, <code>POST /api/cards/:id/review {grade 0-3}</code> SM-2: interval 0/1/6/×ease, ease ±0.15–0.2). <code>GET /api/cards/due</code> and <code>/api/cards/stats</code> power the Review view.</li>
+    </ul>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li><strong>Flashcard block</strong> (<code>/card</code>): TipTap atom <code>flashcard</code> node with front/back inputs (lavender card UI). Content save extracts <code>flashcard</code> nodes and syncs via <code>/api/cards/sync</code> so progress survives edits.</li>
+      <li><strong>Course Hub</strong> on the Dashboard: groups notes by <code>props.Course</code>, shows per-course note counts and previews (links to open notes). Turns the generic properties table into a study overview.</li>
+      <li><strong>Keyboard</strong>: <code>Alt+J/G/R</code> for Daily/Graph/Review added to <code>useKeybinds</code> and the palette.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 18 (EMBEDDED PAGES) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Embedded pages (/page)</h2>
+      <span class="release-date">Aug 18, 2026</span>
+    </div>
+    <p class="release-desc">Notion-style page blocks, inline in the document.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Type <code>/page</code> to embed a note as a clickable inline card. The picker can <strong>create a new sub-page</strong> (real child via <code>parent_id</code>) or <strong>embed an existing note</strong> (reference + backlink, not reparented).</li>
+      <li>Clicking the card opens the page; the block's × offers "Remove block only" or "Remove &amp; delete note" (to Trash with Undo). Live title/icon via <code>entity-changed</code>.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 17 (SEARCH, TEMPLATES, SETTINGS, REMINDERS, ETC.) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Search, templates, settings, reminders, vault &amp; more</h2>
+      <span class="release-date">Aug 17, 2026</span>
+    </div>
+    <p class="release-desc">The big de-prototype + Notion-parity batch.</p>
+
+    <h3>🛡️ Reliability / search</h3>
+    <ul>
+      <li><strong>Full-text search</strong> (FTS5, ranked by <code>bm25</code>) with operators: <code>type:</code>, <code>tag:</code>/<code>#</code>, <code>before:</code>/<code>after:</code>.</li>
+      <li><strong>Settings</strong> (<code>GET/PUT /api/settings</code>) + <strong>onboarding</strong> (shown only on an empty workspace).</li>
+    </ul>
+
+    <h3>🎨 Views / content</h3>
+    <ul>
+      <li><strong>Templates</strong>: 5 built-in templates, "New from template", and "Save as template" from any page.</li>
+      <li><strong>Duplicate page</strong>, <strong>embed</strong> (<code>/embed</code> iframe), <strong>table of contents</strong> (<code>/toc</code>).</li>
+      <li><strong>Recurrence</strong> now supports <em>every weekday</em> and <em>every 2 weeks</em>.</li>
+      <li><strong>Reminders</strong>: native notifications for due/overdue tasks + a "remind me at" time.</li>
+      <li><strong>Undo</strong> on delete, <strong>loading skeletons</strong>, and drag-to-reparent in the sidebar tree.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li><strong>Markdown vault</strong>: sync notes to a local folder of <code>.md</code> files (with frontmatter), and <strong>per-note Markdown export</strong>.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 16 (SIX-FEATURE PACK) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Icons, gallery, inline database, conflicts, integrity, sync</h2>
+      <span class="release-date">Aug 16, 2026</span>
+    </div>
+    <p class="release-desc">The Notion-parity + reliability + anywhere-access pack.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li><strong>Page icons &amp; covers</strong> (schema v9): emoji icon + cover image per page, set via the Icon/Cover popup; shown on the page, notes cards, and sidebar tree.</li>
+      <li><strong>Gallery view</strong>: a 4th Notes view using each note's cover (or first image).</li>
+      <li><strong>Inline database block</strong>: <code>/database</code> inserts a live table of notes into any page (React node view, refreshed on changes).</li>
+    </ul>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li><strong>Conflict detection</strong>: saves carry the <code>updated_at</code> you loaded; if another tab changed the note, the save returns 409 and you choose overwrite or reload instead of silently clobbering.</li>
+      <li><strong>Integrity check</strong>: on startup the app flags <code>/uploads/</code> references whose files are missing (<code>GET /api/uploads/check</code>).</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li><strong>Sync bridge</strong>: push/pull your whole workspace (DB + uploads, self-contained) to a private GitHub Gist from the sidebar — restore it anywhere.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 15 (MENTIONS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Mentions &amp; backlinks</h2>
+      <span class="release-date">Aug 15, 2026</span>
+    </div>
+    <p class="release-desc">Link pages from the editor, Notion-style.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Type <code>@</code> or <code>[[</code> in the editor to open an inline page picker (recent pages when empty, fuzzy filter as you type). Selecting one inserts an entity chip and <strong>creates a backlink</strong> — the mentioned page now shows this note under "Linked from".</li>
+      <li>Escaping or clicking away keeps the typed text as plain text; selecting replaces it with the chip. Enter/arrow keys work inline (capture-phase) without inserting a paragraph.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 15 (OFFLINE FONTS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">App loads when internet is out</h2>
+      <span class="release-date">Aug 15, 2026</span>
+    </div>
+    <p class="release-desc">Google Fonts no longer blocks first render.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>The Google Fonts stylesheet in <code>index.html</code> was render-blocking — with no internet the browser stalled waiting for it and the page looked stuck. It now loads non-blocking (<code>media="print" onload</code>), so the app renders immediately with system-font fallbacks and upgrades fonts when online.</li>
+      <li>Verified by a new test that blocks Google Fonts and confirms the app still loads.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 15 (LINK TYPING FIX) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Can't type inside links anymore</h2>
+      <span class="release-date">Aug 15, 2026</span>
+    </div>
+    <p class="release-desc">Clicking a link opens the menu; typing goes around it, never into it.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>On mousedown, the cursor is prevented from landing inside link text (checked by position, so clicking just right of a link still places the cursor there for normal typing).</li>
+      <li>Closing the link popup parks the cursor just after the link with cleared marks, so typing continues in the same paragraph, unlinked.</li>
+      <li>Removed the "skip inside link" cursor plugin, which was fighting those placements and pushing the cursor to a new line.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 15 (SLASH POPUP POSITION) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Slash popups position next to the cursor</h2>
+      <span class="release-date">Aug 15, 2026</span>
+    </div>
+    <p class="release-desc">The /link, /image-url, and Link-entity popups no longer appear at the top-left.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>The URL and entity-link popups were positioned from <code>slashPos</code> state, which could lag (Enter landed before React committed the slash-open render) and fall back to 0,0. They now compute coordinates synchronously from the editor selection at insert time.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 15 (LINK ADJACENT TYPING) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Typing beside links works again</h2>
+      <span class="release-date">Aug 15, 2026</span>
+    </div>
+    <p class="release-desc">Fix cursor placement next to links.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>The cursor now places normally on mousedown, so clicking just right of a link (its padded area) puts your cursor after it and you can type — text no longer gets absorbed into the link.</li>
+      <li>The link menu only opens when the click point is actually inside the link text (detected via ProseMirror's <code>posAtCoords</code>, not the placed cursor, which the skip-inside-link plugin moves to the boundary).</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 15 (LINK + POPUP FIXES) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Link editing + popup fixes</h2>
+      <span class="release-date">Aug 15, 2026</span>
+    </div>
+    <p class="release-desc">Fix console errors and make link edit/remove robust.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Editing or removing a link now retargets it by href in the document, so it no longer constructs a selection at a raw DOM position (which threw "TextSelection endpoint not pointing into inline content").</li>
+      <li>Guarded popup/slash-menu coordinates against NaN, removing the "NaN is an invalid value for top" warning.</li>
+      <li>Added the <code>mobile-web-app-capable</code> meta tag (deprecation warning fix).</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 15 (SHIFT-CLICK LINK) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Shift+click opens a link</h2>
+      <span class="release-date">Aug 15, 2026</span>
+    </div>
+    <p class="release-desc">Open links faster.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li><strong>Shift+click</strong> a web link to open it in a new tab directly, skipping the popup. (The popup's hint now mentions this.)</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 15 (DELETE REDIRECT) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Deleting a sub-page lands on its parent</h2>
+      <span class="release-date">Aug 15, 2026</span>
+    </div>
+    <p class="release-desc">Better navigation after deleting a nested page.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li>Deleting a page that has a parent now redirects to the parent page instead of the dashboard/last tab.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 15 (LINK POPUP) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Click a link to open / edit / remove it</h2>
+      <span class="release-date">Aug 15, 2026</span>
+    </div>
+    <p class="release-desc">No more links that only edit when clicked.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Clicking a web link now shows a small popup with the URL plus <strong>Open ↗</strong> (opens in a new tab), <strong>Remove</strong> (unlinks the text), and an editable field to change the link.</li>
+      <li>Clicking a link no longer drops your cursor/selection inside the link — the menu just opens; edit/remove act on the link via its stored position.</li>
+      <li>Entity links still navigate to the page on click as before.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 15 (EDITOR TOOLBAR + TABLE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Clearer editor toolbar + table editing</h2>
+      <span class="release-date">Aug 15, 2026</span>
+    </div>
+    <p class="release-desc">Make editor actions obvious and give tables real controls.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Replaced the cryptic unicode glyphs (🖍 ❕ ▸ ▦ ▣ ☐ ↗) in the editor toolbar with recognizable icons <strong>plus visible text labels</strong> and tooltips (Highlight, Callout, Toggle, Table, Image, Tasks, Link).</li>
+      <li>Tables are now column-resizable (drag a column edge) and show a control bar when you're editing one: <strong>+ / − Row, + / − Column, Delete table</strong>.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 15 (COLLAPSED PROPS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Properties start collapsed</h2>
+      <span class="release-date">Aug 15, 2026</span>
+    </div>
+    <p class="release-desc">Less clutter when opening a note.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>The Properties panel in a note now defaults to collapsed, and resets to collapsed when switching between notes. The header (with "Add") still expands it.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 15 (QUICK FAVORITE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Favorite notes from the grid / list</h2>
+      <span class="release-date">Aug 15, 2026</span>
+    </div>
+    <p class="release-desc">Star a note without opening it.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li>Added a <strong>star button</strong> directly on each note card (Grid and List views) to favorite/unfavorite in place — no need to open the note. Clicking the card (not the star) still opens the note.</li>
+      <li>Works with the existing offline-draft path and the sidebar Favorites section.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 15 (IN-APP CHANGELOG) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Changelog in the web app</h2>
+      <span class="release-date">Aug 15, 2026</span>
+    </div>
+    <p class="release-desc">Changelog is now available inside SyncedSpace.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li>New <code>/changelog</code> route renders the changelog as a normal page tab (no sidebar button) — the release notes are now reachable in-app.</li>
+      <li>Added <code>frontend/src/views/Changelog.jsx</code> (content in a <code>RELEASES</code> array) plus a Playwright test.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 15 (CHUNK 2) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Sidebar page tree &amp; favorites</h2>
+      <span class="release-date">Aug 15, 2026</span>
+    </div>
+    <p class="release-desc">Navigation &amp; organization to make the hierarchy feel native.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li>Sidebar now shows a collapsible <strong>Pages tree</strong> built from <code>parent_id</code> — expand/collapse children, click to open a page. Expand state persists across reloads (<code>ss-tree-expanded</code>).</li>
+      <li>New <strong>Favorites</strong> section in the sidebar lists starred pages for one-click access.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li>Schema <strong>v8</strong>: added <code>favorited</code> column to entities (migration, export/import, and backup-restore all carry it).</li>
+      <li>Star toggle in the <code>EntityDetail</code> topbar favorites/unfavorites a page.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New E2E test: tree expansion, favorites section, and the star toggle round-trip. Full suite green.</li>
+    </ul>
+  </section>
+
+  <!-- ============ RELEASE: AUG 15 (CHUNK 1) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Reliability + views + nested pages</h2>
+      <span class="release-date">Aug 15, 2026</span>
+    </div>
+    <p class="release-desc">Kill the data-loss risks, then add the Notion-style structure and views.</p>
+
+    <h3>🛡️ Reliability — uploads survive backup/export/restore</h3>
+    <ul>
+      <li>New <code>backend/uploads-store.js</code>: shared helpers for scanning/reading/writing/clearing uploads.</li>
+      <li>Backups are now <strong>self-contained</strong>: <code>VACUUM INTO</code> produces a consistent snapshot (fixes a real WAL-mode bug where a plain file copy could miss recent writes), and referenced images are embedded into each <code>.db</code> as an <code>upload_files</code> table.</li>
+      <li><code>restore</code> re-materializes images to disk; JSON <code>export</code> embeds them (base64) and <code>import</code> writes them back.</li>
+      <li>Fixed a same-second snapshot collision (<code>VACUUM INTO</code> refuses to overwrite).</li>
+      <li><strong>Safe import</strong>: <code>POST /api/export</code> now auto-backups the current DB before wiping it, and validates the payload.</li>
+    </ul>
+
+    <h3>🧭 Navigation — nested pages</h3>
+    <ul>
+      <li>Schema <strong>v7</strong>: added <code>parent_id</code> to entities.</li>
+      <li>Backend: <code>GET /entities/:id/children</code>, cycle-guard on reparent, soft-deleting a page trashes its whole subtree, restoring brings ancestors back.</li>
+      <li><code>EntityDetail</code> gained a clickable breadcrumb (Workspace / … / Title) and a <strong>Sub-pages</strong> panel with <strong>New subpage</strong>.</li>
+    </ul>
+
+    <h3>🎨 Views — database views, sort &amp; filter</h3>
+    <ul>
+      <li>Notes now has <strong>Grid / List / Table</strong> views.</li>
+      <li>Sort control: last-updated, date-created, title, or any custom property, ascending/descending.</li>
+      <li>Per-property filters: checkbox tri-state (any/checked/unchecked) and text-contains.</li>
+      <li>View + sort + filters persist to <code>localStorage</code> (<code>ss-notes-view</code>).</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>Set <code>workers: 1</code> in Playwright (serial — tests share one live DB).</li>
+      <li>Stabilized the flaky tab-switch test (URL-sync race).</li>
+      <li>New E2E tests: nested-pages breadcrumb, list-view sort/filter persistence, and backup/restore preserving images. Full suite green.</li>
+    </ul>
+  </section>
+
+  <p class="meta">Maintained alongside <code>AGENTS.md</code>. Every change set must add a dated entry here and land with the E2E suite green.</p>
+</div>
+</body>
+</html>

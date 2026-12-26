@@ -1,0 +1,25 @@
+/* Atelier Paper — tokens */
+:root {
+	--bg: #fdfbf7;
+	--fg: #141210;
+	--muted: #f7efe4;
+	--muted-fg: #9a8a73;
+	--border: #ebe0cf;
+	--border-strong: #ddd0b8;
+	--card: #ffffff;
+	--accent: #c9a86a;
+	--accent-2: #c45a3c;
+	--accent-fg: #ffffff;
+	--accent-soft: rgba(201,168,106,0.14);
+	--accent-soft-2: rgba(196,90,60,0.09);
+	--font-display: 'Cormorant Garamond', serif;
+	--font-ui: 'Instrument Sans', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono', monospace;
+	--radius: 12px;
+	--radius-lg: 16px;
+	--radius-sm: 8px;
+	--radius-pill: 999px;
+	--shadow-sm: 0 2px 10px rgba(20,18,16,0.05);
+	--shadow: 0 8px 24px rgba(20,18,16,0.08);
+	--shadow-lg: 0 16px 36px rgba(20,18,16,0.11);
+}

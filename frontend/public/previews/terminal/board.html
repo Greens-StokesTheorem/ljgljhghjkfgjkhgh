@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SyncedSpace · Terminal — Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./layout.css">
+<link rel="stylesheet" href="./components.css">
+</head>
+<body>
+<div class="app">
+	<aside class="sidebar">
+		<div class="sidebar-brand">
+			<div class="sidebar-brand-title">SyncedSpace</div>
+			<div class="sidebar-brand-sub">Workspace — Terminal</div>
+		</div>
+		<nav class="sidebar-nav">
+			<a href="#" class="sidebar-link">
+				<span class="sidebar-link-icon">⌂</span>
+				Dashboard
+			</a>
+			<a href="#" class="sidebar-link">
+				<span class="sidebar-link-icon">↯</span>
+				Notes
+			</a>
+			<a href="#" class="sidebar-link active">
+				<span class="sidebar-link-icon">☐</span>
+				Tasks
+			</a>
+			<a href="#" class="sidebar-link">
+				<span class="sidebar-link-icon">◐</span>
+				Calendar
+			</a>
+		</nav>
+		<div class="sidebar-section">
+			<div class="sidebar-section-title">Categories</div>
+			<div class="category-item">
+				<span class="category-dot"></span>
+				Work
+				<span class="category-count">4</span>
+			</div>
+			<div class="category-item">
+				<span class="category-dot" style="background:#d98a2e;"></span>
+				Personal
+				<span class="category-count">6</span>
+			</div>
+			<div class="category-item">
+				<span class="category-dot" style="background:#8a9b6e;"></span>
+				Ideas
+				<span class="category-count">7</span>
+			</div>
+		</div>
+		<div class="sidebar-section">
+			<div class="sidebar-section-title">Shortcuts</div>
+			<div class="shortcuts">
+				<div class="shortcut-row"><span>New tab</span> <kbd>⌘T</kbd></div>
+				<div class="shortcut-row"><span>Close tab</span> <kbd>⌘W</kbd></div>
+				<div class="shortcut-row"><span>Quick note</span> <kbd>⌘⇧N</kbd></div>
+				<div class="shortcut-row"><span>Help</span> <kbd>?</kbd></div>
+			</div>
+		</div>
+	</aside>
+	<div class="main">
+		<div class="tab-bar">
+			<div class="tab">
+				<span class="tab-ic">◆</span>
+				Dashboard
+			</div>
+			<div class="tab">
+				<span class="tab-ic">◇</span>
+				Notes
+			</div>
+			<div class="tab active">
+				<span class="tab-ic">□</span>
+				Tasks
+				<button class="tab-close">✕</button>
+			</div>
+			<div class="tab">
+				<span class="tab-ic">↯</span>
+				Q3 Planning
+				<button class="tab-close">✕</button>
+			</div>
+			<button class="tab-add">+</button>
+		</div>
+		<div class="content">
+			<div class="animate-in">
+				<div class="section-label">
+					<span class="section-label-dot"></span>
+					<span class="section-label-text">05. Tasks</span>
+				</div>
+			</div>
+			<div class="section-header animate-in animate-in-1">
+				<h2>Task <span class="gradient-word">Board</span></h2>
+				<span class="section-sub">3 columns · 8 tasks</span>
+			</div>
+			<div class="kanban section-gap">
+				<div class="kanban-column animate-in animate-in-1">
+					<div class="kanban-column-header">
+						Backlog
+						<span class="kanban-column-count">4</span>
+					</div>
+					<div class="kanban-cards">
+						<div class="kanban-card">
+							<div class="kanban-card-title">Set up CI/CD pipeline</div>
+							<div class="kanban-card-meta">
+								<span class="kanban-card-priority">High</span>
+								<span>Due 25 Jul</span>
+							</div>
+						</div>
+						<div class="kanban-card">
+							<div class="kanban-card-title">Write API documentation</div>
+							<div class="kanban-card-meta">
+								<span>Medium</span>
+								<span>Due 30 Jul</span>
+							</div>
+						</div>
+						<div class="kanban-card">
+							<div class="kanban-card-title">Database migration script</div>
+							<div class="kanban-card-meta">
+								<span>Low</span>
+								<span>Due 15 Aug</span>
+							</div>
+						</div>
+						<button class="kanban-add-card">+ Add card</button>
+					</div>
+				</div>
+				<div class="kanban-column animate-in animate-in-2">
+					<div class="kanban-column-header">
+						In Progress
+						<span class="kanban-column-count">2</span>
+					</div>
+					<div class="kanban-cards">
+						<div class="kanban-card">
+							<div class="kanban-card-title">User authentication flow</div>
+							<div class="kanban-card-meta">
+								<span class="kanban-card-priority">High</span>
+								<span>Due 18 Jul</span>
+							</div>
+						</div>
+						<div class="kanban-card">
+							<div class="kanban-card-title">Refactor notification system</div>
+							<div class="kanban-card-meta">
+								<span>Medium</span>
+								<span>Due 22 Jul</span>
+							</div>
+						</div>
+						<button class="kanban-add-card">+ Add card</button>
+					</div>
+				</div>
+				<div class="kanban-column animate-in animate-in-3">
+					<div class="kanban-column-header">
+						Done
+						<span class="kanban-column-count">2</span>
+					</div>
+					<div class="kanban-cards">
+						<div class="kanban-card">
+							<div class="kanban-card-title">Homepage redesign</div>
+							<div class="kanban-card-meta">
+								<span>Completed 10 Jul</span>
+							</div>
+						</div>
+						<div class="kanban-card">
+							<div class="kanban-card-title">Email template system</div>
+							<div class="kanban-card-meta">
+								<span>Completed 8 Jul</span>
+							</div>
+						</div>
+						<button class="kanban-add-card">+ Add card</button>
+					</div>
+				</div>
+			</div>
+			<div class="footer-line">SyncedSpace · Terminal · Preview 1.0</div>
+		</div>
+	</div>
+</div>
+<button class="quick-note-fab">+</button>
+<div class="quick-note-expanded" style="display:none;">
+	<div class="quick-note-header">
+		<span class="quick-note-header-label">Quick Note</span>
+		<button class="quick-note-close">✕</button>
+	</div>
+	<div class="quick-note-body">
+		<textarea placeholder="Start typing your note..."></textarea>
+	</div>
+	<div class="quick-note-footer">
+		<span class="quick-note-hint">⌘↵ to save</span>
+	</div>
+</div>
+<div class="overlay" style="display:none;">
+	<div class="overlay-modal">
+		<div class="overlay-header">
+			<h2>Keyboard Shortcuts</h2>
+			<button class="overlay-close-btn">✕</button>
+		</div>
+		<div class="overlay-body">
+			<div class="overlay-section-title">Navigation</div>
+			<div class="overlay-shortcut"><span>New dashboard tab</span> <kbd>⌘T</kbd></div>
+			<div class="overlay-shortcut"><span>Close current tab</span> <kbd>⌘W</kbd></div>
+			<div class="overlay-shortcut"><span>Switch to tab 1–9</span> <kbd>⌘1–9</kbd></div>
+			<div class="overlay-shortcut"><span>Previous / next tab</span> <kbd>⌘← / →</kbd></div>
+			<div class="overlay-section-title">Views</div>
+			<div class="overlay-shortcut"><span>Dashboard</span> <kbd>⌘⇧D</kbd></div>
+			<div class="overlay-shortcut"><span>Notes</span> <kbd>⌘⇧N</kbd></div>
+			<div class="overlay-shortcut"><span>Tasks</span> <kbd>⌘⇧T</kbd></div>
+			<div class="overlay-shortcut"><span>Calendar</span> <kbd>⌘⇧C</kbd></div>
+			<div class="overlay-section-title">Help</div>
+			<div class="overlay-shortcut"><span>Toggle reference</span> <kbd>? / ⌘/</kbd></div>
+		</div>
+	</div>
+</div>
+</body>
+</html>

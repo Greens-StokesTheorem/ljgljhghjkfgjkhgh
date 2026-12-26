@@ -1,0 +1,452 @@
+import Database from "better-sqlite3";
+import { fileURLToPath } from "url";
+import { dirname, join } from "path";
+import { extractSearchText } from "../search-text.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+const dbPath = join(__dirname, "..", "workspace.db");
+const db = new Database(dbPath);
+
+db.pragma("journal_mode = WAL");
+db.pragma("foreign_keys = ON");
+
+const version = db.pragma("user_version", { simple: true });
+
+if (version < 1) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS categories (
+      id TEXT PRIMARY KEY,
+      name TEXT UNIQUE NOT NULL,
+      color TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS entities (
+      id TEXT PRIMARY KEY,
+      type TEXT NOT NULL,
+      title TEXT NOT NULL,
+      content TEXT NOT NULL DEFAULT '{}',
+      status TEXT,
+      position INTEGER NOT NULL DEFAULT 0,
+      completed INTEGER NOT NULL DEFAULT 0,
+      due_date TEXT,
+      category_id TEXT REFERENCES categories(id) ON DELETE SET NULL,
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS entity_links (
+      source_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+      target_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+      PRIMARY KEY (source_id, target_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS kanban_columns (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      position INTEGER NOT NULL
+    );
+  `);
+
+  const seedCols = db.prepare(
+    "INSERT OR IGNORE INTO kanban_columns (id, name, position) VALUES (?, ?, ?)",
+  );
+  seedCols.run("todo", "To Do", 0);
+  seedCols.run("in_progress", "In Progress", 1);
+  seedCols.run("done", "Done", 2);
+
+  db.pragma("user_version = 1");
+}
+
+if (db.pragma("user_version", { simple: true }) < 2) {
+  try {
+    db.exec(
+      `ALTER TABLE entities ADD COLUMN completed INTEGER NOT NULL DEFAULT 0`,
+    );
+  } catch {}
+  db.exec(
+    `UPDATE entities SET completed = 1, status = NULL WHERE status = 'done'`,
+  );
+  db.pragma("user_version = 2");
+}
+
+db.exec(`CREATE TABLE IF NOT EXISTS kanban_columns (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  position INTEGER NOT NULL
+)`);
+
+if (db.pragma("user_version", { simple: true }) < 3) {
+  try {
+    db.exec(
+      `ALTER TABLE entities ADD COLUMN position INTEGER NOT NULL DEFAULT 0`,
+    );
+  } catch {}
+  // backfill positions per status based on created_at
+  try {
+    const statuses = db
+      .prepare(`SELECT DISTINCT status FROM entities WHERE type='task'`)
+      .all();
+    for (const row of statuses) {
+      const status = row.status;
+      const tasks =
+        status === null
+          ? db
+              .prepare(
+                `SELECT id FROM entities WHERE type='task' AND status IS NULL ORDER BY datetime(created_at) ASC, rowid ASC`,
+              )
+              .all()
+          : db
+              .prepare(
+                `SELECT id FROM entities WHERE type='task' AND status = ? ORDER BY datetime(created_at) ASC, rowid ASC`,
+              )
+              .all(status);
+      const upd = db.prepare(`UPDATE entities SET position = ? WHERE id = ?`);
+      tasks.forEach((t, idx) => upd.run(idx, t.id));
+    }
+  } catch {}
+  db.pragma("user_version = 3");
+}
+
+if (db.pragma("user_version", { simple: true }) < 4) {
+  try {
+    db.exec(`ALTER TABLE entities ADD COLUMN deleted_at TEXT`);
+  } catch {}
+  try {
+    db.exec(`ALTER TABLE entities ADD COLUMN recurrence TEXT`);
+  } catch {}
+  db.exec(`CREATE TABLE IF NOT EXISTS entity_versions (
+    id TEXT PRIMARY KEY,
+    entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+    content TEXT NOT NULL,
+    title TEXT,
+    created_at TEXT DEFAULT (datetime('now'))
+  )`);
+  db.pragma("user_version = 4");
+}
+
+if (db.pragma("user_version", { simple: true }) < 5) {
+  try {
+    db.exec(`ALTER TABLE entities ADD COLUMN tags TEXT DEFAULT '[]'`);
+  } catch {}
+  db.pragma("user_version = 5");
+}
+
+if (db.pragma("user_version", { simple: true }) < 6) {
+  db.exec(`CREATE TABLE IF NOT EXISTS entity_props (
+    entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+    key TEXT NOT NULL,
+    value TEXT,
+    PRIMARY KEY (entity_id, key)
+  )`);
+  db.pragma("user_version = 6");
+}
+
+if (db.pragma("user_version", { simple: true }) < 7) {
+  try {
+    db.exec(
+      `ALTER TABLE entities ADD COLUMN parent_id TEXT REFERENCES entities(id) ON DELETE CASCADE`,
+    );
+  } catch {}
+  db.pragma("user_version = 7");
+}
+
+if (db.pragma("user_version", { simple: true }) < 8) {
+  try {
+    db.exec(
+      `ALTER TABLE entities ADD COLUMN favorited INTEGER NOT NULL DEFAULT 0`,
+    );
+  } catch {}
+  db.pragma("user_version = 8");
+}
+
+if (db.pragma("user_version", { simple: true }) < 9) {
+  try {
+    db.exec(`ALTER TABLE entities ADD COLUMN icon TEXT`);
+  } catch {}
+  try {
+    db.exec(`ALTER TABLE entities ADD COLUMN cover TEXT`);
+  } catch {}
+  db.pragma("user_version = 9");
+}
+
+if (db.pragma("user_version", { simple: true }) < 10) {
+  // Plain-text search column + FTS5 index, settings, and templates.
+  try {
+    db.exec(`ALTER TABLE entities ADD COLUMN search_text TEXT`);
+  } catch {}
+  // Drop + recreate so a previously half-applied migration self-heals.
+  db.exec(`
+    DROP TRIGGER IF EXISTS entities_ai;
+    DROP TRIGGER IF EXISTS entities_ad;
+    DROP TRIGGER IF EXISTS entities_au;
+    DROP TABLE IF EXISTS entities_fts;
+    CREATE VIRTUAL TABLE entities_fts USING fts5(title, search_text, tags);
+    CREATE TRIGGER IF NOT EXISTS entities_ai AFTER INSERT ON entities BEGIN
+      INSERT INTO entities_fts(rowid, title, search_text, tags) VALUES (new.rowid, new.title, COALESCE(new.search_text,''), COALESCE(new.tags,'[]'));
+    END;
+    CREATE TRIGGER IF NOT EXISTS entities_ad AFTER DELETE ON entities BEGIN
+      DELETE FROM entities_fts WHERE rowid = old.rowid;
+    END;
+    CREATE TRIGGER IF NOT EXISTS entities_au AFTER UPDATE ON entities BEGIN
+      DELETE FROM entities_fts WHERE rowid = old.rowid;
+      INSERT INTO entities_fts(rowid, title, search_text, tags) VALUES (new.rowid, new.title, COALESCE(new.search_text,''), COALESCE(new.tags,'[]'));
+    END;
+    CREATE TABLE IF NOT EXISTS settings (
+      key TEXT PRIMARY KEY,
+      value TEXT
+    );
+    CREATE TABLE IF NOT EXISTS templates (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      description TEXT,
+      icon TEXT,
+      content TEXT NOT NULL DEFAULT '{"type":"doc","content":[]}',
+      props TEXT,
+      category_id TEXT,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+  `);
+  // Backfill search_text for existing rows (triggers keep FTS in sync).
+  const rows = db.prepare("SELECT id, content FROM entities").all();
+  const upd = db.prepare("UPDATE entities SET search_text = ? WHERE id = ?");
+  const txn = db.transaction(() => {
+    for (const r of rows) {
+      upd.run(extractSearchText(r.content), r.id);
+    }
+  });
+  txn();
+  db.pragma("user_version = 10");
+}
+
+if (db.pragma("user_version", { simple: true }) < 11) {
+  try {
+    db.exec(`ALTER TABLE entities ADD COLUMN remind_at TEXT`);
+  } catch {}
+  db.pragma("user_version = 11");
+}
+
+if (db.pragma("user_version", { simple: true }) < 12) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS cards (
+      id TEXT PRIMARY KEY,
+      entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+      front TEXT NOT NULL,
+      back TEXT NOT NULL,
+      due TEXT NOT NULL,
+      interval INTEGER NOT NULL DEFAULT 0,
+      ease REAL NOT NULL DEFAULT 2.5,
+      reps INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS reviews (
+      id TEXT PRIMARY KEY,
+      card_id TEXT NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+      grade INTEGER NOT NULL,
+      reviewed_at TEXT DEFAULT (datetime('now'))
+    );
+  `);
+  db.pragma("user_version = 12");
+}
+
+if (db.pragma("user_version", { simple: true }) < 13) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS saved_views (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      query TEXT NOT NULL DEFAULT '{}',
+      pinned INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS focus_sessions (
+      id TEXT PRIMARY KEY,
+      entity_id TEXT REFERENCES entities(id) ON DELETE SET NULL,
+      started_at TEXT NOT NULL,
+      ended_at TEXT,
+      seconds INTEGER NOT NULL DEFAULT 0
+    );
+  `);
+  db.pragma("user_version = 13");
+}
+
+// Daily-note timeline entries — isolated from entity_props so timeline writes
+// never bump the daily note's updated_at (which would 409 the editor's
+// autosave conflict detection).
+if (db.pragma("user_version", { simple: true }) < 14) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS daily_timeline (
+      id TEXT PRIMARY KEY,
+      entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+      t TEXT NOT NULL,
+      text TEXT NOT NULL,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+  `);
+  db.pragma("user_version = 14");
+}
+
+// Day-planner mode: entries become checkable plan items (done toggle stays
+// struck in place, ordered by time).
+if (db.pragma("user_version", { simple: true }) < 15) {
+  const cols = db.prepare("PRAGMA table_info(daily_timeline)").all();
+  if (!cols.some((c) => c.name === "done")) {
+    db.exec(
+      "ALTER TABLE daily_timeline ADD COLUMN done INTEGER NOT NULL DEFAULT 0",
+    );
+  }
+  db.pragma("user_version = 15");
+}
+
+if (db.pragma("user_version", { simple: true }) < 16) {
+  const cols = db.prepare("PRAGMA table_info(daily_timeline)").all();
+  if (!cols.some((c) => c.name === "position")) {
+    db.exec("ALTER TABLE daily_timeline ADD COLUMN position REAL");
+  }
+  if (!cols.some((c) => c.name === "kind")) {
+    db.exec("ALTER TABLE daily_timeline ADD COLUMN kind TEXT DEFAULT 'timed'");
+  }
+  // Backfill position for existing rows from their t (minutes)
+  try {
+    db.exec(`
+      UPDATE daily_timeline
+      SET position = CAST(substr(t,1,2) AS INTEGER)*60 + CAST(substr(t,4,2) AS INTEGER),
+          kind = 'timed'
+      WHERE position IS NULL
+    `);
+  } catch {}
+  db.pragma("user_version = 16");
+}
+
+// Per-entity color (calendar events + any entity): stored as an HSL string —
+// only the hue is meaningful at render time (S/L are pinned by the theme).
+if (db.pragma("user_version", { simple: true }) < 17) {
+  const cols = db.prepare("PRAGMA table_info(entities)").all();
+  if (!cols.some((c) => c.name === "color")) {
+    db.exec("ALTER TABLE entities ADD COLUMN color TEXT");
+  }
+  db.pragma("user_version = 17");
+}
+
+const seedCategories = db.prepare(
+  "INSERT OR IGNORE INTO categories (id, name, color) VALUES (?, ?, ?)",
+);
+
+const defaultCategories = [
+  ["inbox", "Inbox", "#6B7280"],
+  ["university", "University", "#3B82F6"],
+  ["personal", "Personal", "#10B981"],
+];
+
+for (const cat of defaultCategories) {
+  seedCategories.run(...cat);
+}
+
+// Seed built-in page templates.
+const seedTemplate = db.prepare(
+  "INSERT OR IGNORE INTO templates (id, name, description, icon, content) VALUES (?, ?, ?, ?, ?)",
+);
+function doc(...children) {
+  return JSON.stringify({ type: "doc", content: children });
+}
+function heading(level, text) {
+  return {
+    type: "heading",
+    attrs: { level },
+    content: [{ type: "text", text }],
+  };
+}
+function paragraph(text) {
+  return { type: "paragraph", content: [{ type: "text", text }] };
+}
+function bullet(...items) {
+  return {
+    type: "bulletList",
+    content: items.map((t) => ({
+      type: "listItem",
+      content: [{ type: "paragraph", content: [{ type: "text", text: t }] }],
+    })),
+  };
+}
+function taskItem(text, checked) {
+  return {
+    type: "taskItem",
+    attrs: { checked },
+    content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+  };
+}
+function taskList(...items) {
+  return { type: "taskList", content: items };
+}
+
+const defaultTemplates = [
+  [
+    "tpl-meeting",
+    "Meeting Notes",
+    "Agenda, notes, and action items",
+    "🗓",
+    doc(
+      heading(1, "Meeting Notes"),
+      paragraph("Date: "),
+      heading(2, "Attendees"),
+      bullet("Person A", "Person B"),
+      heading(2, "Agenda"),
+      bullet("Item 1", "Item 2"),
+      heading(2, "Action Items"),
+      taskList(taskItem("Follow up", false), taskItem("Send notes", false)),
+    ),
+  ],
+  [
+    "tpl-todo",
+    "To-do List",
+    "A simple checklist",
+    "✅",
+    doc(heading(1, "To-do"), taskList(taskItem("First task", false))),
+  ],
+  [
+    "tpl-project",
+    "Project Tracker",
+    "Goals, milestones, and notes",
+    "🚀",
+    doc(
+      heading(1, "Project"),
+      heading(2, "Goals"),
+      bullet("Goal 1"),
+      heading(2, "Milestones"),
+      taskList(taskItem("Milestone 1", false)),
+      heading(2, "Notes"),
+      paragraph(""),
+    ),
+  ],
+  [
+    "tpl-journal",
+    "Daily Journal",
+    "Reflect on your day",
+    "📓",
+    doc(
+      heading(1, "Journal"),
+      heading(2, "What happened today?"),
+      paragraph(""),
+      heading(2, "What's on my mind?"),
+      paragraph(""),
+    ),
+  ],
+  [
+    "tpl-reading",
+    "Reading List",
+    "Track books and articles",
+    "📚",
+    doc(
+      heading(1, "Reading List"),
+      bullet("Book / article 1"),
+      heading(2, "Notes"),
+      paragraph(""),
+    ),
+  ],
+];
+
+for (const t of defaultTemplates) {
+  seedTemplate.run(...t);
+}
+
+export default db;

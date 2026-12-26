@@ -1,0 +1,16 @@
+[
+  { "id": "minimalist-modern", "label": "01 · Minimalist Modern", "folder": false, "file": "/previews/minimalist-modern.html" },
+  { "id": "newsprint", "label": "02 · Newsprint", "folder": false, "file": "/previews/newsprint.html" },
+  { "id": "swiss", "label": "03 · Swiss", "folder": false, "file": "/previews/swiss.html" },
+  { "id": "atelier-paper", "label": "04 · Atelier Paper", "folder": true, "dir": "/previews/atelier-paper" },
+  { "id": "laboratory", "label": "05 · Laboratory", "folder": true, "dir": "/previews/laboratory" },
+  { "id": "brutalist-mono", "label": "06 · Brutalist Mono", "folder": true, "dir": "/previews/brutalist-mono" },
+  { "id": "studio-pastel", "label": "07 · Studio Pastel", "folder": true, "dir": "/previews/studio-pastel" },
+  { "id": "obsidian", "label": "08 · Obsidian", "folder": true, "dir": "/previews/obsidian" },
+  { "id": "tropic", "label": "09 · Tropic", "folder": true, "dir": "/previews/tropic" },
+  { "id": "tropic-tide", "label": "10 · Tropic Tide — Compact", "folder": true, "dir": "/previews/tropic-tide" },
+  { "id": "noir-editorial", "label": "11 · Noir Editorial", "folder": true, "dir": "/previews/noir-editorial" },
+  { "id": "memphis", "label": "12 · Memphis", "folder": true, "dir": "/previews/memphis" },
+  { "id": "glass", "label": "13 · Glass", "folder": true, "dir": "/previews/glass" },
+  { "id": "terminal", "label": "14 · Terminal", "folder": true, "dir": "/previews/terminal" }
+]

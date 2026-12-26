@@ -1,0 +1,27 @@
+/* Studio Pastel — tokens */
+:root {
+	--bg: #fdf6f0;
+	--fg: #2e2a33;
+	--muted: #fef0e6;
+	--muted-fg: #9a8d84;
+	--border: #f0ddd1;
+	--border-strong: #e8cec0;
+	--card: #ffffff;
+	--accent: #ff7b54;
+	--accent-2: #7dd8c6;
+	--accent-3: #a78bfa;
+	--accent-fg: #ffffff;
+	--accent-soft: rgba(255,123,84,0.09);
+	--accent-soft-2: rgba(125,216,198,0.12);
+	--accent-soft-3: rgba(167,139,250,0.10);
+	--font-display: 'Syne', sans-serif;
+	--font-ui: 'Outfit', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono', monospace;
+	--radius: 18px;
+	--radius-lg: 24px;
+	--radius-sm: 12px;
+	--radius-pill: 999px;
+	--shadow-sm: 0 2px 8px rgba(46,42,51,0.06);
+	--shadow-md: 0 6px 18px rgba(46,42,51,0.08);
+	--shadow-lg: 0 14px 32px rgba(46,42,51,0.10);
+}

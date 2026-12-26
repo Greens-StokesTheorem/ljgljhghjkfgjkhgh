@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SyncedSpace · Theme Previews</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Calistoga&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#fafafa;--fg:#0f172a;--muted:#f1f5f9;--border:#e2e8f0;--card:#fff;--accent:#0052ff;--radius:10px}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.hub-bar{height:56px;display:flex;align-items:center;gap:0.5rem;padding:0 0.75rem;background:var(--card);border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap}
+.hub-title{font-family:'Calistoga',Georgia,serif;font-size:1rem;white-space:nowrap}
+.hub-title span{color:var(--accent)}
+.hub-select{padding:0.4rem 0.6rem;border:1px solid var(--border);border-radius:8px;background:var(--card);font-size:0.8125rem;font-weight:500;min-width:150px}
+.hub-select.view{min-width:130px}
+.hub-btn{width:2rem;height:2rem;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:8px;background:var(--card);cursor:pointer;font-size:0.875rem;transition:all 0.15s;flex-shrink:0}
+.hub-btn:hover{border-color:var(--accent);color:var(--accent)}
+.hub-spacer{flex:1}
+.hub-meta{font-size:0.6875rem;color:#64748b;display:flex;align-items:center;gap:0.5rem;white-space:nowrap}
+.hub-meta kbd{font-family:'JetBrains Mono',monospace;font-size:0.625rem;background:var(--muted);padding:0.15rem 0.35rem;border-radius:4px;border:1px solid var(--border)}
+.hub-link{font-size:0.75rem;color:var(--accent);text-decoration:none;font-weight:500;white-space:nowrap}
+.hub-link:hover{text-decoration:underline}
+.hub-iframe{flex:1;border:0;width:100%;background:#fff}
+@media(max-width:900px){.hub-meta{display:none}}
+</style>
+</head>
+<body>
+<div class="hub-bar">
+  <div class="hub-title">SyncedSpace <span>Previews</span></div>
+  <select id="sel" class="hub-select" aria-label="Theme"></select>
+  <select id="viewSel" class="hub-select view" aria-label="View">
+    <option value="index">All — Long page</option>
+    <option value="dashboard">Dashboard</option>
+    <option value="notes">Notes</option>
+    <option value="board">Board</option>
+    <option value="calendar">Calendar</option>
+    <option value="detail">Detail</option>
+  </select>
+  <button id="prev" class="hub-btn" title="Previous theme (Shift+←)">←</button>
+  <button id="next" class="hub-btn" title="Next theme (Shift+→)">→</button>
+  <div class="hub-spacer"></div>
+  <div class="hub-meta">
+    <span><kbd>Shift</kbd> + <kbd>←/→</kbd> theme</span>
+    <span><kbd>1-9</kbd></span>
+  </div>
+  <a id="open" class="hub-link" href="#" target="_blank" rel="noopener">Open standalone ↗</a>
+</div>
+<iframe id="frame" class="hub-iframe" title="Theme preview"></iframe>
+<script>
+const viewSel=document.getElementById('viewSel');
+const sel=document.getElementById('sel');
+const frame=document.getElementById('frame');
+const open=document.getElementById('open');
+let themes=[];
+const VIEWS=['index','dashboard','notes','board','calendar','detail'];
+function fileFor(theme, view){
+  if(!theme) return '';
+  if(theme.folder){
+    const v = VIEWS.includes(view) ? view : 'index';
+    // single-file themes ignore view, but folder themes use view.html
+    // if view is index, use index.html, else view.html
+    return theme.dir + '/' + v + '.html';
+  }
+  return theme.file;
+}
+async function loadManifest(){
+  try{
+    const res=await fetch('/previews/manifest.json');
+    const data=await res.json();
+    themes=data;
+  }catch{
+    themes=[
+      {id:'minimalist-modern', label:'01 · Minimalist Modern', folder:false, file:'/previews/minimalist-modern.html'},
+      {id:'newsprint', label:'02 · Newsprint', folder:false, file:'/previews/newsprint.html'},
+      {id:'swiss', label:'03 · Swiss', folder:false, file:'/previews/swiss.html'},
+    ];
+  }
+  sel.innerHTML='';
+  themes.forEach(t=>{
+    const o=document.createElement('option');
+    o.value=t.id; o.textContent=t.label;
+    sel.appendChild(o);
+  });
+  const initTheme=getInitialTheme();
+  const initView=getInitialView();
+  viewSel.value=initView;
+  setTheme(initTheme, initView, false);
+}
+function getInitialTheme(){
+  const q=new URL(location.href).searchParams.get('t');
+  if(q && themes.find(x=>x.id===q)) return q;
+  const ls=localStorage.getItem('preview-theme');
+  if(ls && themes.find(x=>x.id===ls)) return ls;
+  return themes[0]?.id || 'minimalist-modern';
+}
+function getInitialView(){
+  const q=new URL(location.href).searchParams.get('v');
+  if(q && VIEWS.includes(q)) return q;
+  const ls=localStorage.getItem('preview-view');
+  if(ls && VIEWS.includes(ls)) return ls;
+  return 'index';
+}
+function setTheme(id, view, push){
+  const t=themes.find(x=>x.id===id) || themes[0];
+  const v = VIEWS.includes(view) ? view : 'index';
+  sel.value=t.id;
+  viewSel.value=v;
+  const file=fileFor(t, v);
+  frame.src=file;
+  open.href=file;
+  localStorage.setItem('preview-theme', t.id);
+  localStorage.setItem('preview-view', v);
+  const url=new URL(location.href);
+  url.searchParams.set('t', t.id);
+  url.searchParams.set('v', v);
+  if(push) history.pushState(null,'',url);
+  else history.replaceState(null,'',url);
+}
+function step(dir){
+  const idx=themes.findIndex(x=>x.id===sel.value);
+  const next=(idx+dir+themes.length)%themes.length;
+  setTheme(themes[next].id, viewSel.value, true);
+}
+document.getElementById('prev').onclick=()=>step(-1);
+document.getElementById('next').onclick=()=>step(1);
+sel.onchange=e=>setTheme(e.target.value, viewSel.value, true);
+viewSel.onchange=e=>setTheme(sel.value, e.target.value, true);
+window.addEventListener('popstate',()=>{
+  const q=new URL(location.href).searchParams.get('t');
+  const v=new URL(location.href).searchParams.get('v');
+  if(q) setTheme(q, v||viewSel.value, false);
+});
+function handleHubKey(e){
+  if(e.target && (e.target.tagName==='INPUT' || e.target.tagName==='SELECT' || e.target.tagName==='TEXTAREA')) return;
+  if(e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && e.key==='ArrowLeft'){ e.preventDefault(); step(-1); }
+  if(e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && e.key==='ArrowRight'){ e.preventDefault(); step(1); }
+  if(!e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && /^[1-9]$/.test(e.key)){
+    const idx=parseInt(e.key,10)-1;
+    if(idx < themes.length){ e.preventDefault(); setTheme(themes[idx].id, viewSel.value, true); }
+  }
+}
+window.addEventListener('keydown',handleHubKey);
+function attachIframeKeys(){
+  try{
+    const doc=frame.contentDocument;
+    const win=frame.contentWindow;
+    if(doc) doc.addEventListener('keydown',handleHubKey);
+    if(win) win.addEventListener('keydown',handleHubKey);
+  }catch{}
+}
+frame.addEventListener('load',attachIframeKeys);
+loadManifest();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+/* Brutalist Mono — tokens */
+:root {
+	--bg: #ebebe8;
+	--fg: #0a0a0a;
+	--muted: #ffffff;
+	--muted-fg: #6b6b6b;
+	--border: #0a0a0a;
+	--card: #ffffff;
+	--accent: #ffde03;
+	--accent-2: #ff3b30;
+	--accent-fg: #0a0a0a;
+	--accent-soft: #fff7a8;
+	--font-display: 'Instrument Sans', system-ui, sans-serif;
+	--font-ui: 'Instrument Sans', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono', monospace;
+	--radius: 0px;
+	--radius-lg: 0px;
+	--radius-sm: 0px;
+	--shadow: 4px 4px 0 var(--border);
+	--shadow-sm: 2px 2px 0 var(--border);
+	--shadow-lg: 8px 8px 0 var(--border);
+}
