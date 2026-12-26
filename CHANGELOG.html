@@ -75,6 +75,27 @@
    <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
   </header>
 
+  <!-- ============ RELEASE: DEC 26 (OFFLINE RESILIENCE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Saves survive dropped connections, hung requests, and background tabs</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">Request timeouts, a reconnect handshake for offline drafts, and calmer retry/poll cadences — a flaky or silent backend can no longer wedge the editor on &ldquo;Saving…&rdquo; or pop a conflict dialog against your own draft.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Every API request now carries an AbortController timeout: normal calls (including entity saves) abort at 15s with &ldquo;Request timed out&rdquo; (uploads 60s, AI 100s, backups/export/sync/vault 120s). A hung backend can no longer leave the editor stuck on &ldquo;Saving…&rdquo; forever — it drops to Unsaved, keeps the localStorage draft, retries, and an 8–10s slow save still completes normally.</li>
+      <li>Offline drafts store the <code>updated_at</code> they were based on (<code>baseUpdatedAt</code>), <code>flushDrafts</code> replays with <code>ifUpdatedAt</code>, and a successful flush broadcasts <code>ss:draft-flushed</code> <code>{entityId, updated_at, content}</code> so EntityDetail adopts the new revision and TipTapEditor acknowledges its matching pending content as Saved. Identical concurrent entity PUTs coalesce, and a 409 whose <code>current.content</code> already equals ours counts as saved — reconnect no longer raises a &ldquo;Save conflict&rdquo; dialog against the editor's own flushed draft (real external edits still 409 + prompt).</li>
+      <li>Retry cadences back off: editor saves retry 4s → 8s → 16s → 30s cap (reset on success and the browser <code>online</code> event, which flushes immediately); health polls run every 5s online and back off 15s → 30s → 60s offline, pause entirely while the tab is hidden, and re-check immediately on <code>online</code> / <code>visibilitychange</code>. Measured on bignote: 35s offline with a pending edit drops failed PUTs 8 → 4 and failed health polls 7 → 2; hidden-tab health requests over 60s drop 12 → 0; reconnect after an offline edit saves in ~0.3s with 1 PUT and 0 conflicts (was 3 PUTs + a conflict dialog at ~4s).</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-offline.spec.js</code>: aborted-PUT reconnect (0 conflict dialogs, draft cleared, content persisted), hung PUT timing out to Unsaved/retrying after release, 28s offline backoff bounds + prompt reconnect, and a real external 409 still showing the Save conflict prompt; every created note is permanently deleted. Benchmark script + before/after JSON live in <code>bench-10wh/</code>.</li>
+    </ul>
+  </section>
+
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">
     <div class="release-head">

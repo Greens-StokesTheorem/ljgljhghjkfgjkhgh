@@ -1,25 +1,67 @@
 const API_BASE = '/api';
 const URL_BASE = import.meta.env?.VITE_API_BASE || '';
 
+// Every request is bounded so a hung backend can never stall the UI or leave a
+// save stuck on "Saving…" forever. Normal calls get 15s (ample for a 300 KB
+// note); long-running maintenance and AI calls opt into a longer budget.
+export const DEFAULT_TIMEOUT_MS = 15000;
+const LONG_TIMEOUT_MS = 120000;
+const AI_TIMEOUT_MS = 100000;
+const UPLOAD_TIMEOUT_MS = 60000;
+
 async function request(path, options = {}) {
-	let res;
+	const { timeoutMs = DEFAULT_TIMEOUT_MS, ...fetchOptions } = options;
+	const controller = new AbortController();
+	let timedOut = false;
+	const timer =
+		timeoutMs > 0
+			? setTimeout(() => {
+					timedOut = true;
+					controller.abort();
+				}, timeoutMs)
+			: null;
+	const timeoutError = () => {
+		const e = new Error('Request timed out');
+		e.code = 'ETIMEDOUT';
+		return e;
+	};
 	try {
-		res = await fetch(`${URL_BASE}${API_BASE}${path}`, {
-			headers: { 'Content-Type': 'application/json' },
-			...options,
-		});
-	} catch {
-		throw new Error('Cannot reach the backend');
+		let res;
+		try {
+			res = await fetch(`${URL_BASE}${API_BASE}${path}`, {
+				headers: { 'Content-Type': 'application/json' },
+				...fetchOptions,
+				signal: controller.signal,
+			});
+		} catch (err) {
+			if (timedOut || err?.name === 'AbortError') throw timeoutError();
+			throw new Error('Cannot reach the backend');
+		}
+		if (!res.ok) {
+			let err;
+			try {
+				err = await res.json();
+			} catch {
+				if (timedOut) throw timeoutError();
+				err = { error: res.statusText };
+			}
+			const e = new Error(err.error || 'Request failed');
+			e.status = res.status;
+			e.data = err;
+			throw e;
+		}
+		try {
+			return await res.json();
+		} catch (err) {
+			if (timedOut || err?.name === 'AbortError') throw timeoutError();
+			throw err;
+		}
+	} finally {
+		if (timer) clearTimeout(timer);
 	}
-	if (!res.ok) {
-		const err = await res.json().catch(() => ({ error: res.statusText }));
-		const e = new Error(err.error || 'Request failed');
-		e.status = res.status;
-		e.data = err;
-		throw e;
-	}
-	return res.json();
 }
+
+const inflightEntityUpdates = new Map();
 
 export const api = {
 	getEntities: (params = {}) => {
@@ -29,8 +71,21 @@ export const api = {
 	getEntity: (id) => request(`/entities/${id}`),
 	getChildren: (id) => request(`/entities/${id}/children`),
 	createEntity: (data) => request('/entities', { method: 'POST', body: JSON.stringify(data) }),
-	updateEntity: (id, data) =>
-		request(`/entities/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+	updateEntity: (id, data) => {
+		// Coalesce identical concurrent saves for the same entity: a reconnect
+		// can race the health-poll draft flush against the editor's own retry
+		// with the exact same payload, and sending it once prevents the second
+		// PUT from 409ing against our own write.
+		const body = JSON.stringify(data);
+		const key = `${id}:${body}`;
+		const inflight = inflightEntityUpdates.get(key);
+		if (inflight) return inflight;
+		const p = request(`/entities/${id}`, { method: 'PUT', body }).finally(() => {
+			if (inflightEntityUpdates.get(key) === p) inflightEntityUpdates.delete(key);
+		});
+		inflightEntityUpdates.set(key, p);
+		return p;
+	},
 	deleteEntity: (id) => request(`/entities/${id}`, { method: 'DELETE' }),
 	permanentDelete: (id) => request(`/entities/${id}/permanent`, { method: 'DELETE' }),
 	restoreEntity: (id) => request(`/entities/${id}/restore`, { method: 'POST' }),
@@ -40,8 +95,13 @@ export const api = {
 			method: 'POST',
 			body: JSON.stringify({ versionId }),
 		}),
-	exportData: () => request('/export'),
-	importData: (data) => request('/export', { method: 'POST', body: JSON.stringify(data) }),
+	exportData: () => request('/export', { timeoutMs: LONG_TIMEOUT_MS }),
+	importData: (data) =>
+		request('/export', {
+			method: 'POST',
+			body: JSON.stringify(data),
+			timeoutMs: LONG_TIMEOUT_MS,
+		}),
 	createLink: (sourceId, targetId) =>
 		request('/entities/links', {
 			method: 'POST',
@@ -69,19 +129,25 @@ export const api = {
 			body: JSON.stringify({ status, orderedIds }),
 		}),
 	getBackups: () => request('/backups'),
-	createBackup: () => request('/backups', { method: 'POST' }),
+	createBackup: () => request('/backups', { method: 'POST', timeoutMs: LONG_TIMEOUT_MS }),
 	restoreBackup: (file) =>
 		request('/backups/restore', {
 			method: 'POST',
 			body: JSON.stringify({ file }),
+			timeoutMs: LONG_TIMEOUT_MS,
 		}),
-	uploadImage: (data) => request('/uploads', { method: 'POST', body: JSON.stringify(data) }),
+	uploadImage: (data) =>
+		request('/uploads', {
+			method: 'POST',
+			body: JSON.stringify(data),
+			timeoutMs: UPLOAD_TIMEOUT_MS,
+		}),
 	checkUploads: () => request('/uploads/check'),
 	getSyncConfig: () => request('/sync/config'),
 	saveSyncConfig: (data) =>
 		request('/sync/config', { method: 'POST', body: JSON.stringify(data) }),
-	syncPush: () => request('/sync/push', { method: 'POST' }),
-	syncPull: () => request('/sync/pull', { method: 'POST' }),
+	syncPush: () => request('/sync/push', { method: 'POST', timeoutMs: LONG_TIMEOUT_MS }),
+	syncPull: () => request('/sync/pull', { method: 'POST', timeoutMs: LONG_TIMEOUT_MS }),
 	getSettings: () => request('/settings'),
 	updateSettings: (data) => request('/settings', { method: 'PUT', body: JSON.stringify(data) }),
 	getTemplates: () => request('/templates'),
@@ -91,8 +157,8 @@ export const api = {
 	vaultConfig: () => request('/vault/config'),
 	saveVaultConfig: (path) =>
 		request('/vault/config', { method: 'POST', body: JSON.stringify({ path }) }),
-	vaultExport: () => request('/vault/export', { method: 'POST' }),
-	vaultImport: () => request('/vault/import', { method: 'POST' }),
+	vaultExport: () => request('/vault/export', { method: 'POST', timeoutMs: LONG_TIMEOUT_MS }),
+	vaultImport: () => request('/vault/import', { method: 'POST', timeoutMs: LONG_TIMEOUT_MS }),
 	getDaily: (date, opts = {}) => {
 		const qs = opts.create === false ? '?create=0' : '';
 		return request(`/daily/${date}${qs}`);
@@ -152,10 +218,20 @@ export const api = {
 		request('/ai/flashcards', {
 			method: 'POST',
 			body: JSON.stringify({ entity_id, count }),
+			timeoutMs: AI_TIMEOUT_MS,
 		}),
 	askWorkspace: (question) =>
-		request('/ai/ask', { method: 'POST', body: JSON.stringify({ question }) }),
-	getDailyPrep: (date) => request('/ai/prep', { method: 'POST', body: JSON.stringify({ date }) }),
+		request('/ai/ask', {
+			method: 'POST',
+			body: JSON.stringify({ question }),
+			timeoutMs: AI_TIMEOUT_MS,
+		}),
+	getDailyPrep: (date) =>
+		request('/ai/prep', {
+			method: 'POST',
+			body: JSON.stringify({ date }),
+			timeoutMs: AI_TIMEOUT_MS,
+		}),
 	planStudy2357: (entity_id) =>
 		request('/ai/study-plan', { method: 'POST', body: JSON.stringify({ entity_id }) }),
 };

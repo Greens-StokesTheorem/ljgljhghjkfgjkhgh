@@ -38,6 +38,11 @@ const FocusTimer = lazy(() => import('./components/FocusTimer.jsx'));
 import { flushDrafts } from './drafts.js';
 import { useToast } from './toast.jsx';
 
+const HEALTH_POLL_MS = 5000;
+const HEALTH_OFFLINE_MIN_MS = 15000;
+const HEALTH_OFFLINE_MAX_MS = 60000;
+const HEALTH_TIMEOUT_MS = 4000;
+
 const PAGE_COMPONENTS = {
 	dashboard: Workspace,
 	notes: Notes,
@@ -163,32 +168,107 @@ function AppInner() {
 	}, []);
 	useReminders(remindersEnabled);
 
-	// Poll backend health so the UI can warn when it's offline
+	// Poll backend health so the UI can warn when it's offline. Polls back off
+	// while the backend is down (5s online → 15s → 30s → 60s cap), pause entirely
+	// while the tab is hidden, and re-check immediately on `online` /
+	// visibilitychange so reconnect flushing stays prompt.
 	useEffect(() => {
 		let cancelled = false;
 		let wasOnline = true;
-		async function check() {
+		let timer = null;
+		let inFlight = false;
+		let runAgain = false;
+		let offlineDelay = HEALTH_OFFLINE_MIN_MS;
+
+		function schedule(delay) {
+			if (timer) clearTimeout(timer);
+			timer = setTimeout(runCheck, delay);
+		}
+
+		async function runCheck() {
+			timer = null;
+			if (cancelled) return;
+			// Hidden tab: no polling. visibilitychange → visible re-checks now.
+			if (document.hidden) return;
+			if (inFlight) {
+				runAgain = true;
+				return;
+			}
+			inFlight = true;
 			let online = false;
 			try {
-				const res = await fetch('/api/health', { cache: 'no-store' });
-				online = res.ok;
+				const ctrl = new AbortController();
+				const timeout = setTimeout(() => ctrl.abort(), HEALTH_TIMEOUT_MS);
+				try {
+					const res = await fetch('/api/health', {
+						cache: 'no-store',
+						signal: ctrl.signal,
+					});
+					online = res.ok;
+				} finally {
+					clearTimeout(timeout);
+				}
 			} catch {
 				online = false;
 			}
+			inFlight = false;
 			if (cancelled) return;
 			setBackendOnline(online);
-			// On reconnect, flush any drafts saved while offline
-			if (online && !wasOnline) {
-				const n = await flushDrafts(api);
-				if (n > 0) toast(`Synced ${n} offline change${n === 1 ? '' : 's'}`, 'success');
-			}
+			const reconnected = online && !wasOnline;
 			wasOnline = online;
+			if (online) {
+				offlineDelay = HEALTH_OFFLINE_MIN_MS;
+				schedule(HEALTH_POLL_MS);
+			} else {
+				schedule(offlineDelay);
+				offlineDelay = Math.min(offlineDelay * 2, HEALTH_OFFLINE_MAX_MS);
+			}
+			// On reconnect, flush any drafts saved while offline
+			if (reconnected) {
+				flushDrafts(api)
+					.then((n) => {
+						if (!cancelled && n > 0) {
+							toast(`Synced ${n} offline change${n === 1 ? '' : 's'}`, 'success');
+						}
+					})
+					.catch(() => {});
+			}
+			if (runAgain) {
+				runAgain = false;
+				checkNow();
+			}
 		}
-		check();
-		const t = setInterval(check, 5000);
+
+		function checkNow() {
+			if (cancelled) return;
+			if (timer) {
+				clearTimeout(timer);
+				timer = null;
+			}
+			if (inFlight) {
+				runAgain = true;
+				return;
+			}
+			runCheck();
+		}
+
+		function handleOnline() {
+			offlineDelay = HEALTH_OFFLINE_MIN_MS;
+			checkNow();
+		}
+
+		function handleVisibility() {
+			if (!document.hidden) checkNow();
+		}
+
+		runCheck();
+		window.addEventListener('online', handleOnline);
+		document.addEventListener('visibilitychange', handleVisibility);
 		return () => {
 			cancelled = true;
-			clearInterval(t);
+			if (timer) clearTimeout(timer);
+			window.removeEventListener('online', handleOnline);
+			document.removeEventListener('visibilitychange', handleVisibility);
 		};
 	}, [toast]);
 

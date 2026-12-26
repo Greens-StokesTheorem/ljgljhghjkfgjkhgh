@@ -1,0 +1,158 @@
+{
+ "label": "after",
+ "baseUrl": "http://localhost:3982",
+ "entityId": "e43ee556-52ed-4b40-8874-4903a5a09fcf",
+ "at": "2026-12-26T19:01:49.602Z",
+ "results": {
+  "offline-race": {
+   "failedPutsOffline": 4,
+   "conflictDialogShown": false,
+   "dialogAtMs": null,
+   "overwriteClicks": 0,
+   "reconnectToSavedMs": 313,
+   "putResponses": [
+    "200@31220ms"
+   ],
+   "putCountAfterReconnect": 1,
+   "refetchGetsAfterReconnect": 3,
+   "finalSaveState": "Saved",
+   "finalDraftBytes": 2,
+   "contentPersisted": true,
+   "events": [
+    {
+     "t": 6,
+     "name": "offline"
+    },
+    {
+     "t": 3138,
+     "name": "put-failed",
+     "n": 1
+    },
+    {
+     "t": 7141,
+     "name": "put-failed",
+     "n": 2
+    },
+    {
+     "t": 15146,
+     "name": "put-failed",
+     "n": 3
+    },
+    {
+     "t": 31157,
+     "name": "put-failed",
+     "n": 4
+    },
+    {
+     "t": 31159,
+     "name": "reconnecting",
+     "failedPuts": 4
+    },
+    {
+     "t": 31221,
+     "name": "put-response",
+     "status": 200
+    },
+    {
+     "t": 31472,
+     "name": "saved",
+     "ms": 313
+    }
+   ]
+  },
+  "offline-35s": {
+   "offlineMs": 35002,
+   "failedPut": 4,
+   "putAttempts": 4,
+   "failedHealth": 2,
+   "healthAttempts": 2,
+   "reconnectToSavedMs": 110,
+   "saw409": false,
+   "conflictDialog": false,
+   "finalSaveState": "Saved",
+   "finalDraftBytes": 2,
+   "contentPersisted": true
+  },
+  "hung-60s": {
+   "timedOutBeforeRelease": true,
+   "savingObserved": true,
+   "secondEditAcceptedMs": 73,
+   "secondEditAccepted": true,
+   "releasedReason": "timeout-unsaved",
+   "timeToUnsavedMs": 15044,
+   "draftBytesAtUnsaved": 279589,
+   "releaseToSavedMs": 4097,
+   "editToSavedMs": 22409,
+   "conflictDialog": false,
+   "finalSaveState": "Saved",
+   "finalDraftBytes": 2,
+   "contentPersisted": true,
+   "events": [
+    {
+     "t": 3218,
+     "name": "put-held",
+     "n": 1
+    },
+    {
+     "t": 3268,
+     "name": "put-start"
+    },
+    {
+     "t": 3351,
+     "name": "second-edit",
+     "ms": 73,
+     "accepted": true
+    },
+    {
+     "t": 18312,
+     "name": "unsaved",
+     "sincePut": 15044,
+     "draftBytes": 279589
+    },
+    {
+     "t": 18316,
+     "name": "released",
+     "reason": "timeout-unsaved",
+     "sincePut": 15044
+    },
+    {
+     "t": 22409,
+     "name": "saved",
+     "sinceRelease": 4097,
+     "sinceEdit": 22409
+    }
+   ]
+  },
+  "slow-10s": {
+   "serverDelayMs": 10000,
+   "putArrivedMs": 3174,
+   "timeToSavedMs": 13583,
+   "sawSaving": true,
+   "sawUnsaved": false,
+   "finalSaveState": "Saved",
+   "finalDraftBytes": 0,
+   "contentPersisted": true
+  },
+  "idle-health": {
+   "windowMs": 60007,
+   "visibleHealthRequests": 12,
+   "hiddenHealthRequests": 0,
+   "hiddenResumeHealthLatencyMs": 153,
+   "hiddenResumeHealthRequests": 1
+  },
+  "real-conflict": {
+   "externalStatus": 200,
+   "conflictDialogShown": true,
+   "dialogText": "Save conflict This note was changed elsewhere while you were editing. Overwrite those changes? Cancel Overwrite",
+   "overwriteSaved": true,
+   "putStatuses": [
+    409,
+    200
+   ],
+   "finalSaveState": "Saved",
+   "finalDraftBytes": 0,
+   "titleKept": true,
+   "contentPersisted": true
+  }
+ }
+}

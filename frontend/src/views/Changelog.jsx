@@ -1,5 +1,26 @@
 const RELEASES = [
 	{
+		title: 'Saves survive dropped connections, hung requests, and background tabs',
+		date: 'Dec 26, 2026',
+		desc: 'Request timeouts, a reconnect handshake for offline drafts, and calmer retry/poll cadences — a flaky or silent backend can no longer wedge the editor on "Saving…" or pop a conflict dialog against your own draft.',
+		sections: [
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'Every API request now carries an AbortController timeout: normal calls (including entity saves) abort at 15s with "Request timed out" (uploads 60s, AI 100s, backups/export/sync/vault 120s). A hung backend can no longer leave the editor stuck on "Saving…" forever — it drops to Unsaved, keeps the localStorage draft, retries, and an 8–10s slow save still completes normally.',
+					'Offline drafts store the `updated_at` they were based on (`baseUpdatedAt`), `flushDrafts` replays with `ifUpdatedAt`, and a successful flush broadcasts `ss:draft-flushed` `{entityId, updated_at, content}` so EntityDetail adopts the new revision and TipTapEditor acknowledges its matching pending content as Saved. Identical concurrent entity PUTs coalesce, and a 409 whose `current.content` already equals ours counts as saved — reconnect no longer raises a "Save conflict" dialog against the editor\'s own flushed draft (real external edits still 409 + prompt).',
+					'Retry cadences back off: editor saves retry 4s → 8s → 16s → 30s cap (reset on success and the browser `online` event, which flushes immediately); health polls run every 5s online and back off 15s → 30s → 60s offline, pause entirely while the tab is hidden, and re-check immediately on `online` / `visibilitychange`. Measured on bignote: 35s offline with a pending edit drops failed PUTs 8 → 4 and failed health polls 7 → 2; hidden-tab health requests over 60s drop 12 → 0; reconnect after an offline edit saves in ~0.3s with 1 PUT and 0 conflicts (was 3 PUTs + a conflict dialog at ~4s).',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New `e2e/10wh-offline.spec.js`: aborted-PUT reconnect (0 conflict dialogs, draft cleared, content persisted), hung PUT timing out to Unsaved/retrying after release, 28s offline backoff bounds + prompt reconnect, and a real external 409 still showing the Save conflict prompt; every created note is permanently deleted. Benchmark script + before/after JSON live in `bench-10wh/`.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

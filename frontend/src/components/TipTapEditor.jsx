@@ -29,7 +29,7 @@ import Turndown from 'turndown';
 import { marked } from 'marked';
 import { api } from '../api.js';
 import { useToast } from '../toast.jsx';
-import { dispatchEntityChanged } from '../events.js';
+import { dispatchEntityChanged, onDraftFlushed } from '../events.js';
 import DatabaseViewComponent from './DatabaseView.jsx';
 import TocView from './TocView.jsx';
 import EmbeddedPageView from './EmbeddedPageView.jsx';
@@ -513,6 +513,10 @@ function coord(v, fallback = 0) {
 	return Number.isFinite(v) ? v : fallback;
 }
 
+// Save retry backoff: 4s → 8s → 16s → 30s cap (reset on success / reconnect).
+const SAVE_RETRY_BASE_MS = 4000;
+const SAVE_RETRY_MAX_MS = 30000;
+
 const TipTapEditor = forwardRef(function TipTapEditor(
 	{ content, onSave, onSaveState, onEntityNavigate, entityId, zen = false },
 	ref,
@@ -540,6 +544,7 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 	const retryTimerRef = useRef(null);
 	const pendingContentRef = useRef(null);
 	const saveInFlightRef = useRef(false);
+	const failureCountRef = useRef(0);
 	const onSaveRef = useRef(onSave);
 	onSaveRef.current = onSave;
 	const viewModeRef = useRef(viewMode);
@@ -605,7 +610,8 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 	}, []);
 
 	// Robust save: tracks latest content, retries on failure, never silently drops.
-	// onSave must return a promise that rejects on failure.
+	// onSave must return a promise that rejects on failure (api.js aborts a hung
+	// request after its timeout, so this loop can never wedge on "Saving…").
 	const flushSave = useCallback(async () => {
 		if (pendingContentRef.current === null || saveInFlightRef.current) return;
 		const contentToSave = pendingContentRef.current;
@@ -614,7 +620,11 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 		try {
 			await onSaveRef.current(contentToSave);
 			toastShownRef.current = false;
-			if (pendingContentRef.current === contentToSave) {
+			failureCountRef.current = 0;
+			if (
+				pendingContentRef.current === contentToSave ||
+				pendingContentRef.current === null
+			) {
 				pendingContentRef.current = null;
 				setSaveState('saved');
 			} else {
@@ -628,9 +638,15 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 				toastShownRef.current = true;
 				toast('Save failed — your changes are safe and will retry', 'error');
 			}
-			// Keep content pending and retry every few seconds until backend recovers
+			// Keep content pending and retry with exponential backoff until the
+			// backend recovers (4s → 8s → 16s → 30s cap; first retry stays 4s)
+			const delay = Math.min(
+				SAVE_RETRY_BASE_MS * 2 ** failureCountRef.current,
+				SAVE_RETRY_MAX_MS,
+			);
+			failureCountRef.current += 1;
 			if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
-			retryTimerRef.current = setTimeout(flushSave, 4000);
+			retryTimerRef.current = setTimeout(flushSave, delay);
 		} finally {
 			saveInFlightRef.current = false;
 		}
@@ -643,6 +659,50 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 			saveTimerRef.current = setTimeout(flushSave, 1500);
 		},
 		[flushSave],
+	);
+
+	// Network came back: reset the backoff and flush pending edits right away.
+	useEffect(() => {
+		function handleOnline() {
+			failureCountRef.current = 0;
+			if (pendingContentRef.current === null) return;
+			if (saveTimerRef.current) {
+				clearTimeout(saveTimerRef.current);
+				saveTimerRef.current = null;
+			}
+			if (retryTimerRef.current) {
+				clearTimeout(retryTimerRef.current);
+				retryTimerRef.current = null;
+			}
+			flushSave();
+		}
+		window.addEventListener('online', handleOnline);
+		return () => window.removeEventListener('online', handleOnline);
+	}, [flushSave]);
+
+	// A reconnect flush already saved this pending content — acknowledge it so
+	// the retry loop doesn't PUT the same draft again (and 409 against itself).
+	useEffect(
+		() =>
+			onDraftFlushed((e) => {
+				const d = e.detail;
+				if (!d || d.content == null) return;
+				if (entityId && d.entityId !== entityId) return;
+				if (pendingContentRef.current !== d.content) return;
+				pendingContentRef.current = null;
+				failureCountRef.current = 0;
+				toastShownRef.current = false;
+				if (saveTimerRef.current) {
+					clearTimeout(saveTimerRef.current);
+					saveTimerRef.current = null;
+				}
+				if (retryTimerRef.current) {
+					clearTimeout(retryTimerRef.current);
+					retryTimerRef.current = null;
+				}
+				setSaveState('saved');
+			}),
+		[entityId],
 	);
 
 	const filteredItems = useMemo(() => {
