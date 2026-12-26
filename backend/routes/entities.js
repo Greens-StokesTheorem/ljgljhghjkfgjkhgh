@@ -40,6 +40,30 @@ function normalizeTags(tags) {
 }
 
 const PROPS_SELECT = `(SELECT json_group_object(key, value) FROM entity_props p WHERE p.entity_id = e.id) AS props`;
+// Everything except the large content/search_text columns — metadata updates
+// and 409 conflict bodies don't need to read or ship the note body.
+const ENTITY_META_COLUMNS = `id, type, title, status, position, completed, due_date, category_id, tags, parent_id, created_at, updated_at, deleted_at, recurrence, favorited, icon, cover, remind_at, color`;
+
+// Keep the newest N snapshots per entity. Each snapshot stores a full copy of
+// the previous content, so unbounded history grew the DB by one note per save.
+const MAX_VERSIONS_PER_ENTITY = 50;
+const insertVersionStmt = db.prepare(
+  "INSERT INTO entity_versions (id, entity_id, content, title) VALUES (?, ?, ?, ?)",
+);
+const pruneVersionsStmt = db.prepare(
+  `DELETE FROM entity_versions
+   WHERE entity_id = ?
+     AND rowid NOT IN (
+       SELECT rowid FROM entity_versions
+       WHERE entity_id = ?
+       ORDER BY created_at DESC, rowid DESC
+       LIMIT ?
+     )`,
+);
+const saveVersion = db.transaction((entityId, content, title) => {
+  insertVersionStmt.run(crypto.randomUUID(), entityId, content, title);
+  pruneVersionsStmt.run(entityId, entityId, MAX_VERSIONS_PER_ENTITY);
+});
 
 function parseProps(entity) {
   if (!entity) return entity;
@@ -506,7 +530,7 @@ router.get("/:id/versions", (req, res) => {
     if (!entity) return res.status(404).json({ error: "Entity not found" });
     const versions = db
       .prepare(
-        "SELECT * FROM entity_versions WHERE entity_id = ? ORDER BY created_at DESC",
+        "SELECT * FROM entity_versions WHERE entity_id = ? ORDER BY created_at DESC, rowid DESC",
       )
       .all(req.params.id);
     res.json(versions);
@@ -577,9 +601,7 @@ router.post("/:id/restore-version", (req, res) => {
       .get(versionId, req.params.id);
     if (!version) return res.status(404).json({ error: "Version not found" });
 
-    db.prepare(
-      "INSERT INTO entity_versions (id, entity_id, content, title) VALUES (?, ?, ?, ?)",
-    ).run(crypto.randomUUID(), existing.id, existing.content, existing.title);
+    saveVersion(existing.id, existing.content, existing.title);
 
     db.prepare(
       "UPDATE entities SET content = ?, title = ?, search_text = ?, updated_at = ? WHERE id = ?",
@@ -627,9 +649,21 @@ router.post("/:id/restore", (req, res) => {
 router.put("/:id", (req, res) => {
   try {
     const existing = db
-      .prepare("SELECT * FROM entities WHERE id = ?")
+      .prepare(`SELECT ${ENTITY_META_COLUMNS} FROM entities WHERE id = ?`)
       .get(req.params.id);
     if (!existing) return res.status(404).json({ error: "Entity not found" });
+
+    // Content/search_text are large; only read them when this request needs
+    // them (content/title edit snapshot, search_text sync, recurrence clone).
+    let fullExisting = null;
+    const loadFull = () => {
+      if (!fullExisting) {
+        fullExisting = db
+          .prepare("SELECT content, search_text FROM entities WHERE id = ?")
+          .get(req.params.id);
+      }
+      return fullExisting;
+    };
 
     // Optimistic concurrency: if the caller provides the updated_at it loaded
     // and it no longer matches, someone else changed the entity — return 409.
@@ -695,14 +729,13 @@ router.put("/:id", (req, res) => {
     }
 
     // Snapshot the current state before a content/title edit so it can be reverted
-    if (
-      (req.body.content !== undefined &&
-        req.body.content !== existing.content) ||
-      (req.body.title !== undefined && req.body.title !== existing.title)
-    ) {
-      db.prepare(
-        "INSERT INTO entity_versions (id, entity_id, content, title) VALUES (?, ?, ?, ?)",
-      ).run(crypto.randomUUID(), existing.id, existing.content, existing.title);
+    const contentProvided = req.body.content !== undefined;
+    const contentChanged =
+      contentProvided && req.body.content !== loadFull().content;
+    const titleChanged =
+      req.body.title !== undefined && req.body.title !== existing.title;
+    if (contentChanged || titleChanged) {
+      saveVersion(req.params.id, loadFull().content, existing.title);
     }
 
     const setClauses = [];
@@ -715,25 +748,51 @@ router.put("/:id", (req, res) => {
       }
     }
 
-    // Keep the search index fresh whenever content changes.
-    if (req.body.content !== undefined) {
-      setClauses.push("search_text = ?");
-      params.push(extractSearchText(req.body.content));
+    // Keep the search index fresh whenever content changes — but skip rewriting
+    // search_text when content (or its extracted text) is unchanged so
+    // entities_au doesn't re-tokenize the whole note for no reason.
+    if (contentChanged) {
+      const nextSearchText = extractSearchText(req.body.content);
+      if (nextSearchText !== (loadFull().search_text ?? "")) {
+        setClauses.push("search_text = ?");
+        params.push(nextSearchText);
+      }
     }
 
     if (setClauses.length === 0 && req.body.props === undefined) {
       return res.status(400).json({ error: "No valid fields to update" });
     }
 
+    const now = new Date().toISOString();
     setClauses.push("updated_at = ?");
-    params.push(new Date().toISOString());
+    params.push(now);
     params.push(req.params.id);
 
     db.prepare(`UPDATE entities SET ${setClauses.join(", ")} WHERE id = ?`).run(
       ...params,
     );
 
-    const updated = selectEntity(req.params.id);
+    // Merged fields for recurrence cloning without re-selecting the whole row.
+    const updated = {
+      id: req.params.id,
+      type: existing.type,
+      title: req.body.title !== undefined ? req.body.title : existing.title,
+      status: req.body.status !== undefined ? req.body.status : existing.status,
+      position:
+        req.body.position !== undefined ? req.body.position : existing.position,
+      due_date:
+        req.body.due_date !== undefined ? req.body.due_date : existing.due_date,
+      category_id:
+        req.body.category_id !== undefined
+          ? req.body.category_id
+          : existing.category_id,
+      tags: req.body.tags !== undefined ? req.body.tags : existing.tags,
+      color: req.body.color !== undefined ? req.body.color : existing.color,
+      recurrence:
+        req.body.recurrence !== undefined
+          ? req.body.recurrence
+          : existing.recurrence,
+    };
 
     // Recurring tasks: completing this occurrence schedules the next one
     if (
@@ -745,6 +804,10 @@ router.put("/:id", (req, res) => {
       if (nextDue) {
         const now2 = new Date().toISOString();
         const nextId = crypto.randomUUID();
+        const content =
+          req.body.content !== undefined
+            ? req.body.content
+            : loadFull().content;
         db.prepare(
           `
         INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, created_at, updated_at, search_text, color)
@@ -754,7 +817,7 @@ router.put("/:id", (req, res) => {
           nextId,
           updated.type,
           updated.title,
-          updated.content,
+          content,
           updated.status,
           updated.position,
           nextDue,
@@ -762,22 +825,26 @@ router.put("/:id", (req, res) => {
           updated.tags,
           now2,
           now2,
-          extractSearchText(updated.content),
+          extractSearchText(content),
           updated.color,
         );
         // Copy custom properties to the next occurrence
-        if (updated.props && Object.keys(updated.props).length > 0) {
+        const props = db
+          .prepare(
+            "SELECT key, value FROM entity_props WHERE entity_id = ?",
+          )
+          .all(req.params.id);
+        if (props.length > 0) {
           const insProp = db.prepare(
             "INSERT INTO entity_props (entity_id, key, value) VALUES (?, ?, ?)",
           );
-          for (const [k, v] of Object.entries(updated.props)) {
-            insProp.run(nextId, k, v);
-          }
+          for (const p of props) insProp.run(nextId, p.key, p.value);
         }
       }
     }
 
-    res.json(updated);
+    // Compact response: in-repo callers only read `updated_at` (plus `id`).
+    res.json({ id: req.params.id, updated_at: now });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

@@ -189,7 +189,7 @@ if (db.pragma("user_version", { simple: true }) < 10) {
     CREATE TRIGGER IF NOT EXISTS entities_ad AFTER DELETE ON entities BEGIN
       DELETE FROM entities_fts WHERE rowid = old.rowid;
     END;
-    CREATE TRIGGER IF NOT EXISTS entities_au AFTER UPDATE ON entities BEGIN
+    CREATE TRIGGER IF NOT EXISTS entities_au AFTER UPDATE OF title, search_text, tags ON entities BEGIN
       DELETE FROM entities_fts WHERE rowid = old.rowid;
       INSERT INTO entities_fts(rowid, title, search_text, tags) VALUES (new.rowid, new.title, COALESCE(new.search_text,''), COALESCE(new.tags,'[]'));
     END;
@@ -327,6 +327,25 @@ if (db.pragma("user_version", { simple: true }) < 17) {
   }
   db.pragma("user_version = 17");
 }
+
+// FTS5 sync trigger: only re-index when an actually indexed column changes.
+// A bare `AFTER UPDATE` re-tokenized the full search_text on every metadata
+// write (favorite, completed, position/reorder, due_date, props, ...),
+// deleting + reinserting the row in entities_fts. Unconditional idempotent
+// replacement upgrades existing DBs without bumping user_version.
+db.exec(`
+  DROP TRIGGER IF EXISTS entities_au;
+  CREATE TRIGGER entities_au AFTER UPDATE OF title, search_text, tags ON entities BEGIN
+    DELETE FROM entities_fts WHERE rowid = old.rowid;
+    INSERT INTO entities_fts(rowid, title, search_text, tags) VALUES (new.rowid, new.title, COALESCE(new.search_text,''), COALESCE(new.tags,'[]'));
+  END;
+`);
+
+// Supports version-history retention pruning + newest-first listing.
+db.exec(`
+  CREATE INDEX IF NOT EXISTS idx_10wh_entity_versions_retention
+    ON entity_versions(entity_id, created_at DESC);
+`);
 
 const seedCategories = db.prepare(
   "INSERT OR IGNORE INTO categories (id, name, color) VALUES (?, ?, ?)",

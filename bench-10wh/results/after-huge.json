@@ -1,0 +1,198 @@
+{
+  "env": "fix-write-after-huge",
+  "label": "after-huge",
+  "dataset": "workspace.db",
+  "port": 3972,
+  "initialDbBytes": 286793728,
+  "target": {
+    "counts": {
+      "entities": 23900,
+      "versions": 2500,
+      "todoTasks": 2897
+    },
+    "targets": [
+      {
+        "role": "long",
+        "id": "45fca20a-ee4a-4f53-98a6-040d873f3349",
+        "title": "Long Note 1010 — ut proof",
+        "len": 25307,
+        "before": {
+          "c": 0,
+          "bytes": 0
+        }
+      }
+    ],
+    "todoTaskCount": 2897
+  },
+  "triggerBefore": "CREATE TRIGGER entities_au AFTER UPDATE ON entities BEGIN\n      DELETE FROM entities_fts WHERE rowid = old.rowid;\n      INSERT INTO entities_fts(rowid, title, search_text, tags) VALUES (new.rowid, new.title, COALESCE(new.search_text,''), COALESCE(new.tags,'[]'));\n    END",
+  "startupMs": 2505.7,
+  "put_long": {
+    "favorite": {
+      "name": "favorite",
+      "method": "PUT",
+      "url": "/api/entities/45fca20a-ee4a-4f53-98a6-040d873f3349",
+      "status": 200,
+      "runs": 9,
+      "ttfbMedian": 2.07,
+      "ttfbP95": 3.56,
+      "ttfbMax": "4.59",
+      "totalMedian": 2.29,
+      "bytes": 85,
+      "bytesMedian": 85,
+      "healthDuringMs": 5.45,
+      "responseKeys": [
+        "id",
+        "updated_at"
+      ],
+      "responseJsonBytes": 85
+    },
+    "completed": {
+      "name": "completed",
+      "method": "PUT",
+      "url": "/api/entities/45fca20a-ee4a-4f53-98a6-040d873f3349",
+      "status": 200,
+      "runs": 9,
+      "ttfbMedian": 2.75,
+      "ttfbP95": 4.26,
+      "ttfbMax": "4.32",
+      "totalMedian": 2.88,
+      "bytes": 85,
+      "bytesMedian": 85,
+      "healthDuringMs": null
+    },
+    "props": {
+      "name": "props",
+      "method": "PUT",
+      "url": "/api/entities/45fca20a-ee4a-4f53-98a6-040d873f3349",
+      "status": 200,
+      "runs": 9,
+      "ttfbMedian": 2.34,
+      "ttfbP95": 3.12,
+      "ttfbMax": "3.78",
+      "totalMedian": 2.88,
+      "bytes": 85,
+      "bytesMedian": 85,
+      "healthDuringMs": null
+    },
+    "tags": {
+      "name": "tags",
+      "method": "PUT",
+      "url": "/api/entities/45fca20a-ee4a-4f53-98a6-040d873f3349",
+      "status": 200,
+      "runs": 9,
+      "ttfbMedian": 2.37,
+      "ttfbP95": 6.12,
+      "ttfbMax": "18.61",
+      "totalMedian": 2.44,
+      "bytes": 85,
+      "bytesMedian": 85,
+      "healthDuringMs": null
+    },
+    "409-conflict": {
+      "name": "409-conflict",
+      "method": "PUT",
+      "url": "/api/entities/45fca20a-ee4a-4f53-98a6-040d873f3349",
+      "status": 409,
+      "runs": 3,
+      "ttfbMedian": 1.05,
+      "ttfbP95": 1.05,
+      "ttfbMax": "10.77",
+      "totalMedian": 1.13,
+      "bytes": 474,
+      "bytesMedian": 474,
+      "healthDuringMs": null,
+      "responseKeys": [
+        "error",
+        "current"
+      ],
+      "responseJsonBytes": 472,
+      "conflictCurrentKeys": [
+        "id",
+        "type",
+        "title",
+        "status",
+        "position",
+        "completed",
+        "due_date",
+        "category_id",
+        "tags",
+        "parent_id",
+        "created_at",
+        "updated_at",
+        "deleted_at",
+        "recurrence",
+        "favorited",
+        "icon",
+        "cover",
+        "remind_at",
+        "color"
+      ]
+    }
+  },
+  "reorder": {
+    "reorder-todo": {
+      "name": "reorder-todo",
+      "method": "POST",
+      "url": "/api/entities/reorder",
+      "status": 200,
+      "runs": 7,
+      "ttfbMedian": 48.33,
+      "ttfbP95": 57.3,
+      "ttfbMax": "69.89",
+      "totalMedian": 48.47,
+      "bytes": 11,
+      "bytesMedian": 11,
+      "healthDuringMs": 43.37,
+      "responseKeys": [
+        "ok"
+      ],
+      "responseJsonBytes": 11,
+      "taskCount": 2897
+    }
+  },
+  "content_long": {
+    "status": 200,
+    "runs": 300,
+    "requestBytes": 26311,
+    "responseBytes": 85,
+    "ttfbMedian": 1.39,
+    "ttfbP95": 7.14,
+    "ttfbMean": 2.43,
+    "ttfbLast50Median": 1.17,
+    "totalMedian": 1.48,
+    "totalLast50Median": 1.26,
+    "healthDuringMs": 0.8,
+    "versionStatsBefore": {
+      "c": 0,
+      "bytes": 0
+    },
+    "versionStatsAfter": {
+      "c": 50,
+      "bytes": 1266050
+    }
+  },
+  "dbAfterBytes": 288366592,
+  "dbGrowthBytes": 1572864,
+  "dbGrowthAfterCheckpoint": 288366592,
+  "pageCount": 70402,
+  "pageSize": 4096,
+  "triggerAfter": "CREATE TRIGGER entities_au AFTER UPDATE OF title, search_text, tags ON entities BEGIN\n    DELETE FROM entities_fts WHERE rowid = old.rowid;\n    INSERT INTO entities_fts(rowid, title, search_text, tags) VALUES (new.rowid, new.title, COALESCE(new.search_text,''), COALESCE(new.tags,'[]'));\n  END",
+  "microbench": {
+    "target": "long",
+    "entityId": "45fca20a-ee4a-4f53-98a6-040d873f3349",
+    "favoritedUpdate": {
+      "n": 200,
+      "medianMs": 0.03,
+      "p95Ms": 0.1,
+      "meanMs": 0.0767,
+      "totalMs": 15.3
+    },
+    "positionUpdate": {
+      "n": 200,
+      "medianMs": 0.02,
+      "p95Ms": 0.1,
+      "meanMs": 0.0565,
+      "totalMs": 11.3
+    }
+  }
+}

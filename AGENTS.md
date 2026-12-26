@@ -122,6 +122,7 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 - **Code block header cleanup** — The header uses a minimal language selector on the left and action buttons on the right, matching the code surface boundary without an extra `Lang:` label.
 - **Cleaner entity toolbar (Sep 2)** — `EntityDetail` top bar collapsed to `Back badge date` + `Links More⋯ Star Delete` (overflow holds History / Icon & Cover / Duplicate / Save as template); options row keeps category + tags pinned while due date/time/recurrence lives behind a `Due ▾` pill popover (notes without a due stay clean) — its date/time inputs save optimistically so they keep up with typing, the HH/MM number boxes are one native time picker, and a time typed before any date parks locally until a date is picked. `TipTapEditor` toolbar is grouped (`Highlight Callout Toggle Table Image | Tasks | Raw Link`) with muted labels.
 - **Code splitting** — views (Workspace/Notes/Board/Calendar/Preview/EntityDetail) are `React.lazy`; QuickNote mounts after 1.2s so the TipTap bundle isn't on the critical path; `manualChunks` split `react`/`editor`/`lucide` (build is chunk-warning-free).
+- **Write-path slimming (Dec 26)** — `PUT /api/entities/:id` returns a compact `{ id, updated_at }` (in-repo callers only read `updated_at`), reads `content`/`search_text` lazily only when a content/title edit, search sync or recurrence clone needs them, and skips rewriting `search_text` when content (or its extracted text) is unchanged; the 409 conflict body's `current` carries entity metadata without `content`/`search_text`. The FTS5 sync trigger `entities_au` is now `AFTER UPDATE OF title, search_text, tags` (created in the v10 SQL for fresh DBs and idempotently replaced at startup without bumping `user_version`), so metadata writes (favorite, completed, props, due_date, tags-less position/reorder, icon/cover/color) no longer delete + reinsert the row in `entities_fts` and re-tokenize a full note; real title/content/tag edits still index. `entity_versions` retains the newest 50 snapshots per entity: each new snapshot (`PUT` content/title change and `restore-version`) prunes older rows in the same transaction (`MAX_VERSIONS_PER_ENTITY` in `routes/entities.js`), backed by startup index `idx_10wh_entity_versions_retention`; `GET /:id/versions` lists newest-first with `created_at DESC, rowid DESC`. Existing DBs with extra history trim to 50 on their next snapshot. Regression: `e2e/10wh-write-path.spec.js`.
 
 ## Structure
 
@@ -129,7 +130,7 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 syncedspace/
 ├── backend/
 │   ├── server.js            # Express entrypoint, CORS, route mount
-│   ├── db/database.js       # SQLite schema (user_version pragma migration, v14)
+│   ├── db/database.js       # SQLite schema (user_version pragma migrations + idempotent FTS trigger/version index)
 │   ├── ai.js                # OpenAI-compatible client + ai-config.json load/save
 │   ├── study.js             # 2357 study method: pure session-date math + model teaching block
 │   ├── backup.js            # Self-contained snapshots (VACUUM INTO + upload blobs), prune
@@ -214,8 +215,8 @@ syncedspace/
 - **Bidirectional linking** — Outgoing links + backlinks ("Linked from") in EntityDetail; click to navigate
 - **Command palette** — `Ctrl+K` (or `Cmd+K`) opens fuzzy-search over pages & entities; arrow/Enter to open
 - **Soft delete / Trash** — `DELETE` moves to trash (`deleted_at`), `POST /restore` recovers, `DELETE /permanent` purges; Trash modal in Sidebar (capped at 85vh with an internal scroll, like all overlay modals, so dozens of rows stay reachable)
-- **Full-text search** — `GET /entities?q=term` searches title + content (SQLite LIKE)
-- **Version history** — Automatic snapshots on content/title change; `GET /:id/versions` lists, `POST /:id/restore-version` reverts
+- **Full-text search** — `GET /entities?q=term` searches title + content/tags via FTS5 (metadata-only updates don't touch the index; only `title`/`search_text`/`tags` writes fire `entities_au`)
+- **Version history** — Automatic snapshots on content/title change, capped at the newest 50 per entity (older snapshots pruned on insert); `GET /:id/versions` lists newest-first, `POST /:id/restore-version` reverts (and snapshots the current state first)
 - **Recurring tasks/events** — `recurrence` field (daily/weekly/monthly/yearly); completing an occurrence auto-creates next with advanced due_date
 - **Due/overdue reminders** — Workspace dashboard shows overdue, due today, and upcoming (7d) tasks/events
 - **Calendar** — Full-bleed grid-only monthly view (`/calendar`, no card chrome; negative margins pull it to the content edges): month nav (month/year selects, ←/→), due-dated items in day cells, selected-day footer; infinite week-stream window slides ±4 weeks per sentinel crossing (window sized from the scroller height via ResizeObserver, fixed 120px sentinel margins, per-direction sentinel re-arming, prune/prepend compensation from recorded row heights — no lurches, no bounce-back, no deadlocks; regression: `e2e/calendar-scroll.spec.js`); Apple-style focused month (`titleMonth` = month at the top edge): days outside it get `other-month` dimming, and the header month/year selects follow it as you scroll; first load opens on the current week, focus read ~30% down the viewport, month stepping relative to the focused month; desk-diary styling: oversized sticky masthead (landings offset below it), display numerals in-month / small mono out-of-month, weekend wash, flat header; sidebar mini month (`MiniCalendar.jsx`) replaces Categories on `/calendar` for quick week jumps (click a day → `ss-calendar-jump` → stream re-windows + selects; due dots, synced selection). **Day/Week views (Sep 6)**: a Day/Week/Month segmented control swaps the stream for `CalendarTimeGrid.jsx` — Apple-style clock columns (54px mono 24h ruler, hairline hours, coral now-thread), due-dated entities as one-hour blocks with a category-colored rail (lane-packed so overlaps never cover each other; date-only dues are all-day chips in the day header). Grid lands at 07:00 or an hour before the earliest item; the oversized sticky masthead is **day-view only** (week view drops it — the grid's day header already shows the dates; day view also drops the footer date line, since it tracks selection rather than the visible day, and hides the single-column date header (it only renders as a home for all-day chips, collapsing entirely when there are none), leaving the masthead as the single date display); ‹ Today › and ←/→ step by the active mode; mode persists (`ss-cal-view`); mini-month jumps + selection sync work in all modes, and month view re-lands on the selected date's week when returning. **Drag-to-create (Sep 6)**: press-drag on a column sketches a dashed ghost snapped to 15 min (plain click quick-creates a 1h block), release opens an inline name box (↵ save / esc cancel / blur save) that creates an event with `due_date` start + `end` HH:mm prop; blocks render true-height from the `end` prop and lane packing respects real ends; blocks under 45 min show time + title on one inline row (taller blocks keep the stacked time-range layout). **Click-to-select / dblclick-to-open (Sep 6)**: single-clicking a clock-grid block (timed or all-day chip) selects it (ring + tint in its own color, no navigation); double-click opens the entity tab; clicking empty column space drops the selection. **⌫ delete (Sep 6)**: with a block selected, Backspace/Delete arms the delete (block flushes `--danger`, hint toast); a second ⌫ within 5s confirms — soft-delete to Trash with an Undo toast; key-repeat is ignored and inputs never arm. **Agenda** — standalone page (`/agenda`, `Alt+A`, `:agenda`, `AgendaView.jsx`): all due-dated entities grouped by day — Overdue block (red-tinted) when the window starts today, then a rolling 14-day window with ←/→ week stepping and a Today reset; per-day counts, Today pill, "Nothing due" empty states; items open on click.
@@ -227,7 +228,7 @@ syncedspace/
 - **Migration v7** — Adds `parent_id` to entities (nested pages)
 - **Migration v8** — Adds `favorited` (INTEGER 0/1) to entities (sidebar favorites)
 - **Migration v9** — Adds `icon` + `cover` to entities (page icons & covers)
-- **Migration v10** — Adds `search_text` + `entities_fts` (FTS5 + triggers), `settings` table, `templates` table (seeded with built-ins)
+- **Migration v10** — Adds `search_text` + `entities_fts` (FTS5 + triggers; `entities_au` scoped to `UPDATE OF title, search_text, tags`), `settings` table, `templates` table (seeded with built-ins)
 - **Migration v11** — Adds `remind_at` to entities
 - **Migration v12** — Adds `cards` (flashcards: entity_id, front, back, due, interval, ease, reps) + `reviews` tables (FK cascade); carried by export/import and backup-restore
 - **Migration v13** — Adds `saved_views` (named query lenses) + `focus_sessions` (pomodoro log); carried by export/import and backup-restore
@@ -235,6 +236,7 @@ syncedspace/
 - **Migration v15** — Adds `done` (INTEGER 0/1) to `daily_timeline` — plan items are checkable; stays struck in place
 - **Migration v16** — Adds `position` (REAL) + `kind` (TEXT) to `daily_timeline` with a backfill from `t`; carried by export/import and backup-restore
 - **Migration v17** — Adds `color` (TEXT) to entities — per-entity calendar color as a native `hsl(H S L)` string; whitelisted on PUT, carried by duplicate, recurrence clones and export/import
+- **Startup DDL (no user_version bump)** — On every start, idempotently replaces `entities_au` with `AFTER UPDATE OF title, search_text, tags ON entities` (upgrades existing DBs to the narrower FTS trigger without touching `user_version`) and creates `idx_10wh_entity_versions_retention` on `entity_versions(entity_id, created_at DESC)` for version-retention pruning/listing
 
 ## New API Endpoints
 
@@ -242,11 +244,11 @@ syncedspace/
 GET    /api/entities?q=term              # Full-text search (title + content + tags); palette derives tag choices from this list
 GET  /api/entities?tag=foo             # Filter by tag
 GET  /api/entities?trashed=1           # List trashed entities
-PUT   /api/entities/:id                # Accepts `props` (replaces entity_props) + `parent_id` (cycle-guarded) + `color` (hsl string)
+PUT    /api/entities/:id                # Accepts `props` (replaces entity_props) + `parent_id` (cycle-guarded) + `color` (hsl string); returns compact `{ id, updated_at }`; 409 body has metadata-only `current`
 DELETE /api/entities/:id               # Soft delete (sets deleted_at, trashes subtree)
 POST   /api/entities/:id/restore       # Restore from trash (+ ancestors)
 DELETE /api/entities/:id/permanent     # Permanent delete
-GET    /api/entities/:id/versions      # List version snapshots
+GET    /api/entities/:id/versions      # List newest-first snapshots (max 50 retained per entity)
 POST   /api/entities/:id/restore-version  { versionId }  # Revert to version
 GET    /api/entities/:id/children      # Direct non-trashed children
 GET    /api/entities/:id/timeline      # Daily-note timeline entries (ordered by t)
