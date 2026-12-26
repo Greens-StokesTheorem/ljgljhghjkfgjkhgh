@@ -145,11 +145,31 @@ const plans = [
   ["timeline", "SELECT * FROM daily_timeline WHERE entity_id = ? ORDER BY position ASC, created_at ASC", ["x"]],
   ["timeline max", "SELECT MAX(position) as m FROM daily_timeline WHERE entity_id = ?", ["x"]],
   ["cards by entity", "SELECT * FROM cards WHERE entity_id = ? ORDER BY created_at ASC", ["x"]],
-  ["insights completedPerDay", "SELECT date(updated_at) AS day, COUNT(*) AS count FROM entities WHERE completed = 1 AND deleted_at IS NULL AND updated_at >= ? GROUP BY date(updated_at)", ["2026-12-13 00:00:00"]],
-  ["insights completedInRange", "SELECT COUNT(*) AS c FROM entities WHERE completed = 1 AND deleted_at IS NULL AND updated_at >= ? AND updated_at < ?", ["2026-12-20 00:00:00", "2026-12-14 00:00:00"]],
-  ["insights notesCreated", "SELECT COUNT(*) AS c FROM entities WHERE type = 'note' AND deleted_at IS NULL AND created_at >= ? AND created_at < ?", ["2026-12-20 00:00:00", "2026-12-14 00:00:00"]],
-  ["insights reviews30", "SELECT COUNT(*) AS c FROM reviews WHERE reviewed_at >= ?", ["2026-11-26 00:00:00"]],
-  ["insights correct30", "SELECT COUNT(*) AS c FROM reviews WHERE grade >= 2 AND reviewed_at >= ?", ["2026-11-26 00:00:00"]],
+  [
+    "insights completedPerDay",
+    "SELECT date(updated_at) AS day, COUNT(*) AS count FROM entities WHERE completed = 1 AND deleted_at IS NULL AND julianday(updated_at) >= julianday('now', '-13 days') GROUP BY date(updated_at)",
+    [],
+  ],
+  [
+    "insights completedInRange",
+    "SELECT COUNT(*) AS c FROM entities WHERE completed = 1 AND deleted_at IS NULL AND julianday(updated_at) >= julianday('now', ?) AND julianday(updated_at) < julianday('now', ?)",
+    ["-13 days", "-6 days"],
+  ],
+  [
+    "insights notesCreated",
+    "SELECT COUNT(*) AS c FROM entities WHERE type = 'note' AND deleted_at IS NULL AND julianday(created_at) >= julianday('now', ?) AND julianday(created_at) < julianday('now', ?)",
+    ["-13 days", "-6 days"],
+  ],
+  [
+    "insights reviews30",
+    "SELECT COUNT(*) AS c FROM reviews WHERE julianday(reviewed_at) >= julianday('now', '-30 days')",
+    [],
+  ],
+  [
+    "insights correct30",
+    "SELECT COUNT(*) AS c FROM reviews WHERE grade >= 2 AND julianday(reviewed_at) >= julianday('now', '-30 days')",
+    [],
+  ],
 ];
 let ok = true;
 for (const [label, sql, params] of plans) {

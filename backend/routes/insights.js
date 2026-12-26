@@ -3,17 +3,12 @@ import db from "../db/database.js";
 
 const router = Router();
 
-// Precompute UTC thresholds as 'YYYY-MM-DD HH:MM:SS' (SQLite datetime() format)
-// so the range predicates are plain column comparisons that can use the
-// partial indexes on entities(updated_at) / entities(created_at) and the
-// covering reviews(reviewed_at, grade) index instead of wrapping the column in
-// julianday(). VARCHAR comparison is day-granular for ISO-8601 'T' timestamps
-// (the 'T' sorts after a space, so whole boundary days land on one side) and
-// second-exact for SQLite datetime() timestamps.
-const thresholdStmt = db.prepare("SELECT datetime('now', ?) AS t");
-function utcThreshold(modifier) {
-  return thresholdStmt.get(modifier).t;
-}
+// Schema v18 keeps these exact julianday() predicates index-backed: the
+// expression indexes on entities(julianday(updated_at)),
+// entities(julianday(created_at)) and reviews(julianday(reviewed_at), grade)
+// match the expressions below, so range scans stay fast while ISO-8601 'T'
+// and SQLite datetime() timestamps are compared identically (no boundary-day
+// drift).
 
 function dayKey(offsetDays) {
   const d = new Date();
@@ -27,10 +22,10 @@ function completedPerDay() {
       `SELECT date(updated_at) AS day, COUNT(*) AS count
 			 FROM entities
 			 WHERE completed = 1 AND deleted_at IS NULL
-			   AND updated_at >= ?
+			   AND julianday(updated_at) >= julianday('now', '-13 days')
 			 GROUP BY date(updated_at)`,
     )
-    .all(utcThreshold("-13 days"));
+    .all();
   const byDay = Object.fromEntries(counts.map((r) => [r.day, r.count]));
   const out = [];
   for (let i = 13; i >= 0; i--) {
@@ -45,13 +40,10 @@ function completedInRange(fromDaysAgo, toDaysAgo) {
     .prepare(
       `SELECT COUNT(*) AS c FROM entities
 			 WHERE completed = 1 AND deleted_at IS NULL
-			   AND updated_at >= ?
-			   AND updated_at < ?`,
+			   AND julianday(updated_at) >= julianday('now', ?)
+			   AND julianday(updated_at) < julianday('now', ?)`,
     )
-    .get(
-      utcThreshold(`-${fromDaysAgo} days`),
-      utcThreshold(`-${toDaysAgo} days`),
-    ).c;
+    .get(`-${fromDaysAgo} days`, `-${toDaysAgo} days`).c;
 }
 
 function notesCreated(fromDaysAgo, toDaysAgo) {
@@ -59,26 +51,24 @@ function notesCreated(fromDaysAgo, toDaysAgo) {
     .prepare(
       `SELECT COUNT(*) AS c FROM entities
 			 WHERE type = 'note' AND deleted_at IS NULL
-			   AND created_at >= ?
-			   AND created_at < ?`,
+			   AND julianday(created_at) >= julianday('now', ?)
+			   AND julianday(created_at) < julianday('now', ?)`,
     )
-    .get(
-      utcThreshold(`-${fromDaysAgo} days`),
-      utcThreshold(`-${toDaysAgo} days`),
-    ).c;
+    .get(`-${fromDaysAgo} days`, `-${toDaysAgo} days`).c;
 }
 
 function reviewStats() {
   try {
-    const threshold = utcThreshold("-30 days");
     const reviews30 = db
-      .prepare("SELECT COUNT(*) AS c FROM reviews WHERE reviewed_at >= ?")
-      .get(threshold).c;
+      .prepare(
+        "SELECT COUNT(*) AS c FROM reviews WHERE julianday(reviewed_at) >= julianday('now', '-30 days')",
+      )
+      .get().c;
     const correct30 = db
       .prepare(
-        "SELECT COUNT(*) AS c FROM reviews WHERE grade >= 2 AND reviewed_at >= ?",
+        "SELECT COUNT(*) AS c FROM reviews WHERE grade >= 2 AND julianday(reviewed_at) >= julianday('now', '-30 days')",
       )
-      .get(threshold).c;
+      .get().c;
     return { reviews30, correct30 };
   } catch {
     return { reviews30: 0, correct30: 0 };

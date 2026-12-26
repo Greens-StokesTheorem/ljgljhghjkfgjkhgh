@@ -1,7 +1,7 @@
 ### migration-bench (drop + rebuild 9 indexes, median of 5, warm cache)
-{"dataset":"large","runs":5,"medianMs":66.8,"minMs":43.3,"maxMs":210.2,"allMs":[210.2,68.4,66.8,56.6,43.3],"dbBytes":102342656}
-{"dataset":"huge","runs":5,"medianMs":194.5,"minMs":176.3,"maxMs":402.2,"allMs":[194.5,402.2,176.3,180.1,312.6],"dbBytes":290828288}
+{"dataset":"large","runs":5,"medianMs":36.2,"minMs":33.1,"maxMs":38.1,"allMs":[33.9,37.1,36.2,38.1,33.1],"dbBytes":102080512}
+{"dataset":"huge","runs":5,"medianMs":121.2,"minMs":116.1,"maxMs":182,"allMs":[182,124.7,117.9,121.2,116.1],"dbBytes":289906688}
 
 ### open-bench (in-process database.js import, fresh node each run)
-{"dataset":"large","runs":4,"note":"run 1 = v17 → v18 upgrade (includes one-time index build); runs 2+ = warm open with indexes present (CREATE INDEX IF NOT EXISTS no-op)","beforeMs":[23.2,18,33.3,16.7],"afterMs":[92.7,47.7,38.6,30.7],"beforeMedianWarmMs":18,"afterMedianWarmMs":38.6}
-{"dataset":"huge","runs":4,"note":"run 1 = v17 → v18 upgrade (includes one-time index build); runs 2+ = warm open with indexes present (CREATE INDEX IF NOT EXISTS no-op)","beforeMs":[21.1,15.2,15.3,19.1],"afterMs":[202,17.8,22.5,18.8],"beforeMedianWarmMs":15.3,"afterMedianWarmMs":18.8}
+{"dataset":"large","runs":4,"note":"run 1 = v17 → v18 upgrade (includes one-time index build); runs 2+ = warm open with indexes present (CREATE INDEX IF NOT EXISTS no-op)","beforeMs":[13.6,15.1,22.3,24.1],"afterMs":[77.2,22.5,15.1,19.4],"beforeMedianWarmMs":22.3,"afterMedianWarmMs":19.4}
+{"dataset":"huge","runs":4,"note":"run 1 = v17 → v18 upgrade (includes one-time index build); runs 2+ = warm open with indexes present (CREATE INDEX IF NOT EXISTS no-op)","beforeMs":[16,14.3,10.9,224.2],"afterMs":[1249.2,13.2,16.3,11.8],"beforeMedianWarmMs":14.3,"afterMedianWarmMs":13.2}
