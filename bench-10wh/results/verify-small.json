@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "env": "fix-backup-fix-small",
+  "results": {
+    "startupAuto": {
+      "file": "workspace-2026-12-26T17-06-15-936.db",
+      "size": 249856,
+      "entities": 70,
+      "uploads": 1,
+      "uploadBytes": 57495,
+      "ok": "ok",
+      "logs": "SyncedSpace backend running on http://localhost:3964\n[backup] auto-backup enabled → /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/envs/fix-backup-fix-small/backend/backups\n[backup] snapshot → /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/envs/fix-backup-fix-small/backend/backups/workspace-2026-12-26T17-06-15-936.db"
+    },
+    "dedupe": {
+      "filesAfterTwoRestarts": 1,
+      "skipped": true
+    },
+    "explicit": {
+      "file": "workspace-2026-12-26T17-06-18-349.db",
+      "size": 249856,
+      "entities": 70,
+      "uploads": 1,
+      "uploadBytes": 57495,
+      "ok": "ok"
+    },
+    "restore": {
+      "restoredFiles": 1,
+      "entitiesBefore": 7,
+      "entitiesAfter": 7,
+      "uploadRestored": "53ceaf4f-f929-4eaa-969f-70126fbf7007.jpeg"
+    },
+    "concurrent": {
+      "file": "workspace-2026-12-26T17-06-18-456.db",
+      "both201": true
+    },
+    "failure": {
+      "status": 500,
+      "body": {
+        "error": "Backup failed"
+      },
+      "filesUnchanged": true,
+      "healthOk": true
+    },
+    "prune": {
+      "count": 30,
+      "newest": "workspace-2026-12-26T17-06-21-563.db",
+      "oldest": "workspace-2026-12-26T17-06-18-667.db",
+      "totalMB": 7.6,
+      "newestCheck": {
+        "file": "workspace-2026-12-26T17-06-21-563.db",
+        "size": 253952,
+        "entities": 70,
+        "uploads": 1,
+        "uploadBytes": 57495,
+        "ok": "ok"
+      }
+    }
+  }
+}

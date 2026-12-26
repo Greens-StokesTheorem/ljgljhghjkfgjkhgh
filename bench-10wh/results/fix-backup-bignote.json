@@ -1,0 +1,39 @@
+{
+  "env": "fix-backup-fix-bignote",
+  "concurrent": false,
+  "baselineHealthMs": 2.6,
+  "jobMs": 465.3,
+  "jobStatuses": [
+    201
+  ],
+  "jobResponses": [
+    {
+      "file": "workspace-2026-12-26T17-01-01-951.db"
+    }
+  ],
+  "jobFileNames": [
+    "workspace-2026-12-26T17-01-01-951.db"
+  ],
+  "probes": 10,
+  "maxHealthStallMs": 3.9,
+  "maxHealthAtMs": 110,
+  "healthP50Ms": 3.1,
+  "healthOver100": 0,
+  "healthOver500": 0,
+  "newBackupFiles": [
+    "workspace-2026-12-26T17-01-01-951.db"
+  ],
+  "newBackupMB": 47.7,
+  "leftoverUnknownFiles": [],
+  "integrity": {
+    "file": "workspace-2026-12-26T17-01-01-951.db",
+    "mb": 47.7,
+    "entities": 1171,
+    "uploadFiles": null,
+    "uploadBytes": null,
+    "quick_check": "ok"
+  },
+  "logs": [
+    "SyncedSpace backend running on http://localhost:3964\n[backup] auto-backup enabled → /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/envs/fix-backup-fix-bignote/backend/backups\n[backup] auto snapshot skipped (newest backup is fresh)"
+  ]
+}

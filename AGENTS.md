@@ -67,7 +67,7 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 ## Prod features
 
 - **Offline-friendly fonts** — Google Fonts load non-blocking (`media="print" onload` in `index.html`), so the app renders instantly with `system-ui` fallbacks when there's no internet; the service worker serves the cached shell offline.
-- **Auto-backup** — backend snapshots `backend/workspace.db` to `backend/backups/workspace-<ts>.db` on startup + daily, prunes to newest 30. Backups are self-contained: referenced `uploads/` images are embedded into each `.db` snapshot (`upload_files` table) via `VACUUM INTO`, and `restore` re-materializes them. JSON export also embeds uploads (base64), and import restores them. Import auto-backups the current DB before wiping.
+- **Auto-backup** — backend snapshots `backend/workspace.db` to `backend/backups/workspace-<ts>.db` via `VACUUM INTO`, prunes to newest 30. Startup + daily snapshots run **off the main event loop** in a `worker_threads` worker (`backend/backup-worker.js` + `backend/backup-util.js`) started after `app.listen()`, so `/api/health` and the API stay responsive while the (potentially 287 MB) copy is built. Automatic snapshots are skipped when the newest existing backup is < 24 h old (startup checks once, timer checks hourly), so repeated restarts don't pile up full copies; explicit `POST /api/backups` always creates a fresh backup. Snapshot calls are single-flight: concurrent explicit requests share the running explicit snapshot, an explicit request arriving during an automatic snapshot waits for it then takes a fresh one, and automatic requests coalesce onto any in-flight snapshot. Snapshots write a hidden `.workspace-*.tmp` file and rename into place only once whole (embed included); failures/worker errors clean up temp/dest and surface a clean 500, and stale temps from a dead pid are swept at startup. The synchronous `snapshot()` remains as the safety net for `performImport` before it wipes. Backups are self-contained: referenced `uploads/` images (content + covers) are embedded into each `.db` snapshot (`upload_files` table), skipping the scan when `backend/uploads` is empty and prefiltering entity rows in SQL (`content LIKE '%/uploads/%' OR cover LIKE '%/uploads/%'`) otherwise; `restore` re-materializes them. JSON export also embeds uploads (base64), and import restores them. Import auto-backups the current DB before wiping.
 - **Nested pages + breadcrumb** — `parent_id` on entities (schema v7). `EntityDetail` keeps the page uncluttered: sub-pages are navigated from the existing Pages tree in the sidebar, and note pages expose New subpage in More. Backend: `GET /entities/:id/children`, cycle guard on reparent, soft-deleting a page trashes its subtree, restoring brings ancestors back.
 - **Mentions & backlinks** — typing `@` or `[[` in the editor opens the inline page picker (recent pages / fuzzy filter); selecting inserts an entity chip and calls `POST /api/entities/links` to create a backlink. `TipTapEditor` receives an `entityId` prop for this.
 - **Icons & covers** — `icon` (emoji) + `cover` (image URL) columns (schema v9). Set via the Icon/Cover popup in `EntityDetail`; shown on the entity page, notes cards (grid/list/gallery), and the sidebar tree.
@@ -130,15 +130,17 @@ syncedspace/
 ├── backend/
 │   ├── server.js            # Express entrypoint, CORS, route mount
 │   ├── db/database.js       # SQLite schema (user_version pragma migration, v14)
+│   ├── backup.js            # Backup orchestration: sync snapshot for import, async worker single-flight, auto schedule/dedupe
+│   ├── backup-util.js       # Backup file list/paths/temp cleanup/prune + upload embed (skip empty, SQL prefilter)
+│   ├── backup-worker.js     # Worker thread: VACUUM INTO temp, embed uploads, atomic rename, prune → message
 │   ├── ai.js                # OpenAI-compatible client + ai-config.json load/save
 │   ├── study.js             # 2357 study method: pure session-date math + model teaching block
-│   ├── backup.js            # Self-contained snapshots (VACUUM INTO + upload blobs), prune
 │   ├── uploads-store.js     # Upload dir helpers: scan refs, read/write/clear, safe-name check
 │   └── routes/
 │       ├── entities.js      # CRUD + links + soft-delete + backlinks + versions + recurrence + nesting
 │       ├── categories.js    # CRUD
 │       ├── columns.js       # Kanban columns CRUD
-│       ├── backups.js       # Backup list / backup-now / restore (+ uploads) / download
+│       ├── backups.js       # Backup list / async backup-now (worker) / restore (+ uploads) / download
 │       ├── uploads.js       # Base64 image upload → backend/uploads, served at /uploads
 │       ├── sync.js          # GitHub Gist push/pull (config in ../sync-config.json)
 │       ├── settings.js      # GET/PUT /api/settings (key/value)
@@ -254,7 +256,11 @@ POST   /api/entities/:id/timeline      # { t?, text, done? } → entry (t defaul
 PUT    /api/entities/:id/timeline/:entryId  # { done? t? text? } toggle/update a plan item
 DELETE /api/entities/:id/timeline/:entryId  # Remove an entry
 GET    /api/export                     # Full JSON backup (incl. uploads)
-POST   /api/export                     # Import JSON (auto-backups, then wipes DB + uploads)
+POST   /api/export                     # Import JSON (sync safety snapshot, then wipes DB + uploads)
+GET    /api/backups                    # List backups newest-first
+POST   /api/backups                    # Always creates a new backup in a worker thread → 201 { file }; concurrent calls coalesce, failure → 500 (never blocks the event loop)
+GET    /api/backups/:file              # Download a backup .db
+POST   /api/backups/restore            # Restore a backup read-only + re-materialize embedded uploads
 POST   /api/uploads                    # { name, data(base64) } → { url: "/uploads/<file>" }
 GET    /api/uploads/check              # { missing: [names] } — integrity check
 GET    /api/sync/config                # { configured, hasGist, gistId }

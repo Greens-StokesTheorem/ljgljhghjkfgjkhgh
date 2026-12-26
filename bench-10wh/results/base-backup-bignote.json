@@ -1,0 +1,41 @@
+{
+  "env": "fix-backup-base-bignote",
+  "concurrent": false,
+  "baselineHealthMs": 2,
+  "jobMs": 113.3,
+  "jobStatuses": [
+    201
+  ],
+  "jobResponses": [
+    {
+      "file": "workspace-2026-12-26T16-59-16-705.db"
+    }
+  ],
+  "jobFileNames": [
+    "workspace-2026-12-26T16-59-16-705.db"
+  ],
+  "probes": 1,
+  "maxHealthStallMs": 92.4,
+  "maxHealthAtMs": 21,
+  "healthP50Ms": 92.4,
+  "healthOver100": 0,
+  "healthOver500": 0,
+  "newBackupFiles": [
+    "workspace-2026-12-26T16-59-16-331.db",
+    "workspace-2026-12-26T16-59-16-705.db"
+  ],
+  "newBackupMB": 95.4,
+  "leftoverUnknownFiles": [],
+  "integrity": {
+    "file": "workspace-2026-12-26T16-59-16-705.db",
+    "mb": 47.7,
+    "entities": 1171,
+    "uploadFiles": 0,
+    "uploadBytes": 0,
+    "quick_check": "ok"
+  },
+  "logs": [
+    "[backup] auto-backup enabled → /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/envs/fix-backup-base-bignote/backend/backups",
+    "SyncedSpace backend running on http://localhost:3964"
+  ]
+}

@@ -3,7 +3,11 @@ import path from "path";
 import fs from "fs";
 import Database from "better-sqlite3";
 import db from "../db/database.js";
-import snapshot, { listBackups, BACKUP_DIR } from "../backup.js";
+import {
+  snapshotAsync,
+  listBackups,
+  BACKUP_DIR,
+} from "../backup.js";
 import { extractSearchText } from "../search-text.js";
 import {
   clearUploads,
@@ -17,10 +21,15 @@ router.get("/", (_req, res) => {
   res.json(listBackups());
 });
 
-router.post("/", (_req, res) => {
-  const dest = snapshot();
-  if (!dest) return res.status(500).json({ error: "Backup failed" });
-  res.status(201).json({ file: path.basename(dest) });
+router.post("/", async (_req, res) => {
+  try {
+    const dest = await snapshotAsync();
+    if (!dest) return res.status(500).json({ error: "Backup failed" });
+    res.status(201).json({ file: path.basename(dest) });
+  } catch (err) {
+    console.error("[backup] snapshot failed:", err.message);
+    res.status(500).json({ error: "Backup failed" });
+  }
 });
 
 router.get("/:file", (req, res) => {

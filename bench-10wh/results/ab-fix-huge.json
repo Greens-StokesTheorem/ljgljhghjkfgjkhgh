@@ -1,0 +1,42 @@
+{
+  "env": "fix-backup-fix-huge",
+  "concurrent": false,
+  "baselineHealthMs": 44.5,
+  "jobMs": 5133.5,
+  "jobStatuses": [
+    201
+  ],
+  "jobResponses": [
+    {
+      "file": "workspace-2026-12-26T17-04-23-364.db"
+    }
+  ],
+  "jobFileNames": [
+    "workspace-2026-12-26T17-04-23-364.db"
+  ],
+  "probes": 117,
+  "maxHealthStallMs": 24.6,
+  "maxHealthAtMs": 27,
+  "healthP50Ms": 1.7,
+  "healthOver100": 0,
+  "healthOver500": 0,
+  "newBackupFiles": [
+    "workspace-2026-12-26T17-04-16-366.db",
+    "workspace-2026-12-26T17-04-23-364.db"
+  ],
+  "newBackupMB": 572.6,
+  "leftoverUnknownFiles": [],
+  "integrity": {
+    "file": "workspace-2026-12-26T17-04-23-364.db",
+    "mb": 286.3,
+    "entities": 23900,
+    "uploadFiles": null,
+    "uploadBytes": null,
+    "quick_check": "ok"
+  },
+  "logs": [
+    "SyncedSpace backend running on http://localhost:3964",
+    "[backup] auto-backup enabled → /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/envs/fix-backup-fix-huge/backend/backups",
+    "[backup] snapshot → /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/envs/fix-backup-fix-huge/backend/backups/workspace-2026-12-26T17-04-16-366.db"
+  ]
+}

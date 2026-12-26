@@ -72,8 +72,36 @@
 <div class="wrap">
   <header>
     <h1>SyncedSpace · Changelog</h1>
-   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
+   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 26, 2026</strong>.</div>
   </header>
+
+  <!-- ============ RELEASE: DEC 26 (OFF-THREAD BACKUPS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Backups move off the critical path</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">Startup no longer waits for a snapshot, and repeated restarts stop piling up full copies.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Startup now calls <code>app.listen()</code> first: the server answers <code>/api/health</code> and <code>/api/*</code> immediately while the automatic snapshot runs in a worker thread (<code>backend/backup-worker.js</code> + <code>backend/backup-util.js</code>). On the 287 MB workspace, spawn → healthy drops from ~0.9–4.6 s to ~0.1 s, and health probes stay at 1–10 ms while the snapshot completes instead of blocking.</li>
+      <li><code>POST /api/backups</code> awaits the worker and still returns <code>201 {file}</code> / <code>500</code>; the import safety net keeps the synchronous <code>snapshot()</code> before wiping. Overlapping explicit requests coalesce into one snapshot; an explicit request during an automatic snapshot waits and then takes a fresh backup.</li>
+      <li>Snapshots build in a hidden <code>.workspace-*.tmp</code> file and rename into place only once whole, so failed or killed runs cannot leave partial <code>.db</code> files. Worker errors clean up temp/dest and return a clean 500 while the server stays healthy; stale temp files from a dead pid are swept at startup.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li>Automatic snapshots (startup + hourly check) skip when the newest backup is under 24 hours old, so repeated restarts add 0 files instead of a fresh 287 MB copy each time. Explicit <code>POST /api/backups</code> always creates a new backup; prune still keeps the newest 30.</li>
+      <li>The uploads embed pass skips the entity scan entirely when <code>backend/uploads</code> is empty and prefilters rows in SQL (<code>content LIKE '%/uploads/%' OR cover LIKE '%/uploads/%'</code>) otherwise — zero-ref huge scan drops from ~160–260 ms to 0.1 ms (empty uploads) / ~93 ms (prefiltered), while all 50 referenced uploads (~80 MB) still embed and restore re-materializes them.</li>
+      <li>Event-loop stall during <code>POST /api/backups</code> drops from 687–1196 ms (huge), 418–463 ms (large) and 406 ms (uploads-heavy) to 8–25 ms, 5–12 ms and 3 ms; backup latency stays dominated by <code>VACUUM INTO</code>.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-perf.spec.js</code> checks the async backup response opens cleanly (<code>quick_check ok</code>, entities + embedded upload rows), embeds a referenced upload, and coalesces concurrent POSTs into one fresh file — cleaning up its note, upload, and backup files. Reproducible <code>bench-10wh/</code> scripts cover startup, POST stall, dedupe, prune, failure cleanup, and the uploads round-trip.</li>
+    </ul>
+  </section>
 
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">

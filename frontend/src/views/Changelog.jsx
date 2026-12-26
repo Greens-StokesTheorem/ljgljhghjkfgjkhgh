@@ -1,5 +1,34 @@
 const RELEASES = [
 	{
+		title: 'Backups move off the critical path',
+		date: 'Dec 26, 2026',
+		desc: 'Startup no longer waits for a snapshot, and repeated restarts stop piling up full copies.',
+		sections: [
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'Startup now calls app.listen() first: the server answers /api/health and /api/* immediately while the automatic snapshot runs in a worker thread (backend/backup-worker.js + backend/backup-util.js). On the 287 MB workspace, spawn → healthy drops from ~0.9–4.6 s to ~0.1 s, and health probes stay at 1–10 ms while the snapshot completes instead of blocking.',
+					'POST /api/backups awaits the worker and still returns 201 {file} / 500; the import safety net keeps the synchronous snapshot() before wiping. Overlapping explicit requests coalesce into one snapshot; an explicit request during an automatic snapshot waits and then takes a fresh backup.',
+					'Snapshots build in a hidden .workspace-*.tmp file and rename into place only once whole, so failed or killed runs cannot leave partial .db files. Worker errors clean up temp/dest and return a clean 500 while the server stays healthy; stale temp files from a dead pid are swept at startup.',
+				],
+			},
+			{
+				label: '🗄️ Data',
+				items: [
+					'Automatic snapshots (startup + hourly check) skip when the newest backup is under 24 hours old, so repeated restarts add 0 files instead of a fresh 287 MB copy each time. Explicit POST /api/backups always creates a new backup; prune still keeps the newest 30.',
+					"The uploads embed pass skips the entity scan entirely when backend/uploads is empty and prefilters rows in SQL (content LIKE '%/uploads/%' OR cover LIKE '%/uploads/%') otherwise — zero-ref huge scan drops from ~160–260 ms to 0.1 ms (empty uploads) / ~93 ms (prefiltered), while all 50 referenced uploads (~80 MB) still embed and restore re-materializes them.",
+					'Event-loop stall during POST /api/backups drops from 687–1196 ms (huge), 418–463 ms (large) and 406 ms (uploads-heavy) to 8–25 ms, 5–12 ms and 3 ms; backup latency stays dominated by VACUUM INTO.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-perf.spec.js checks the async backup response opens cleanly (quick_check ok, entities + embedded upload rows), embeds a referenced upload, and coalesces concurrent POSTs into one fresh file — cleaning up its note, upload, and backup files. Reproducible bench-10wh/ scripts cover startup, POST stall, dedupe, prune, failure cleanup, and the uploads round-trip.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',
@@ -32,7 +61,7 @@ const RELEASES = [
 			{
 				label: '🗄️ Data',
 				items: [
-					'The rollover rule is now explicit and pure: on the day the card points at this year\'s occurrence, and the very next day it derives next year\'s from new Date() on every render. Nothing is written, no job runs, and nothing can go stale — frontend/src/holidays.js reduced to a documented nextAnniversary() helper over the two dates.',
+					"The rollover rule is now explicit and pure: on the day the card points at this year's occurrence, and the very next day it derives next year's from new Date() on every render. Nothing is written, no job runs, and nothing can go stale — frontend/src/holidays.js reduced to a documented nextAnniversary() helper over the two dates.",
 				],
 			},
 			{
@@ -63,7 +92,7 @@ const RELEASES = [
 			{
 				label: '🎨 Views',
 				items: [
-					'July 4th and Thanksgiving stay visible as yearly countdowns on the dashboard — the same cards with the bunting, fireworks, falling leaves, and turkey, but computed from date math that rolls to next year by itself instead of living in the calendar as an event. They can\'t be dismissed, and they never appear in Due, Overdue, or AI prep.',
+					"July 4th and Thanksgiving stay visible as yearly countdowns on the dashboard — the same cards with the bunting, fireworks, falling leaves, and turkey, but computed from date math that rolls to next year by itself instead of living in the calendar as an event. They can't be dismissed, and they never appear in Due, Overdue, or AI prep.",
 				],
 			},
 			{
