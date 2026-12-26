@@ -236,7 +236,7 @@ syncedspace/
 - **Migration v15** — Adds `done` (INTEGER 0/1) to `daily_timeline` — plan items are checkable; stays struck in place
 - **Migration v16** — Adds `position` (REAL) + `kind` (TEXT) to `daily_timeline` with a backfill from `t`; carried by export/import and backup-restore
 - **Migration v17** — Adds `color` (TEXT) to entities — per-entity calendar color as a native `hsl(H S L)` string; whitelisted on PUT, carried by duplicate, recurrence clones and export/import
-- **Migration v18** — Adds partial covering index `idx_entities_tags_live ON entities(tags) WHERE deleted_at IS NULL` for `GET /api/tags` (live tag suggestions without scanning entity content pages)
+- **Migration v18** — Adds partial covering index `idx_entities_tags_live ON entities(tags) WHERE deleted_at IS NULL` for `GET /api/tags` (live tag suggestions without scanning entity content pages); created idempotently on every startup and only sets `user_version = 18` when the current version is lower, so newer/parallel schema versions never skip the index or get downgraded
 
 ## New API Endpoints
 

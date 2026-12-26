@@ -86,7 +86,7 @@
     <h3>🗄️ Data</h3>
     <ul>
       <li>New <code>GET /api/tags</code> returns the sorted, deduped tag names across live (non-trashed) entities: 101 B on the large/huge datasets instead of 52 MB / 161 MB for <code>GET /api/entities</code>. Malformed tag rows are ignored and trashed entities are excluded.</li>
-      <li>Schema v18 adds the partial covering index <code>idx_entities_tags_live ON entities(tags) WHERE deleted_at IS NULL</code>, so the tag list scans a small tag index instead of entity pages (huge cold/warm full scan was ~0.1–1.6 s; the endpoint now runs in ~2–7 ms median).</li>
+      <li>Schema v18 adds the partial covering index <code>idx_entities_tags_live ON entities(tags) WHERE deleted_at IS NULL</code>, so the tag list scans a small tag index instead of entity pages (huge cold/warm full scan was ~0.1–1.6 s; the endpoint now runs in ~2–7 ms median). The index is created idempotently at startup (<code>CREATE INDEX IF NOT EXISTS</code>) and <code>user_version</code> only advances when below 18, so parallel schema versions above 18 neither skip the index nor get downgraded.</li>
     </ul>
 
     <h3>🎨 Views</h3>

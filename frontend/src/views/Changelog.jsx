@@ -8,7 +8,7 @@ const RELEASES = [
 				label: '🗄️ Data',
 				items: [
 					'New GET /api/tags returns the sorted, deduped tag names across live (non-trashed) entities: 101 B on the large/huge datasets instead of 52 MB / 161 MB for GET /api/entities. Malformed tag rows are ignored and trashed entities are excluded.',
-					'Schema v18 adds the partial covering index idx_entities_tags_live ON entities(tags) WHERE deleted_at IS NULL, so the tag list scans a small tag index instead of entity pages (huge cold/warm full scan was ~0.1–1.6 s; the endpoint now runs in ~2–7 ms median).',
+					'Schema v18 adds the partial covering index idx_entities_tags_live ON entities(tags) WHERE deleted_at IS NULL, so the tag list scans a small tag index instead of entity pages (huge cold/warm full scan was ~0.1–1.6 s; the endpoint now runs in ~2–7 ms median). The index is created idempotently at startup (CREATE INDEX IF NOT EXISTS) and user_version only advances when below 18, so parallel schema versions above 18 neither skip the index nor get downgraded.',
 				],
 			},
 			{

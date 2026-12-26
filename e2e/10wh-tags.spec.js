@@ -142,6 +142,11 @@ test("TagEditor suggestions come from /api/tags and adding a tag persists", asyn
 		const palette = page.locator(".command-palette-input");
 		await expect(palette).toBeVisible();
 		await palette.fill(`Tags Next ${stamp}`);
+		await expect(
+			page.locator(".command-palette-item", {
+				hasText: `Tags Next ${stamp}`,
+			}),
+		).toBeVisible();
 		await page.keyboard.press("Enter");
 		await expect(
 			page.locator(".entity-detail-title:visible"),
