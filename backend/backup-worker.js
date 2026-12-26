@@ -6,16 +6,18 @@ import {
   mkdirSync,
 } from "fs";
 import Database from "better-sqlite3";
-import { embedUploadsInto, pruneBackups } from "./backup-util.js";
+import {
+  embedUploadsInto,
+  pruneBackups,
+  removeTempFiles,
+} from "./backup-util.js";
 
 const { dbPath, backupDir, dest, tmp } = workerData;
 let liveDb = null;
 let renamed = false;
 
 function cleanupTmp() {
-  try {
-    if (existsSync(tmp)) unlinkSync(tmp);
-  } catch {}
+  removeTempFiles(tmp);
 }
 
 try {

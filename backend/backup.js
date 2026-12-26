@@ -12,6 +12,7 @@ import {
   pruneBackups,
   cleanupStaleTemps,
   embedUploadsInto,
+  removeTempFiles,
 } from "./backup-util.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -41,9 +42,7 @@ function snapshot() {
 
       renameSync(tmp, dest);
     } catch (err) {
-      try {
-        unlinkSync(tmp);
-      } catch {}
+      removeTempFiles(tmp);
       throw err;
     }
 
@@ -60,9 +59,7 @@ function runWorkerSnapshot() {
     const { dest, tmp } = makeBackupPaths();
     let settled = false;
     const cleanup = () => {
-      try {
-        if (tmp) unlinkSync(tmp);
-      } catch {}
+      removeTempFiles(tmp);
       try {
         if (dest) unlinkSync(dest);
       } catch {}
@@ -98,11 +95,29 @@ function runWorkerSnapshot() {
   });
 }
 
+// Run a snapshot in the worker, falling back to the synchronous main-thread
+// path if the worker fails to start or dies unexpectedly. The fallback blocks
+// the event loop (as backups used to), but it guarantees a broken worker can
+// never leave the app unable to take a backup; a worker that fails normally
+// and whose sync fallback also fails (e.g. unwritable backups dir) still
+// surfaces as a clean error/500.
+function runSnapshotWithFallback() {
+  return runWorkerSnapshot().catch((err) => {
+    console.error(
+      "[backup] worker snapshot failed, falling back to sync snapshot:",
+      err && err.message ? err.message : err,
+    );
+    const dest = snapshot();
+    if (dest) return dest;
+    throw err instanceof Error ? err : new Error("Backup failed");
+  });
+}
+
 let running = null; // { kind: "auto" | "explicit", promise }
 let queuedExplicit = null;
 
 function startRun(kind) {
-  const p = runWorkerSnapshot().finally(() => {
+  const p = runSnapshotWithFallback().finally(() => {
     if (running && running.promise === p) running = null;
   });
   running = { kind, promise: p };

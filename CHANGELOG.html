@@ -87,7 +87,7 @@
     <ul>
       <li>Startup now calls <code>app.listen()</code> first: the server answers <code>/api/health</code> and <code>/api/*</code> immediately while the automatic snapshot runs in a worker thread (<code>backend/backup-worker.js</code> + <code>backend/backup-util.js</code>). On the 287 MB workspace, spawn → healthy drops from ~0.9–4.6 s to ~0.1 s, and health probes stay at 1–10 ms while the snapshot completes instead of blocking.</li>
       <li><code>POST /api/backups</code> awaits the worker and still returns <code>201 {file}</code> / <code>500</code>; the import safety net keeps the synchronous <code>snapshot()</code> before wiping. Overlapping explicit requests coalesce into one snapshot; an explicit request during an automatic snapshot waits and then takes a fresh backup.</li>
-      <li>Snapshots build in a hidden <code>.workspace-*.tmp</code> file and rename into place only once whole, so failed or killed runs cannot leave partial <code>.db</code> files. Worker errors clean up temp/dest and return a clean 500 while the server stays healthy; stale temp files from a dead pid are swept at startup.</li>
+      <li>Snapshots build in a hidden <code>.workspace-*.tmp</code> file and rename into place only once whole, so failed or killed runs cannot leave partial <code>.db</code> files. Worker errors clean up temp/dest and return a clean 500 while the server stays healthy; if the worker fails to start or dies unexpectedly, explicit/automatic snapshots fall back to the synchronous main-thread `snapshot()` so backups still work. Stale temp files and SQLite sidecar journals (`.tmp-journal`, `-wal`, `-shm`) from a dead pid are swept at startup.</li>
     </ul>
 
     <h3>🗄️ Data</h3>

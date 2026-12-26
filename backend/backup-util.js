@@ -54,8 +54,23 @@ export function makeBackupPaths() {
   return { dest, tmp };
 }
 
-// Remove hidden temp files left by a previous process that was killed while a
-// snapshot was running. Temps owned by a live pid are left alone.
+const TMP_ARTIFACT_RE =
+  /^(\.workspace-.+\.(\d+)-\d+\.tmp)(?:-(?:journal|wal|shm))?$/;
+
+// Remove a temp snapshot plus any SQLite sidecar journals SQLite may have
+// created beside it (e.g. `.tmp-journal` when VACUUM INTO is interrupted).
+export function removeTempFiles(tmp) {
+  if (!tmp) return;
+  for (const suffix of ["", "-journal", "-wal", "-shm"]) {
+    try {
+      unlinkSync(tmp + suffix);
+    } catch {}
+  }
+}
+
+// Remove hidden temp files (+ sidecar journals) left by a previous process
+// that was killed while a snapshot was running. Temps owned by a live pid are
+// left alone.
 export function cleanupStaleTemps() {
   let entries;
   try {
@@ -65,16 +80,15 @@ export function cleanupStaleTemps() {
   }
   let removed = 0;
   for (const f of entries) {
-    if (!f.startsWith(".workspace-") || !f.endsWith(".tmp")) continue;
-    const m = /\.(\d+)-\d+\.tmp$/.exec(f);
-    if (m) {
-      let alive = false;
-      try {
-        process.kill(Number(m[1]), 0);
-        alive = true;
-      } catch {}
-      if (alive) continue;
-    }
+    const m = TMP_ARTIFACT_RE.exec(f);
+    if (!m) continue;
+    const pid = Number(m[2]);
+    let alive = false;
+    try {
+      process.kill(pid, 0);
+      alive = true;
+    } catch {}
+    if (alive) continue;
     try {
       unlinkSync(join(BACKUP_DIR, f));
       removed++;

@@ -141,3 +141,48 @@ test("10wh: async backup is valid, embeds uploads, and coalesces concurrent POST
 		}
 	}
 });
+
+// Failure + recovery: an unwritable backups directory makes the worker fail
+// (and its sync fallback fail too) with a clean 500 and no partial files, and
+// the very next POST works once the directory is writable again.
+test("10wh: backup failure returns 500 cleanly and the next request recovers", async ({
+	request,
+}) => {
+	const backupDir = path.join("backend", "backups");
+	fs.mkdirSync(backupDir, { recursive: true });
+	const createdFiles = [];
+	try {
+		fs.chmodSync(backupDir, 0o555);
+		const failRes = await request.post("http://localhost:3001/api/backups");
+		expect(failRes.status()).toBe(500);
+		expect(await failRes.json()).toEqual({ error: "Backup failed" });
+		// Restore permissions before asserting recovery
+		fs.chmodSync(backupDir, 0o755);
+
+		const okRes = await request.post("http://localhost:3001/api/backups");
+		expect(okRes.status()).toBe(201);
+		const body = await okRes.json();
+		const file = body.file;
+		expect(typeof file).toBe("string");
+		createdFiles.push(file);
+		const backupPath = path.join(backupDir, file);
+		expect(fs.existsSync(backupPath)).toBe(true);
+		const header = fs.readFileSync(backupPath).subarray(0, 16).toString();
+		expect(header).toBe("SQLite format 3\u0000");
+
+		const health = await request.get("http://localhost:3001/api/health");
+		expect(health.ok()).toBeTruthy();
+		const leftovers = fs
+			.readdirSync(backupDir)
+			.filter((f) => !(f.startsWith("workspace-") && f.endsWith(".db")));
+		expect(leftovers).toEqual([]);
+	} finally {
+		try {
+			fs.chmodSync(backupDir, 0o755);
+		} catch {}
+		for (const f of createdFiles) {
+			const p = path.join(backupDir, f);
+			if (fs.existsSync(p)) fs.unlinkSync(p);
+		}
+	}
+});

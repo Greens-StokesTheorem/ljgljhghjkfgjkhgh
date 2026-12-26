@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "env": "fix-backup-fix-small",
+  "workerFallback": {
+    "status": 201,
+    "info": {
+      "file": "workspace-2026-12-26T17-44-34-397.db",
+      "mb": 0.3,
+      "entities": 70,
+      "quick": "ok"
+    },
+    "fallbackLogged": true
+  },
+  "workerRecovered": {
+    "status": 201,
+    "info": {
+      "file": "workspace-2026-12-26T17-44-34-408.db",
+      "mb": 0.3,
+      "entities": 70,
+      "quick": "ok"
+    },
+    "usedWorker": true
+  },
+  "failureRecovery": {
+    "failStatus": 500,
+    "failBody": {
+      "error": "Backup failed"
+    },
+    "recoveredStatus": 201,
+    "recoveredInfo": {
+      "file": "workspace-2026-12-26T17-44-34-504.db",
+      "mb": 0.3,
+      "entities": 70,
+      "quick": "ok"
+    },
+    "health": 200,
+    "leftoverFiles": []
+  },
+  "sequential": {
+    "count": 5,
+    "distinct": true,
+    "files": [
+      "workspace-2026-12-26T17-44-34-558.db",
+      "workspace-2026-12-26T17-44-34-592.db",
+      "workspace-2026-12-26T17-44-34-626.db",
+      "workspace-2026-12-26T17-44-34-660.db",
+      "workspace-2026-12-26T17-44-34-694.db"
+    ]
+  }
+}

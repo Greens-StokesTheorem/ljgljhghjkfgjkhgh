@@ -9,7 +9,7 @@ const RELEASES = [
 				items: [
 					'Startup now calls app.listen() first: the server answers /api/health and /api/* immediately while the automatic snapshot runs in a worker thread (backend/backup-worker.js + backend/backup-util.js). On the 287 MB workspace, spawn → healthy drops from ~0.9–4.6 s to ~0.1 s, and health probes stay at 1–10 ms while the snapshot completes instead of blocking.',
 					'POST /api/backups awaits the worker and still returns 201 {file} / 500; the import safety net keeps the synchronous snapshot() before wiping. Overlapping explicit requests coalesce into one snapshot; an explicit request during an automatic snapshot waits and then takes a fresh backup.',
-					'Snapshots build in a hidden .workspace-*.tmp file and rename into place only once whole, so failed or killed runs cannot leave partial .db files. Worker errors clean up temp/dest and return a clean 500 while the server stays healthy; stale temp files from a dead pid are swept at startup.',
+					'Snapshots build in a hidden .workspace-*.tmp file and rename into place only once whole, so failed or killed runs cannot leave partial .db files. Worker errors clean up temp/dest and return a clean 500 while the server stays healthy; if the worker fails to start or dies unexpectedly, explicit/automatic snapshots fall back to the synchronous main-thread snapshot() so backups still work. Stale temp files and SQLite sidecar journals (.tmp-journal, -wal, -shm) from a dead pid are swept at startup.',
 				],
 			},
 			{

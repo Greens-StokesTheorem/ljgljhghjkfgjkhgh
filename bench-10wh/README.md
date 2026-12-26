@@ -22,6 +22,7 @@ Scripts (all spawn their own server on the port given and kill it):
 - `verify-backup.mjs <env> <port>` — repeated-start dedupe, explicit always-new, restore round-trip, concurrent coalescing, failure cleanup (chmod backups dir), prune to 30.
 - `verify-uploads.mjs <env> <port>` — 50 referenced uploads (~78.7 MB) embedded + restore re-materializes deleted files.
 - `verify-import-snapshot.mjs <env> <port>` — `POST /api/export` import still makes the synchronous safety snapshot.
+- `verify-hardening.mjs <env> <port> [--skip-kill|--only-kill]` — worker missing → sync fallback 201 + next POST uses worker again; unwritable dir → 500 then recovery 201; sequential snapshots distinct/no temp leaks; SIGKILL mid-snapshot leaves no partial `.db`, prior backup intact, stale `.tmp` + `-journal` swept on next start, auto+explicit backups recover.
 - `embed-micro.mjs <env>` — baseline all-rows JS embed scan vs fixed `embedUploadsInto` (empty uploads dir / prefiltered SQL / uploads-heavy).
 
 Raw outputs from the final run are in `bench-10wh/results/`. Notes on measurements:
