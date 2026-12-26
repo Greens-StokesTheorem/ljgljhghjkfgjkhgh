@@ -1,0 +1,425 @@
+{
+  "label": "after-huge",
+  "base": "http://localhost:3979",
+  "conditions": {
+    "cpu": 1,
+    "net": "none"
+  },
+  "runs": 3,
+  "summary": {
+    "treeReadyMs": 28161,
+    "dashReadyMs": 30066,
+    "allNodes": 18106,
+    "treeRows": 80,
+    "treeNodes": 870,
+    "sidebarNodes": 2384,
+    "longtaskTotalMs": 2624,
+    "longtaskMaxMs": 595,
+    "longtaskOver50": 11,
+    "longtaskCount": 11,
+    "heapUsedMB": 308.2,
+    "heapTotalMB": 308.8,
+    "domNodesCDP": 30393,
+    "layouts": 185,
+    "recalcStyle": 189,
+    "taskSec": 4.08,
+    "scriptSec": 0.3,
+    "fcp": 2584,
+    "errors": [],
+    "showAllBtn": "Show all 13090 pages",
+    "showAllMsMedian": 892.7,
+    "showAllAfterRows": 13090,
+    "firstRowClickMsMedian": 609.8,
+    "firstRowClickOk": true
+  },
+  "interaction": {
+    "appearanceToggle": {
+      "ms": 17.8,
+      "open": true,
+      "closeMs": 33.3
+    },
+    "showAll": {
+      "before": 80,
+      "after": 13090,
+      "ms": 890,
+      "allNodes": 169201
+    },
+    "afterShowAll": {
+      "domNodesCDP": 195503,
+      "heapUsedMB": 356.2,
+      "heapTotalMB": 355.8,
+      "layouts": 186,
+      "recalcStyle": 192,
+      "taskSec": 5.44,
+      "scriptSec": 1.05,
+      "listeners": 30634,
+      "longtaskTotalMs": 3406,
+      "longtaskMaxMs": 707
+    },
+    "scrollToLast": {
+      "title": "Page 0020 dolore",
+      "visible": true
+    },
+    "deepRowClick": {
+      "title": "Page 0020 dolore",
+      "shown": "Page 0020 dolore",
+      "path": "/entity/01dc700b-7684-4b5b-8451-2378a26742c2",
+      "ms": 3187.2
+    },
+    "firstRowClick": {
+      "title": "Long Note 1 — tempor amet",
+      "shown": "Long Note 1 — tempor amet",
+      "path": "/entity/5dec0668-8ba1-4571-b21e-09fca9d8aa34",
+      "ms": 609.8,
+      "treeRows": 80
+    },
+    "favoritesCount": 332
+  },
+  "interactions": [
+    {
+      "appearanceToggle": {
+        "ms": 17.8,
+        "open": true,
+        "closeMs": 33.3
+      },
+      "showAll": {
+        "before": 80,
+        "after": 13090,
+        "ms": 890,
+        "allNodes": 169201
+      },
+      "afterShowAll": {
+        "domNodesCDP": 195503,
+        "heapUsedMB": 356.2,
+        "heapTotalMB": 355.8,
+        "layouts": 186,
+        "recalcStyle": 192,
+        "taskSec": 5.44,
+        "scriptSec": 1.05,
+        "listeners": 30634,
+        "longtaskTotalMs": 3406,
+        "longtaskMaxMs": 707
+      },
+      "scrollToLast": {
+        "title": "Page 0020 dolore",
+        "visible": true
+      },
+      "deepRowClick": {
+        "title": "Page 0020 dolore",
+        "shown": "Page 0020 dolore",
+        "path": "/entity/01dc700b-7684-4b5b-8451-2378a26742c2",
+        "ms": 3187.2
+      },
+      "firstRowClick": {
+        "title": "Long Note 1 — tempor amet",
+        "shown": "Long Note 1 — tempor amet",
+        "path": "/entity/5dec0668-8ba1-4571-b21e-09fca9d8aa34",
+        "ms": 609.8,
+        "treeRows": 80
+      },
+      "favoritesCount": 332
+    },
+    {
+      "appearanceToggle": {
+        "ms": 24.6,
+        "open": true,
+        "closeMs": 32.5
+      },
+      "showAll": {
+        "before": 80,
+        "after": 13090,
+        "ms": 892.7,
+        "allNodes": 169201
+      },
+      "afterShowAll": {
+        "domNodesCDP": 195503,
+        "heapUsedMB": 356.3,
+        "heapTotalMB": 356.3,
+        "layouts": 224,
+        "recalcStyle": 230,
+        "taskSec": 5.85,
+        "scriptSec": 1.02,
+        "listeners": 30634,
+        "longtaskTotalMs": 3485,
+        "longtaskMaxMs": 716
+      },
+      "scrollToLast": {
+        "title": "Page 0020 dolore",
+        "visible": true
+      },
+      "deepRowClick": {
+        "title": "Page 0020 dolore",
+        "shown": "Page 0020 dolore",
+        "path": "/entity/01dc700b-7684-4b5b-8451-2378a26742c2",
+        "ms": 2266.4
+      },
+      "firstRowClick": {
+        "title": "Long Note 1 — tempor amet",
+        "shown": "Long Note 1 — tempor amet",
+        "path": "/entity/5dec0668-8ba1-4571-b21e-09fca9d8aa34",
+        "ms": 2054.8,
+        "treeRows": 80
+      },
+      "favoritesCount": 332
+    },
+    {
+      "appearanceToggle": {
+        "ms": 27.9,
+        "open": true,
+        "closeMs": 33.3
+      },
+      "showAll": {
+        "before": 80,
+        "after": 13090,
+        "ms": 1080.5,
+        "allNodes": 169201
+      },
+      "afterShowAll": {
+        "domNodesCDP": 195503,
+        "heapUsedMB": 356.1,
+        "heapTotalMB": 355.8,
+        "layouts": 210,
+        "recalcStyle": 214,
+        "taskSec": 6.81,
+        "scriptSec": 1.15,
+        "listeners": 30634,
+        "longtaskTotalMs": 3982,
+        "longtaskMaxMs": 834
+      },
+      "scrollToLast": {
+        "title": "Page 0020 dolore",
+        "visible": true
+      },
+      "deepRowClick": {
+        "title": "Page 0020 dolore",
+        "shown": "Page 0020 dolore",
+        "path": "/entity/01dc700b-7684-4b5b-8451-2378a26742c2",
+        "ms": 2905
+      },
+      "firstRowClick": {
+        "title": "Long Note 1 — tempor amet",
+        "shown": "Long Note 1 — tempor amet",
+        "path": "/entity/5dec0668-8ba1-4571-b21e-09fca9d8aa34",
+        "ms": 434.3,
+        "treeRows": 80
+      },
+      "favoritesCount": 332
+    }
+  ],
+  "raw": [
+    {
+      "treeReadyMs": 16620,
+      "dashReadyMs": 17769,
+      "allNodes": 18106,
+      "treeRows": 80,
+      "treeNodes": 870,
+      "sidebarNodes": 2384,
+      "showAllBtn": "Show all 13090 pages",
+      "longtaskCount": 11,
+      "longtaskTotalMs": 2541,
+      "longtaskMaxMs": 497,
+      "longtaskOver50": 11,
+      "longtasks": [
+        {
+          "start": 15671,
+          "dur": 159
+        },
+        {
+          "start": 15830,
+          "dur": 407
+        },
+        {
+          "start": 16238,
+          "dur": 238
+        },
+        {
+          "start": 16533,
+          "dur": 84
+        },
+        {
+          "start": 16702,
+          "dur": 357
+        },
+        {
+          "start": 17083,
+          "dur": 497
+        },
+        {
+          "start": 17636,
+          "dur": 130
+        },
+        {
+          "start": 17766,
+          "dur": 162
+        },
+        {
+          "start": 17929,
+          "dur": 64
+        },
+        {
+          "start": 18058,
+          "dur": 88
+        },
+        {
+          "start": 18212,
+          "dur": 355
+        }
+      ],
+      "fcp": 72,
+      "heapUsedMB": 308.2,
+      "expanded": "[]",
+      "domNodesCDP": 30393,
+      "heapTotalMB": 309,
+      "layouts": 160,
+      "recalcStyle": 166,
+      "taskSec": 3.67,
+      "scriptSec": 0.33,
+      "listeners": 4614,
+      "errors": []
+    },
+    {
+      "treeReadyMs": 29316,
+      "dashReadyMs": 30066,
+      "allNodes": 18106,
+      "treeRows": 80,
+      "treeNodes": 870,
+      "sidebarNodes": 2384,
+      "showAllBtn": "Show all 13090 pages",
+      "longtaskCount": 10,
+      "longtaskTotalMs": 2624,
+      "longtaskMaxMs": 595,
+      "longtaskOver50": 10,
+      "longtasks": [
+        {
+          "start": 27028,
+          "dur": 111
+        },
+        {
+          "start": 27183,
+          "dur": 206
+        },
+        {
+          "start": 27453,
+          "dur": 536
+        },
+        {
+          "start": 28054,
+          "dur": 595
+        },
+        {
+          "start": 28650,
+          "dur": 138
+        },
+        {
+          "start": 28792,
+          "dur": 79
+        },
+        {
+          "start": 28873,
+          "dur": 436
+        },
+        {
+          "start": 29310,
+          "dur": 52
+        },
+        {
+          "start": 29363,
+          "dur": 396
+        },
+        {
+          "start": 29778,
+          "dur": 75
+        }
+      ],
+      "fcp": 2716,
+      "heapUsedMB": 308.2,
+      "expanded": "[]",
+      "domNodesCDP": 30393,
+      "heapTotalMB": 308.8,
+      "layouts": 196,
+      "recalcStyle": 202,
+      "taskSec": 4.08,
+      "scriptSec": 0.29,
+      "listeners": 4614,
+      "errors": []
+    },
+    {
+      "treeReadyMs": 28161,
+      "dashReadyMs": 30193,
+      "allNodes": 18106,
+      "treeRows": 80,
+      "treeNodes": 870,
+      "sidebarNodes": 2384,
+      "showAllBtn": "Show all 13090 pages",
+      "longtaskCount": 13,
+      "longtaskTotalMs": 2934,
+      "longtaskMaxMs": 807,
+      "longtaskOver50": 13,
+      "longtasks": [
+        {
+          "start": 26794,
+          "dur": 51
+        },
+        {
+          "start": 27001,
+          "dur": 140
+        },
+        {
+          "start": 27162,
+          "dur": 58
+        },
+        {
+          "start": 27224,
+          "dur": 807
+        },
+        {
+          "start": 28086,
+          "dur": 68
+        },
+        {
+          "start": 28192,
+          "dur": 83
+        },
+        {
+          "start": 28342,
+          "dur": 72
+        },
+        {
+          "start": 28500,
+          "dur": 99
+        },
+        {
+          "start": 28625,
+          "dur": 239
+        },
+        {
+          "start": 28920,
+          "dur": 595
+        },
+        {
+          "start": 29642,
+          "dur": 450
+        },
+        {
+          "start": 30093,
+          "dur": 95
+        },
+        {
+          "start": 30188,
+          "dur": 177
+        }
+      ],
+      "fcp": 2584,
+      "heapUsedMB": 308.1,
+      "expanded": "[]",
+      "domNodesCDP": 30393,
+      "heapTotalMB": 308.8,
+      "layouts": 185,
+      "recalcStyle": 189,
+      "taskSec": 4.48,
+      "scriptSec": 0.3,
+      "listeners": 4614,
+      "errors": []
+    }
+  ]
+}

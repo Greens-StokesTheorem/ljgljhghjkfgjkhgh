@@ -1,0 +1,75 @@
+{
+  "label": "after-large-slow4g",
+  "base": "http://localhost:3979",
+  "conditions": {
+    "cpu": 1,
+    "net": "slow4g"
+  },
+  "runs": 1,
+  "summary": {
+    "treeReadyMs": 55116,
+    "dashReadyMs": 61005,
+    "allNodes": 5872,
+    "treeRows": 80,
+    "treeNodes": 820,
+    "sidebarNodes": 1470,
+    "longtaskTotalMs": 279,
+    "longtaskMaxMs": 95,
+    "longtaskOver50": 3,
+    "longtaskCount": 3,
+    "heapUsedMB": 154.2,
+    "heapTotalMB": 161.6,
+    "domNodesCDP": 9463,
+    "layouts": 183,
+    "recalcStyle": 187,
+    "taskSec": 2.64,
+    "scriptSec": 0.18,
+    "fcp": 552,
+    "errors": [],
+    "showAllBtn": "Show all 3355 pages"
+  },
+  "interaction": null,
+  "interactions": [
+    null
+  ],
+  "raw": [
+    {
+      "treeReadyMs": 55116,
+      "dashReadyMs": 61005,
+      "allNodes": 5872,
+      "treeRows": 80,
+      "treeNodes": 820,
+      "sidebarNodes": 1470,
+      "showAllBtn": "Show all 3355 pages",
+      "longtaskCount": 3,
+      "longtaskTotalMs": 279,
+      "longtaskMaxMs": 95,
+      "longtaskOver50": 3,
+      "longtasks": [
+        {
+          "start": 55007,
+          "dur": 91
+        },
+        {
+          "start": 60887,
+          "dur": 95
+        },
+        {
+          "start": 63638,
+          "dur": 93
+        }
+      ],
+      "fcp": 552,
+      "heapUsedMB": 154.2,
+      "expanded": "[]",
+      "domNodesCDP": 9463,
+      "heapTotalMB": 161.6,
+      "layouts": 183,
+      "recalcStyle": 187,
+      "taskSec": 2.64,
+      "scriptSec": 0.18,
+      "listeners": 1568,
+      "errors": []
+    }
+  ]
+}

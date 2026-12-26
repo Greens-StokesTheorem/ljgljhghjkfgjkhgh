@@ -1,0 +1,95 @@
+{
+  "label": "il-before-huge",
+  "base": "http://localhost:3979",
+  "conditions": {
+    "cpu": 1,
+    "net": "none"
+  },
+  "runs": 1,
+  "summary": {
+    "treeReadyMs": 10849,
+    "dashReadyMs": 11440,
+    "allNodes": 169200,
+    "treeRows": 13090,
+    "treeNodes": 151965,
+    "sidebarNodes": 153478,
+    "longtaskTotalMs": 2557,
+    "longtaskMaxMs": 573,
+    "longtaskOver50": 8,
+    "longtaskCount": 8,
+    "heapUsedMB": 353.3,
+    "heapTotalMB": 477.3,
+    "domNodesCDP": 208532,
+    "layouts": 187,
+    "recalcStyle": 191,
+    "taskSec": 3.16,
+    "scriptSec": 0.44,
+    "fcp": 72,
+    "errors": [],
+    "showAllBtn": null
+  },
+  "interaction": null,
+  "interactions": [
+    null
+  ],
+  "raw": [
+    {
+      "treeReadyMs": 10849,
+      "dashReadyMs": 11440,
+      "allNodes": 169200,
+      "treeRows": 13090,
+      "treeNodes": 151965,
+      "sidebarNodes": 153478,
+      "showAllBtn": null,
+      "longtaskCount": 8,
+      "longtaskTotalMs": 2557,
+      "longtaskMaxMs": 573,
+      "longtaskOver50": 8,
+      "longtasks": [
+        {
+          "start": 8778,
+          "dur": 228
+        },
+        {
+          "start": 9008,
+          "dur": 299
+        },
+        {
+          "start": 9345,
+          "dur": 198
+        },
+        {
+          "start": 9544,
+          "dur": 309
+        },
+        {
+          "start": 9865,
+          "dur": 190
+        },
+        {
+          "start": 10056,
+          "dur": 387
+        },
+        {
+          "start": 10471,
+          "dur": 373
+        },
+        {
+          "start": 10844,
+          "dur": 573
+        }
+      ],
+      "fcp": 72,
+      "heapUsedMB": 353.3,
+      "expanded": "[]",
+      "domNodesCDP": 208532,
+      "heapTotalMB": 477.3,
+      "layouts": 187,
+      "recalcStyle": 191,
+      "taskSec": 3.16,
+      "scriptSec": 0.44,
+      "listeners": 30633,
+      "errors": []
+    }
+  ]
+}

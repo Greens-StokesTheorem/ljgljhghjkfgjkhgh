@@ -1,5 +1,30 @@
 const RELEASES = [
 	{
+		title: 'Sidebar Pages tree stays light on large workspaces',
+		date: 'Dec 26, 2026',
+		desc: 'The Pages tree no longer mounts every root note on load: the first 80 render by default and the rest stay one click away.',
+		sections: [
+			{
+				label: '🎨 Views',
+				items: [
+					'The sidebar Pages tree caps rendered root rows at 80 and ends with a Show all N pages button that expands to the full list (with Show less to collapse again). Favorites still lists every starred page, expanded children still render under their parents, and a persisted expanded page beyond the cap pins its root row into the visible slice so it never becomes unreachable. Drag-to-reparent still works on every rendered row. Rows skip layout/paint off-screen via content-visibility: auto for the show-all case.',
+				],
+			},
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'The page hierarchy (filter, tree build, sort), favorites, folders, category counts and visible-root slice are memoized on entities (and expanded state / Show all), so unrelated sidebar renders — Appearance popup, shortcuts, route changes — no longer rebuild and re-sort thousands of nodes.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-sidebar-tree.spec.js: creates 110 root pages + a nested child, asserts only 80 rows render by default, Show all reveals every root, the far page opens, Show less collapses, favorites still list the capped page, a persisted expanded page pins its root, and permanently deletes everything it created.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

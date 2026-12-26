@@ -1,0 +1,311 @@
+{
+  "label": "before-huge",
+  "base": "http://localhost:3979",
+  "conditions": {
+    "cpu": 1,
+    "net": "none"
+  },
+  "runs": 3,
+  "summary": {
+    "treeReadyMs": 16026,
+    "dashReadyMs": 16704,
+    "allNodes": 169200,
+    "treeRows": 13090,
+    "treeNodes": 151965,
+    "sidebarNodes": 153478,
+    "longtaskTotalMs": 3141,
+    "longtaskMaxMs": 563,
+    "longtaskOver50": 10,
+    "longtaskCount": 10,
+    "heapUsedMB": 353.3,
+    "heapTotalMB": 354.3,
+    "domNodesCDP": 208531,
+    "layouts": 192,
+    "recalcStyle": 196,
+    "taskSec": 4.86,
+    "scriptSec": 0.6,
+    "fcp": 2072,
+    "errors": [],
+    "showAllBtn": null,
+    "firstRowClickMsMedian": 999,
+    "firstRowClickOk": true
+  },
+  "interaction": {
+    "appearanceToggle": {
+      "ms": 299.5,
+      "open": true,
+      "closeMs": 352.2
+    },
+    "showAll": null,
+    "firstRowClick": {
+      "title": "Long Note 1 — tempor amet",
+      "shown": "Long Note 1 — tempor amet",
+      "path": "/entity/5dec0668-8ba1-4571-b21e-09fca9d8aa34",
+      "ms": 977.3,
+      "treeRows": 13090
+    },
+    "favoritesCount": 332
+  },
+  "interactions": [
+    {
+      "appearanceToggle": {
+        "ms": 299.5,
+        "open": true,
+        "closeMs": 352.2
+      },
+      "showAll": null,
+      "firstRowClick": {
+        "title": "Long Note 1 — tempor amet",
+        "shown": "Long Note 1 — tempor amet",
+        "path": "/entity/5dec0668-8ba1-4571-b21e-09fca9d8aa34",
+        "ms": 977.3,
+        "treeRows": 13090
+      },
+      "favoritesCount": 332
+    },
+    {
+      "appearanceToggle": {
+        "ms": 293.7,
+        "open": true,
+        "closeMs": 289.3
+      },
+      "showAll": null,
+      "firstRowClick": {
+        "title": "Long Note 1 — tempor amet",
+        "shown": "Long Note 1 — tempor amet",
+        "path": "/entity/5dec0668-8ba1-4571-b21e-09fca9d8aa34",
+        "ms": 1003,
+        "treeRows": 13090
+      },
+      "favoritesCount": 332
+    },
+    {
+      "appearanceToggle": {
+        "ms": 298.3,
+        "open": true,
+        "closeMs": 313.6
+      },
+      "showAll": null,
+      "firstRowClick": {
+        "title": "Long Note 1 — tempor amet",
+        "shown": "Long Note 1 — tempor amet",
+        "path": "/entity/5dec0668-8ba1-4571-b21e-09fca9d8aa34",
+        "ms": 999,
+        "treeRows": 13090
+      },
+      "favoritesCount": 332
+    }
+  ],
+  "raw": [
+    {
+      "treeReadyMs": 14256,
+      "dashReadyMs": 15073,
+      "allNodes": 169200,
+      "treeRows": 13090,
+      "treeNodes": 151965,
+      "sidebarNodes": 153478,
+      "showAllBtn": null,
+      "longtaskCount": 10,
+      "longtaskTotalMs": 2904,
+      "longtaskMaxMs": 543,
+      "longtaskOver50": 10,
+      "longtasks": [
+        {
+          "start": 11894,
+          "dur": 150
+        },
+        {
+          "start": 12045,
+          "dur": 350
+        },
+        {
+          "start": 12396,
+          "dur": 294
+        },
+        {
+          "start": 12691,
+          "dur": 366
+        },
+        {
+          "start": 13072,
+          "dur": 204
+        },
+        {
+          "start": 13304,
+          "dur": 123
+        },
+        {
+          "start": 13427,
+          "dur": 430
+        },
+        {
+          "start": 13866,
+          "dur": 383
+        },
+        {
+          "start": 14250,
+          "dur": 543
+        },
+        {
+          "start": 14800,
+          "dur": 61
+        }
+      ],
+      "fcp": 68,
+      "heapUsedMB": 353.3,
+      "expanded": "[]",
+      "domNodesCDP": 208531,
+      "heapTotalMB": 354.8,
+      "layouts": 193,
+      "recalcStyle": 200,
+      "taskSec": 4.61,
+      "scriptSec": 0.57,
+      "listeners": 30633,
+      "errors": []
+    },
+    {
+      "treeReadyMs": 18157,
+      "dashReadyMs": 19356,
+      "allNodes": 169200,
+      "treeRows": 13090,
+      "treeNodes": 151965,
+      "sidebarNodes": 153478,
+      "showAllBtn": null,
+      "longtaskCount": 13,
+      "longtaskTotalMs": 3141,
+      "longtaskMaxMs": 563,
+      "longtaskOver50": 13,
+      "longtasks": [
+        {
+          "start": 13264,
+          "dur": 53
+        },
+        {
+          "start": 16123,
+          "dur": 64
+        },
+        {
+          "start": 16188,
+          "dur": 64
+        },
+        {
+          "start": 16291,
+          "dur": 251
+        },
+        {
+          "start": 16543,
+          "dur": 454
+        },
+        {
+          "start": 17148,
+          "dur": 494
+        },
+        {
+          "start": 17660,
+          "dur": 85
+        },
+        {
+          "start": 17754,
+          "dur": 392
+        },
+        {
+          "start": 18146,
+          "dur": 563
+        },
+        {
+          "start": 18741,
+          "dur": 62
+        },
+        {
+          "start": 18880,
+          "dur": 368
+        },
+        {
+          "start": 19269,
+          "dur": 79
+        },
+        {
+          "start": 19349,
+          "dur": 212
+        }
+      ],
+      "fcp": 2072,
+      "heapUsedMB": 353.3,
+      "expanded": "[]",
+      "domNodesCDP": 208531,
+      "heapTotalMB": 354.3,
+      "layouts": 178,
+      "recalcStyle": 182,
+      "taskSec": 4.86,
+      "scriptSec": 0.6,
+      "listeners": 30633,
+      "errors": []
+    },
+    {
+      "treeReadyMs": 16026,
+      "dashReadyMs": 16704,
+      "allNodes": 169200,
+      "treeRows": 13090,
+      "treeNodes": 151965,
+      "sidebarNodes": 153478,
+      "showAllBtn": null,
+      "longtaskCount": 10,
+      "longtaskTotalMs": 3485,
+      "longtaskMaxMs": 675,
+      "longtaskOver50": 10,
+      "longtasks": [
+        {
+          "start": 10712,
+          "dur": 52
+        },
+        {
+          "start": 13198,
+          "dur": 242
+        },
+        {
+          "start": 13441,
+          "dur": 334
+        },
+        {
+          "start": 13784,
+          "dur": 120
+        },
+        {
+          "start": 13905,
+          "dur": 431
+        },
+        {
+          "start": 14338,
+          "dur": 561
+        },
+        {
+          "start": 14900,
+          "dur": 408
+        },
+        {
+          "start": 15330,
+          "dur": 66
+        },
+        {
+          "start": 15403,
+          "dur": 596
+        },
+        {
+          "start": 16000,
+          "dur": 675
+        }
+      ],
+      "fcp": 2276,
+      "heapUsedMB": 353.2,
+      "expanded": "[]",
+      "domNodesCDP": 208531,
+      "heapTotalMB": 354.1,
+      "layouts": 192,
+      "recalcStyle": 196,
+      "taskSec": 5.14,
+      "scriptSec": 0.69,
+      "listeners": 30633,
+      "errors": []
+    }
+  ]
+}

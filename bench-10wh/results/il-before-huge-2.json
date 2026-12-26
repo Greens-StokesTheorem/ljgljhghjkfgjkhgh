@@ -1,0 +1,103 @@
+{
+  "label": "il-before-huge",
+  "base": "http://localhost:3979",
+  "conditions": {
+    "cpu": 1,
+    "net": "none"
+  },
+  "runs": 1,
+  "summary": {
+    "treeReadyMs": 15965,
+    "dashReadyMs": 16780,
+    "allNodes": 169200,
+    "treeRows": 13090,
+    "treeNodes": 151965,
+    "sidebarNodes": 153478,
+    "longtaskTotalMs": 3254,
+    "longtaskMaxMs": 742,
+    "longtaskOver50": 9,
+    "longtaskCount": 10,
+    "heapUsedMB": 502.6,
+    "heapTotalMB": 553.6,
+    "domNodesCDP": 208539,
+    "layouts": 190,
+    "recalcStyle": 196,
+    "taskSec": 4.04,
+    "scriptSec": 0.57,
+    "fcp": 60,
+    "errors": [],
+    "showAllBtn": null
+  },
+  "interaction": null,
+  "interactions": [
+    null
+  ],
+  "raw": [
+    {
+      "treeReadyMs": 15965,
+      "dashReadyMs": 16780,
+      "allNodes": 169200,
+      "treeRows": 13090,
+      "treeNodes": 151965,
+      "sidebarNodes": 153478,
+      "showAllBtn": null,
+      "longtaskCount": 10,
+      "longtaskTotalMs": 3254,
+      "longtaskMaxMs": 742,
+      "longtaskOver50": 9,
+      "longtasks": [
+        {
+          "start": 13433,
+          "dur": 187
+        },
+        {
+          "start": 13621,
+          "dur": 363
+        },
+        {
+          "start": 13986,
+          "dur": 254
+        },
+        {
+          "start": 14241,
+          "dur": 483
+        },
+        {
+          "start": 14733,
+          "dur": 209
+        },
+        {
+          "start": 14977,
+          "dur": 129
+        },
+        {
+          "start": 15106,
+          "dur": 382
+        },
+        {
+          "start": 15500,
+          "dur": 455
+        },
+        {
+          "start": 15956,
+          "dur": 742
+        },
+        {
+          "start": 16712,
+          "dur": 50
+        }
+      ],
+      "fcp": 60,
+      "heapUsedMB": 502.6,
+      "expanded": "[]",
+      "domNodesCDP": 208539,
+      "heapTotalMB": 553.6,
+      "layouts": 190,
+      "recalcStyle": 196,
+      "taskSec": 4.04,
+      "scriptSec": 0.57,
+      "listeners": 30637,
+      "errors": []
+    }
+  ]
+}

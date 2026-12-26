@@ -1,0 +1,353 @@
+{
+  "label": "after-large",
+  "base": "http://localhost:3979",
+  "conditions": {
+    "cpu": 1,
+    "net": "none"
+  },
+  "runs": 3,
+  "summary": {
+    "treeReadyMs": 4646,
+    "dashReadyMs": 4749,
+    "allNodes": 5872,
+    "treeRows": 80,
+    "treeNodes": 820,
+    "sidebarNodes": 1470,
+    "longtaskTotalMs": 535,
+    "longtaskMaxMs": 141,
+    "longtaskOver50": 5,
+    "longtaskCount": 5,
+    "heapUsedMB": 104.7,
+    "heapTotalMB": 105.8,
+    "domNodesCDP": 9463,
+    "layouts": 190,
+    "recalcStyle": 197,
+    "taskSec": 1.22,
+    "scriptSec": 0.12,
+    "fcp": 524,
+    "errors": [],
+    "showAllBtn": "Show all 3355 pages",
+    "showAllMsMedian": 161.1,
+    "showAllAfterRows": 3355,
+    "firstRowClickMsMedian": 78.2,
+    "firstRowClickOk": true
+  },
+  "interaction": {
+    "appearanceToggle": {
+      "ms": 31.8,
+      "open": true,
+      "closeMs": 33.3
+    },
+    "showAll": {
+      "before": 80,
+      "after": 3355,
+      "ms": 161.1,
+      "allNodes": 43292
+    },
+    "afterShowAll": {
+      "domNodesCDP": 50534,
+      "heapUsedMB": 117.7,
+      "heapTotalMB": 117.3,
+      "layouts": 224,
+      "recalcStyle": 230,
+      "taskSec": 1.63,
+      "scriptSec": 0.25,
+      "listeners": 8118,
+      "longtaskTotalMs": 660,
+      "longtaskMaxMs": 141
+    },
+    "scrollToLast": {
+      "title": "Page 0020 vector",
+      "visible": true
+    },
+    "deepRowClick": {
+      "title": "Page 0020 vector",
+      "shown": "Page 0020 vector",
+      "path": "/entity/84d21558-40a1-45a3-954a-6a40845197d0",
+      "ms": 301.3
+    },
+    "firstRowClick": {
+      "title": "Long Note 1 — sed dolore",
+      "shown": "Long Note 1 — sed dolore",
+      "path": "/entity/c35ecea0-44f8-4163-bab4-cd59c346fe11",
+      "ms": 78.2,
+      "treeRows": 80
+    },
+    "favoritesCount": 116
+  },
+  "interactions": [
+    {
+      "appearanceToggle": {
+        "ms": 31.8,
+        "open": true,
+        "closeMs": 33.3
+      },
+      "showAll": {
+        "before": 80,
+        "after": 3355,
+        "ms": 161.1,
+        "allNodes": 43292
+      },
+      "afterShowAll": {
+        "domNodesCDP": 50534,
+        "heapUsedMB": 117.7,
+        "heapTotalMB": 117.3,
+        "layouts": 224,
+        "recalcStyle": 230,
+        "taskSec": 1.63,
+        "scriptSec": 0.25,
+        "listeners": 8118,
+        "longtaskTotalMs": 660,
+        "longtaskMaxMs": 141
+      },
+      "scrollToLast": {
+        "title": "Page 0020 vector",
+        "visible": true
+      },
+      "deepRowClick": {
+        "title": "Page 0020 vector",
+        "shown": "Page 0020 vector",
+        "path": "/entity/84d21558-40a1-45a3-954a-6a40845197d0",
+        "ms": 301.3
+      },
+      "firstRowClick": {
+        "title": "Long Note 1 — sed dolore",
+        "shown": "Long Note 1 — sed dolore",
+        "path": "/entity/c35ecea0-44f8-4163-bab4-cd59c346fe11",
+        "ms": 78.2,
+        "treeRows": 80
+      },
+      "favoritesCount": 116
+    },
+    {
+      "appearanceToggle": {
+        "ms": 27.1,
+        "open": true,
+        "closeMs": 33.4
+      },
+      "showAll": {
+        "before": 80,
+        "after": 3355,
+        "ms": 160.9,
+        "allNodes": 43292
+      },
+      "afterShowAll": {
+        "domNodesCDP": 50534,
+        "heapUsedMB": 117.8,
+        "heapTotalMB": 117.6,
+        "layouts": 219,
+        "recalcStyle": 226,
+        "taskSec": 1.55,
+        "scriptSec": 0.24,
+        "listeners": 8118,
+        "longtaskTotalMs": 636,
+        "longtaskMaxMs": 128
+      },
+      "scrollToLast": {
+        "title": "Page 0020 vector",
+        "visible": true
+      },
+      "deepRowClick": {
+        "title": "Page 0020 vector",
+        "shown": "Page 0020 vector",
+        "path": "/entity/84d21558-40a1-45a3-954a-6a40845197d0",
+        "ms": 312.8
+      },
+      "firstRowClick": {
+        "title": "Long Note 1 — sed dolore",
+        "shown": "Long Note 1 — sed dolore",
+        "path": "/entity/c35ecea0-44f8-4163-bab4-cd59c346fe11",
+        "ms": 66.1,
+        "treeRows": 80
+      },
+      "favoritesCount": 116
+    },
+    {
+      "appearanceToggle": {
+        "ms": 26.3,
+        "open": true,
+        "closeMs": 33.3
+      },
+      "showAll": {
+        "before": 80,
+        "after": 3355,
+        "ms": 171,
+        "allNodes": 43292
+      },
+      "afterShowAll": {
+        "domNodesCDP": 50534,
+        "heapUsedMB": 117.7,
+        "heapTotalMB": 117.3,
+        "layouts": 220,
+        "recalcStyle": 227,
+        "taskSec": 1.87,
+        "scriptSec": 0.27,
+        "listeners": 8118,
+        "longtaskTotalMs": 721,
+        "longtaskMaxMs": 150
+      },
+      "scrollToLast": {
+        "title": "Page 0020 vector",
+        "visible": true
+      },
+      "deepRowClick": {
+        "title": "Page 0020 vector",
+        "shown": "Page 0020 vector",
+        "path": "/entity/84d21558-40a1-45a3-954a-6a40845197d0",
+        "ms": 389.2
+      },
+      "firstRowClick": {
+        "title": "Long Note 1 — sed dolore",
+        "shown": "Long Note 1 — sed dolore",
+        "path": "/entity/c35ecea0-44f8-4163-bab4-cd59c346fe11",
+        "ms": 152.2,
+        "treeRows": 80
+      },
+      "favoritesCount": 116
+    }
+  ],
+  "raw": [
+    {
+      "treeReadyMs": 4646,
+      "dashReadyMs": 4749,
+      "allNodes": 5872,
+      "treeRows": 80,
+      "treeNodes": 820,
+      "sidebarNodes": 1470,
+      "showAllBtn": "Show all 3355 pages",
+      "longtaskCount": 5,
+      "longtaskTotalMs": 535,
+      "longtaskMaxMs": 141,
+      "longtaskOver50": 5,
+      "longtasks": [
+        {
+          "start": 3967,
+          "dur": 51
+        },
+        {
+          "start": 4019,
+          "dur": 114
+        },
+        {
+          "start": 4136,
+          "dur": 141
+        },
+        {
+          "start": 4278,
+          "dur": 115
+        },
+        {
+          "start": 4479,
+          "dur": 114
+        }
+      ],
+      "fcp": 80,
+      "heapUsedMB": 104.7,
+      "expanded": "[]",
+      "domNodesCDP": 9463,
+      "heapTotalMB": 106.6,
+      "layouts": 196,
+      "recalcStyle": 202,
+      "taskSec": 1.22,
+      "scriptSec": 0.12,
+      "listeners": 1568,
+      "errors": []
+    },
+    {
+      "treeReadyMs": 3346,
+      "dashReadyMs": 4372,
+      "allNodes": 5872,
+      "treeRows": 80,
+      "treeNodes": 820,
+      "sidebarNodes": 1470,
+      "showAllBtn": "Show all 3355 pages",
+      "longtaskCount": 5,
+      "longtaskTotalMs": 509,
+      "longtaskMaxMs": 128,
+      "longtaskOver50": 5,
+      "longtasks": [
+        {
+          "start": 3179,
+          "dur": 112
+        },
+        {
+          "start": 3938,
+          "dur": 87
+        },
+        {
+          "start": 4025,
+          "dur": 115
+        },
+        {
+          "start": 4141,
+          "dur": 67
+        },
+        {
+          "start": 4209,
+          "dur": 128
+        }
+      ],
+      "fcp": 524,
+      "heapUsedMB": 104.7,
+      "expanded": "[]",
+      "domNodesCDP": 9463,
+      "heapTotalMB": 105.8,
+      "layouts": 190,
+      "recalcStyle": 197,
+      "taskSec": 1.15,
+      "scriptSec": 0.1,
+      "listeners": 1568,
+      "errors": []
+    },
+    {
+      "treeReadyMs": 5890,
+      "dashReadyMs": 6097,
+      "allNodes": 5872,
+      "treeRows": 80,
+      "treeNodes": 820,
+      "sidebarNodes": 1470,
+      "showAllBtn": "Show all 3355 pages",
+      "longtaskCount": 6,
+      "longtaskTotalMs": 590,
+      "longtaskMaxMs": 150,
+      "longtaskOver50": 6,
+      "longtasks": [
+        {
+          "start": 5327,
+          "dur": 122
+        },
+        {
+          "start": 5449,
+          "dur": 92
+        },
+        {
+          "start": 5542,
+          "dur": 150
+        },
+        {
+          "start": 5864,
+          "dur": 54
+        },
+        {
+          "start": 5951,
+          "dur": 114
+        },
+        {
+          "start": 6092,
+          "dur": 58
+        }
+      ],
+      "fcp": 732,
+      "heapUsedMB": 104.7,
+      "expanded": "[]",
+      "domNodesCDP": 9463,
+      "heapTotalMB": 105.6,
+      "layouts": 190,
+      "recalcStyle": 197,
+      "taskSec": 1.4,
+      "scriptSec": 0.13,
+      "listeners": 1568,
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "label": "after-small",
+  "base": "http://localhost:3979",
+  "conditions": {
+    "cpu": 1,
+    "net": "none"
+  },
+  "runs": 2,
+  "summary": {
+    "treeReadyMs": 184,
+    "dashReadyMs": 191,
+    "allNodes": 438,
+    "treeRows": 3,
+    "treeNodes": 36,
+    "sidebarNodes": 220,
+    "longtaskTotalMs": 0,
+    "longtaskMaxMs": 0,
+    "longtaskOver50": 0,
+    "longtaskCount": 0,
+    "heapUsedMB": 3.9,
+    "heapTotalMB": 4.8,
+    "domNodesCDP": 634,
+    "layouts": 192,
+    "recalcStyle": 197,
+    "taskSec": 0.37,
+    "scriptSec": 0.07,
+    "fcp": 88,
+    "errors": [],
+    "showAllBtn": null,
+    "firstRowClickMsMedian": 67,
+    "firstRowClickOk": true
+  },
+  "interaction": {
+    "appearanceToggle": {
+      "ms": 25.5,
+      "open": true,
+      "closeMs": 32.3
+    },
+    "showAll": null,
+    "firstRowClick": {
+      "title": "50 political terms",
+      "shown": "50 political terms",
+      "path": "/entity/2f405595-93b1-4c8c-9d89-f65a574fa7e8",
+      "ms": 49,
+      "treeRows": 3
+    },
+    "favoritesCount": 0
+  },
+  "interactions": [
+    {
+      "appearanceToggle": {
+        "ms": 25.5,
+        "open": true,
+        "closeMs": 32.3
+      },
+      "showAll": null,
+      "firstRowClick": {
+        "title": "50 political terms",
+        "shown": "50 political terms",
+        "path": "/entity/2f405595-93b1-4c8c-9d89-f65a574fa7e8",
+        "ms": 49,
+        "treeRows": 3
+      },
+      "favoritesCount": 0
+    },
+    {
+      "appearanceToggle": {
+        "ms": 28,
+        "open": true,
+        "closeMs": 33.3
+      },
+      "showAll": null,
+      "firstRowClick": {
+        "title": "50 political terms",
+        "shown": "50 political terms",
+        "path": "/entity/2f405595-93b1-4c8c-9d89-f65a574fa7e8",
+        "ms": 67,
+        "treeRows": 3
+      },
+      "favoritesCount": 0
+    }
+  ],
+  "raw": [
+    {
+      "treeReadyMs": 184,
+      "dashReadyMs": 191,
+      "allNodes": 438,
+      "treeRows": 3,
+      "treeNodes": 36,
+      "sidebarNodes": 220,
+      "showAllBtn": null,
+      "longtaskCount": 0,
+      "longtaskTotalMs": 0,
+      "longtaskMaxMs": 0,
+      "longtaskOver50": 0,
+      "longtasks": [],
+      "fcp": 88,
+      "heapUsedMB": 3.9,
+      "expanded": "[]",
+      "domNodesCDP": 634,
+      "heapTotalMB": 4.6,
+      "layouts": 192,
+      "recalcStyle": 197,
+      "taskSec": 0.37,
+      "scriptSec": 0.07,
+      "listeners": 252,
+      "errors": []
+    },
+    {
+      "treeReadyMs": 88,
+      "dashReadyMs": 94,
+      "allNodes": 438,
+      "treeRows": 3,
+      "treeNodes": 36,
+      "sidebarNodes": 220,
+      "showAllBtn": null,
+      "longtaskCount": 0,
+      "longtaskTotalMs": 0,
+      "longtaskMaxMs": 0,
+      "longtaskOver50": 0,
+      "longtasks": [],
+      "fcp": 52,
+      "heapUsedMB": 3.9,
+      "expanded": "[]",
+      "domNodesCDP": 634,
+      "heapTotalMB": 4.8,
+      "layouts": 189,
+      "recalcStyle": 193,
+      "taskSec": 0.32,
+      "scriptSec": 0.07,
+      "listeners": 252,
+      "errors": []
+    }
+  ]
+}
