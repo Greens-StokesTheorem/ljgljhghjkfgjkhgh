@@ -3,7 +3,7 @@ import cors from "cors";
 import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
-import entitiesRouter from "./routes/entities.js";
+import entitiesRouter, { legacyListFullEnabled } from "./routes/entities.js";
 import categoriesRouter from "./routes/categories.js";
 import columnsRouter from "./routes/columns.js";
 import exportRouter from "./routes/export.js";
@@ -75,4 +75,11 @@ initBackup();
 
 app.listen(PORT, () => {
   console.log(`SyncedSpace backend running on http://localhost:${PORT}`);
+  // Make the list-projection response shape + compat switch discoverable at
+  // startup for external scripts / operators reading server logs.
+  console.log(
+    legacyListFullEnabled()
+      ? "GET /api/entities list projection: LEGACY FULL ROWS (SYNCEDSPACE_LIST_FULL is enabled; ?include=summary or ?projection=summary opts back into the summary projection)"
+      : "GET /api/entities list projection: summary rows (content + search_text omitted; add ?include=content or ?full=1, or start with SYNCEDSPACE_LIST_FULL=1 for legacy full rows)",
+  );
 });

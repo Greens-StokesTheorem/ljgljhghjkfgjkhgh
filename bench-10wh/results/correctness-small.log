@@ -1,4 +1,4 @@
-server up in 92ms
+server up in 95ms
   ok   GET /api/entities 200 array
   ok   list rows > 0
   ok   list rows omit content

@@ -58,7 +58,7 @@ async function withServer(extraEnv, fn) {
     await new Promise((r) => setTimeout(r, 20));
   }
   try {
-    await fn();
+    await fn(() => out);
   } finally {
     child.kill("SIGTERM");
     await new Promise((r) => {
@@ -81,9 +81,27 @@ async function get(url) {
   return { res, json: await res.json() };
 }
 
+async function waitForLog(getOut, pattern, timeout = 2000) {
+  const t0 = Date.now();
+  for (;;) {
+    const out = getOut();
+    if (pattern.test(out)) return out;
+    if (Date.now() - t0 > timeout) return out;
+    await new Promise((r) => setTimeout(r, 25));
+  }
+}
+
 // 1) default mode (no compat env var)
-await withServer({ SYNCEDSPACE_LIST_FULL: "" }, async () => {
+await withServer({ SYNCEDSPACE_LIST_FULL: "" }, async (getOut) => {
   console.log("default mode:");
+  const defaultLog = await waitForLog(getOut, /list projection: summary rows/);
+  check(
+    "startup log advertises summary mode + escape hatch",
+    /list projection: summary rows/.test(defaultLog) &&
+      /\?include=content/.test(defaultLog) &&
+      /SYNCEDSPACE_LIST_FULL=1/.test(defaultLog),
+    defaultLog.split("\n").filter((l) => l.includes("list projection")),
+  );
   let { res, json } = await get("/api/entities?limit=3");
   check(
     "default header summary",
@@ -111,8 +129,16 @@ await withServer({ SYNCEDSPACE_LIST_FULL: "" }, async () => {
 });
 
 // 2) legacy compat mode (external URL scripts that expect the old full shape)
-await withServer({ SYNCEDSPACE_LIST_FULL: "1" }, async () => {
+await withServer({ SYNCEDSPACE_LIST_FULL: "1" }, async (getOut) => {
   console.log("SYNCEDSPACE_LIST_FULL=1 compat mode:");
+  const compatLog = await waitForLog(getOut, /list projection: LEGACY FULL ROWS/);
+  check(
+    "startup log advertises legacy full mode + summary opt-out",
+    /list projection: LEGACY FULL ROWS/.test(compatLog) &&
+      /SYNCEDSPACE_LIST_FULL is enabled/.test(compatLog) &&
+      /\?include=summary/.test(compatLog),
+    compatLog.split("\n").filter((l) => l.includes("list projection")),
+  );
   let { res, json } = await get("/api/entities?limit=3");
   check(
     "compat default header full",

@@ -72,6 +72,15 @@ const SUMMARY_COLUMNS = [
   "e.first_image",
 ].join(", ");
 
+// External-API compatibility switch: SYNCEDSPACE_LIST_FULL=1 makes the list
+// endpoint default to legacy full rows (content + search_text) for scripts
+// that can't change URLs. Also printed at server startup (see server.js).
+export function legacyListFullEnabled() {
+  return /^(1|true|yes|on)$/i.test(
+    String(process.env.SYNCEDSPACE_LIST_FULL || "").trim(),
+  );
+}
+
 function previewFor(entity) {
   if (entity && entity.excerpt != null) {
     return { excerpt: entity.excerpt, first_image: entity.first_image ?? null };
@@ -292,11 +301,8 @@ router.get("/", (req, res) => {
       req.query.full === "true";
     const summaryRequested =
       req.query.include === "summary" || req.query.projection === "summary";
-    const legacyFullDefault = /^(1|true|yes|on)$/i.test(
-      String(process.env.SYNCEDSPACE_LIST_FULL || "").trim(),
-    );
     const includeContent =
-      fullRequested || (legacyFullDefault && !summaryRequested);
+      fullRequested || (legacyListFullEnabled() && !summaryRequested);
     const selectCols = includeContent ? "e.*" : SUMMARY_COLUMNS;
     res.set("X-SyncedSpace-List-Projection", includeContent ? "full" : "summary");
 

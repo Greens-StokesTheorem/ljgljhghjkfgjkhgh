@@ -1,13 +1,13 @@
-[WebServer] (node:33739) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:78666) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
-[WebServer] (node:33750) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:78670) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
 
 Running 6 tests using 1 worker
 
-(node:33753) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:78674) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 
@@ -17,4 +17,4 @@ Running 6 tests using 1 worker
 [4/6] .e2e-tmp/e2e/10wh-perf.spec.js:386:5 › PUT title+content, restore-version, recurrence clone keep cached preview fields in sync
 [5/6] .e2e-tmp/e2e/10wh-perf.spec.js:548:5 › categorized notes render in list and gallery views without crashing
 [6/6] .e2e-tmp/e2e/10wh-perf.spec.js:621:5 › Notes grid/list previews render from excerpt, gallery from first_image, and body search finds deep matches
-  6 passed (3.9s)
+  6 passed (4.1s)
