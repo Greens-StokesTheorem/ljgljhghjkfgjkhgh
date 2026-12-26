@@ -1,5 +1,34 @@
 const RELEASES = [
 	{
+		title: 'Notes stays responsive with thousands of notes',
+		date: 'Dec 26, 2026',
+		desc: 'The Notes page now keeps typing, sorting and scrolling smooth on a 4,000-note account, and List/Gallery no longer crash on categorized notes.',
+		sections: [
+			{
+				label: '🎨 Views',
+				items: [
+					"Each note's preview, tags and first image are parsed once per fetched row (WeakMap keyed by the note object) instead of re-parsing content JSON on every search, filter, sort or re-render. Cached excerpt / first_image from list responses are used when present, falling back to content parsing otherwise.",
+					'Derived data (all tags, folder map/ancestors/counts, filtered notes, property column keys/types, sorted order) is memoized with useMemo, and grid/list/gallery cards are React.memo components with stable handlers and a memoized card list.',
+					'The search box stays instant while the list filter runs on a 150 ms debounce, so each keystroke on a huge account only re-renders the input.',
+					'Offscreen note cards, list rows and gallery tiles use CSS content-visibility: auto with intrinsic sizes matched to the real card heights — real DOM stays in place (drag-and-drop, locators, accessibility keep working) while layout and paint are skipped for cards outside the viewport.',
+					'Measured on the 4,000-note large dataset: typing 9 characters in search drops from 933 ms avg / 1,482 ms max JS per keystroke (1,143 ms avg paint, 5.0 s long tasks) to 23 ms avg / 54 ms max (47 ms avg paint, 0 long tasks); at 4× CPU from 7.6 s avg / 13.2 s max to 97 ms avg / 141 ms max. Sort-direction toggle long tasks 2,683 → 78 ms (1×) and 8,385 → 627 ms (4×); 2 s grid scroll 4 frames at 647 ms avg → 30 frames at 67 ms avg.',
+				],
+			},
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'Fixed Notes List and Gallery views crashing with ReferenceError: ent is not defined whenever a note had a category — the category dot now uses the note (entityDotColor(note, cat)).',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-notes-render.spec.js: categorized note renders previews in grid, list and gallery without hitting the error boundary; search filters by content and title then clearing restores the list; sort toggle keeps cards clickable. Every fixture note and category is permanently deleted.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',
@@ -32,7 +61,7 @@ const RELEASES = [
 			{
 				label: '🗄️ Data',
 				items: [
-					'The rollover rule is now explicit and pure: on the day the card points at this year\'s occurrence, and the very next day it derives next year\'s from new Date() on every render. Nothing is written, no job runs, and nothing can go stale — frontend/src/holidays.js reduced to a documented nextAnniversary() helper over the two dates.',
+					"The rollover rule is now explicit and pure: on the day the card points at this year's occurrence, and the very next day it derives next year's from new Date() on every render. Nothing is written, no job runs, and nothing can go stale — frontend/src/holidays.js reduced to a documented nextAnniversary() helper over the two dates.",
 				],
 			},
 			{
@@ -63,7 +92,7 @@ const RELEASES = [
 			{
 				label: '🎨 Views',
 				items: [
-					'July 4th and Thanksgiving stay visible as yearly countdowns on the dashboard — the same cards with the bunting, fireworks, falling leaves, and turkey, but computed from date math that rolls to next year by itself instead of living in the calendar as an event. They can\'t be dismissed, and they never appear in Due, Overdue, or AI prep.',
+					"July 4th and Thanksgiving stay visible as yearly countdowns on the dashboard — the same cards with the bunting, fireworks, falling leaves, and turkey, but computed from date math that rolls to next year by itself instead of living in the calendar as an event. They can't be dismissed, and they never appear in Due, Overdue, or AI prep.",
 				],
 			},
 			{

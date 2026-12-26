@@ -1173,6 +1173,25 @@ textarea:focus {
 	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 	gap: 0.8rem;
 }
+/* Large accounts: offscreen note cards/list rows/gallery tiles skip layout and
+   paint (real DOM is kept, so drag/drop, locators and a11y still work). The
+   intrinsic size keeps scrollbars stable before a card is rendered once. */
+.note-card,
+.note-list-row,
+.gallery-card {
+	content-visibility: auto;
+}
+/* Values are the content-box heights of a typical card (the engine adds
+   padding + border), so the scrollbar length matches the fully laid-out list. */
+.note-card {
+	contain-intrinsic-size: auto 124px;
+}
+.note-list-row {
+	contain-intrinsic-size: auto 72px;
+}
+.gallery-card {
+	contain-intrinsic-size: auto 206px;
+}
 .note-card {
 	background: var(--card);
 	border: 1px solid var(--border);

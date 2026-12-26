@@ -122,6 +122,7 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 - **Code block header cleanup** — The header uses a minimal language selector on the left and action buttons on the right, matching the code surface boundary without an extra `Lang:` label.
 - **Cleaner entity toolbar (Sep 2)** — `EntityDetail` top bar collapsed to `Back badge date` + `Links More⋯ Star Delete` (overflow holds History / Icon & Cover / Duplicate / Save as template); options row keeps category + tags pinned while due date/time/recurrence lives behind a `Due ▾` pill popover (notes without a due stay clean) — its date/time inputs save optimistically so they keep up with typing, the HH/MM number boxes are one native time picker, and a time typed before any date parks locally until a date is picked. `TipTapEditor` toolbar is grouped (`Highlight Callout Toggle Table Image | Tasks | Raw Link`) with muted labels.
 - **Code splitting** — views (Workspace/Notes/Board/Calendar/Preview/EntityDetail) are `React.lazy`; QuickNote mounts after 1.2s so the TipTap bundle isn't on the critical path; `manualChunks` split `react`/`editor`/`lucide` (build is chunk-warning-free).
+- **Notes rendering at scale (Dec 26)** — Notes stays responsive with 4,000+ notes: `deriveNote()` caches each row's preview/tags/first-image once per fetched note object in a `WeakMap` (uses list-projection `excerpt` / `first_image` when present, falls back to parsing `content`), all derived lists (tags, folder map/ancestors/counts, filtered notes, property columns/types, sorted order) are memoized with `useMemo`, and `NoteGridCard` / `NoteListRow` / `GalleryCard` are `React.memo` components fed stable `cardActions` + a memoized card list. The search input is instant while the filter term is debounced 150 ms (`SEARCH_DEBOUNCE_MS`). Offscreen `.note-card` / `.note-list-row` / `.gallery-card` elements use `content-visibility: auto` with `contain-intrinsic-size` matched to real card heights (real DOM kept, so drag/drop, Playwright locators and accessibility still work). Fixed the List/Gallery `ReferenceError: ent is not defined` crash on categorized notes (now `entityDotColor(note, cat)`). Benchmarks + regression spec: `bench-10wh/notes-bench.mjs`, `e2e/10wh-notes-render.spec.js`.
 
 ## Structure
 
@@ -198,7 +199,7 @@ syncedspace/
 │   │   └── views/
 │   │       ├── EntityDetail.jsx      # Immersive view/edit + history + backlinks + recurrence
 │   │       ├── Workspace.jsx         # Dashboard + due/overdue reminders + feed + Course Hub
-│   │       ├── Notes.jsx             # Grid + Table view with search + category/tag filters
+│   │       ├── Notes.jsx             # Memoized grid/list/gallery Notes (derived-note cache, debounced search, content-visibility cards)
 │   │       ├── DailyNote.jsx         # Today's note: prev/next nav, streak, tasks due
 │   │       ├── GraphView.jsx         # Force-directed link graph (tag filter, orphans)
 │   │       ├── Review.jsx            # SRS review queue (flip + grade due cards)

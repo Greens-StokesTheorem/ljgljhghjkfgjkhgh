@@ -72,8 +72,36 @@
 <div class="wrap">
   <header>
     <h1>SyncedSpace · Changelog</h1>
-   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
+   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 26, 2026</strong>.</div>
   </header>
+
+  <!-- ============ RELEASE: DEC 26 (NOTES RENDERING AT SCALE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Notes stays responsive with thousands of notes</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">The Notes page now keeps typing, sorting and scrolling smooth on a 4,000-note account, and List/Gallery no longer crash on categorized notes.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Each note&rsquo;s preview, tags and first image are parsed <strong>once per fetched row</strong> (WeakMap keyed by the note object) instead of re-parsing content JSON on every search, filter, sort or re-render. Cached <code>excerpt</code> / <code>first_image</code> from list responses are used when present, falling back to content parsing otherwise.</li>
+      <li>Derived data (all tags, folder map/ancestors/counts, filtered notes, property column keys/types, sorted order) is memoized with <code>useMemo</code>, and grid/list/gallery cards are <code>React.memo</code> components with stable handlers and a memoized card list.</li>
+      <li>The search box stays instant while the list filter runs on a 150 ms debounce, so each keystroke on a huge account only re-renders the input.</li>
+      <li>Offscreen note cards, list rows and gallery tiles use CSS <code>content-visibility: auto</code> with intrinsic sizes matched to the real card heights — real DOM stays in place (drag-and-drop, locators, accessibility keep working) while layout and paint are skipped for cards outside the viewport.</li>
+      <li>Measured on the 4,000-note <code>large</code> dataset: typing 9 characters in search drops from <strong>933 ms avg / 1,482 ms max JS per keystroke</strong> (1,143 ms avg paint, 5.0 s long tasks) to <strong>23 ms avg / 54 ms max</strong> (47 ms avg paint, 0 long tasks); at 4× CPU from 7.6 s avg / 13.2 s max to 97 ms avg / 141 ms max. Sort-direction toggle long tasks 2,683 → 78 ms (1×) and 8,385 → 627 ms (4×); 2 s grid scroll 4 frames at 647 ms avg → 30 frames at 67 ms avg.</li>
+    </ul>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Fixed Notes List and Gallery views crashing with <code>ReferenceError: ent is not defined</code> whenever a note had a category — the category dot now uses the note (<code>entityDotColor(note, cat)</code>).</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-notes-render.spec.js</code>: categorized note renders previews in grid, list and gallery without hitting the error boundary; search filters by content and title then clearing restores the list; sort toggle keeps cards clickable. Every fixture note and category is permanently deleted.</li>
+    </ul>
+  </section>
 
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">
