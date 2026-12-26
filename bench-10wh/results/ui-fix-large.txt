@@ -1,0 +1,33 @@
+
+### ui-fix-large /calendar ready=true readyMs=1545 settledMs=3581 apiReqs=11 apiBytes=107.16MB totalMB=108.2 heap=72.8MB task=0.9s script=0.2s
+    GET /api/entities                                                                n=2 bytes=101.65MB maxMs=2043 status=200
+    GET /api/entities?due=1                                                          n=2 bytes=5.51MB maxMs=681 status=200
+    GET /api/categories                                                              n=3 bytes=0MB maxMs=557 status=200
+    GET /api/focus/stats                                                             n=1 bytes=0MB maxMs=649 status=200
+    GET /api/health                                                                  n=1 bytes=0MB maxMs=679 status=200
+    GET /api/uploads/check                                                           n=1 bytes=0MB maxMs=671 status=200
+    GET /api/settings                                                                n=1 bytes=0MB maxMs=619 status=200
+
+### ui-fix-large /agenda ready=true readyMs=1372 settledMs=3797 apiReqs=10 apiBytes=107.16MB totalMB=108.2 heap=134.7MB task=0.8s script=0.2s
+    GET /api/entities                                                                n=2 bytes=101.65MB maxMs=1954 status=200
+    GET /api/entities?due=1                                                          n=1 bytes=5.51MB maxMs=1139 status=200
+    GET /api/categories                                                              n=3 bytes=0MB maxMs=548 status=200
+    GET /api/focus/stats                                                             n=1 bytes=0MB maxMs=547 status=200
+    GET /api/health                                                                  n=1 bytes=0MB maxMs=683 status=200
+    GET /api/uploads/check                                                           n=1 bytes=0MB maxMs=732 status=200
+    GET /api/settings                                                                n=1 bytes=0MB maxMs=738 status=200
+
+### ui-fix-large /daily ready=true readyMs=869 settledMs=3601 apiReqs=13 apiBytes=107.21MB totalMB=108.4 heap=123.8MB task=0.8s script=0.2s
+    GET /api/entities                                                                n=2 bytes=101.65MB maxMs=1434 status=200
+    GET /api/entities?due=1                                                          n=1 bytes=5.51MB maxMs=104 status=200
+    GET /api/daily/days                                                              n=1 bytes=0.04MB maxMs=54 status=200
+    GET /api/daily/2026-12-26?create=0                                               n=1 bytes=0.01MB maxMs=7 status=200
+    GET /api/entities/ace094cb-a091-49b3-aa0d-f79dff422003/timeline                  n=1 bytes=0MB maxMs=55 status=200
+    GET /api/categories                                                              n=2 bytes=0MB maxMs=82 status=200
+    GET /api/focus/stats                                                             n=1 bytes=0MB maxMs=503 status=200
+    GET /api/health                                                                  n=1 bytes=0MB maxMs=524 status=200
+    GET /api/uploads/check                                                           n=1 bytes=0MB maxMs=519 status=200
+    GET /api/daily/streak/current                                                    n=1 bytes=0MB maxMs=82 status=200
+    GET /api/settings                                                                n=1 bytes=0MB maxMs=523 status=200
+
+wrote /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/due-filter/bench-10wh/results/ui-fix-large.json

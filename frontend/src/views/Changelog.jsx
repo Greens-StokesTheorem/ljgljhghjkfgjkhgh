@@ -1,5 +1,32 @@
 const RELEASES = [
 	{
+		title: 'Due views stop downloading the whole workspace',
+		date: 'Dec 26, 2026',
+		desc: 'Calendar, Agenda and the Daily planner now ask the server for due-dated entities only, instead of fetching every note, task, event and daily note and filtering in the browser.',
+		sections: [
+			{
+				label: '🗄️ Data',
+				items: [
+					'GET /api/entities?due=1 (also accepts due=true) adds e.due_date IS NOT NULL server-side to both the regular listing and the FTS search branch, composable with type, tag, q, includeDaily and trashed; any other due value is ignored, and the response shape, ordering and limit behavior are unchanged.',
+					'Measured on the 6,350-entity large dataset, /api/entities?due=1 drops from 50.8 MB / ~600–700 ms to 5.5 MB / ~55–80 ms (~9× bytes, ~8–10× latency); on the 23,900-entity huge dataset it drops from 153.5 MB / ~2.2–2.9 s to 20.95 MB / ~0.26–0.30 s (~7.3× bytes, ~8–10× latency).',
+				],
+			},
+			{
+				label: '🎨 Views',
+				items: [
+					'CalendarView, AgendaView, MiniCalendar (sidebar mini month on Calendar) and TimelinePanel (the Daily page\'s calendar pull) now request api.getEntities({ due: 1 }); their existing client-side date/deleted/daily filtering is kept so behavior is identical, and the returned due ids and relative order match all.filter(e => e.due_date).',
+					'Cold-load totals (including the Sidebar\'s full list, which is still fetched): huge /calendar falls from 614 MB to 349 MB API bytes and ~24.6 s to ~12.0 s ready at 4× CPU; huge /agenda falls from 461 MB to 328 MB and ~18.2 s to ~11.8 s ready at 4× CPU; large /calendar falls from 203 MB to 107 MB and ~6.6 s to ~1.5 s ready.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-due-filter.spec.js: creates due-dated task/event/note plus undated and daily-titled notes, asserts due=1/due=true equals the client-side due filter (ids and order), combined type/tag/q operators, FTS branch and includeDaily semantics, ignores invalid values, and checks Calendar/Agenda/Daily render a due item while requesting due=1; all rows are permanently deleted in cleanup.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

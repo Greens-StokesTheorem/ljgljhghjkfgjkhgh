@@ -34,7 +34,7 @@ export default function AgendaView() {
 
 	const fetchEntities = useCallback(() => {
 		Promise.all([
-			api.getEntities().then((all) => all.filter((e) => e.due_date)),
+			api.getEntities({ due: 1 }).then((all) => all.filter((e) => e.due_date)),
 			api.getCategories(),
 		])
 			.then(([ents, cats]) => {

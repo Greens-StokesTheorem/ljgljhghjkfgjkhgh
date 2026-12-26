@@ -1,0 +1,362 @@
+{
+  "label": "fix-large",
+  "base": "http://localhost:3983",
+  "runs": 5,
+  "cases": [
+    {
+      "name": "entities (full list)",
+      "url": "/api/entities",
+      "status": 200,
+      "count": 5985,
+      "bytes": 53294840,
+      "ttfbMedian": 717.7,
+      "totalMedian": 862.7,
+      "healthDuringMs": 1119.2,
+      "runs": 5
+    },
+    {
+      "name": "entities?includeDaily=1",
+      "url": "/api/entities?includeDaily=1",
+      "status": 200,
+      "count": 6350,
+      "bytes": 54739407,
+      "ttfbMedian": 791.1,
+      "totalMedian": 890.7,
+      "healthDuringMs": 667.8,
+      "runs": 5
+    },
+    {
+      "name": "due=1",
+      "url": "/api/entities?due=1",
+      "status": 200,
+      "count": 1825,
+      "bytes": 5776461,
+      "ttfbMedian": 73.9,
+      "totalMedian": 91,
+      "healthDuringMs": 40.4,
+      "runs": 5
+    },
+    {
+      "name": "due=true",
+      "url": "/api/entities?due=true",
+      "status": 200,
+      "count": 1825,
+      "bytes": 5776461,
+      "ttfbMedian": 97.2,
+      "totalMedian": 103.6,
+      "healthDuringMs": 26.9,
+      "runs": 5
+    },
+    {
+      "name": "due=1&type=event",
+      "url": "/api/entities?due=1&type=event",
+      "status": 200,
+      "count": 700,
+      "bytes": 344912,
+      "ttfbMedian": 19.9,
+      "totalMedian": 20.2,
+      "healthDuringMs": 6.7,
+      "runs": 5
+    },
+    {
+      "name": "due=1&type=task",
+      "url": "/api/entities?due=1&type=task",
+      "status": 200,
+      "count": 727,
+      "bytes": 1108755,
+      "ttfbMedian": 17.9,
+      "totalMedian": 21.2,
+      "healthDuringMs": 1.7,
+      "runs": 5
+    },
+    {
+      "name": "due=1&type=note",
+      "url": "/api/entities?due=1&type=note",
+      "status": 200,
+      "count": 398,
+      "bytes": 4322796,
+      "ttfbMedian": 49.7,
+      "totalMedian": 61.5,
+      "healthDuringMs": 12.6,
+      "runs": 5
+    },
+    {
+      "name": "due=1&q=type:task",
+      "url": "/api/entities?due=1&q=type%3Atask",
+      "status": 200,
+      "count": 727,
+      "bytes": 1108755,
+      "ttfbMedian": 30.9,
+      "totalMedian": 32.3,
+      "healthDuringMs": 1.5,
+      "runs": 5
+    },
+    {
+      "name": "due=1&tag=reference",
+      "url": "/api/entities?due=1&tag=reference",
+      "status": 200,
+      "count": 50,
+      "bytes": 1033532,
+      "ttfbMedian": 33.6,
+      "totalMedian": 37.4,
+      "healthDuringMs": 1.9,
+      "runs": 5
+    },
+    {
+      "name": "due=1&q=keyword19 (FTS)",
+      "url": "/api/entities?due=1&q=keyword19",
+      "status": 200,
+      "count": 1,
+      "bytes": 35223,
+      "ttfbMedian": 1.7,
+      "totalMedian": 1.8,
+      "healthDuringMs": 1.5,
+      "runs": 5
+    },
+    {
+      "name": "due=1&q=type:note+keyword19 (FTS)",
+      "url": "/api/entities?due=1&q=type%3Anote%20keyword19",
+      "status": 200,
+      "count": 1,
+      "bytes": 35223,
+      "ttfbMedian": 2.7,
+      "totalMedian": 2.9,
+      "healthDuringMs": 1.6,
+      "runs": 5
+    },
+    {
+      "name": "due=1&q=type:task (operator)",
+      "url": "/api/entities?due=1&q=type%3Atask",
+      "status": 200,
+      "count": 727,
+      "bytes": 1108755,
+      "ttfbMedian": 15.1,
+      "totalMedian": 16.8,
+      "healthDuringMs": 2,
+      "runs": 5
+    },
+    {
+      "name": "entities?due=0 (ignored)",
+      "url": "/api/entities?due=0",
+      "status": 200,
+      "count": 5985,
+      "bytes": 53294840,
+      "ttfbMedian": 689.5,
+      "totalMedian": 753,
+      "healthDuringMs": 629.8,
+      "runs": 1
+    },
+    {
+      "name": "entities?due=garbage (ignored)",
+      "url": "/api/entities?due=garbage",
+      "status": 200,
+      "count": 5985,
+      "bytes": 53294840,
+      "ttfbMedian": 569,
+      "totalMedian": 638.9,
+      "healthDuringMs": 670.2,
+      "runs": 1
+    },
+    {
+      "name": "due=1&includeDaily=1",
+      "url": "/api/entities?due=1&includeDaily=1",
+      "status": 200,
+      "count": 1825,
+      "bytes": 5776461,
+      "ttfbMedian": 86.7,
+      "totalMedian": 99.7,
+      "healthDuringMs": 35.7,
+      "runs": 5
+    },
+    {
+      "name": "entities?due=1",
+      "url": "/api/entities?due=1",
+      "status": 200,
+      "count": 1825,
+      "bytes": 5776461,
+      "ttfbMedian": 77.9,
+      "totalMedian": 85,
+      "healthDuringMs": 62.9,
+      "runs": 5
+    },
+    {
+      "name": "entities?type=note",
+      "url": "/api/entities?type=note",
+      "status": 200,
+      "count": 3635,
+      "bytes": 50594926,
+      "ttfbMedian": 717.9,
+      "totalMedian": 792.1,
+      "healthDuringMs": 610.3,
+      "runs": 5
+    },
+    {
+      "name": "entities?type=task",
+      "url": "/api/entities?type=task",
+      "status": 200,
+      "count": 1500,
+      "bytes": 2283078,
+      "ttfbMedian": 24.8,
+      "totalMedian": 26.8,
+      "healthDuringMs": 1.9,
+      "runs": 5
+    },
+    {
+      "name": "entities?type=event",
+      "url": "/api/entities?type=event",
+      "status": 200,
+      "count": 700,
+      "bytes": 344912,
+      "ttfbMedian": 14.6,
+      "totalMedian": 16.2,
+      "healthDuringMs": 1.5,
+      "runs": 5
+    },
+    {
+      "name": "entities?due=1&type=event",
+      "url": "/api/entities?due=1&type=event",
+      "status": 200,
+      "count": 700,
+      "bytes": 344912,
+      "ttfbMedian": 14.8,
+      "totalMedian": 15.2,
+      "healthDuringMs": 7.4,
+      "runs": 5
+    },
+    {
+      "name": "entities?due=1&type=task",
+      "url": "/api/entities?due=1&type=task",
+      "status": 200,
+      "count": 727,
+      "bytes": 1108755,
+      "ttfbMedian": 18.5,
+      "totalMedian": 19.3,
+      "healthDuringMs": 1.5,
+      "runs": 5
+    },
+    {
+      "name": "entities?due=1&type=note",
+      "url": "/api/entities?due=1&type=note",
+      "status": 200,
+      "count": 398,
+      "bytes": 4322796,
+      "ttfbMedian": 31.1,
+      "totalMedian": 33.4,
+      "healthDuringMs": 0.8,
+      "runs": 5
+    }
+  ],
+  "correctness": [
+    {
+      "name": "due=1",
+      "url": "/api/entities?due=1",
+      "expected": 1825,
+      "got": 1825,
+      "same": true,
+      "ordered": true,
+      "ok": true
+    },
+    {
+      "name": "due=true",
+      "url": "/api/entities?due=true",
+      "expected": 1825,
+      "got": 1825,
+      "same": true,
+      "ordered": true,
+      "ok": true
+    },
+    {
+      "name": "due=1&type=event",
+      "url": "/api/entities?due=1&type=event",
+      "expected": 700,
+      "got": 700,
+      "same": true,
+      "ordered": true,
+      "ok": true
+    },
+    {
+      "name": "due=1&type=task",
+      "url": "/api/entities?due=1&type=task",
+      "expected": 727,
+      "got": 727,
+      "same": true,
+      "ordered": true,
+      "ok": true
+    },
+    {
+      "name": "due=1&type=note",
+      "url": "/api/entities?due=1&type=note",
+      "expected": 398,
+      "got": 398,
+      "same": true,
+      "ordered": true,
+      "ok": true
+    },
+    {
+      "name": "due=1&q=type:task",
+      "url": "/api/entities?due=1&q=type%3Atask",
+      "expected": 727,
+      "got": 727,
+      "same": true,
+      "ordered": true,
+      "ok": true
+    },
+    {
+      "name": "due=1&tag=reference",
+      "url": "/api/entities?due=1&tag=reference",
+      "expected": 50,
+      "got": 50,
+      "same": true,
+      "ordered": true,
+      "ok": true
+    },
+    {
+      "name": "due=1&q=keyword19 (FTS)",
+      "url": "/api/entities?due=1&q=keyword19",
+      "expected": 1,
+      "got": 1,
+      "same": true,
+      "ordered": true,
+      "ok": true
+    },
+    {
+      "name": "due=1&q=type:note+keyword19 (FTS)",
+      "url": "/api/entities?due=1&q=type%3Anote%20keyword19",
+      "expected": 1,
+      "got": 1,
+      "same": true,
+      "ordered": true,
+      "ok": true
+    },
+    {
+      "name": "due=1&q=type:task (operator)",
+      "url": "/api/entities?due=1&q=type%3Atask",
+      "expected": 727,
+      "got": 727,
+      "same": true,
+      "ordered": true,
+      "ok": true
+    },
+    {
+      "name": "due=0 ignored",
+      "ok": true,
+      "got": 5985,
+      "expected": 5985
+    },
+    {
+      "name": "due=garbage ignored",
+      "ok": true,
+      "got": 5985,
+      "expected": 5985
+    },
+    {
+      "name": "due=1&includeDaily=1",
+      "url": "/api/entities?due=1&includeDaily=1",
+      "expected": 1825,
+      "got": 1825,
+      "same": true,
+      "ordered": true,
+      "ok": true
+    }
+  ]
+}

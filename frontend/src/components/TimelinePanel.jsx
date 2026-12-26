@@ -143,7 +143,7 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 				.catch(() => setEntries([]));
 		}
 		// Everything due this date shows up automatically as a read-only entry
-		api.getEntities()
+		api.getEntities({ due: 1 })
 			.then((all) =>
 				setDueEntities(
 					all.filter((e) => {

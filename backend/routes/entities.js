@@ -158,6 +158,11 @@ router.get("/", (req, res) => {
       conditions.push("e.tags LIKE ?");
       params.push(`%"${req.query.tag}"%`);
     }
+    // Due-only listing (calendar/agenda/daily consumers): dates only matter.
+    // Accept 1/true; ignore any other value so the filter stays opt-in.
+    if (req.query.due === "1" || req.query.due === "true") {
+      conditions.push("e.due_date IS NOT NULL");
+    }
     if (req.query.trashed === "1") {
       conditions.push("e.deleted_at IS NOT NULL");
     } else {

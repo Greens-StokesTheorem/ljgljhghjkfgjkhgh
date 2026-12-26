@@ -1,0 +1,757 @@
+{
+  "label": "ui-base-huge-cpu4",
+  "base": "http://localhost:3983",
+  "runs": 3,
+  "cpu": 4,
+  "slowKbps": null,
+  "slowLatencyMs": null,
+  "routes": [
+    {
+      "route": "/calendar",
+      "ready": true,
+      "readyMs": 24623,
+      "settledMs": 26133,
+      "totalRequests": 27,
+      "apiRequests": 15,
+      "apiBytesMB": 643906600,
+      "nonApiBytesMB": 1.1,
+      "totalMB": 615.1,
+      "jsHeapMB": 509.2,
+      "taskSec": 12,
+      "scriptSec": 1.4,
+      "byUrl": {
+        "GET /api/entities": {
+          "n": 4,
+          "bytes": 643903472,
+          "maxMs": 18827,
+          "status": 200
+        },
+        "GET /api/categories": {
+          "n": 3,
+          "bytes": 849,
+          "maxMs": 3788,
+          "status": 200
+        },
+        "GET /api/uploads/check": {
+          "n": 1,
+          "bytes": 280,
+          "maxMs": 1496,
+          "status": 200
+        },
+        "GET /api/settings": {
+          "n": 1,
+          "bytes": 267,
+          "maxMs": 1495,
+          "status": 200
+        },
+        "GET /api/health": {
+          "n": 5,
+          "bytes": 1405,
+          "maxMs": 1500,
+          "status": 200
+        },
+        "GET /api/focus/stats": {
+          "n": 1,
+          "bytes": 327,
+          "maxMs": 1446,
+          "status": 200
+        }
+      },
+      "runs": [
+        {
+          "run": 0,
+          "ready": true,
+          "readyMs": 24688,
+          "settledMs": 26202,
+          "totalRequests": 27,
+          "apiRequests": 15,
+          "apiBytesMB": 614.08,
+          "apiBytes": 643906600,
+          "nonApiBytesMB": 1.08,
+          "totalMB": 615.15,
+          "byUrl": {
+            "GET /api/entities": {
+              "n": 4,
+              "bytes": 643903472,
+              "maxMs": 18827,
+              "status": 200
+            },
+            "GET /api/categories": {
+              "n": 3,
+              "bytes": 849,
+              "maxMs": 3788,
+              "status": 200
+            },
+            "GET /api/uploads/check": {
+              "n": 1,
+              "bytes": 280,
+              "maxMs": 1496,
+              "status": 200
+            },
+            "GET /api/settings": {
+              "n": 1,
+              "bytes": 267,
+              "maxMs": 1495,
+              "status": 200
+            },
+            "GET /api/health": {
+              "n": 5,
+              "bytes": 1405,
+              "maxMs": 1500,
+              "status": 200
+            },
+            "GET /api/focus/stats": {
+              "n": 1,
+              "bytes": 327,
+              "maxMs": 1446,
+              "status": 200
+            }
+          },
+          "jsHeapMB": 508.06,
+          "taskSec": 11.98,
+          "scriptSec": 1.44,
+          "nodes": 182689
+        },
+        {
+          "run": 1,
+          "ready": true,
+          "readyMs": 23341,
+          "settledMs": 24887,
+          "totalRequests": 26,
+          "apiRequests": 14,
+          "apiBytesMB": 614.08,
+          "apiBytes": 643906319,
+          "nonApiBytesMB": 1.08,
+          "totalMB": 615.15,
+          "byUrl": {
+            "GET /api/entities": {
+              "n": 4,
+              "bytes": 643903472,
+              "maxMs": 18674,
+              "status": 200
+            },
+            "GET /api/categories": {
+              "n": 3,
+              "bytes": 849,
+              "maxMs": 3914,
+              "status": 200
+            },
+            "GET /api/uploads/check": {
+              "n": 1,
+              "bytes": 280,
+              "maxMs": 1331,
+              "status": 200
+            },
+            "GET /api/settings": {
+              "n": 1,
+              "bytes": 267,
+              "maxMs": 1333,
+              "status": 200
+            },
+            "GET /api/health": {
+              "n": 4,
+              "bytes": 1124,
+              "maxMs": 1337,
+              "status": 200
+            },
+            "GET /api/focus/stats": {
+              "n": 1,
+              "bytes": 327,
+              "maxMs": 1282,
+              "status": 200
+            }
+          },
+          "jsHeapMB": 509.2,
+          "taskSec": 11.96,
+          "scriptSec": 1.43,
+          "nodes": 182689
+        },
+        {
+          "run": 2,
+          "ready": true,
+          "readyMs": 24623,
+          "settledMs": 26133,
+          "totalRequests": 28,
+          "apiRequests": 16,
+          "apiBytesMB": 614.08,
+          "apiBytes": 643906881,
+          "nonApiBytesMB": 1.08,
+          "totalMB": 615.15,
+          "byUrl": {
+            "GET /api/entities": {
+              "n": 4,
+              "bytes": 643903472,
+              "maxMs": 19325,
+              "status": 200
+            },
+            "GET /api/categories": {
+              "n": 3,
+              "bytes": 849,
+              "maxMs": 4242,
+              "status": 200
+            },
+            "GET /api/uploads/check": {
+              "n": 1,
+              "bytes": 280,
+              "maxMs": 1783,
+              "status": 200
+            },
+            "GET /api/settings": {
+              "n": 1,
+              "bytes": 267,
+              "maxMs": 1783,
+              "status": 200
+            },
+            "GET /api/health": {
+              "n": 6,
+              "bytes": 1686,
+              "maxMs": 1787,
+              "status": 200
+            },
+            "GET /api/focus/stats": {
+              "n": 1,
+              "bytes": 327,
+              "maxMs": 1718,
+              "status": 200
+            }
+          },
+          "jsHeapMB": 660.08,
+          "taskSec": 12.36,
+          "scriptSec": 1.5,
+          "nodes": 182689
+        }
+      ],
+      "apiBytes": 643906600
+    },
+    {
+      "route": "/agenda",
+      "ready": true,
+      "readyMs": 18151,
+      "settledMs": 19765,
+      "totalRequests": 25,
+      "apiRequests": 13,
+      "apiBytesMB": 482930451,
+      "nonApiBytesMB": 1.1,
+      "totalMB": 461.6,
+      "jsHeapMB": 380.8,
+      "taskSec": 10.2,
+      "scriptSec": 1.6,
+      "byUrl": {
+        "GET /api/categories": {
+          "n": 3,
+          "bytes": 849,
+          "maxMs": 2516,
+          "status": 200
+        },
+        "GET /api/entities": {
+          "n": 3,
+          "bytes": 482927604,
+          "maxMs": 11619,
+          "status": 200
+        },
+        "GET /api/uploads/check": {
+          "n": 1,
+          "bytes": 280,
+          "maxMs": 1337,
+          "status": 200
+        },
+        "GET /api/settings": {
+          "n": 1,
+          "bytes": 267,
+          "maxMs": 1339,
+          "status": 200
+        },
+        "GET /api/health": {
+          "n": 4,
+          "bytes": 1124,
+          "maxMs": 1339,
+          "status": 200
+        },
+        "GET /api/focus/stats": {
+          "n": 1,
+          "bytes": 327,
+          "maxMs": 1260,
+          "status": 200
+        }
+      },
+      "runs": [
+        {
+          "run": 0,
+          "ready": true,
+          "readyMs": 18151,
+          "settledMs": 19765,
+          "totalRequests": 25,
+          "apiRequests": 13,
+          "apiBytesMB": 460.56,
+          "apiBytes": 482930451,
+          "nonApiBytesMB": 1.06,
+          "totalMB": 461.62,
+          "byUrl": {
+            "GET /api/categories": {
+              "n": 3,
+              "bytes": 849,
+              "maxMs": 2516,
+              "status": 200
+            },
+            "GET /api/entities": {
+              "n": 3,
+              "bytes": 482927604,
+              "maxMs": 11619,
+              "status": 200
+            },
+            "GET /api/uploads/check": {
+              "n": 1,
+              "bytes": 280,
+              "maxMs": 1337,
+              "status": 200
+            },
+            "GET /api/settings": {
+              "n": 1,
+              "bytes": 267,
+              "maxMs": 1339,
+              "status": 200
+            },
+            "GET /api/health": {
+              "n": 4,
+              "bytes": 1124,
+              "maxMs": 1339,
+              "status": 200
+            },
+            "GET /api/focus/stats": {
+              "n": 1,
+              "bytes": 327,
+              "maxMs": 1260,
+              "status": 200
+            }
+          },
+          "jsHeapMB": 231.82,
+          "taskSec": 10.21,
+          "scriptSec": 1.47,
+          "nodes": 209498
+        },
+        {
+          "run": 1,
+          "ready": true,
+          "readyMs": 17049,
+          "settledMs": 18668,
+          "totalRequests": 25,
+          "apiRequests": 13,
+          "apiBytesMB": 460.56,
+          "apiBytes": 482930451,
+          "nonApiBytesMB": 1.06,
+          "totalMB": 461.62,
+          "byUrl": {
+            "GET /api/categories": {
+              "n": 3,
+              "bytes": 849,
+              "maxMs": 1179,
+              "status": 200
+            },
+            "GET /api/entities": {
+              "n": 3,
+              "bytes": 482927604,
+              "maxMs": 10501,
+              "status": 200
+            },
+            "GET /api/uploads/check": {
+              "n": 1,
+              "bytes": 280,
+              "maxMs": 1273,
+              "status": 200
+            },
+            "GET /api/settings": {
+              "n": 1,
+              "bytes": 267,
+              "maxMs": 1153,
+              "status": 200
+            },
+            "GET /api/health": {
+              "n": 4,
+              "bytes": 1124,
+              "maxMs": 1273,
+              "status": 200
+            },
+            "GET /api/focus/stats": {
+              "n": 1,
+              "bytes": 327,
+              "maxMs": 3567,
+              "status": 200
+            }
+          },
+          "jsHeapMB": 380.79,
+          "taskSec": 10.15,
+          "scriptSec": 1.58,
+          "nodes": 209498
+        },
+        {
+          "run": 2,
+          "ready": true,
+          "readyMs": 20901,
+          "settledMs": 22515,
+          "totalRequests": 26,
+          "apiRequests": 14,
+          "apiBytesMB": 460.56,
+          "apiBytes": 482930517,
+          "nonApiBytesMB": 1.06,
+          "totalMB": 461.62,
+          "byUrl": {
+            "GET /api/categories": {
+              "n": 3,
+              "bytes": 849,
+              "maxMs": 4939,
+              "status": 200
+            },
+            "GET /api/entities": {
+              "n": 3,
+              "bytes": 482927389,
+              "maxMs": 17064,
+              "status": 200
+            },
+            "GET /api/uploads/check": {
+              "n": 1,
+              "bytes": 280,
+              "maxMs": 2033,
+              "status": 200
+            },
+            "GET /api/settings": {
+              "n": 1,
+              "bytes": 267,
+              "maxMs": 2038,
+              "status": 200
+            },
+            "GET /api/health": {
+              "n": 5,
+              "bytes": 1405,
+              "maxMs": 2034,
+              "status": 200
+            },
+            "GET /api/focus/stats": {
+              "n": 1,
+              "bytes": 327,
+              "maxMs": 1917,
+              "status": 200
+            }
+          },
+          "jsHeapMB": 381.01,
+          "taskSec": 10.67,
+          "scriptSec": 1.66,
+          "nodes": 209504
+        }
+      ],
+      "apiBytes": 482930451
+    },
+    {
+      "route": "/daily",
+      "ready": true,
+      "readyMs": 1630,
+      "settledMs": 18469,
+      "totalRequests": 31,
+      "apiRequests": 16,
+      "apiBytesMB": 483017619,
+      "nonApiBytesMB": 1.2,
+      "totalMB": 461.9,
+      "jsHeapMB": 503,
+      "taskSec": 9.7,
+      "scriptSec": 1.6,
+      "byUrl": {
+        "GET /api/categories": {
+          "n": 2,
+          "bytes": 639,
+          "maxMs": 1132,
+          "status": 200
+        },
+        "GET /api/entities": {
+          "n": 3,
+          "bytes": 482927389,
+          "maxMs": 11363,
+          "status": 200
+        },
+        "GET /api/uploads/check": {
+          "n": 1,
+          "bytes": 280,
+          "maxMs": 1355,
+          "status": 200
+        },
+        "GET /api/settings": {
+          "n": 1,
+          "bytes": 267,
+          "maxMs": 1356,
+          "status": 200
+        },
+        "GET /api/health": {
+          "n": 4,
+          "bytes": 1124,
+          "maxMs": 1355,
+          "status": 200
+        },
+        "GET /api/daily/2026-12-26?create=0": {
+          "n": 1,
+          "bytes": 6563,
+          "maxMs": 1164,
+          "status": 200
+        },
+        "GET /api/daily/days": {
+          "n": 1,
+          "bytes": 78238,
+          "maxMs": 1257,
+          "status": 200
+        },
+        "GET /api/daily/streak/current": {
+          "n": 1,
+          "bytes": 278,
+          "maxMs": 1355,
+          "status": 200
+        },
+        "GET /api/focus/stats": {
+          "n": 1,
+          "bytes": 327,
+          "maxMs": 1357,
+          "status": 200
+        },
+        "GET /api/entities/e4182b48-a046-4f17-b05e-c29b4f3f9712/timeline": {
+          "n": 1,
+          "bytes": 2514,
+          "maxMs": 1221,
+          "status": 200
+        }
+      },
+      "runs": [
+        {
+          "run": 0,
+          "ready": true,
+          "readyMs": 1630,
+          "settledMs": 18469,
+          "totalRequests": 31,
+          "apiRequests": 16,
+          "apiBytesMB": 460.64,
+          "apiBytes": 483017619,
+          "nonApiBytesMB": 1.21,
+          "totalMB": 461.85,
+          "byUrl": {
+            "GET /api/categories": {
+              "n": 2,
+              "bytes": 639,
+              "maxMs": 1132,
+              "status": 200
+            },
+            "GET /api/entities": {
+              "n": 3,
+              "bytes": 482927389,
+              "maxMs": 11363,
+              "status": 200
+            },
+            "GET /api/uploads/check": {
+              "n": 1,
+              "bytes": 280,
+              "maxMs": 1355,
+              "status": 200
+            },
+            "GET /api/settings": {
+              "n": 1,
+              "bytes": 267,
+              "maxMs": 1356,
+              "status": 200
+            },
+            "GET /api/health": {
+              "n": 4,
+              "bytes": 1124,
+              "maxMs": 1355,
+              "status": 200
+            },
+            "GET /api/daily/2026-12-26?create=0": {
+              "n": 1,
+              "bytes": 6563,
+              "maxMs": 1164,
+              "status": 200
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 78238,
+              "maxMs": 1257,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 278,
+              "maxMs": 1355,
+              "status": 200
+            },
+            "GET /api/focus/stats": {
+              "n": 1,
+              "bytes": 327,
+              "maxMs": 1357,
+              "status": 200
+            },
+            "GET /api/entities/e4182b48-a046-4f17-b05e-c29b4f3f9712/timeline": {
+              "n": 1,
+              "bytes": 2514,
+              "maxMs": 1221,
+              "status": 200
+            }
+          },
+          "jsHeapMB": 503.47,
+          "taskSec": 9.67,
+          "scriptSec": 1.52,
+          "nodes": 182724
+        },
+        {
+          "run": 1,
+          "ready": true,
+          "readyMs": 2162,
+          "settledMs": 18949,
+          "totalRequests": 31,
+          "apiRequests": 16,
+          "apiBytesMB": 460.64,
+          "apiBytes": 483017404,
+          "nonApiBytesMB": 1.21,
+          "totalMB": 461.85,
+          "byUrl": {
+            "GET /api/categories": {
+              "n": 2,
+              "bytes": 639,
+              "maxMs": 1348,
+              "status": 200
+            },
+            "GET /api/entities": {
+              "n": 3,
+              "bytes": 482927174,
+              "maxMs": 11178,
+              "status": 200
+            },
+            "GET /api/uploads/check": {
+              "n": 1,
+              "bytes": 280,
+              "maxMs": 1625,
+              "status": 200
+            },
+            "GET /api/settings": {
+              "n": 1,
+              "bytes": 267,
+              "maxMs": 1625,
+              "status": 200
+            },
+            "GET /api/health": {
+              "n": 4,
+              "bytes": 1124,
+              "maxMs": 1625,
+              "status": 200
+            },
+            "GET /api/daily/2026-12-26?create=0": {
+              "n": 1,
+              "bytes": 6563,
+              "maxMs": 1460,
+              "status": 200
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 78238,
+              "maxMs": 1612,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 278,
+              "maxMs": 1746,
+              "status": 200
+            },
+            "GET /api/focus/stats": {
+              "n": 1,
+              "bytes": 327,
+              "maxMs": 1750,
+              "status": 200
+            },
+            "GET /api/entities/e4182b48-a046-4f17-b05e-c29b4f3f9712/timeline": {
+              "n": 1,
+              "bytes": 2514,
+              "maxMs": 1737,
+              "status": 200
+            }
+          },
+          "jsHeapMB": 353.91,
+          "taskSec": 9.96,
+          "scriptSec": 1.61,
+          "nodes": 182724
+        },
+        {
+          "run": 2,
+          "ready": true,
+          "readyMs": 1622,
+          "settledMs": 17387,
+          "totalRequests": 31,
+          "apiRequests": 16,
+          "apiBytesMB": 460.64,
+          "apiBytes": 483017619,
+          "nonApiBytesMB": 1.21,
+          "totalMB": 461.85,
+          "byUrl": {
+            "GET /api/categories": {
+              "n": 2,
+              "bytes": 639,
+              "maxMs": 1139,
+              "status": 200
+            },
+            "GET /api/entities": {
+              "n": 3,
+              "bytes": 482927389,
+              "maxMs": 12918,
+              "status": 200
+            },
+            "GET /api/uploads/check": {
+              "n": 1,
+              "bytes": 280,
+              "maxMs": 1320,
+              "status": 200
+            },
+            "GET /api/settings": {
+              "n": 1,
+              "bytes": 267,
+              "maxMs": 1321,
+              "status": 200
+            },
+            "GET /api/health": {
+              "n": 4,
+              "bytes": 1124,
+              "maxMs": 1321,
+              "status": 200
+            },
+            "GET /api/focus/stats": {
+              "n": 1,
+              "bytes": 327,
+              "maxMs": 1182,
+              "status": 200
+            },
+            "GET /api/daily/2026-12-26?create=0": {
+              "n": 1,
+              "bytes": 6563,
+              "maxMs": 1165,
+              "status": 200
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 78238,
+              "maxMs": 1297,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 278,
+              "maxMs": 1403,
+              "status": 200
+            },
+            "GET /api/entities/e4182b48-a046-4f17-b05e-c29b4f3f9712/timeline": {
+              "n": 1,
+              "bytes": 2514,
+              "maxMs": 1698,
+              "status": 200
+            }
+          },
+          "jsHeapMB": 503.04,
+          "taskSec": 9.57,
+          "scriptSec": 1.6,
+          "nodes": 182724
+        }
+      ],
+      "apiBytes": 483017619
+    }
+  ]
+}
