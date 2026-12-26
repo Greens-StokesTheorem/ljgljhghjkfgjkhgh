@@ -20,6 +20,7 @@ import viewsRouter from "./routes/views.js";
 import focusRouter from "./routes/focus.js";
 import insightsRouter from "./routes/insights.js";
 import aiRouter from "./routes/ai.js";
+import { compression } from "./compress.js";
 import { initBackup } from "./backup.js";
 import { UPLOAD_DIR, ensureUploadDir } from "./uploads-store.js";
 
@@ -29,8 +30,12 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distPath = path.join(__dirname, "..", "frontend", "dist");
+const assetsPath = path.join(distPath, "assets") + path.sep;
 
 app.use(cors());
+// Stream-compress compressible responses (JSON API, JS/CSS/HTML assets, SVG)
+// with brotli or gzip; skips images, backups and bodies under 1 KB.
+app.use(compression());
 app.use(express.json({ limit: "50mb" }));
 
 app.get("/api/health", (_req, res) => {
@@ -64,10 +69,25 @@ app.use("/uploads", express.static(UPLOAD_DIR));
 
 // Serve the built frontend (production). Keep /api responses JSON.
 if (fs.existsSync(distPath)) {
-  app.use(express.static(distPath));
+  // Vite fingerprints every file under /assets/, so those are safe to cache
+  // forever; index.html, sw.js, the manifest and public files must revalidate.
+  app.use(
+    express.static(distPath, {
+      setHeaders(res, filePath) {
+        res.setHeader(
+          "Cache-Control",
+          filePath.startsWith(assetsPath)
+            ? "public, max-age=31536000, immutable"
+            : "no-cache",
+        );
+      },
+    }),
+  );
+  const indexPath = path.join(distPath, "index.html");
   app.get("*", (req, res, next) => {
     if (req.path.startsWith("/api/")) return next();
-    res.sendFile(path.join(distPath, "index.html"));
+    res.setHeader("Cache-Control", "no-cache");
+    res.sendFile(indexPath);
   });
 }
 

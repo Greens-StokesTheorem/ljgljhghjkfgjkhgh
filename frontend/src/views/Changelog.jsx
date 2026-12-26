@@ -1,5 +1,27 @@
 const RELEASES = [
 	{
+		title: 'Pages arrive compressed, hashed assets cache forever, and offline boot works',
+		date: 'Dec 26, 2026',
+		desc: 'A network-layer pass: every JSON/JS/CSS/HTML response is streamed brotli/gzip, hashed bundles are immutable, and the service worker actually caches the app.',
+		sections: [
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'The backend now stream-compresses compressible responses — API JSON, JS/CSS/HTML, SVG, markdown and TSV exports — with brotli or gzip, honouring Accept-Encoding q-values, sending Vary: Accept-Encoding and dropping Content-Length. Zero new dependencies (Node zlib); bodies under 1 KB, already-encoded replies, 204/304/HEAD/206-Range responses, /uploads images and .db backup downloads are left untouched. On the large dataset: GET /api/entities 53.3 MB → 1.17 MB (45×), GET /api/export 68.9 MB → 2.35 MB (29×), GET /api/graph 52 MB → 1.29 MB (40×), the 588 KB editor chunk → 157 KB, the 163 KB CSS bundle → 23 KB. Compression runs off the event loop, so health checks stay responsive while a multi-MB response streams.',
+					'Hashed Vite files under /assets/ are served Cache-Control: public, max-age=31536000, immutable, so repeat visits and navigations never revalidate them; index.html, sw.js, the manifest and other public files stay no-cache with ETag revalidation (304 still works). A rebuilt app ships new hashes and loads fresh.',
+					'Service worker fixed: the asset regex now matches Vite\'s base64url hashes (mixed case, - and _) and no longer requires mode === \'same-origin\' (module scripts are fetched in cors mode), so hashed chunks are cached and served cache-first. On install it precaches the shell plus every chunk listed in the entry bundle\'s preload map, so one online visit is enough to boot offline. Cache bumped to syncedspace-v2; API calls stay network-only. Offline reload after a single visit now renders the app shell instead of a blank page.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New bench-10wh/ scripts: test-compress.mjs (19 edge cases: negotiation, 1 KB threshold, chunked unknown length, already-encoded, no-transform, 204/304/HEAD/206, existing Vary, 6.5 MB streamed round-trip, client abort) plus HTTP, event-loop and Playwright before/after benchmarks.',
+					'New e2e/10wh-perf.spec.js: creates a note, reads it with brotli, gzip and identity, updates it, verifies decoded bodies match and deletes it permanently (cleanup in finally).',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

@@ -72,8 +72,30 @@
 <div class="wrap">
   <header>
     <h1>SyncedSpace · Changelog</h1>
-   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
+   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 26, 2026</strong>.</div>
   </header>
+
+  <!-- ============ RELEASE: DEC 26 (NETWORK / CACHE / OFFLINE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Pages arrive compressed, hashed assets cache forever, and offline boot works</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">A network-layer pass: every JSON/JS/CSS/HTML response is streamed brotli/gzip, hashed bundles are immutable, and the service worker actually caches the app.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>The backend now stream-compresses compressible responses — API JSON, JS/CSS/HTML, SVG, markdown and TSV exports — with brotli or gzip, honouring <code>Accept-Encoding</code> q-values, sending <code>Vary: Accept-Encoding</code> and dropping <code>Content-Length</code>. Zero new dependencies (Node <code>zlib</code>); bodies under 1 KB, already-encoded replies, 204/304/HEAD/206-Range responses, <code>/uploads</code> images and <code>.db</code> backup downloads are left untouched. On the large dataset: <code>GET /api/entities</code> 53.3 MB → 1.17 MB (45×), <code>GET /api/export</code> 68.9 MB → 2.35 MB (29×), <code>GET /api/graph</code> 52 MB → 1.29 MB (40×), the 588 KB editor chunk → 157 KB, the 163 KB CSS bundle → 23 KB. Compression runs off the event loop, so health checks stay responsive while a multi-MB response streams.</li>
+      <li>Hashed Vite files under <code>/assets/</code> are served <code>Cache-Control: public, max-age=31536000, immutable</code>, so repeat visits and navigations never revalidate them; <code>index.html</code>, <code>sw.js</code>, the manifest and other public files stay <code>no-cache</code> with ETag revalidation (304 still works). A rebuilt app ships new hashes and loads fresh.</li>
+      <li>Service worker fixed: the asset regex now matches Vite's base64url hashes (mixed case, <code>-</code> and <code>_</code>) and no longer requires <code>mode === 'same-origin'</code> (module scripts are fetched in <code>cors</code> mode), so hashed chunks are cached and served cache-first. On install it precaches the shell plus every chunk listed in the entry bundle's preload map, so one online visit is enough to boot offline. Cache bumped to <code>syncedspace-v2</code>; API calls stay network-only. Offline reload after a single visit now renders the app shell instead of a blank page.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>bench-10wh/</code> scripts: <code>test-compress.mjs</code> (19 edge cases: negotiation, 1 KB threshold, chunked unknown length, already-encoded, no-transform, 204/304/HEAD/206, existing Vary, 6.5 MB streamed round-trip, client abort) plus HTTP, event-loop and Playwright before/after benchmarks.</li>
+      <li>New <code>e2e/10wh-perf.spec.js</code>: creates a note, reads it with brotli, gzip and identity, updates it, verifies decoded bodies match and deletes it permanently (cleanup in <code>finally</code>).</li>
+    </ul>
+  </section>
 
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">

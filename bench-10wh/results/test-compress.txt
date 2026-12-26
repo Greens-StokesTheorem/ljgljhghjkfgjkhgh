@@ -1,0 +1,20 @@
+ok   negotiateEncoding
+ok   isCompressibleType
+ok   json: br / gzip / identity + Vary + decode
+ok   small body stays identity and gets Vary
+ok   chunked unknown length below threshold -> identity
+ok   chunked unknown length above threshold -> compressed
+ok   known Content-Length body compresses across writes
+ok   already-encoded response is untouched
+ok   no-transform is respected
+ok   image/png is untouched and gets no Vary
+ok   204/304/HEAD are not encoded
+ok   301 redirect body compresses
+ok   existing Vary is preserved and extended
+ok   206 Range response untouched
+ok   6.5MB streamed body round-trips (backpressure)
+ok   client abort mid-stream does not crash the server
+ok   direct writeHead path stays safe (no crash / no corrupt body)
+ok   double-mounted middleware still encodes once
+ok   500 HTML error body compresses
+all 19 passed
