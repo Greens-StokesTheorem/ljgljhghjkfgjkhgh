@@ -86,8 +86,8 @@
     <h3>🛡️ Reliability</h3>
     <ul>
       <li><code>TimelinePanel</code> now loads plan rows and due-date auto entries separately. Plan mutations (done toggle, add, inline edit, delete) apply the API response locally and broadcast <code>entity-changed</code> with <code>{ entityId, source: 'timeline', timelineOnly: true }</code>; they never re-fetch <code>/api/entities</code> or fire a second timeline GET. <code>DailyNote.cleanupIfEmpty</code> reuses the panel&rsquo;s updated row list so only deleting the last row removes an empty daily.</li>
-      <li>Sidebar, Dashboard, Notes, Calendar, Agenda, MiniCalendar, Kanban, Review, EntityDetail, DatabaseView and EmbeddedPageView ignore <code>timelineOnly</code> events. <code>TimelinePanel</code> ignores its own broadcasts, refreshes only the timeline on <code>timelineOnly</code> events from other sources (Daily Prep), and still fully refreshes on plain events. <code>DailyNote</code> still refreshes its day list + streak so calendar markers stay accurate.</li>
-      <li>Auto (due-dated) entries update their completion from the PUT response and emit a normal-scoped <code>{ entityId, source: 'timeline' }</code> event, so completion still propagates to other views once without <code>TimelinePanel</code> double-fetching the workspace list.</li>
+      <li>Sidebar, Dashboard, Notes, Calendar, Agenda, MiniCalendar, Kanban, Review, EntityDetail, DatabaseView and EmbeddedPageView ignore <code>timelineOnly</code> events; missing or unknown detail and plain events keep their existing full refresh everywhere. <code>TimelinePanel</code> tags its broadcasts with <code>source: 'timeline'</code> plus a per-instance <code>origin</code> and ignores only events matching its own origin, so external events (including another panel&rsquo;s or unknown-detail events) still refresh it; <code>timelineOnly</code> events from other sources (Daily Prep) reload only the timeline. <code>DailyNote</code> still refreshes its day list + streak so calendar markers stay accurate.</li>
+      <li>Auto (due-dated) entries update their completion from the PUT response and emit a normal-scoped <code>{ entityId, source: 'timeline', origin }</code> event, so completion still propagates to other views once without <code>TimelinePanel</code> double-fetching the workspace list.</li>
     </ul>
 
     <h3>🎨 Views</h3>
@@ -98,7 +98,7 @@
 
     <h3>🧪 Tests</h3>
     <ul>
-      <li>New <code>e2e/10wh-timeline.spec.js</code>: plan toggle/edit/add/delete persist with zero <code>GET /api/entities</code> and zero duplicate timeline GETs; auto entry toggle completes the entity with a single Sidebar refresh; plain events still refresh TimelinePanel + Sidebar while external <code>timelineOnly</code> events refresh the timeline only; first plan row on an empty day creates the daily + calendar marker and deleting the last row removes it. All test entities/timelines are permanently deleted.</li>
+      <li>New <code>e2e/10wh-timeline.spec.js</code>: plan toggle/edit/add/delete persist with zero <code>GET /api/entities</code> and zero duplicate timeline GETs; auto entry toggle completes the entity with a single Sidebar refresh; plain, unknown-detail and foreign-<code>source:'timeline'</code> events still refresh TimelinePanel + Sidebar while <code>timelineOnly</code> events refresh the timeline only; an external soft-delete removes the auto entry; first plan row on an empty day creates the daily + calendar marker and deleting the last row removes it. All test entities/timelines are permanently deleted.</li>
       <li><code>bench-10wh/daily-timeline.mjs</code> (Playwright + CDP network bytes, 3 trials, <code>large</code> + <code>huge</code>): before/after medians saved under <code>bench-10wh/results/</code>.</li>
     </ul>
   </section>

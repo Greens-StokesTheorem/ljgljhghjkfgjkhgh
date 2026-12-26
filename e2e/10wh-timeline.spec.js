@@ -182,6 +182,22 @@ test('timeline plan actions never refetch workspace entities or duplicate timeli
 			await request.get(`${API}/entities/${daily.id}/timeline`)
 		).json();
 		expect(rowsAfterDelete.some((r) => r.text === `${PREFIX} plan gamma`)).toBe(false);
+
+		// A later external metadata event still refreshes this panel after its
+		// own timeline-only broadcasts (own-event suppression doesn't stick).
+		await request.put(`${API}/entities/${dueId}`, {
+			data: { title: `${PREFIX} due task renamed` },
+		});
+		net.clear();
+		await page.evaluate(() => {
+			window.dispatchEvent(new CustomEvent('entity-changed'));
+		});
+		await expect(
+			page.locator('.timeline-entry.auto', { hasText: `${PREFIX} due task renamed` }),
+		).toBeVisible();
+		await page.waitForTimeout(700);
+		expect(net.timelineGets(daily.id)).toHaveLength(1);
+		expect(net.entityLists()).toHaveLength(2); // Sidebar + TimelinePanel
 	} finally {
 		if (dueId) await request.delete(`${API}/entities/${dueId}/permanent`);
 		await deleteDaily(request, date);
@@ -283,6 +299,57 @@ test('auto due entry toggles the entity once and external event scopes still ref
 		expect(net.entityLists()).toHaveLength(0);
 		expect(net.reqs.some((r) => r.method === 'GET' && r.path === '/api/daily/days')).toBe(true);
 		expect(external.id).toBeTruthy();
+
+		// Unknown/partial detail (no timelineOnly flag) still behaves like a
+		// plain refresh: entity metadata changes reach TimelinePanel + Sidebar.
+		await request.put(`${API}/entities/${dueId}`, {
+			data: { title: `${PREFIX} auto task unknown detail` },
+		});
+		net.clear();
+		await page.evaluate((entityId) => {
+			window.dispatchEvent(new CustomEvent('entity-changed', { detail: { entityId } }));
+		}, dueId);
+		await expect(
+			page.locator('.timeline-entry.auto', { hasText: `${PREFIX} auto task unknown detail` }),
+		).toBeVisible();
+		await page.waitForTimeout(700);
+		expect(net.timelineGets(daily.id)).toHaveLength(1);
+		expect(net.entityLists()).toHaveLength(2);
+
+		// A source: 'timeline' event from another panel (foreign origin, not
+		// timelineOnly) is external to this instance and still refreshes both.
+		await request.put(`${API}/entities/${dueId}`, {
+			data: { title: `${PREFIX} auto task foreign source` },
+		});
+		net.clear();
+		await page.evaluate(
+			(detail) => {
+				window.dispatchEvent(new CustomEvent('entity-changed', { detail }));
+			},
+			{ entityId: dueId, source: 'timeline', origin: 'another-panel' },
+		);
+		await expect(
+			page.locator('.timeline-entry.auto', {
+				hasText: `${PREFIX} auto task foreign source`,
+			}),
+		).toBeVisible();
+		await page.waitForTimeout(700);
+		expect(net.timelineGets(daily.id)).toHaveLength(1);
+		expect(net.entityLists()).toHaveLength(2);
+
+		// External soft-delete + plain event removes the auto entry and
+		// refreshes TimelinePanel + Sidebar like before.
+		await request.delete(`${API}/entities/${dueId}`);
+		net.clear();
+		await page.evaluate(() => {
+			window.dispatchEvent(new CustomEvent('entity-changed'));
+		});
+		await expect(
+			page.locator('.timeline-entry.auto', { hasText: `${PREFIX} auto task` }),
+		).toHaveCount(0);
+		await page.waitForTimeout(700);
+		expect(net.timelineGets(daily.id)).toHaveLength(1);
+		expect(net.entityLists()).toHaveLength(2);
 	} finally {
 		if (dueId) await request.delete(`${API}/entities/${dueId}/permanent`);
 		await deleteDaily(request, date);

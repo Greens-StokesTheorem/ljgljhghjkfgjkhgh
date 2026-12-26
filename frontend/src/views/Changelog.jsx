@@ -8,8 +8,8 @@ const RELEASES = [
 				label: '🛡️ Reliability',
 				items: [
 					'TimelinePanel now loads plan rows and due-date auto entries separately. Plan mutations (done toggle, add, inline edit, delete) apply the API response locally and broadcast entity-changed with { entityId, source: \'timeline\', timelineOnly: true }; they never re-fetch /api/entities or fire a second timeline GET. DailyNote.cleanupIfEmpty reuses the panel\'s updated row list so only deleting the last row removes an empty daily.',
-					'Sidebar, Dashboard, Notes, Calendar, Agenda, MiniCalendar, Kanban, Review, EntityDetail, DatabaseView and EmbeddedPageView ignore timelineOnly events. TimelinePanel ignores its own broadcasts, refreshes only the timeline on timelineOnly events from other sources (Daily Prep), and still fully refreshes on plain events. DailyNote still refreshes its day list + streak so calendar markers stay accurate.',
-					'Auto (due-dated) entries update their completion from the PUT response and emit a normal-scoped { entityId, source: \'timeline\' } event, so completion still propagates to other views once without TimelinePanel double-fetching the workspace list.',
+					'Sidebar, Dashboard, Notes, Calendar, Agenda, MiniCalendar, Kanban, Review, EntityDetail, DatabaseView and EmbeddedPageView ignore timelineOnly events; missing or unknown detail and plain events keep their existing full refresh everywhere. TimelinePanel tags its broadcasts with source: \'timeline\' plus a per-instance origin and ignores only events matching its own origin, so external events (including another panel\'s or unknown-detail events) still refresh it; timelineOnly events from other sources (Daily Prep) reload only the timeline. DailyNote still refreshes its day list + streak so calendar markers stay accurate.',
+					'Auto (due-dated) entries update their completion from the PUT response and emit a normal-scoped { entityId, source: \'timeline\', origin } event, so completion still propagates to other views once without TimelinePanel double-fetching the workspace list.',
 				],
 			},
 			{
@@ -22,7 +22,7 @@ const RELEASES = [
 			{
 				label: '🧪 Tests',
 				items: [
-					'New e2e/10wh-timeline.spec.js: plan toggle/edit/add/delete persist with zero GET /api/entities and zero duplicate timeline GETs; auto entry toggle completes the entity with a single Sidebar refresh; plain events still refresh TimelinePanel + Sidebar while external timelineOnly events refresh the timeline only; first plan row on an empty day creates the daily + calendar marker and deleting the last row removes it. All test entities/timelines are permanently deleted.',
+					'New e2e/10wh-timeline.spec.js: plan toggle/edit/add/delete persist with zero GET /api/entities and zero duplicate timeline GETs; auto entry toggle completes the entity with a single Sidebar refresh; plain, unknown-detail and foreign-source:\'timeline\' events still refresh TimelinePanel + Sidebar while timelineOnly events refresh the timeline only; an external soft-delete removes the auto entry; first plan row on an empty day creates the daily + calendar marker and deleting the last row removes it. All test entities/timelines are permanently deleted.',
 					'bench-10wh/daily-timeline.mjs (Playwright + CDP network bytes, 3 trials, large + huge): before/after medians saved under bench-10wh/results/.',
 				],
 			},

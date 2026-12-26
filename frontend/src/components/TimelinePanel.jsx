@@ -9,6 +9,8 @@ const PX_PER_MIN = PX_PER_HOUR / 60;
 const START_HOUR = 0;
 const END_HOUR = 24;
 
+let timelineOriginSeq = 0;
+
 function nowTime() {
 	return new Date().toTimeString().slice(0, 5);
 }
@@ -132,7 +134,23 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 	const hoverRafRef = useRef(null);
 	const hoverLatestRef = useRef(null);
 	const hoverDelayRef = useRef(null);
+	const originRef = useRef(null);
+	if (originRef.current === null) originRef.current = `timeline-${++timelineOriginSeq}`;
 	const HOVER_DELAY = 80;
+
+	// Tag this panel's own broadcasts so only this instance skips its own
+	// event after applying the API response locally. `source` describes what
+	// kind of change it was; `origin` identifies which panel emitted it, so
+	// another TimelinePanel instance (or any other component) tagging
+	// source: 'timeline' still refreshes us.
+	function emitTimelineChange(targetId, timelineOnly) {
+		dispatchEntityChanged({
+			entityId: targetId,
+			source: 'timeline',
+			origin: originRef.current,
+			...(timelineOnly ? { timelineOnly: true } : {}),
+		});
+	}
 
 	// Timeline rows (tiny) and due-date auto entries (workspace list) load
 	// independently: plan-row mutations only ever touch the timeline, so they
@@ -183,8 +201,11 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 			onEntityChanged((ev) => {
 				const d = ev?.detail;
 				// Our own actions already applied the API response locally —
-				// never reload on our own broadcast.
-				if (d?.source === 'timeline') return;
+				// never reload on this instance's own broadcast. Match the
+				// per-instance origin (not `source`), so missing/unknown detail,
+				// plain events, and events from another TimelinePanel instance
+				// (even if it also tags source: 'timeline') all refresh below.
+				if (d?.origin && d.origin === originRef.current) return;
 				// Another component changed plan rows only (e.g. Daily Prep):
 				// refresh the timeline, leave due-date entities alone.
 				if (d?.timelineOnly) {
@@ -246,7 +267,7 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 							: x,
 					),
 				);
-				dispatchEntityChanged({ entityId: e.entity_id, source: 'timeline' });
+				emitTimelineChange(e.entity_id, false);
 				onTimelineChange?.(entries);
 			} catch {}
 			return;
@@ -263,7 +284,7 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 					: x,
 			);
 			setEntries(next);
-			dispatchEntityChanged({ entityId, source: 'timeline', timelineOnly: true });
+			emitTimelineChange(entityId, true);
 			onTimelineChange?.(next);
 		} catch {}
 	}
@@ -273,7 +294,7 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 			await api.deleteTimelineEntry(entityId, id);
 			const next = entries.filter((x) => x.id !== id);
 			setEntries(next);
-			dispatchEntityChanged({ entityId, source: 'timeline', timelineOnly: true });
+			emitTimelineChange(entityId, true);
 			onTimelineChange?.(next);
 		} catch {}
 	}
@@ -284,19 +305,11 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 			if (updated?.id) {
 				const next = entries.map((x) => (x.id === e.id ? { ...x, ...updated } : x));
 				setEntries(next);
-				dispatchEntityChanged({
-					entityId,
-					source: 'timeline',
-					timelineOnly: true,
-				});
+				emitTimelineChange(entityId, true);
 				onTimelineChange?.(next);
 			} else {
 				loadTimeline();
-				dispatchEntityChanged({
-					entityId,
-					source: 'timeline',
-					timelineOnly: true,
-				});
+				emitTimelineChange(entityId, true);
 				onTimelineChange?.();
 			}
 		} catch {}
@@ -450,11 +463,7 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 				loadTimeline();
 				onTimelineChange?.();
 			}
-			dispatchEntityChanged({
-				entityId: targetId,
-				source: 'timeline',
-				timelineOnly: true,
-			});
+			emitTimelineChange(targetId, true);
 		} catch {}
 	}
 
