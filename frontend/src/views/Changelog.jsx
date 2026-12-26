@@ -1,5 +1,40 @@
 const RELEASES = [
 	{
+		title: 'Metadata edits stop refetching the whole workspace',
+		date: 'Dec 26, 2026',
+		desc: 'Favoriting, renaming, tagging, recoloring, rescheduling or completing something now patches the views that show it instead of re-downloading every collection.',
+		sections: [
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'dispatchEntityChanged(detail) gains an additive scoped contract: metadata updates carry {entityId, entityType, patch, entity, source, origin}; link changes use action: "links"; Kanban reorder/columns use action: "reorder" | "columns". Plain no-detail events (create/delete/import/trash/unknown) still refresh everything, and completing a recurring task falls back to a plain event because the server creates the next occurrence.',
+					'Hidden mount tabs no longer refetch or re-render on entity-changed: handled patches queue and replay on activation; if any event needed a real refresh while hidden, one refresh runs when the tab becomes active again (TabActiveContext / useTabActive).',
+					'POST /api/entities/reorder now returns updated_at so order/status-only drag changes patch timestamps and column moves without a workspace refetch.',
+				],
+			},
+			{
+				label: '🗄️ Data',
+				items: [
+					'New lightweight GET /api/entities/options returns only id/type/title/status/icon/cover/due_date/tags/updated_at (no note bodies or search text). It powers the EntityDetail link picker, tag autocomplete, editor @/[[/page entity picker and sidebar MiniCalendar due dots, removing the 53 MB / 161 MB full-list download when those open on large/huge workspaces.',
+				],
+			},
+			{
+				label: '🎨 Views',
+				items: [
+					'Sidebar deduplicates its fetch logic and derives category counts; tree pages, favorites, folders and counts patch locally per scoped event. Notes, Workspace, Calendar, Agenda, MiniCalendar, Kanban, TimelinePanel, DatabaseView, EmbeddedPageView, Review, DailyNote and EntityDetail all apply scoped patches in place instead of refetching their collections.',
+					'EntityDetail own metadata saves skip the self GET /:id echo and update the tab title locally; another open detail patches linked/backlink/ancestor titles locally and only refreshes when a link target or ancestor structure changes. Link create/delete update the local link/backlink lists optimistically.',
+					'Kanban card checkboxes and subtask toggles update optimistically (parent progress pill included) with a scoped completion event; drag reorders/column CRUD refresh only the board; Dashboard insights refetch only when completion changed.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-metadata-events.spec.js counts requests to prove favorite toggles, EntityDetail title/tag/category/icon/due/link edits, Kanban completion/subtask toggles and link picker/create/delete trigger zero GET /api/entities* list fetches while Sidebar, hidden Notes/Calendar/Dashboard and visible cards update; plain events still refresh; all fixtures are permanently deleted. New bench-10wh/metadata-events.mjs reproduces before/after on large + huge.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

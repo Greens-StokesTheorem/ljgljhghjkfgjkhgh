@@ -1841,7 +1841,9 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 			const isEmbed = pendingEmbedRef.current;
 			let list;
 			try {
-				list = await api.getEntities();
+				// Options list has everything the picker renders (id/title/type/
+				// icon/updated_at) — never download every note body for a picker.
+				list = await api.getEntityOptions();
 				if (isEmbed) list = list.filter((e) => e.type === 'note');
 			} catch {
 				return;

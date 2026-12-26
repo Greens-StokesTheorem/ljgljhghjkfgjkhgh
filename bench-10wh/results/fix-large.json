@@ -1,0 +1,1304 @@
+{
+  "label": "fix-large",
+  "base": "http://localhost:3987",
+  "cpu": 1,
+  "trials": 3,
+  "flows": [
+    "notes",
+    "detail",
+    "board",
+    "multitab"
+  ],
+  "stamp": "ZZMETA10WH 1798322788412",
+  "actions": {
+    "notesFavorite": {
+      "trials": 3,
+      "uiMs": 1659,
+      "settleMs": 2162,
+      "requests": 1,
+      "apiBytes": 736,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listBytes": 0,
+      "listMB": 0,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "PUT /api/entities/ba4c6d8f-33d7-4f55-a6ad-fe97aed70a53": {
+          "n": 1,
+          "bytes": 736
+        }
+      },
+      "samples": [
+        {
+          "label": "notesFavorite",
+          "uiMs": 2379,
+          "settleMs": 2882,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 736,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/ba4c6d8f-33d7-4f55-a6ad-fe97aed70a53": {
+              "n": 1,
+              "bytes": 736
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/ba4c6d8f-33d7-4f55-a6ad-fe97aed70a53",
+              "s": 200,
+              "bytes": 736
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "notesFavorite",
+          "uiMs": 1631,
+          "settleMs": 2134,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 736,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/ba4c6d8f-33d7-4f55-a6ad-fe97aed70a53": {
+              "n": 1,
+              "bytes": 736
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/ba4c6d8f-33d7-4f55-a6ad-fe97aed70a53",
+              "s": 200,
+              "bytes": 736
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "notesFavorite",
+          "uiMs": 1659,
+          "settleMs": 2162,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 736,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/ba4c6d8f-33d7-4f55-a6ad-fe97aed70a53": {
+              "n": 1,
+              "bytes": 736
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/ba4c6d8f-33d7-4f55-a6ad-fe97aed70a53",
+              "s": 200,
+              "bytes": 736
+            }
+          ],
+          "persisted": true
+        }
+      ]
+    },
+    "titleEdit": {
+      "trials": 3,
+      "uiMs": 171,
+      "settleMs": 675,
+      "requests": 1,
+      "apiBytes": 740,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listBytes": 0,
+      "listMB": 0,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "PUT /api/entities/82f26da2-5f3f-444a-8596-86648e851dff": {
+          "n": 1,
+          "bytes": 740
+        }
+      },
+      "samples": [
+        {
+          "label": "titleEdit",
+          "uiMs": 187,
+          "settleMs": 691,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 740,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/82f26da2-5f3f-444a-8596-86648e851dff": {
+              "n": 1,
+              "bytes": 740
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/82f26da2-5f3f-444a-8596-86648e851dff",
+              "s": 200,
+              "bytes": 740
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "titleEdit",
+          "uiMs": 171,
+          "settleMs": 675,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 740,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/82f26da2-5f3f-444a-8596-86648e851dff": {
+              "n": 1,
+              "bytes": 740
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/82f26da2-5f3f-444a-8596-86648e851dff",
+              "s": 200,
+              "bytes": 740
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "titleEdit",
+          "uiMs": 149,
+          "settleMs": 649,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 740,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/82f26da2-5f3f-444a-8596-86648e851dff": {
+              "n": 1,
+              "bytes": 740
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/82f26da2-5f3f-444a-8596-86648e851dff",
+              "s": 200,
+              "bytes": 740
+            }
+          ],
+          "persisted": true
+        }
+      ]
+    },
+    "tagAdd": {
+      "trials": 3,
+      "uiMs": 31,
+      "settleMs": 576,
+      "requests": 1,
+      "apiBytes": 791,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listBytes": 0,
+      "listMB": 0,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "PUT /api/entities/82f26da2-5f3f-444a-8596-86648e851dff": {
+          "n": 1,
+          "bytes": 765
+        }
+      },
+      "samples": [
+        {
+          "label": "tagAdd",
+          "uiMs": 34,
+          "settleMs": 576,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 765,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/82f26da2-5f3f-444a-8596-86648e851dff": {
+              "n": 1,
+              "bytes": 765
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/82f26da2-5f3f-444a-8596-86648e851dff",
+              "s": 200,
+              "bytes": 765
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "tagAdd",
+          "uiMs": 31,
+          "settleMs": 573,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 791,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/82f26da2-5f3f-444a-8596-86648e851dff": {
+              "n": 1,
+              "bytes": 791
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/82f26da2-5f3f-444a-8596-86648e851dff",
+              "s": 200,
+              "bytes": 791
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "tagAdd",
+          "uiMs": 28,
+          "settleMs": 611,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 817,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/82f26da2-5f3f-444a-8596-86648e851dff": {
+              "n": 1,
+              "bytes": 817
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/82f26da2-5f3f-444a-8596-86648e851dff",
+              "s": 200,
+              "bytes": 817
+            }
+          ],
+          "persisted": true
+        }
+      ]
+    },
+    "dueDate": {
+      "trials": 3,
+      "uiMs": 107,
+      "settleMs": 623,
+      "requests": 1,
+      "apiBytes": 825,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listBytes": 0,
+      "listMB": 0,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "PUT /api/entities/82f26da2-5f3f-444a-8596-86648e851dff": {
+          "n": 1,
+          "bytes": 825
+        }
+      },
+      "samples": [
+        {
+          "label": "dueDate",
+          "uiMs": 107,
+          "settleMs": 1150,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 825,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/82f26da2-5f3f-444a-8596-86648e851dff": {
+              "n": 1,
+              "bytes": 825
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/82f26da2-5f3f-444a-8596-86648e851dff",
+              "s": 200,
+              "bytes": 825
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "dueDate",
+          "uiMs": 118,
+          "settleMs": 623,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 825,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/82f26da2-5f3f-444a-8596-86648e851dff": {
+              "n": 1,
+              "bytes": 825
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/82f26da2-5f3f-444a-8596-86648e851dff",
+              "s": 200,
+              "bytes": 825
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "dueDate",
+          "uiMs": 81,
+          "settleMs": 584,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 825,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/82f26da2-5f3f-444a-8596-86648e851dff": {
+              "n": 1,
+              "bytes": 825
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/82f26da2-5f3f-444a-8596-86648e851dff",
+              "s": 200,
+              "bytes": 825
+            }
+          ],
+          "persisted": true
+        }
+      ]
+    },
+    "openLinkPicker": {
+      "trials": 2,
+      "uiMs": 167,
+      "settleMs": 709.5,
+      "requests": 1,
+      "apiBytes": 635922.5,
+      "apiMB": 0.607,
+      "listGets": 0,
+      "listBytes": 0,
+      "listMB": 0,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "GET /api/entities/options": {
+          "n": 1,
+          "bytes": 1271631
+        }
+      },
+      "samples": [
+        {
+          "label": "openLinkPicker",
+          "uiMs": 220,
+          "settleMs": 720,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 1271631,
+          "apiMB": 1.213,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "GET /api/entities/options": {
+              "n": 1,
+              "bytes": 1271631
+            }
+          },
+          "detail": [
+            {
+              "m": "GET",
+              "u": "/api/entities/options",
+              "s": 200,
+              "bytes": 1271631
+            }
+          ]
+        },
+        {
+          "label": "openLinkPicker",
+          "uiMs": 114,
+          "settleMs": 699,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 214,
+          "apiMB": 0,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "GET /api/entities/options": {
+              "n": 1,
+              "bytes": 214
+            }
+          },
+          "detail": [
+            {
+              "m": "GET",
+              "u": "/api/entities/options",
+              "s": 200,
+              "bytes": 214
+            }
+          ]
+        }
+      ]
+    },
+    "linkCreate": {
+      "trials": 2,
+      "uiMs": 115,
+      "settleMs": 680,
+      "requests": 1,
+      "apiBytes": 374,
+      "apiMB": 0,
+      "listGets": 0,
+      "listBytes": 0,
+      "listMB": 0,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "POST /api/entities/links": {
+          "n": 1,
+          "bytes": 374
+        }
+      },
+      "samples": [
+        {
+          "label": "linkCreate",
+          "uiMs": 116,
+          "settleMs": 617,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 374,
+          "apiMB": 0,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "POST /api/entities/links": {
+              "n": 1,
+              "bytes": 374
+            }
+          },
+          "detail": [
+            {
+              "m": "POST",
+              "u": "/api/entities/links",
+              "s": 201,
+              "bytes": 374
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "linkCreate",
+          "uiMs": 114,
+          "settleMs": 743,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 374,
+          "apiMB": 0,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "POST /api/entities/links": {
+              "n": 1,
+              "bytes": 374
+            }
+          },
+          "detail": [
+            {
+              "m": "POST",
+              "u": "/api/entities/links",
+              "s": 201,
+              "bytes": 374
+            }
+          ],
+          "persisted": true
+        }
+      ]
+    },
+    "linkDelete": {
+      "trials": 2,
+      "uiMs": 66,
+      "settleMs": 569.5,
+      "requests": 1,
+      "apiBytes": 293,
+      "apiMB": 0,
+      "listGets": 0,
+      "listBytes": 0,
+      "listMB": 0,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "DELETE /api/entities/links": {
+          "n": 1,
+          "bytes": 293
+        }
+      },
+      "samples": [
+        {
+          "label": "linkDelete",
+          "uiMs": 71,
+          "settleMs": 573,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 293,
+          "apiMB": 0,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "DELETE /api/entities/links": {
+              "n": 1,
+              "bytes": 293
+            }
+          },
+          "detail": [
+            {
+              "m": "DELETE",
+              "u": "/api/entities/links",
+              "s": 200,
+              "bytes": 293
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "linkDelete",
+          "uiMs": 61,
+          "settleMs": 566,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 293,
+          "apiMB": 0,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "DELETE /api/entities/links": {
+              "n": 1,
+              "bytes": 293
+            }
+          },
+          "detail": [
+            {
+              "m": "DELETE",
+              "u": "/api/entities/links",
+              "s": 200,
+              "bytes": 293
+            }
+          ],
+          "persisted": true
+        }
+      ]
+    },
+    "boardToggle": {
+      "trials": 3,
+      "uiMs": 60,
+      "settleMs": 597,
+      "requests": 1,
+      "apiBytes": 740,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listBytes": 0,
+      "listMB": 0,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "PUT /api/entities/f62fee0f-50a0-4778-a08e-4149f1b778bf": {
+          "n": 1,
+          "bytes": 740
+        }
+      },
+      "samples": [
+        {
+          "label": "boardToggle",
+          "uiMs": 80,
+          "settleMs": 584,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 740,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/f62fee0f-50a0-4778-a08e-4149f1b778bf": {
+              "n": 1,
+              "bytes": 740
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/f62fee0f-50a0-4778-a08e-4149f1b778bf",
+              "s": 200,
+              "bytes": 740
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "boardToggle",
+          "uiMs": 60,
+          "settleMs": 812,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 740,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/f62fee0f-50a0-4778-a08e-4149f1b778bf": {
+              "n": 1,
+              "bytes": 740
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/f62fee0f-50a0-4778-a08e-4149f1b778bf",
+              "s": 200,
+              "bytes": 740
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "boardToggle",
+          "uiMs": 51,
+          "settleMs": 597,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 740,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/f62fee0f-50a0-4778-a08e-4149f1b778bf": {
+              "n": 1,
+              "bytes": 740
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/f62fee0f-50a0-4778-a08e-4149f1b778bf",
+              "s": 200,
+              "bytes": 740
+            }
+          ],
+          "persisted": true
+        }
+      ]
+    },
+    "subtaskToggle": {
+      "trials": 3,
+      "uiMs": 59,
+      "settleMs": 603,
+      "requests": 1,
+      "apiBytes": 775,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listBytes": 0,
+      "listMB": 0,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "PUT /api/entities/79bbd0b7-8df0-4848-bc2a-652f782a1f79": {
+          "n": 1,
+          "bytes": 775
+        }
+      },
+      "samples": [
+        {
+          "label": "subtaskToggle",
+          "uiMs": 64,
+          "settleMs": 641,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 775,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/79bbd0b7-8df0-4848-bc2a-652f782a1f79": {
+              "n": 1,
+              "bytes": 775
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/79bbd0b7-8df0-4848-bc2a-652f782a1f79",
+              "s": 200,
+              "bytes": 775
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "subtaskToggle",
+          "uiMs": 49,
+          "settleMs": 591,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 775,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/79bbd0b7-8df0-4848-bc2a-652f782a1f79": {
+              "n": 1,
+              "bytes": 775
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/79bbd0b7-8df0-4848-bc2a-652f782a1f79",
+              "s": 200,
+              "bytes": 775
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "subtaskToggle",
+          "uiMs": 59,
+          "settleMs": 603,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 775,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/79bbd0b7-8df0-4848-bc2a-652f782a1f79": {
+              "n": 1,
+              "bytes": 775
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/79bbd0b7-8df0-4848-bc2a-652f782a1f79",
+              "s": 200,
+              "bytes": 775
+            }
+          ],
+          "persisted": true
+        }
+      ]
+    },
+    "multiTabFavorite": {
+      "trials": 3,
+      "uiMs": 1628,
+      "settleMs": 2163,
+      "requests": 1,
+      "apiBytes": 738,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listBytes": 0,
+      "listMB": 0,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "PUT /api/entities/7d74186f-e8c3-4e85-b7f8-fc5ecee41b15": {
+          "n": 1,
+          "bytes": 738
+        }
+      },
+      "samples": [
+        {
+          "label": "multiTabFavorite",
+          "uiMs": 2462,
+          "settleMs": 3036,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 738,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/7d74186f-e8c3-4e85-b7f8-fc5ecee41b15": {
+              "n": 1,
+              "bytes": 738
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/7d74186f-e8c3-4e85-b7f8-fc5ecee41b15",
+              "s": 200,
+              "bytes": 738
+            }
+          ]
+        },
+        {
+          "label": "multiTabFavorite",
+          "uiMs": 1613,
+          "settleMs": 2147,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 738,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/7d74186f-e8c3-4e85-b7f8-fc5ecee41b15": {
+              "n": 1,
+              "bytes": 738
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/7d74186f-e8c3-4e85-b7f8-fc5ecee41b15",
+              "s": 200,
+              "bytes": 738
+            }
+          ]
+        },
+        {
+          "label": "multiTabFavorite",
+          "uiMs": 1628,
+          "settleMs": 2163,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 738,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/7d74186f-e8c3-4e85-b7f8-fc5ecee41b15": {
+              "n": 1,
+              "bytes": 738
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/7d74186f-e8c3-4e85-b7f8-fc5ecee41b15",
+              "s": 200,
+              "bytes": 738
+            }
+          ]
+        }
+      ]
+    },
+    "multiTabDueDate": {
+      "trials": 3,
+      "uiMs": 155,
+      "settleMs": 692,
+      "requests": 1,
+      "apiBytes": 746,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listBytes": 0,
+      "listMB": 0,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "PUT /api/entities/7d74186f-e8c3-4e85-b7f8-fc5ecee41b15": {
+          "n": 1,
+          "bytes": 746
+        }
+      },
+      "samples": [
+        {
+          "label": "multiTabDueDate",
+          "uiMs": 156,
+          "settleMs": 692,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 746,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/7d74186f-e8c3-4e85-b7f8-fc5ecee41b15": {
+              "n": 1,
+              "bytes": 746
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/7d74186f-e8c3-4e85-b7f8-fc5ecee41b15",
+              "s": 200,
+              "bytes": 746
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "multiTabDueDate",
+          "uiMs": 105,
+          "settleMs": 1214,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 746,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/7d74186f-e8c3-4e85-b7f8-fc5ecee41b15": {
+              "n": 1,
+              "bytes": 746
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/7d74186f-e8c3-4e85-b7f8-fc5ecee41b15",
+              "s": 200,
+              "bytes": 746
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "multiTabDueDate",
+          "uiMs": 155,
+          "settleMs": 689,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 746,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/7d74186f-e8c3-4e85-b7f8-fc5ecee41b15": {
+              "n": 1,
+              "bytes": 746
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/7d74186f-e8c3-4e85-b7f8-fc5ecee41b15",
+              "s": 200,
+              "bytes": 746
+            }
+          ],
+          "persisted": true
+        }
+      ]
+    },
+    "multiTabBoardToggle": {
+      "trials": 3,
+      "uiMs": 69,
+      "settleMs": 646,
+      "requests": 1,
+      "apiBytes": 741,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listBytes": 0,
+      "listMB": 0,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "PUT /api/entities/4919778d-a7c4-4d8c-a184-187bcbfa7b38": {
+          "n": 1,
+          "bytes": 741
+        }
+      },
+      "samples": [
+        {
+          "label": "multiTabBoardToggle",
+          "uiMs": 55,
+          "settleMs": 632,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 741,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/4919778d-a7c4-4d8c-a184-187bcbfa7b38": {
+              "n": 1,
+              "bytes": 741
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/4919778d-a7c4-4d8c-a184-187bcbfa7b38",
+              "s": 200,
+              "bytes": 741
+            }
+          ]
+        },
+        {
+          "label": "multiTabBoardToggle",
+          "uiMs": 71,
+          "settleMs": 648,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 741,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/4919778d-a7c4-4d8c-a184-187bcbfa7b38": {
+              "n": 1,
+              "bytes": 741
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/4919778d-a7c4-4d8c-a184-187bcbfa7b38",
+              "s": 200,
+              "bytes": 741
+            }
+          ]
+        },
+        {
+          "label": "multiTabBoardToggle",
+          "uiMs": 69,
+          "settleMs": 646,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 741,
+          "apiMB": 0.001,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "PUT /api/entities/4919778d-a7c4-4d8c-a184-187bcbfa7b38": {
+              "n": 1,
+              "bytes": 741
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/4919778d-a7c4-4d8c-a184-187bcbfa7b38",
+              "s": 200,
+              "bytes": 741
+            }
+          ]
+        }
+      ]
+    },
+    "multiTabActivateCalendar": {
+      "trials": 1,
+      "uiMs": 263,
+      "settleMs": 1082,
+      "requests": 1,
+      "apiBytes": 1271639,
+      "apiMB": 1.213,
+      "listGets": 0,
+      "listBytes": 0,
+      "listMB": 0,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "GET /api/entities/options": {
+          "n": 1,
+          "bytes": 1271639
+        }
+      },
+      "samples": [
+        {
+          "label": "multiTabActivateCalendar",
+          "uiMs": 263,
+          "settleMs": 1082,
+          "quiet": true,
+          "requests": 1,
+          "apiBytes": 1271639,
+          "apiMB": 1.213,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {
+            "GET /api/entities/options": {
+              "n": 1,
+              "bytes": 1271639
+            }
+          },
+          "detail": [
+            {
+              "m": "GET",
+              "u": "/api/entities/options",
+              "s": 200,
+              "bytes": 1271639
+            }
+          ],
+          "finalDate": "2026-12-28"
+        }
+      ]
+    }
+  },
+  "summary": {
+    "notesFavorite": {
+      "uiMs": 1659,
+      "settleMs": 2162,
+      "requests": 1,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listMB": 0,
+      "persistedAll": true
+    },
+    "titleEdit": {
+      "uiMs": 171,
+      "settleMs": 675,
+      "requests": 1,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listMB": 0,
+      "persistedAll": true
+    },
+    "tagAdd": {
+      "uiMs": 31,
+      "settleMs": 576,
+      "requests": 1,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listMB": 0,
+      "persistedAll": true
+    },
+    "dueDate": {
+      "uiMs": 107,
+      "settleMs": 623,
+      "requests": 1,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listMB": 0,
+      "persistedAll": true
+    },
+    "openLinkPicker": {
+      "uiMs": 167,
+      "settleMs": 709.5,
+      "requests": 1,
+      "apiMB": 0.607,
+      "listGets": 0,
+      "listMB": 0,
+      "persistedAll": true
+    },
+    "linkCreate": {
+      "uiMs": 115,
+      "settleMs": 680,
+      "requests": 1,
+      "apiMB": 0,
+      "listGets": 0,
+      "listMB": 0,
+      "persistedAll": true
+    },
+    "linkDelete": {
+      "uiMs": 66,
+      "settleMs": 569.5,
+      "requests": 1,
+      "apiMB": 0,
+      "listGets": 0,
+      "listMB": 0,
+      "persistedAll": true
+    },
+    "boardToggle": {
+      "uiMs": 60,
+      "settleMs": 597,
+      "requests": 1,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listMB": 0,
+      "persistedAll": true
+    },
+    "subtaskToggle": {
+      "uiMs": 59,
+      "settleMs": 603,
+      "requests": 1,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listMB": 0,
+      "persistedAll": true
+    },
+    "multiTabFavorite": {
+      "uiMs": 1628,
+      "settleMs": 2163,
+      "requests": 1,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listMB": 0,
+      "persistedAll": true
+    },
+    "multiTabDueDate": {
+      "uiMs": 155,
+      "settleMs": 692,
+      "requests": 1,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listMB": 0,
+      "persistedAll": true
+    },
+    "multiTabBoardToggle": {
+      "uiMs": 69,
+      "settleMs": 646,
+      "requests": 1,
+      "apiMB": 0.001,
+      "listGets": 0,
+      "listMB": 0,
+      "persistedAll": true
+    },
+    "multiTabActivateCalendar": {
+      "uiMs": 263,
+      "settleMs": 1082,
+      "requests": 1,
+      "apiMB": 1.213,
+      "listGets": 0,
+      "listMB": 0,
+      "persistedAll": true
+    }
+  }
+}

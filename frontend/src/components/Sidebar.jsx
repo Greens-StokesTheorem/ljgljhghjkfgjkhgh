@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
 	FileText,
@@ -28,13 +28,21 @@ import { api } from '../api.js';
 import { catColor } from '../color.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import { useToast } from '../toast.jsx';
-import { onEntityChanged, dispatchEntityChanged } from '../events.js';
+import {
+	dispatchEntityChanged,
+	dispatchEntityUpdate,
+	isScopedPatchDetail,
+	applyEntityPatch,
+} from '../events.js';
+import useEntityChange from '../hooks/useEntityChange.js';
 import MiniCalendar from './MiniCalendar.jsx';
 
 const THEMES = [
 	{ name: 'light', color: '#fdfbf7' },
 	{ name: 'dark', color: '#161f1d' },
 ];
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export default function Sidebar({
 	onToggleHelp,
@@ -48,7 +56,6 @@ export default function Sidebar({
 }) {
 	const [categories, setCategories] = useState([]);
 	const [entities, setEntities] = useState([]);
-	const [counts, setCounts] = useState({});
 	const [expanded, setExpanded] = useState(() => {
 		try {
 			return new Set(JSON.parse(localStorage.getItem('ss-tree-expanded') || '[]'));
@@ -75,36 +82,35 @@ export default function Sidebar({
 		localStorage.setItem('ss-theme', theme);
 	}, [theme]);
 
-	useEffect(() => {
+	const loadAll = useCallback(() => {
 		Promise.all([api.getCategories(), api.getEntities()])
 			.then(([cats, ents]) => {
 				setCategories(cats);
 				setEntities(ents);
-				const c = {};
-				ents.forEach((e) => {
-					if (e.category_id) c[e.category_id] = (c[e.category_id] || 0) + 1;
-				});
-				setCounts(c);
 			})
 			.catch(() => {});
 	}, []);
-	useEffect(
-		() =>
-			onEntityChanged(() => {
-				Promise.all([api.getCategories(), api.getEntities()])
-					.then(([cats, ents]) => {
-						setCategories(cats);
-						setEntities(ents);
-						const c = {};
-						ents.forEach((e) => {
-							if (e.category_id) c[e.category_id] = (c[e.category_id] || 0) + 1;
-						});
-						setCounts(c);
-					})
-					.catch(() => {});
-			}),
-		[],
-	);
+
+	useEffect(() => {
+		loadAll();
+	}, [loadAll]);
+	// Scoped metadata events patch the one row locally (tree, favorites,
+	// folders and derived category counts all recompute from `entities`);
+	// plain events (create/delete/import…) and unknown payloads still refetch.
+	useEntityChange((detail) => {
+		if (detail.timelineOnly || detail.contentOnly) return true;
+		if (detail.action) return true;
+		if (isScopedPatchDetail(detail)) {
+			setEntities((prev) =>
+				applyEntityPatch(prev, detail, {
+					upsert: true,
+					accept: (e) => !DATE_RE.test(e.title || ''),
+				}),
+			);
+			return true;
+		}
+		return false;
+	}, loadAll);
 
 	function toggleExpanded(id) {
 		setExpanded((prev) => {
@@ -155,8 +161,14 @@ export default function Sidebar({
 	}
 
 	// Build the page hierarchy from note-type entities — daily notes are hidden from the tree
-	const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 	const isDaily = (e) => DATE_RE.test(e.title || '');
+	const counts = useMemo(() => {
+		const c = {};
+		for (const e of entities) {
+			if (e.category_id) c[e.category_id] = (c[e.category_id] || 0) + 1;
+		}
+		return c;
+	}, [entities]);
 	const pages = entities.filter((e) => e.type === 'note' && !isDaily(e));
 	const favorites = entities.filter((e) => e.favorited && !isDaily(e));
 	const pageMap = new Map(pages.map((p) => [p.id, { ...p, children: [] }]));
@@ -234,8 +246,16 @@ export default function Sidebar({
 							const sourceId = e.dataTransfer.getData('text/plain');
 							if (!sourceId || sourceId === node.id) return;
 							try {
-								await api.updateEntity(sourceId, { parent_id: node.id });
-								dispatchEntityChanged();
+								const updated = await api.updateEntity(sourceId, {
+									parent_id: node.id,
+								});
+								dispatchEntityUpdate({
+									entity: updated,
+									entityId: sourceId,
+									patch: { parent_id: node.id },
+									entityType: updated?.type || 'note',
+									source: 'sidebar',
+								});
 							} catch {}
 						}}
 						onClick={() => {

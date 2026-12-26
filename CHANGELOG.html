@@ -72,8 +72,41 @@
 <div class="wrap">
   <header>
     <h1>SyncedSpace · Changelog</h1>
-   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
+   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 26, 2026</strong>.</div>
   </header>
+
+  <!-- ============ RELEASE: DEC 26 (SCOPED METADATA EVENTS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Metadata edits stop refetching the whole workspace</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">Favoriting, renaming, tagging, recoloring, rescheduling or completing something now patches the views that show it instead of re-downloading every collection.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li><code>dispatchEntityChanged(detail)</code> gains an additive scoped contract: metadata updates carry <code>{entityId, entityType, patch, entity, source, origin}</code>; link changes use <code>action: 'links'</code>; Kanban reorder/columns use <code>action: 'reorder' | 'columns'</code>. Plain no-detail events (create/delete/import/trash/unknown) still refresh everything, and completing a recurring task falls back to a plain event because the server creates the next occurrence.</li>
+      <li>Hidden mount tabs no longer refetch or re-render on entity-changed: handled patches queue and replay on activation; if any event needed a real refresh while hidden, one refresh runs when the tab becomes active again (<code>TabActiveContext</code> / <code>useTabActive</code>).</li>
+      <li><code>POST /api/entities/reorder</code> now returns <code>updated_at</code> so order/status-only drag changes patch timestamps and column moves without a workspace refetch.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li>New lightweight <code>GET /api/entities/options</code> returns only id/type/title/status/icon/cover/due_date/tags/updated_at (no note bodies or search text). It powers the EntityDetail link picker, tag autocomplete, editor @/[[/page entity picker and sidebar MiniCalendar due dots, removing the 53 MB / 161 MB full-list download when those open on large/huge workspaces.</li>
+    </ul>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Sidebar deduplicates its fetch logic and derives category counts; tree pages, favorites, folders and counts patch locally per scoped event. Notes, Workspace, Calendar, Agenda, MiniCalendar, Kanban, TimelinePanel, DatabaseView, EmbeddedPageView, Review, DailyNote and EntityDetail all apply scoped patches in place instead of refetching their collections.</li>
+      <li>EntityDetail own metadata saves skip the self <code>GET /:id</code> echo and update the tab title locally; another open detail patches linked/backlink/ancestor titles locally and only refreshes when a link target or ancestor structure changes. Link create/delete update the local link/backlink lists optimistically.</li>
+      <li>Kanban card checkboxes and subtask toggles update optimistically (parent progress pill included) with a scoped completion event; drag reorders/column CRUD refresh only the board; Dashboard insights refetch only when completion changed.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-metadata-events.spec.js</code> counts requests to prove favorite toggles, EntityDetail title/tag/category/icon/due/link edits, Kanban completion/subtask toggles and link picker/create/delete trigger zero <code>GET /api/entities*</code> list fetches while Sidebar, hidden Notes/Calendar/Dashboard and visible cards update; plain events still refresh; all fixtures are permanently deleted. New <code>bench-10wh/metadata-events.mjs</code> reproduces before/after on large + huge.</li>
+    </ul>
+  </section>
 
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">

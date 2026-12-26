@@ -10,7 +10,12 @@ import {
 	X,
 } from 'lucide-react';
 import { api } from '../api.js';
-import { onEntityChanged, dispatchEntityChanged, onSaveNow } from '../events.js';
+import {
+	dispatchEntityChanged,
+	onSaveNow,
+	isScopedPatchDetail,
+} from '../events.js';
+import useEntityChange from '../hooks/useEntityChange.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import TipTapEditor from '../components/TipTapEditor.jsx';
 import TimelinePanel from '../components/TimelinePanel.jsx';
@@ -130,7 +135,18 @@ export default function DailyNote() {
 	useEffect(() => {
 		fetchDays();
 	}, [fetchDays]);
-	useEffect(() => onEntityChanged(fetchDays), [fetchDays]);
+	// Daily-note calendar days + streak only change when a daily note is
+	// created/deleted/renamed (plain events or title patches); all other
+	// scoped metadata edits are ignored. Hidden Daily tabs defer refreshes.
+	useEntityChange((detail) => {
+		if (detail.timelineOnly || detail.contentOnly) return true;
+		if (detail.action) return true;
+		if (isScopedPatchDetail(detail)) {
+			if ('title' in detail.patch) return false;
+			return true;
+		}
+		return false;
+	}, fetchDays);
 
 	// `:daily YYYY-MM-DD` while already on the daily page
 	useEffect(() => {

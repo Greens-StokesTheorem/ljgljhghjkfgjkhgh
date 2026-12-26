@@ -2,7 +2,13 @@ import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom';
 import { api } from '../api.js';
 import { entityDotColor, catColor } from '../color.js';
-import { onEntityChanged, dispatchEntityChanged } from '../events.js';
+import {
+	dispatchEntityChanged,
+	dispatchEntityUpdate,
+	isScopedPatchDetail,
+	applyEntityPatch,
+} from '../events.js';
+import useEntityChange from '../hooks/useEntityChange.js';
 import Skeleton from '../components/Skeleton.jsx';
 import { useTabs } from '../contexts/TabContext.jsx';
 import {
@@ -34,6 +40,8 @@ import { useConfirm } from '../confirm.jsx';
 
 const EntityDetail = lazy(() => import('./EntityDetail.jsx'));
 const TemplatesManager = lazy(() => import('../components/TemplatesManager.jsx'));
+
+let notesOriginSeq = 0;
 
 function extractPreview(content) {
 	if (!content) return '';
@@ -145,6 +153,8 @@ export default function Notes() {
 	const toast = useToast();
 	const confirm = useConfirm();
 	const saveTimers = useRef({});
+	const originRef = useRef(null);
+	if (originRef.current === null) originRef.current = `notes-${++notesOriginSeq}`;
 	const {
 		openEntity,
 		updateTab,
@@ -195,11 +205,20 @@ export default function Notes() {
 	}, [draggedId]);
 
 	function updateNoteSafe(id, patch) {
+		// Optimistic: reflect the metadata change on the card immediately.
+		setNotes((prev) => prev.map((n) => (n.id === id ? { ...n, ...patch } : n)));
 		return api
 			.updateEntity(id, patch)
-			.then(() => {
+			.then((updated) => {
 				clearDraft(id);
-				dispatchEntityChanged();
+				dispatchEntityUpdate({
+					entity: updated,
+					entityId: id,
+					patch,
+					entityType: updated?.type || 'note',
+					source: 'notes',
+					origin: originRef.current,
+				});
 			})
 			.catch(() => {
 				setDraftPatch(id, patch);
@@ -385,7 +404,43 @@ export default function Notes() {
 	useEffect(() => {
 		fetchNotes();
 	}, [fetchNotes]);
-	useEffect(() => onEntityChanged(fetchNotes), [fetchNotes]);
+	// Scoped metadata events patch the one card/folder row locally instead of
+	// refetching every note. Content saves still refresh (cards show previews +
+	// updated_at); hidden tabs defer any refresh until activated.
+	useEntityChange((detail) => {
+		const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+		if (detail.origin && detail.origin === originRef.current) return true;
+		if (detail.timelineOnly) return true;
+		if (detail.action) return true;
+		if (detail.contentOnly) return false;
+		if (isScopedPatchDetail(detail)) {
+			const ent = detail.entity;
+			const type = ent?.type || detail.entityType;
+			if (type === 'folder') {
+				setFolders((prev) =>
+					applyEntityPatch(prev, detail, {
+						upsert: true,
+						accept: (e) => e.type === 'folder',
+					}),
+				);
+			} else if (type === 'note') {
+				setNotes((prev) =>
+					applyEntityPatch(prev, detail, {
+						upsert: true,
+						accept: (e) =>
+							e.type === 'note' &&
+							!DATE_RE.test(e.title || '') &&
+							(!filterCat || e.category_id === filterCat),
+					}),
+				);
+			} else {
+				setNotes((prev) => applyEntityPatch(prev, detail, { upsert: false }));
+				setFolders((prev) => applyEntityPatch(prev, detail, { upsert: false }));
+			}
+			return true;
+		}
+		return false;
+	}, fetchNotes);
 
 	async function handleNewNote() {
 		try {
@@ -420,9 +475,16 @@ export default function Notes() {
 	}
 
 	async function moveToFolder(entityId, targetFolderId) {
+		const patch = { parent_id: targetFolderId || null };
 		try {
-			await api.updateEntity(entityId, { parent_id: targetFolderId || null });
-			dispatchEntityChanged();
+			const updated = await api.updateEntity(entityId, patch);
+			dispatchEntityUpdate({
+				entity: updated,
+				entityId,
+				patch,
+				entityType: updated?.type || 'note',
+				source: 'notes',
+			});
 		} catch (err) {
 			toast(err.message, 'error');
 		}
@@ -434,8 +496,14 @@ export default function Notes() {
 		const t = name.trim();
 		if (!t || t === folder.title) return;
 		try {
-			await api.updateEntity(folder.id, { title: t });
-			dispatchEntityChanged();
+			const updated = await api.updateEntity(folder.id, { title: t });
+			dispatchEntityUpdate({
+				entity: updated,
+				entityId: folder.id,
+				patch: { title: t },
+				entityType: 'folder',
+				source: 'notes',
+			});
 		} catch (err) {
 			toast(err.message, 'error');
 		}

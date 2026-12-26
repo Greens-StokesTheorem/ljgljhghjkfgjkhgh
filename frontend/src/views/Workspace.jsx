@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
-import { onEntityChanged } from '../events.js';
+import { isScopedPatchDetail, applyEntityPatch } from '../events.js';
+import useEntityChange from '../hooks/useEntityChange.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import { yearlyCountdowns } from '../holidays.js';
 import { parseTags } from '../tags.js';
@@ -160,8 +161,6 @@ export default function Workspace() {
 		fetchAll();
 	}, [fetchAll]);
 
-	useEffect(() => onEntityChanged(fetchAll), [fetchAll]);
-
 	const fetchInsights = useCallback(() => {
 		api.getInsights()
 			.then(setInsights)
@@ -172,7 +171,57 @@ export default function Workspace() {
 		fetchInsights();
 	}, [fetchInsights]);
 
-	useEffect(() => onEntityChanged(fetchInsights), [fetchInsights]);
+	const DATE_TITLE_RE = /^\d{4}-\d{2}-\d{2}$/;
+	// Scoped metadata events patch the one entity locally (cards, due lists,
+	// countdowns and recent order all derive from `entities`); insights only
+	// refetch when completion changed. Plain events refresh both as before.
+	useEntityChange(
+		(detail) => {
+			if (detail.timelineOnly) return true;
+			if (detail.action === 'links' || detail.action === 'columns') return true;
+			if (detail.action === 'reorder') {
+				if (Array.isArray(detail.ids) && detail.updatedAt) {
+					const ids = new Set(detail.ids);
+					setEntities((prev) =>
+						prev.map((e) =>
+							ids.has(e.id) ? { ...e, updated_at: detail.updatedAt } : e,
+						),
+					);
+				}
+				if (Array.isArray(detail.patches) && detail.patches.length) {
+					setEntities((prev) => {
+						let next = prev;
+						for (const p of detail.patches) {
+							next = applyEntityPatch(next, {
+								entityId: p.entityId,
+								patch: p.patch,
+								entity: p.entity,
+							});
+						}
+						return next;
+					});
+				}
+				return true;
+			}
+			if (detail.contentOnly) return false;
+			if (isScopedPatchDetail(detail)) {
+				setEntities((prev) =>
+					applyEntityPatch(prev, detail, {
+						upsert: true,
+						accept: (e) => !DATE_TITLE_RE.test(e.title || ''),
+					}),
+				);
+				if ('completed' in detail.patch) fetchInsights();
+				return true;
+			}
+			return false;
+		},
+		(detail) => {
+			fetchAll();
+			// Note body autosaves never move productivity metrics.
+			if (!detail?.contentOnly) fetchInsights();
+		},
+	);
 
 	if (loading) return <div className="loading">Loading workspace...</div>;
 	if (error) return <div className="error-message">{error}</div>;

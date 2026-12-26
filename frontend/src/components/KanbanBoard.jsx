@@ -2,7 +2,13 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Plus, X, ArrowLeft, ArrowRight, ChevronUp, ChevronDown } from 'lucide-react';
 import { api } from '../api.js';
 import { entityDotColor } from '../color.js';
-import { onEntityChanged, dispatchEntityChanged } from '../events.js';
+import {
+	dispatchEntityChanged,
+	dispatchEntityUpdate,
+	isScopedPatchDetail,
+	applyEntityPatch,
+} from '../events.js';
+import useEntityChange from '../hooks/useEntityChange.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import { useConfirm } from '../confirm.jsx';
 import { useToast } from '../toast.jsx';
@@ -11,6 +17,8 @@ import { parseTags } from '../tags.js';
 
 // Rail colors rotate per column — drawn from the app's accent tokens.
 const RAILS = ['var(--accent)', 'var(--accent-3)', 'var(--accent-2)'];
+
+let kanbanOriginSeq = 0;
 
 function formatDate(dateStr) {
 	if (!dateStr) return '';
@@ -70,6 +78,8 @@ export default function KanbanBoard() {
 	const toast = useToast();
 	const addInputRef = useRef(null);
 	const editInputRef = useRef(null);
+	const originRef = useRef(null);
+	if (originRef.current === null) originRef.current = `kanban-${++kanbanOriginSeq}`;
 
 	const fetchAll = useCallback(async () => {
 		try {
@@ -92,7 +102,29 @@ export default function KanbanBoard() {
 	useEffect(() => {
 		fetchAll();
 	}, [fetchAll]);
-	useEffect(() => onEntityChanged(fetchAll), [fetchAll]);
+	// Scoped metadata events patch the one task row locally (completion moves
+	// it in/out of the done filter, subtask completion updates the parent pill,
+	// title/tags/due/parent edits re-render in place). Filtered lists can gain
+	// or lose a task based on the updated row carried in the event. Reorder and
+	// column events refresh only this board (deferred while hidden); unrelated
+	// scoped events are ignored.
+	useEntityChange((detail) => {
+		if (detail.timelineOnly || detail.contentOnly) return true;
+		if (detail.action === 'links') return true;
+		if (detail.action === 'columns') return false;
+		if (detail.origin && detail.origin === originRef.current) return true;
+		if (detail.action === 'reorder') return false;
+		if (isScopedPatchDetail(detail)) {
+			setTasks((prev) =>
+				applyEntityPatch(prev, detail, {
+					upsert: true,
+					accept: (e) => e.type === 'task',
+				}),
+			);
+			return true;
+		}
+		return false;
+	}, fetchAll);
 
 	useEffect(() => {
 		if (addingCol && addInputRef.current) addInputRef.current.focus();
@@ -137,8 +169,15 @@ export default function KanbanBoard() {
 				}),
 			);
 			try {
-				await api.reorderEntities(targetStatus, ids);
-				dispatchEntityChanged();
+				const res = await api.reorderEntities(targetStatus, ids);
+				dispatchEntityChanged({
+					action: 'reorder',
+					source: 'kanban',
+					origin: originRef.current,
+					entityType: 'task',
+					ids,
+					updatedAt: res?.updated_at || null,
+				});
 			} catch {
 				fetchAll();
 			}
@@ -161,11 +200,19 @@ export default function KanbanBoard() {
 				}),
 			);
 			try {
-				await Promise.all([
+				const [resSource, resTarget] = await Promise.all([
 					api.reorderEntities(sourceStatus, sourceIds),
 					api.reorderEntities(targetStatus, targetIds),
 				]);
-				dispatchEntityChanged();
+				dispatchEntityChanged({
+					action: 'reorder',
+					source: 'kanban',
+					origin: originRef.current,
+					entityType: 'task',
+					ids: [...sourceIds, ...targetIds],
+					updatedAt: resTarget?.updated_at || resSource?.updated_at || null,
+					patches: [{ entityId: draggedTaskId, patch: { status: targetStatus } }],
+				});
 			} catch {
 				fetchAll();
 			}
@@ -196,7 +243,11 @@ export default function KanbanBoard() {
 		await api.createColumn({ name: newColName.trim() });
 		setAddingCol(false);
 		setNewColName('');
-		dispatchEntityChanged();
+		dispatchEntityChanged({
+			action: 'columns',
+			source: 'kanban',
+			origin: originRef.current,
+		});
 	}
 
 	async function renameColumn(col) {
@@ -204,7 +255,11 @@ export default function KanbanBoard() {
 		await api.updateColumn(col.id, { name: editColName.trim() });
 		setEditingCol(null);
 		setEditColName('');
-		dispatchEntityChanged();
+		dispatchEntityChanged({
+			action: 'columns',
+			source: 'kanban',
+			origin: originRef.current,
+		});
 	}
 
 	async function deleteColumn(col) {
@@ -217,7 +272,11 @@ export default function KanbanBoard() {
 		if (!ok) return;
 		await api.deleteColumn(col.id);
 		toast(`Deleted "${col.name}"`, 'success');
-		dispatchEntityChanged();
+		dispatchEntityChanged({
+			action: 'columns',
+			source: 'kanban',
+			origin: originRef.current,
+		});
 	}
 
 	function childrenOf(parentId) {
@@ -234,25 +293,48 @@ export default function KanbanBoard() {
 		setSubDrafts((prev) => ({ ...prev, [id]: value }));
 	}
 
-	async function toggleSubtask(child, completed) {
+	function applyLocalTaskPatch(id, patch, updated) {
+		setTasks((prev) =>
+			prev.map((t) =>
+				t.id === id
+					? {
+							...t,
+							...patch,
+							...(updated?.updated_at
+								? { updated_at: updated.updated_at }
+								: {}),
+						}
+					: t,
+			),
+		);
+	}
+
+	// Shared by the card checkbox and subtask checkbox: optimistic local
+	// completion + a scoped metadata event so other views patch their copy
+	// instead of refetching the whole workspace.
+	async function setTaskCompleted(task, completed) {
+		applyLocalTaskPatch(task.id, { completed }, null);
 		try {
-			await api.updateEntity(child.id, { completed });
-			clearDraft(child.id);
-			dispatchEntityChanged();
+			const updated = await api.updateEntity(task.id, { completed });
+			clearDraft(task.id);
+			applyLocalTaskPatch(task.id, { completed }, updated);
+			dispatchEntityUpdate({
+				entity: updated,
+				entityId: task.id,
+				patch: { completed },
+				entityType: 'task',
+				source: 'kanban',
+				origin: originRef.current,
+			});
 		} catch {
-			setDraftPatch(child.id, { completed });
-			setTasks((prev) =>
-				prev.map((t) =>
-					t.id === child.id
-						? {
-								...t,
-								completed,
-							}
-						: t,
-				),
-			);
+			setDraftPatch(task.id, { completed });
+			applyLocalTaskPatch(task.id, { completed }, null);
 			toast('Offline — change kept locally and will sync', 'warning');
 		}
+	}
+
+	async function toggleSubtask(child, completed) {
+		await setTaskCompleted(child, completed);
 	}
 
 	async function createSubtask(parent) {
@@ -668,37 +750,12 @@ export default function KanbanBoard() {
 														<input
 															type="checkbox"
 															checked={!!task.completed}
-															onChange={async (e) => {
+															onChange={(e) => {
 																e.stopPropagation();
-																const completed = e.target.checked
-																	? 1
-																	: 0;
-																try {
-																	await api.updateEntity(
-																		task.id,
-																		{ completed },
-																	);
-																	clearDraft(task.id);
-																	dispatchEntityChanged();
-																} catch {
-																	setDraftPatch(task.id, {
-																		completed,
-																	});
-																	setTasks((prev) =>
-																		prev.map((t) =>
-																			t.id === task.id
-																				? {
-																						...t,
-																						completed,
-																					}
-																				: t,
-																		),
-																	);
-																	toast(
-																		'Offline — change kept locally and will sync',
-																		'warning',
-																	);
-																}
+																setTaskCompleted(
+																	task,
+																	e.target.checked ? 1 : 0,
+																);
 															}}
 														/>
 														<span className="kanban-checkbox-visual" />

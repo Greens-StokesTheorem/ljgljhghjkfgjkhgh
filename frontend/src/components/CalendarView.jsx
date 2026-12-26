@@ -2,7 +2,8 @@ import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } fr
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { entityDotColor, entityHue } from '../color.js';
 import { api } from '../api.js';
-import { onEntityChanged, onCalendarJump, dispatchCalendarJump } from '../events.js';
+import { onCalendarJump, dispatchCalendarJump, isScopedPatchDetail, applyEntityPatch } from '../events.js';
+import useEntityChange from '../hooks/useEntityChange.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import CalendarTimeGrid from './CalendarTimeGrid.jsx';
 
@@ -139,7 +140,24 @@ export default function CalendarView() {
 		fetchEntities();
 	}, [fetchEntities]);
 
-	useEffect(() => onEntityChanged(fetchEntities), [fetchEntities]);
+	// Scoped metadata events patch the due-dated row locally (title, due date,
+	// completion, color/hue, category, end prop…); rows that gain/lose a due
+	// date enter/leave the list through the updated entity in the event detail.
+	// Plain events (create/delete/import…) and unknown payloads still refetch.
+	useEntityChange((detail) => {
+		if (detail.timelineOnly || detail.contentOnly) return true;
+		if (detail.action) return true;
+		if (isScopedPatchDetail(detail)) {
+			setEntities((prev) =>
+				applyEntityPatch(prev, detail, {
+					upsert: true,
+					accept: (e) => !!e.due_date,
+				}),
+			);
+			return true;
+		}
+		return false;
+	}, fetchEntities);
 
 	// dayKey → entities (built once per entity change; cells just look up)
 	const byDay = useMemo(() => {

@@ -10,7 +10,7 @@ export default function TagEditor({ tags = [], onChange }) {
 	const ref = useRef(null);
 
 	useEffect(() => {
-		api.getEntities()
+		api.getEntityOptions()
 			.then((list) => {
 				const set = new Set();
 				list.forEach((e) => parseTags(e.tags).forEach((t) => set.add(t)));

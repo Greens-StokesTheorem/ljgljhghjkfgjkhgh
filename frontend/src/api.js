@@ -27,6 +27,7 @@ export const api = {
 		return request(`/entities${qs ? '?' + qs : ''}`);
 	},
 	getEntity: (id) => request(`/entities/${id}`),
+	getEntityOptions: () => request('/entities/options'),
 	getChildren: (id) => request(`/entities/${id}/children`),
 	createEntity: (data) => request('/entities', { method: 'POST', body: JSON.stringify(data) }),
 	updateEntity: (id, data) =>

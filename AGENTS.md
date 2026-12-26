@@ -123,6 +123,8 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 - **Cleaner entity toolbar (Sep 2)** — `EntityDetail` top bar collapsed to `Back badge date` + `Links More⋯ Star Delete` (overflow holds History / Icon & Cover / Duplicate / Save as template); options row keeps category + tags pinned while due date/time/recurrence lives behind a `Due ▾` pill popover (notes without a due stay clean) — its date/time inputs save optimistically so they keep up with typing, the HH/MM number boxes are one native time picker, and a time typed before any date parks locally until a date is picked. `TipTapEditor` toolbar is grouped (`Highlight Callout Toggle Table Image | Tasks | Raw Link`) with muted labels.
 - **Code splitting** — views (Workspace/Notes/Board/Calendar/Preview/EntityDetail) are `React.lazy`; QuickNote mounts after 1.2s so the TipTap bundle isn't on the critical path; `manualChunks` split `react`/`editor`/`lucide` (build is chunk-warning-free).
 
+- **Scoped metadata events (Dec 26)** — `dispatchEntityChanged(detail)` accepts an additive detail contract: metadata updates send `{ entityId, entityType, patch, entity, source, origin }` (`entity` is the PUT row with content/search_text stripped); link changes send `{ action: 'links', entityId, targetId, source, origin }`; Kanban reorders/columns send `{ action: 'reorder' | 'columns', ids?, patches?, updatedAt?, origin }`; sibling contracts `timelineOnly` and `contentOnly` are honored. `dispatchEntityUpdate` centralizes building the scoped detail and falls back to a plain event when no updated row is available or when completing a recurring task (the server creates the next occurrence). Plain `dispatchEntityChanged()` (create/delete/import/trash/unknown) still means "refresh everything". `hooks/useEntityChange.js` wraps subscriptions: `apply(detail)` handles scoped patches/ignores locally and returns true, `refresh(detail)` fetches when needed; hidden tabs (`TabActiveContext` / `useTabActive` in `contexts/TabContext.jsx`) never refetch or re-render on events — handled patches queue and replay on activation, and a hidden tab that needs a refresh does one refresh when activated. Every collection view patches locally: Sidebar (tree/favorites/folders/category counts derived via useMemo — duplicate fetch logic removed), Notes (notes + folders; optimistic star/props), Workspace (entities + insights refetch only when `completed` changed), CalendarView/AgendaView (due-dated list accept/upsert by `due_date`), MiniCalendar (dueMap id→day map), KanbanBoard (tasks; optimistic checkbox/subtask completion with parent pill, scoped reorder/columns, own origin tag), TimelinePanel (due auto rows; own origin tag), DatabaseView (notes rows), EmbeddedPageView (title/icon), Review (only title/tags/props/cardsChanged trigger its light cards fetch), DailyNote (fetchDays only on title patches/plain), EntityDetail (own saves skip `GET /:id`; `parent_id` change refreshes ancestors; linked/backlink/ancestor titles patch locally; hidden tabs defer to `isActive`; links update optimistically; tab title updates on title patch). `GET /api/entities/options` returns the lightweight picker list (`id,type,title,status,icon,cover,due_date,tags,updated_at`, no bodies) used by the EntityDetail link picker, TagEditor suggestions, TipTapEditor @/[[/page picker and MiniCalendar dots. `POST /api/entities/reorder` returns `updated_at`. Regression: `e2e/10wh-metadata-events.spec.js`; benchmark: `bench-10wh/metadata-events.mjs`.
+
 ## Structure
 
 ```
@@ -162,9 +164,10 @@ syncedspace/
 │   │   ├── index.css        # Full design system, all component styles
 │   │   ├── api.js           # Fetch wrappers for all endpoints
 │   │   ├── cmd.js           # Ex-command registry + resolver + completer (pure)
-│   │   ├── events.js        # Custom event helpers (entity-changed)
-│   │   ├── contexts/TabContext.jsx  # Tab state (useReducer + localStorage)
+│   │   ├── events.js        # Custom event helpers (entity-changed + scoped metadata detail contract)
+│   │   ├── contexts/TabContext.jsx  # Tab state (useReducer + localStorage) + TabActiveContext/useTabActive
 │   │   ├── hooks/useKeybinds.js     # Global keyboard shortcuts
+│   │   ├── hooks/useEntityChange.js # Hidden-aware entity-changed subscription (scoped patch apply / refresh)
 │   │   ├── components/
 │   │   │   ├── Sidebar.jsx           # Nav + categories + shortcuts + export/import/trash/backups
 │   │   │   ├── TabBar.jsx            # Tab strip with scroll
@@ -239,6 +242,7 @@ syncedspace/
 ## New API Endpoints
 
 ```
+GET    /api/entities/options           # Lightweight picker list (id/type/title/status/icon/cover/due_date/tags/updated_at — no body/search_text)
 GET    /api/entities?q=term              # Full-text search (title + content + tags); palette derives tag choices from this list
 GET  /api/entities?tag=foo             # Filter by tag
 GET  /api/entities?trashed=1           # List trashed entities
@@ -246,6 +250,7 @@ PUT   /api/entities/:id                # Accepts `props` (replaces entity_props)
 DELETE /api/entities/:id               # Soft delete (sets deleted_at, trashes subtree)
 POST   /api/entities/:id/restore       # Restore from trash (+ ancestors)
 DELETE /api/entities/:id/permanent     # Permanent delete
+POST   /api/entities/reorder            # { status, orderedIds } → { ok, updated_at } (order/status only)
 GET    /api/entities/:id/versions      # List version snapshots
 POST   /api/entities/:id/restore-version  { versionId }  # Revert to version
 GET    /api/entities/:id/children      # Direct non-trashed children

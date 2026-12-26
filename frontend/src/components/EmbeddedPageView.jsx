@@ -2,7 +2,11 @@ import { useState, useEffect } from 'react';
 import { NodeViewWrapper } from '@tiptap/react';
 import { FileText, X } from 'lucide-react';
 import { api } from '../api.js';
-import { onEntityChanged, dispatchEntityChanged } from '../events.js';
+import {
+	dispatchEntityChanged,
+	isScopedPatchDetail,
+} from '../events.js';
+import useEntityChange from '../hooks/useEntityChange.js';
 import { useToast } from '../toast.jsx';
 
 export default function EmbeddedPageView({ node, deleteNode, onNavigate }) {
@@ -27,19 +31,37 @@ export default function EmbeddedPageView({ node, deleteNode, onNavigate }) {
 		};
 	}, [node.attrs.id]);
 
-	// Keep the live title/icon in sync (rename, unfavorite, etc.).
-	useEffect(
-		() =>
-			onEntityChanged(() => {
-				api.getEntity(node.attrs.id)
-					.then((data) => {
-						setEntity(data);
-						setDeleted(false);
-					})
-					.catch(() => setDeleted(true));
-			}),
-		[node.attrs.id],
-	);
+	const refresh = () => {
+		api.getEntity(node.attrs.id)
+			.then((data) => {
+				setEntity(data);
+				setDeleted(false);
+			})
+			.catch(() => setDeleted(true));
+	};
+
+	// Keep the live title/icon in sync (rename, unfavorite, etc.). Scoped
+	// metadata events for this note patch title/icon locally; events for other
+	// entities, content saves and link/reorder events are ignored. Plain events
+	// (delete/restore/import…) still re-fetch this card.
+	useEntityChange((detail) => {
+		if (detail.timelineOnly || detail.contentOnly) return true;
+		if (detail.action) return true;
+		if (isScopedPatchDetail(detail)) {
+			if (detail.entityId === node.attrs.id) {
+				setEntity((prev) =>
+					prev
+						? { ...prev, ...detail.patch }
+						: detail.entity
+							? { ...detail.entity }
+							: prev,
+				);
+				setDeleted(false);
+			}
+			return true;
+		}
+		return false;
+	}, refresh);
 
 	const title = entity?.title || node.attrs.title || 'Deleted page';
 

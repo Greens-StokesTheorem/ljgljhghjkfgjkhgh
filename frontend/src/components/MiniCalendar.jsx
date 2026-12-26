@@ -1,7 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { api } from '../api.js';
-import { onEntityChanged, onCalendarJump, dispatchCalendarJump } from '../events.js';
+import {
+	onCalendarJump,
+	dispatchCalendarJump,
+	isScopedPatchDetail,
+} from '../events.js';
+import useEntityChange from '../hooks/useEntityChange.js';
 
 function toISO(d) {
 	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
@@ -23,31 +28,63 @@ function dueDayKey(due) {
 
 const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
+// Apply a scoped metadata patch to the dueMap without refetching. Only events
+// that can change a due day matter (patch.due_date, or an unseen entity row
+// that carries a due date).
+function fireDuePatch(setDueMap, detail) {
+	const { entityId, patch, entity } = detail;
+	if (patch.due_date === undefined && !entity) return;
+	setDueMap((prev) => {
+		const has = Object.prototype.hasOwnProperty.call(prev, entityId);
+		if (patch.due_date === undefined && has) return prev;
+		const due = patch.due_date !== undefined ? patch.due_date : (entity?.due_date ?? null);
+		const day = dueDayKey(due);
+		const oldDay = has ? prev[entityId] : null;
+		if (day === oldDay) return prev;
+		const next = { ...prev };
+		if (day) next[entityId] = day;
+		else delete next[entityId];
+		return next;
+	});
+}
+
 // Apple-style mini month for the sidebar (shown instead of Categories on the
 // calendar page): arrows flip months, dots mark days with due items, clicking
 // a day jumps the main week stream to that week (and selects the day).
 export default function MiniCalendar() {
 	const now = new Date();
 	const [view, setView] = useState({ y: now.getFullYear(), mo: now.getMonth() });
-	const [dueDays, setDueDays] = useState(new Set());
+	// entityId → due day key; the dot Set derives from it so a scoped due-date
+	// patch can move/remove just that entity's dot without refetching.
+	const [dueMap, setDueMap] = useState({});
 	const [sel, setSel] = useState(toISO(now));
+	const dueDays = useMemo(() => new Set(Object.values(dueMap)), [dueMap]);
 
 	const loadDots = useCallback(() => {
-		api.getEntities()
+		// Lightweight options list — dots only need id + due_date.
+		api.getEntityOptions()
 			.then((all) => {
-				const s = new Set();
+				const next = {};
 				for (const e of all) {
 					if (e.deleted_at) continue;
 					const k = dueDayKey(e.due_date);
-					if (k) s.add(k);
+					if (k) next[e.id] = k;
 				}
-				setDueDays(s);
+				setDueMap(next);
 			})
 			.catch(() => {});
 	}, []);
 
 	useEffect(loadDots, [loadDots]);
-	useEffect(() => onEntityChanged(loadDots), [loadDots]);
+	useEntityChange((detail) => {
+		if (detail.timelineOnly || detail.contentOnly) return true;
+		if (detail.action) return true;
+		if (isScopedPatchDetail(detail)) {
+			fireDuePatch(setDueMap, detail);
+			return true;
+		}
+		return false;
+	}, loadDots);
 	useEffect(
 		() =>
 			onCalendarJump((ev) => {

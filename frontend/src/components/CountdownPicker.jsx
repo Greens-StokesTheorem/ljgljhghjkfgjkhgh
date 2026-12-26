@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { X, FileText, CheckSquare, Calendar, Search } from 'lucide-react';
 import { api } from '../api.js';
-import { dispatchEntityChanged } from '../events.js';
+import { dispatchEntityUpdate } from '../events.js';
 
 function typeIcon(type) {
 	if (type === 'task') return <CheckSquare size={13} />;
@@ -79,9 +79,8 @@ export default function CountdownPicker({ entities, onClose }) {
 		setSaving(true);
 		try {
 			const full = await api.getEntity(selected.id);
-			await api.updateEntity(selected.id, {
-				props: { ...(full.props || {}), [name]: date },
-			});
+			const props = { ...(full.props || {}), [name]: date };
+			const updated = await api.updateEntity(selected.id, { props });
 			// Re-adding unhides: saving the same countdown clears its dismissal.
 			try {
 				const hid = JSON.parse(
@@ -92,7 +91,13 @@ export default function CountdownPicker({ entities, onClose }) {
 					JSON.stringify(hid.filter((k) => k !== `${selected.id}:${name}`)),
 				);
 			} catch {}
-			dispatchEntityChanged();
+			dispatchEntityUpdate({
+				entity: updated,
+				entityId: selected.id,
+				patch: { props },
+				entityType: updated?.type,
+				source: 'countdown-picker',
+			});
 			onClose();
 		} catch (err) {
 			setError(err.message || 'Could not save.');

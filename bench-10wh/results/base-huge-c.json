@@ -1,0 +1,982 @@
+{
+  "label": "base-huge",
+  "base": "http://localhost:3988",
+  "cpu": 1,
+  "trials": 2,
+  "flows": [
+    "multitab"
+  ],
+  "stamp": "ZZMETA10WH 1798322281152",
+  "actions": {
+    "multiTabFavorite": {
+      "trials": 2,
+      "uiMs": 41389.5,
+      "settleMs": 42005.5,
+      "requests": 15,
+      "apiBytes": 642492781.5,
+      "apiMB": 612.729,
+      "listGets": 6,
+      "listBytes": 642489779.5,
+      "listMB": 612.726,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "PUT /api/entities/1605f426-21da-41f1-bbf6-0c4aec901298": {
+          "n": 1,
+          "bytes": 738
+        },
+        "GET /api/categories": {
+          "n": 5,
+          "bytes": 1050
+        },
+        "GET /api/entities": {
+          "n": 6,
+          "bytes": 642489672
+        },
+        "GET /api/entities/1605f426-21da-41f1-bbf6-0c4aec901298": {
+          "n": 1,
+          "bytes": 793
+        },
+        "GET /api/columns": {
+          "n": 1,
+          "bytes": 210
+        },
+        "GET /api/insights": {
+          "n": 1,
+          "bytes": 211
+        }
+      },
+      "samples": [
+        {
+          "label": "multiTabFavorite",
+          "uiMs": 49162,
+          "settleMs": 49769,
+          "quiet": true,
+          "requests": 15,
+          "apiBytes": 642492674,
+          "apiMB": 612.729,
+          "listGets": 6,
+          "listBytes": 642489672,
+          "listMB": 612.726,
+          "byUrl": {
+            "PUT /api/entities/1605f426-21da-41f1-bbf6-0c4aec901298": {
+              "n": 1,
+              "bytes": 738
+            },
+            "GET /api/categories": {
+              "n": 5,
+              "bytes": 1050
+            },
+            "GET /api/entities": {
+              "n": 6,
+              "bytes": 642489672
+            },
+            "GET /api/entities/1605f426-21da-41f1-bbf6-0c4aec901298": {
+              "n": 1,
+              "bytes": 793
+            },
+            "GET /api/columns": {
+              "n": 1,
+              "bytes": 210
+            },
+            "GET /api/insights": {
+              "n": 1,
+              "bytes": 211
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/1605f426-21da-41f1-bbf6-0c4aec901298",
+              "s": 200,
+              "bytes": 738
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160978983
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities/1605f426-21da-41f1-bbf6-0c4aec901298",
+              "s": 200,
+              "bytes": 793
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=note",
+              "s": 200,
+              "bytes": 150398373
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=folder",
+              "s": 200,
+              "bytes": 213
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160979198
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/columns",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=task",
+              "s": 200,
+              "bytes": 9153707
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160979198
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/insights",
+              "s": 200,
+              "bytes": 211
+            }
+          ]
+        },
+        {
+          "label": "multiTabFavorite",
+          "uiMs": 33617,
+          "settleMs": 34242,
+          "quiet": true,
+          "requests": 15,
+          "apiBytes": 642492889,
+          "apiMB": 612.729,
+          "listGets": 6,
+          "listBytes": 642489887,
+          "listMB": 612.726,
+          "byUrl": {
+            "PUT /api/entities/1605f426-21da-41f1-bbf6-0c4aec901298": {
+              "n": 1,
+              "bytes": 738
+            },
+            "GET /api/categories": {
+              "n": 5,
+              "bytes": 1050
+            },
+            "GET /api/entities": {
+              "n": 6,
+              "bytes": 642489887
+            },
+            "GET /api/entities/1605f426-21da-41f1-bbf6-0c4aec901298": {
+              "n": 1,
+              "bytes": 793
+            },
+            "GET /api/columns": {
+              "n": 1,
+              "bytes": 210
+            },
+            "GET /api/insights": {
+              "n": 1,
+              "bytes": 211
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/1605f426-21da-41f1-bbf6-0c4aec901298",
+              "s": 200,
+              "bytes": 738
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160978983
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities/1605f426-21da-41f1-bbf6-0c4aec901298",
+              "s": 200,
+              "bytes": 793
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=note",
+              "s": 200,
+              "bytes": 150398373
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=folder",
+              "s": 200,
+              "bytes": 213
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160979198
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/columns",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=task",
+              "s": 200,
+              "bytes": 9153707
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160979413
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/insights",
+              "s": 200,
+              "bytes": 211
+            }
+          ]
+        }
+      ]
+    },
+    "multiTabDueDate": {
+      "trials": 2,
+      "uiMs": 178.5,
+      "settleMs": 11363,
+      "requests": 15,
+      "apiBytes": 642492399.5,
+      "apiMB": 612.728,
+      "listGets": 6,
+      "listBytes": 642489381.5,
+      "listMB": 612.726,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "PUT /api/entities/1605f426-21da-41f1-bbf6-0c4aec901298": {
+          "n": 1,
+          "bytes": 746
+        },
+        "GET /api/categories": {
+          "n": 5,
+          "bytes": 1050
+        },
+        "GET /api/entities": {
+          "n": 6,
+          "bytes": 642489274
+        },
+        "GET /api/entities/1605f426-21da-41f1-bbf6-0c4aec901298": {
+          "n": 1,
+          "bytes": 801
+        },
+        "GET /api/columns": {
+          "n": 1,
+          "bytes": 210
+        },
+        "GET /api/insights": {
+          "n": 1,
+          "bytes": 211
+        }
+      },
+      "samples": [
+        {
+          "label": "multiTabDueDate",
+          "uiMs": 187,
+          "settleMs": 10970,
+          "quiet": true,
+          "requests": 15,
+          "apiBytes": 642492292,
+          "apiMB": 612.728,
+          "listGets": 6,
+          "listBytes": 642489274,
+          "listMB": 612.726,
+          "byUrl": {
+            "PUT /api/entities/1605f426-21da-41f1-bbf6-0c4aec901298": {
+              "n": 1,
+              "bytes": 746
+            },
+            "GET /api/categories": {
+              "n": 5,
+              "bytes": 1050
+            },
+            "GET /api/entities": {
+              "n": 6,
+              "bytes": 642489274
+            },
+            "GET /api/entities/1605f426-21da-41f1-bbf6-0c4aec901298": {
+              "n": 1,
+              "bytes": 801
+            },
+            "GET /api/columns": {
+              "n": 1,
+              "bytes": 210
+            },
+            "GET /api/insights": {
+              "n": 1,
+              "bytes": 211
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/1605f426-21da-41f1-bbf6-0c4aec901298",
+              "s": 200,
+              "bytes": 746
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160978991
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities/1605f426-21da-41f1-bbf6-0c4aec901298",
+              "s": 200,
+              "bytes": 801
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=note",
+              "s": 200,
+              "bytes": 150398381
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=folder",
+              "s": 200,
+              "bytes": 213
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160978991
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/columns",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=task",
+              "s": 200,
+              "bytes": 9153707
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160978991
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/insights",
+              "s": 200,
+              "bytes": 211
+            }
+          ],
+          "persisted": true
+        },
+        {
+          "label": "multiTabDueDate",
+          "uiMs": 170,
+          "settleMs": 11756,
+          "quiet": true,
+          "requests": 15,
+          "apiBytes": 642492507,
+          "apiMB": 612.729,
+          "listGets": 6,
+          "listBytes": 642489489,
+          "listMB": 612.726,
+          "byUrl": {
+            "PUT /api/entities/1605f426-21da-41f1-bbf6-0c4aec901298": {
+              "n": 1,
+              "bytes": 746
+            },
+            "GET /api/categories": {
+              "n": 5,
+              "bytes": 1050
+            },
+            "GET /api/entities": {
+              "n": 6,
+              "bytes": 642489489
+            },
+            "GET /api/entities/1605f426-21da-41f1-bbf6-0c4aec901298": {
+              "n": 1,
+              "bytes": 801
+            },
+            "GET /api/columns": {
+              "n": 1,
+              "bytes": 210
+            },
+            "GET /api/insights": {
+              "n": 1,
+              "bytes": 211
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/1605f426-21da-41f1-bbf6-0c4aec901298",
+              "s": 200,
+              "bytes": 746
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160978991
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities/1605f426-21da-41f1-bbf6-0c4aec901298",
+              "s": 200,
+              "bytes": 801
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=note",
+              "s": 200,
+              "bytes": 150398381
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=folder",
+              "s": 200,
+              "bytes": 213
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160979206
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/columns",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=task",
+              "s": 200,
+              "bytes": 9153707
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160978991
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/insights",
+              "s": 200,
+              "bytes": 211
+            }
+          ],
+          "persisted": true
+        }
+      ]
+    },
+    "multiTabBoardToggle": {
+      "trials": 2,
+      "uiMs": 7851,
+      "settleMs": 12533.5,
+      "requests": 15,
+      "apiBytes": 642492598,
+      "apiMB": 612.729,
+      "listGets": 6,
+      "listBytes": 642489489,
+      "listMB": 612.726,
+      "persistedAll": true,
+      "sampleByUrl": {
+        "PUT /api/entities/fd4fb83a-c057-4fb0-860a-a565fd323125": {
+          "n": 1,
+          "bytes": 741
+        },
+        "GET /api/categories": {
+          "n": 5,
+          "bytes": 1050
+        },
+        "GET /api/entities": {
+          "n": 6,
+          "bytes": 642489489
+        },
+        "GET /api/entities/1605f426-21da-41f1-bbf6-0c4aec901298": {
+          "n": 1,
+          "bytes": 211
+        },
+        "GET /api/columns": {
+          "n": 1,
+          "bytes": 210
+        },
+        "GET /api/insights": {
+          "n": 1,
+          "bytes": 897
+        }
+      },
+      "samples": [
+        {
+          "label": "multiTabBoardToggle",
+          "uiMs": 8528,
+          "settleMs": 13626,
+          "quiet": true,
+          "requests": 15,
+          "apiBytes": 642492598,
+          "apiMB": 612.729,
+          "listGets": 6,
+          "listBytes": 642489489,
+          "listMB": 612.726,
+          "byUrl": {
+            "PUT /api/entities/fd4fb83a-c057-4fb0-860a-a565fd323125": {
+              "n": 1,
+              "bytes": 741
+            },
+            "GET /api/categories": {
+              "n": 5,
+              "bytes": 1050
+            },
+            "GET /api/entities": {
+              "n": 6,
+              "bytes": 642489489
+            },
+            "GET /api/entities/1605f426-21da-41f1-bbf6-0c4aec901298": {
+              "n": 1,
+              "bytes": 211
+            },
+            "GET /api/columns": {
+              "n": 1,
+              "bytes": 210
+            },
+            "GET /api/insights": {
+              "n": 1,
+              "bytes": 897
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/fd4fb83a-c057-4fb0-860a-a565fd323125",
+              "s": 200,
+              "bytes": 741
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160978991
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities/1605f426-21da-41f1-bbf6-0c4aec901298",
+              "s": 200,
+              "bytes": 211
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=note",
+              "s": 200,
+              "bytes": 150398381
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=folder",
+              "s": 200,
+              "bytes": 213
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160979206
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/columns",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=task",
+              "s": 200,
+              "bytes": 9153707
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160978991
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/insights",
+              "s": 200,
+              "bytes": 897
+            }
+          ]
+        },
+        {
+          "label": "multiTabBoardToggle",
+          "uiMs": 7174,
+          "settleMs": 11441,
+          "quiet": true,
+          "requests": 15,
+          "apiBytes": 642492598,
+          "apiMB": 612.729,
+          "listGets": 6,
+          "listBytes": 642489489,
+          "listMB": 612.726,
+          "byUrl": {
+            "PUT /api/entities/fd4fb83a-c057-4fb0-860a-a565fd323125": {
+              "n": 1,
+              "bytes": 741
+            },
+            "GET /api/categories": {
+              "n": 5,
+              "bytes": 1050
+            },
+            "GET /api/entities": {
+              "n": 6,
+              "bytes": 642489489
+            },
+            "GET /api/entities/1605f426-21da-41f1-bbf6-0c4aec901298": {
+              "n": 1,
+              "bytes": 211
+            },
+            "GET /api/columns": {
+              "n": 1,
+              "bytes": 210
+            },
+            "GET /api/insights": {
+              "n": 1,
+              "bytes": 897
+            }
+          },
+          "detail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/fd4fb83a-c057-4fb0-860a-a565fd323125",
+              "s": 200,
+              "bytes": 741
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160978991
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities/1605f426-21da-41f1-bbf6-0c4aec901298",
+              "s": 200,
+              "bytes": 211
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=note",
+              "s": 200,
+              "bytes": 150398381
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=folder",
+              "s": 200,
+              "bytes": 213
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160979206
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/columns",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities?type=task",
+              "s": 200,
+              "bytes": 9153707
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "s": 200,
+              "bytes": 160978991
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "s": 200,
+              "bytes": 210
+            },
+            {
+              "m": "GET",
+              "u": "/api/insights",
+              "s": 200,
+              "bytes": 897
+            }
+          ]
+        }
+      ]
+    },
+    "multiTabActivateCalendar": {
+      "trials": 1,
+      "uiMs": 1681,
+      "settleMs": 2625,
+      "requests": 0,
+      "apiBytes": 0,
+      "apiMB": 0,
+      "listGets": 0,
+      "listBytes": 0,
+      "listMB": 0,
+      "persistedAll": true,
+      "sampleByUrl": {},
+      "samples": [
+        {
+          "label": "multiTabActivateCalendar",
+          "uiMs": 1681,
+          "settleMs": 2625,
+          "quiet": true,
+          "requests": 0,
+          "apiBytes": 0,
+          "apiMB": 0,
+          "listGets": 0,
+          "listBytes": 0,
+          "listMB": 0,
+          "byUrl": {},
+          "detail": [],
+          "finalDate": "2026-12-27"
+        }
+      ]
+    }
+  },
+  "summary": {
+    "multiTabFavorite": {
+      "uiMs": 41389.5,
+      "settleMs": 42005.5,
+      "requests": 15,
+      "apiMB": 612.729,
+      "listGets": 6,
+      "listMB": 612.726,
+      "persistedAll": true
+    },
+    "multiTabDueDate": {
+      "uiMs": 178.5,
+      "settleMs": 11363,
+      "requests": 15,
+      "apiMB": 612.728,
+      "listGets": 6,
+      "listMB": 612.726,
+      "persistedAll": true
+    },
+    "multiTabBoardToggle": {
+      "uiMs": 7851,
+      "settleMs": 12533.5,
+      "requests": 15,
+      "apiMB": 612.729,
+      "listGets": 6,
+      "listMB": 612.726,
+      "persistedAll": true
+    },
+    "multiTabActivateCalendar": {
+      "uiMs": 1681,
+      "settleMs": 2625,
+      "requests": 0,
+      "apiMB": 0,
+      "listGets": 0,
+      "listMB": 0,
+      "persistedAll": true
+    }
+  }
+}

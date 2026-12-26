@@ -2,7 +2,8 @@ import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { api } from '../api.js';
-import { onEntityChanged } from '../events.js';
+import { isScopedPatchDetail } from '../events.js';
+import useEntityChange from '../hooks/useEntityChange.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 
 const MODE_KEY = 'ss-flash-mode';
@@ -56,7 +57,27 @@ export default function ReviewView() {
 	}
 
 	useEffect(load, [filterTag, showAll, mode]);
-	useEffect(() => onEntityChanged(load), []);
+	// Review only depends on card data, entity tags (tag filter), titles
+	// (browse grouping) and props (Exam ordering). Scoped metadata edits that
+	// don't touch those are ignored; plain events refresh as before. Content
+	// autosaves refresh only when the synced card set actually changed.
+	useEntityChange((detail) => {
+		if (detail.timelineOnly) return true;
+		if (detail.action) return true;
+		if (detail.contentOnly) {
+			if (detail.cardsChanged) {
+				load();
+				return true;
+			}
+			return true;
+		}
+		if (isScopedPatchDetail(detail)) {
+			const p = detail.patch;
+			if ('title' in p || 'tags' in p || 'props' in p) return false;
+			return true;
+		}
+		return false;
+	}, load);
 
 	const card = cards[idx];
 
