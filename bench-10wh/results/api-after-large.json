@@ -1,0 +1,98 @@
+{
+  "label": "after-large",
+  "env": "fix-picker-fix-large",
+  "port": 3986,
+  "runs": 5,
+  "startupMs": 778,
+  "idleHealthMs": 0.77,
+  "/api/entities": {
+    "runs": 5,
+    "status": 200,
+    "bytes": 53294840,
+    "ttfbMs": 336,
+    "totalMs": 373.1,
+    "healthStallMs": 314.6,
+    "raw": [
+      {
+        "status": 200,
+        "bytes": 53294840,
+        "ttfb": 336,
+        "total": 373.1,
+        "healthMs": 314.6
+      },
+      {
+        "status": 200,
+        "bytes": 53294840,
+        "ttfb": 355.3,
+        "total": 386.9,
+        "healthMs": 331.9
+      },
+      {
+        "status": 200,
+        "bytes": 53294840,
+        "ttfb": 423.4,
+        "total": 453.1,
+        "healthMs": 401.9
+      },
+      {
+        "status": 200,
+        "bytes": 53294840,
+        "ttfb": 334.1,
+        "total": 360,
+        "healthMs": 310
+      },
+      {
+        "status": 200,
+        "bytes": 53294840,
+        "ttfb": 321.3,
+        "total": 349.7,
+        "healthMs": 301.1
+      }
+    ]
+  },
+  "/api/entities/picker": {
+    "runs": 5,
+    "status": 200,
+    "bytes": 1975550,
+    "ttfbMs": 29.4,
+    "totalMs": 30.4,
+    "healthStallMs": 4.4,
+    "raw": [
+      {
+        "status": 200,
+        "bytes": 1975550,
+        "ttfb": 29.2,
+        "total": 30,
+        "healthMs": 4
+      },
+      {
+        "status": 200,
+        "bytes": 1975550,
+        "ttfb": 28.6,
+        "total": 30,
+        "healthMs": 3.8
+      },
+      {
+        "status": 200,
+        "bytes": 1975550,
+        "ttfb": 32.7,
+        "total": 33.9,
+        "healthMs": 7.9
+      },
+      {
+        "status": 200,
+        "bytes": 1975550,
+        "ttfb": 30.5,
+        "total": 32.2,
+        "healthMs": 7.2
+      },
+      {
+        "status": 200,
+        "bytes": 1975550,
+        "ttfb": 29.4,
+        "total": 30.4,
+        "healthMs": 4.4
+      }
+    ]
+  }
+}

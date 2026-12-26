@@ -429,7 +429,11 @@ export function findCommand(name) {
 }
 
 // Plain-text extraction from entity content JSON (for search + previews).
+// Picker summaries carry a short server-computed `excerpt` instead of content.
 export function entityText(entity) {
+	if (typeof entity?.excerpt === 'string' && entity.excerpt) {
+		return entity.excerpt.replace(/\s+/g, ' ').trim();
+	}
 	try {
 		const doc =
 			typeof entity?.content === 'string' ? JSON.parse(entity.content) : entity?.content;

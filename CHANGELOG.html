@@ -75,6 +75,27 @@
    <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
   </header>
 
+  <!-- ============ RELEASE: DEC 26 (LIGHTWEIGHT PICKER SUMMARIES) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Entity pickers stop downloading the whole workspace</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">The command palette, link popover, and mention/link/embed picker now fetch lightweight summaries instead of every note&rsquo;s full content.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>New <code>GET /api/entities/picker</code> returns live, non-daily entities as <code>{id, type, title, status, icon, tags, updated_at, excerpt}</code> — <code>excerpt</code> is the first 160 characters of <code>search_text</code>, computed server-side, with no <code>content</code>, <code>search_text</code>, or <code>props</code>. List payload drops 53.3 MB → 1.98 MB (large, 27×) and 161 MB → 7.72 MB (huge, 20.8×); median response 368 → 30 ms (large) and 1,417 → 129 ms (huge); server event-loop stall 1,234 → 103 ms (huge).</li>
+      <li>The command palette (jump, <code>:e</code> miss refetch, <code>:search</code>, <code>:tag</code>, <code>:view</code>), EntityDetail&rsquo;s Links popover, and TipTapEditor&rsquo;s <code>@</code> / <code>[[</code> / <code>/entity</code> / <code>/page</code> picker all call the picker endpoint. Live previews and <code>:search</code> content matching read the summary <code>excerpt</code> (falling back to content parsing for legacy payloads), so the first 160 characters of a note still match. Palette tag collection, lowercased title matching, and folder-first ordering are cached per fetched list, cutting 4× CPU open latency 1,214 → 491 ms (large) and 3,701 → 1,408 ms (huge).</li>
+      <li>On a 10 Mbps / 150 ms RTT link, opening the palette drops from 41.2 s → 1.75 s (large) and 124.5 s → 6.3 s (huge). Query text beyond the first 160 characters is not matched by palette <code>:search</code> suggestions (Notes full-text search is unchanged).</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-picker.spec.js</code>: verifies the endpoint&rsquo;s minimal keys, 160-char excerpt, icon/status/tags fields, daily/trashed exclusion, and that <code>/api/entities/:id</code> still works; then exercises palette selection, <code>:e</code> miss refetch + preview, <code>:search</code>, <code>:tag</code>, the entity link picker, and the mention picker, asserting the picker endpoint is used instead of the full list. Every created entity is permanently deleted in <code>finally</code>.</li>
+    </ul>
+  </section>
+
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">
     <div class="release-head">

@@ -1,5 +1,26 @@
 const RELEASES = [
 	{
+		title: 'Entity pickers stop downloading the whole workspace',
+		date: 'Dec 26, 2026',
+		desc: "The command palette, link popover, and mention/link/embed picker now fetch lightweight summaries instead of every note's full content.",
+		sections: [
+			{
+				label: '🎨 Views',
+				items: [
+					'New GET /api/entities/picker returns live, non-daily entities as {id, type, title, status, icon, tags, updated_at, excerpt} — excerpt is the first 160 characters of search_text, computed server-side, with no content, search_text, or props. List payload drops 53.3 MB → 1.98 MB (large, 27×) and 161 MB → 7.72 MB (huge, 20.8×); median response 368 → 30 ms (large) and 1,417 → 129 ms (huge); server event-loop stall 1,234 → 103 ms (huge).',
+					"The command palette (jump, :e miss refetch, :search, :tag, :view), EntityDetail's Links popover, and TipTapEditor's @ / [[ / /entity / /page picker all call the picker endpoint. Live previews and :search content matching read the summary excerpt (falling back to content parsing for legacy payloads), so the first 160 characters of a note still match. Palette tag collection, lowercased title matching, and folder-first ordering are cached per fetched list, cutting 4× CPU open latency 1,214 → 491 ms (large) and 3,701 → 1,408 ms (huge).",
+					'On a 10 Mbps / 150 ms RTT link, opening the palette drops from 41.2 s → 1.75 s (large) and 124.5 s → 6.3 s (huge). Query text beyond the first 160 characters is not matched by palette :search suggestions (Notes full-text search is unchanged).',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					"New e2e/10wh-picker.spec.js: verifies the endpoint's minimal keys, 160-char excerpt, icon/status/tags fields, daily/trashed exclusion, and that /api/entities/:id still works; then exercises palette selection, :e miss refetch + preview, :search, :tag, the entity link picker, and the mention picker, asserting the picker endpoint is used instead of the full list. Every created entity is permanently deleted in finally.",
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

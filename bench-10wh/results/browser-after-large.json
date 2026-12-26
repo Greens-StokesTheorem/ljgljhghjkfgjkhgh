@@ -1,0 +1,140 @@
+{
+  "label": "after-large",
+  "env": "fix-picker-fix-large",
+  "cpu": null,
+  "throttleMbps": null,
+  "latencyMs": null,
+  "flows": {
+    "palette": {
+      "flow": "palette",
+      "readyMs": 159.1,
+      "entityListRequests": 1,
+      "entityListBytes": 1976056,
+      "entityListMs": 42.7,
+      "entityListUrls": [
+        "/api/entities/picker (200, 1976056B, 42.7ms)"
+      ],
+      "apiRequests": 2,
+      "apiBytes": 1976058,
+      "totalRequests": 2,
+      "totalBytes": 1976058,
+      "byPath": {
+        "/api/entities/picker": {
+          "count": 1,
+          "bytes": 1976056,
+          "ms": 42.67500014975667
+        },
+        "/api/views": {
+          "count": 1,
+          "bytes": 2,
+          "ms": 40.195999667048454
+        }
+      },
+      "healthStallMs": 16,
+      "longTasks": {
+        "count": 1,
+        "totalMs": 66,
+        "maxMs": 66
+      }
+    },
+    "emiss": {
+      "flow": "emiss",
+      "readyMs": 247.4,
+      "entityListRequests": 2,
+      "entityListBytes": 3952112,
+      "entityListMs": 81.3,
+      "entityListUrls": [
+        "/api/entities/picker (200, 1976056B, 43.8ms)",
+        "/api/entities/picker (200, 1976056B, 37.5ms)"
+      ],
+      "apiRequests": 4,
+      "apiBytes": 3952129,
+      "totalRequests": 4,
+      "totalBytes": 3952129,
+      "byPath": {
+        "/api/entities/picker": {
+          "count": 2,
+          "bytes": 3952112,
+          "ms": 81.28200005739927
+        },
+        "/api/views": {
+          "count": 1,
+          "bytes": 2,
+          "ms": 41.95700027048588
+        },
+        "/api/health": {
+          "count": 1,
+          "bytes": 15,
+          "ms": 5.9540001675486565
+        }
+      },
+      "longTasks": {
+        "count": 1,
+        "totalMs": 66,
+        "maxMs": 66
+      }
+    },
+    "link": {
+      "flow": "link",
+      "readyMs": 249.9,
+      "entityListRequests": 1,
+      "entityListBytes": 1976056,
+      "entityListMs": 38.7,
+      "entityListUrls": [
+        "/api/entities/picker (200, 1976056B, 38.7ms)"
+      ],
+      "apiRequests": 1,
+      "apiBytes": 1976056,
+      "totalRequests": 1,
+      "totalBytes": 1976056,
+      "byPath": {
+        "/api/entities/picker": {
+          "count": 1,
+          "bytes": 1976056,
+          "ms": 38.693000096827745
+        }
+      },
+      "healthStallMs": 10.4,
+      "longTasks": {
+        "count": 1,
+        "totalMs": 58,
+        "maxMs": 58
+      }
+    },
+    "mention": {
+      "flow": "mention",
+      "readyMs": 341.1,
+      "entityListRequests": 1,
+      "entityListBytes": 1976056,
+      "entityListMs": 45.5,
+      "entityListUrls": [
+        "/api/entities/picker (200, 1976056B, 45.5ms)"
+      ],
+      "apiRequests": 2,
+      "apiBytes": 1976071,
+      "totalRequests": 2,
+      "totalBytes": 1976071,
+      "byPath": {
+        "/api/health": {
+          "count": 1,
+          "bytes": 15,
+          "ms": 1.7220000736415386
+        },
+        "/api/entities/picker": {
+          "count": 1,
+          "bytes": 1976056,
+          "ms": 45.491999946534634
+        }
+      },
+      "healthStallMs": 16.1,
+      "longTasks": {
+        "count": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      }
+    }
+  },
+  "pickNoteId": "5b3044de-52b4-422b-9313-5f2c2dda2a2b",
+  "sourceNoteId": "1a855d6d-08c4-47e5-9656-1923199ec754",
+  "initialSettleMs": 3596
+}

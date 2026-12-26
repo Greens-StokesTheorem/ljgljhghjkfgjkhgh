@@ -1841,7 +1841,7 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 			const isEmbed = pendingEmbedRef.current;
 			let list;
 			try {
-				list = await api.getEntities();
+				list = await api.getPickerEntities();
 				if (isEmbed) list = list.filter((e) => e.type === 'note');
 			} catch {
 				return;

@@ -225,6 +225,27 @@ router.get("/", (req, res) => {
   }
 });
 
+// Lightweight summaries for entity pickers (command palette, link popover,
+// mention/link/embed popup). No content/search_text/props — just enough to
+// search and select, plus a short plain-text excerpt for previews.
+router.get("/picker", (_req, res) => {
+  try {
+    const entities = db
+      .prepare(
+        `SELECT id, type, title, status, icon, tags, updated_at,
+                COALESCE(substr(search_text, 1, 160), '') AS excerpt
+         FROM entities
+         WHERE deleted_at IS NULL
+           AND title NOT GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+         ORDER BY position ASC, updated_at DESC`,
+      )
+      .all();
+    res.json(entities);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 router.post("/links", (req, res) => {
   try {
     const { sourceId, targetId } = req.body;

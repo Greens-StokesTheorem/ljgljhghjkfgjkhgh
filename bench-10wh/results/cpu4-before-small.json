@@ -1,0 +1,44 @@
+{
+  "label": "before-small-cpu4",
+  "env": "fix-picker-base-small",
+  "cpu": 4,
+  "throttleMbps": null,
+  "latencyMs": null,
+  "flows": {
+    "palette": {
+      "flow": "palette",
+      "readyMs": 127.2,
+      "entityListRequests": 1,
+      "entityListBytes": 5469,
+      "entityListMs": 3.5,
+      "entityListUrls": [
+        "/api/entities (200, 5469B, 3.5ms)"
+      ],
+      "apiRequests": 2,
+      "apiBytes": 6320,
+      "totalRequests": 2,
+      "totalBytes": 6320,
+      "byPath": {
+        "/api/entities": {
+          "count": 1,
+          "bytes": 5469,
+          "ms": 3.5359999164938927
+        },
+        "/api/views": {
+          "count": 1,
+          "bytes": 851,
+          "ms": 3.355999942868948
+        }
+      },
+      "healthStallMs": 1.3,
+      "longTasks": {
+        "count": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      }
+    }
+  },
+  "pickNoteId": "b8ea50c1-a9a3-4928-a5fa-3de34e6a8229",
+  "sourceNoteId": "a457f771-7ea9-4cbd-a109-85b61d8cef88",
+  "initialSettleMs": 2287
+}
