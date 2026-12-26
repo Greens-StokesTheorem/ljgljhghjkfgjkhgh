@@ -7,7 +7,7 @@ const RELEASES = [
 			{
 				label: '🎨 Views',
 				items: [
-					'The sidebar Pages tree caps rendered root rows at 80 and ends with a Show all N pages button that expands to the full list (with Show less to collapse again). Favorites still lists every starred page, expanded children still render under their parents, and a persisted expanded page beyond the cap pins its root row into the visible slice so it never becomes unreachable. Drag-to-reparent still works on every rendered row. Rows skip layout/paint off-screen via content-visibility: auto for the show-all case.',
+					'The sidebar Pages tree caps rendered root rows at 80 and ends with a Show all N pages button that expands to the full list (with Show less to collapse again). The choice is persisted in localStorage (ss-tree-show-all) so Show all survives reloads and remounts. Favorites still lists every starred page, expanded children still render under their parents, and both a persisted expanded page and the currently selected page (newly created, deep-linked, or opened from search/Favorites) pin their root row into the visible slice when it sorts past the cap. Drag-to-reparent still works on every rendered row. Rows skip layout/paint off-screen via content-visibility: auto for the show-all case.',
 				],
 			},
 			{
@@ -19,7 +19,7 @@ const RELEASES = [
 			{
 				label: '🧪 Tests',
 				items: [
-					'New e2e/10wh-sidebar-tree.spec.js: creates 110 root pages + a nested child, asserts only 80 rows render by default, Show all reveals every root, the far page opens, Show less collapses, favorites still list the capped page, a persisted expanded page pins its root, and permanently deletes everything it created.',
+					'New e2e/10wh-sidebar-tree.spec.js: creates 110 root pages + a nested child, asserts only 80 rows render by default, Show all reveals every root and persists across reload, the far page opens, Show less collapses and persists, favorites still list the capped page, a persisted expanded page pins its root, and a selected page past the cap pins its root (and moves with selection); permanently deletes everything it created.',
 				],
 			},
 		],

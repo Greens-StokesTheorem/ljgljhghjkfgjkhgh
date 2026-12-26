@@ -72,8 +72,32 @@
 <div class="wrap">
   <header>
     <h1>SyncedSpace · Changelog</h1>
-   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
+   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 26, 2026</strong>.</div>
   </header>
+
+  <!-- ============ RELEASE: DEC 26 (SIDEBAR TREE CAP) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Sidebar Pages tree stays light on large workspaces</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">The Pages tree no longer mounts every root note on load: the first 80 render by default and the rest stay one click away.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>The sidebar <strong>Pages</strong> tree caps rendered root rows at 80 and ends with a <strong>Show all N pages</strong> button that expands to the full list (with <strong>Show less</strong> to collapse again). The choice is persisted in <code>localStorage</code> (<code>ss-tree-show-all</code>) so Show all survives reloads and remounts. Favorites still lists every starred page, expanded children still render under their parents, and both a persisted expanded page and the currently selected page (newly created, deep-linked, or opened from search/Favorites) pin their root row into the visible slice when it sorts past the cap. Drag-to-reparent still works on every rendered row. Rows skip layout/paint off-screen via <code>content-visibility: auto</code> for the show-all case.</li>
+    </ul>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>The page hierarchy (filter, tree build, sort), favorites, folders, category counts and visible-root slice are memoized on <code>entities</code> (and expanded state / Show all), so unrelated sidebar renders — Appearance popup, shortcuts, route changes — no longer rebuild and re-sort thousands of nodes.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-sidebar-tree.spec.js</code>: creates 110 root pages + a nested child, asserts only 80 rows render by default, Show all reveals every root and persists across reload, the far page opens, Show less collapses and persists, favorites still list the capped page, a persisted expanded page pins its root, and a selected page past the cap pins its root (and moves with selection); permanently deletes everything it created.</li>
+    </ul>
+  </section>
 
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">

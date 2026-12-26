@@ -62,14 +62,21 @@ export default function Sidebar({
 			return new Set();
 		}
 	});
-	const [showAllPages, setShowAllPages] = useState(false);
+	const [showAllPages, setShowAllPages] = useState(() => {
+		try {
+			return localStorage.getItem('ss-tree-show-all') === '1';
+		} catch {
+			return false;
+		}
+	});
 	const [showShortcuts, setShowShortcuts] = useState(false);
 	const [theme, setTheme] = useState(() => {
 		const saved = localStorage.getItem('ss-theme');
 		return saved === 'dark' ? 'dark' : 'light';
 	});
 	const [showAppearance, setShowAppearance] = useState(false);
-	const { sidebarNavigate, setCategoryFilter, openEntity, openPage } = useTabs();
+	const { sidebarNavigate, setCategoryFilter, openEntity, openPage, tabs, activeTabId } =
+		useTabs();
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
 	const toast = useToast();
@@ -101,6 +108,16 @@ export default function Sidebar({
 			if (next.has(id)) next.delete(id);
 			else next.add(id);
 			localStorage.setItem('ss-tree-expanded', JSON.stringify([...next]));
+			return next;
+		});
+	}
+
+	function toggleShowAllPages() {
+		setShowAllPages((prev) => {
+			const next = !prev;
+			try {
+				localStorage.setItem('ss-tree-show-all', next ? '1' : '0');
+			} catch {}
 			return next;
 		});
 	}
@@ -189,6 +206,10 @@ export default function Sidebar({
 	}, [entities]);
 	const { pages, favorites, pageRoots, rootOf } = tree;
 
+	const activeEntityId = useMemo(() => {
+		const tab = tabs.find((t) => t.id === activeTabId);
+		return tab && tab.type === 'entity' ? tab.entityId : null;
+	}, [tabs, activeTabId]);
 	const visibleRoots = useMemo(() => {
 		if (showAllPages || pageRoots.length <= ROOT_PAGE_CAP) return pageRoots;
 		const pinned = new Set();
@@ -196,6 +217,10 @@ export default function Sidebar({
 			const root = rootOf.get(id);
 			if (root) pinned.add(root);
 		}
+		// Keep the currently selected page's root visible even when it sorts
+		// past the cap (newly created pages, deep links, palette/Notes opens).
+		const selectedRoot = activeEntityId ? rootOf.get(activeEntityId) : null;
+		if (selectedRoot) pinned.add(selectedRoot);
 		const head = pageRoots.slice(0, ROOT_PAGE_CAP);
 		if (pinned.size === 0) return head;
 		const shown = new Set(head.map((n) => n.id));
@@ -206,7 +231,7 @@ export default function Sidebar({
 		return [...head, ...extra].sort((a, b) =>
 			(a.title || '').localeCompare(b.title || ''),
 		);
-	}, [pageRoots, rootOf, showAllPages, expanded]);
+	}, [pageRoots, rootOf, showAllPages, expanded, activeEntityId]);
 
 	// Recently-opened folders — the active folder is recorded by Notes on each
 	// open (ss-recent-folders), so the sidebar can offer a quick way back in.
@@ -462,7 +487,7 @@ export default function Sidebar({
 					{pageRoots.length > ROOT_PAGE_CAP && (
 						<button
 							className="tree-show-all"
-							onClick={() => setShowAllPages((v) => !v)}
+							onClick={toggleShowAllPages}
 							title={
 								showAllPages
 									? 'Show fewer pages'
