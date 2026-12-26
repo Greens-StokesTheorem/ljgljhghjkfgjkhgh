@@ -1,5 +1,26 @@
 const RELEASES = [
 	{
+		title: 'Holiday countdowns stop burning CPU while idle',
+		date: 'Dec 26, 2026',
+		desc: 'The pinned yearly countdown artwork (falling leaves, fireworks, sparkles) now animates on the compositor instead of relaying out the Dashboard 60 times a second.',
+		sections: [
+			{
+				label: '🎨 Views',
+				items: [
+					'The Thanksgiving leaf-fall animation no longer animates top. Leaves stay at a static top and fall with transform: translateY() using container-query height units (cqh, with a px fallback), keeping the same drift, rotation, and fade inside the clipped card — zero horizontal scrollbar, identical travel. July 4th usa-boom / usa-twinkle remain transform/opacity only with will-change.',
+					'prefers-reduced-motion: reduce now explicitly sets animation: none on leaves, fireworks, and sparkles in addition to hiding them.',
+					'Measured on an idle Dashboard: layout count per 20s fell from 1,200 to 0 and renderer main-thread task time from 1,206 ms to 95 ms (~12.7× less) on the large dataset; small dataset 1,202 → 0 layouts and 960 ms → 86 ms (~11× less). The same leaves, fireworks, and sparkles still render and move.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-css-idle.spec.js: asserts the running countdown animations keyframe no layout properties, leaves move via transform with a static top and no horizontal overflow, and reduced motion leaves zero running animations.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

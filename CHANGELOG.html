@@ -72,8 +72,29 @@
 <div class="wrap">
   <header>
     <h1>SyncedSpace · Changelog</h1>
-   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
+   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 26, 2026</strong>.</div>
   </header>
+
+  <!-- ============ RELEASE: DEC 26 (IDLE COUNTDOWN COMPOSITOR ANIMATIONS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Holiday countdowns stop burning CPU while idle</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">The pinned yearly countdown artwork (falling leaves, fireworks, sparkles) now animates on the compositor instead of relaying out the Dashboard 60 times a second.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>The Thanksgiving <code>leaf-fall</code> animation no longer animates <code>top</code>. Leaves stay at a static <code>top</code> and fall with <code>transform: translateY()</code> using container-query height units (<code>cqh</code>, with a px fallback), keeping the same drift, rotation, and fade inside the clipped card — zero horizontal scrollbar, identical travel. July 4th <code>usa-boom</code> / <code>usa-twinkle</code> remain transform/opacity only with <code>will-change</code>.</li>
+      <li><code>prefers-reduced-motion: reduce</code> now explicitly sets <code>animation: none</code> on leaves, fireworks, and sparkles in addition to hiding them.</li>
+      <li>Measured on an idle Dashboard: layout count per 20s fell from 1,200 to 0 and renderer main-thread task time from 1,206 ms to 95 ms (~12.7&times; less) on the large dataset; small dataset 1,202 &rarr; 0 layouts and 960 ms &rarr; 86 ms (~11&times; less). The same leaves, fireworks, and sparkles still render and move.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-css-idle.spec.js</code>: asserts the running countdown animations keyframe no layout properties, leaves move via transform with a static <code>top</code> and no horizontal overflow, and reduced motion leaves zero running animations.</li>
+    </ul>
+  </section>
 
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">
