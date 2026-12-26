@@ -145,7 +145,7 @@ function AppInner() {
 				if (s.onboarding_done !== 'true') {
 					// Only onboard a genuinely empty workspace.
 					try {
-						const ents = await api.getEntities();
+						const ents = await api.getEntities({ limit: 1 });
 						if (ents.length === 0) setShowOnboarding(true);
 					} catch {}
 				}

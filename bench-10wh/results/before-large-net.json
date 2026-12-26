@@ -1,0 +1,156 @@
+{
+ "label": "before-large",
+ "base": "http://localhost:3965",
+ "scenario": "net",
+ "results": [
+  {
+   "route": "/",
+   "domMs": 696,
+   "sidebarMs": 758,
+   "contentMs": 126934,
+   "requests": 47,
+   "apiRequests": 36,
+   "totalBytes": 160966025,
+   "totalMB": 153.51,
+   "apiBytes": 159895722,
+   "apiMB": 152.49,
+   "top": {
+    "GET /api/entities": {
+     "n": 3,
+     "bytes": 159885366,
+     "ms": 125840,
+     "status": 200
+    },
+    "GET /assets/editor-DU3islHy.js": {
+     "n": 1,
+     "bytes": 588826,
+     "ms": 1876,
+     "status": 200
+    },
+    "GET /assets/index-DaSszKtL.css": {
+     "n": 1,
+     "bytes": 167425,
+     "ms": 519,
+     "status": 200
+    },
+    "GET /assets/react-DFFRzl1D.js": {
+     "n": 1,
+     "bytes": 166864,
+     "ms": 517,
+     "status": 200
+    },
+    "GET /assets/index-DkbcyF2i.js": {
+     "n": 1,
+     "bytes": 89223,
+     "ms": 394,
+     "status": 200
+    },
+    "GET /assets/lucide-BRHsrgFt.js": {
+     "n": 1,
+     "bytes": 28360,
+     "ms": 254,
+     "status": 200
+    },
+    "GET /assets/Workspace-ptrcdu5w.js": {
+     "n": 1,
+     "bytes": 21798,
+     "ms": 208,
+     "status": 200
+    },
+    "GET /api/health": {
+     "n": 26,
+     "bytes": 7306,
+     "ms": 648,
+     "status": 200
+    }
+   },
+   "metrics": {
+    "jsHeapMB": 166.03,
+    "nodes": 53829,
+    "listeners": 8130,
+    "taskSec": 7.87,
+    "scriptSec": 0.42,
+    "layoutCount": 203,
+    "recalcStyle": 208
+   },
+   "console": []
+  },
+  {
+   "route": "/notes",
+   "domMs": 693,
+   "sidebarMs": 784,
+   "contentMs": 125319,
+   "requests": 49,
+   "apiRequests": 38,
+   "totalBytes": 158340234,
+   "totalMB": 151.01,
+   "apiBytes": 157267651,
+   "apiMB": 149.98,
+   "top": {
+    "GET /api/entities": {
+     "n": 2,
+     "bytes": 106590244,
+     "ms": 126125,
+     "status": 200
+    },
+    "GET /api/entities?type=note": {
+     "n": 1,
+     "bytes": 50595208,
+     "ms": 124151,
+     "status": 200
+    },
+    "GET /assets/editor-DU3islHy.js": {
+     "n": 1,
+     "bytes": 588826,
+     "ms": 6953,
+     "status": 200
+    },
+    "GET /assets/index-DaSszKtL.css": {
+     "n": 1,
+     "bytes": 167425,
+     "ms": 517,
+     "status": 200
+    },
+    "GET /assets/react-DFFRzl1D.js": {
+     "n": 1,
+     "bytes": 166864,
+     "ms": 516,
+     "status": 200
+    },
+    "GET /assets/index-DkbcyF2i.js": {
+     "n": 1,
+     "bytes": 89223,
+     "ms": 392,
+     "status": 200
+    },
+    "GET /api/entities?type=folder": {
+     "n": 1,
+     "bytes": 72200,
+     "ms": 5476,
+     "status": 200
+    },
+    "GET /assets/lucide-BRHsrgFt.js": {
+     "n": 1,
+     "bytes": 28360,
+     "ms": 248,
+     "status": 200
+    }
+   },
+   "metrics": {
+    "jsHeapMB": 194.68,
+    "nodes": 127494,
+    "listeners": 17187,
+    "taskSec": 10.03,
+    "scriptSec": 0.59,
+    "layoutCount": 9,
+    "recalcStyle": 7461
+   },
+   "console": []
+  }
+ ],
+ "net": {
+  "downKBps": 1250,
+  "upKBps": 250,
+  "latency": 150
+ }
+}

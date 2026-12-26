@@ -429,21 +429,28 @@ export function findCommand(name) {
 }
 
 // Plain-text extraction from entity content JSON (for search + previews).
+// List rows omit content and carry a cached `excerpt` instead — prefer full
+// content when present and fall back to the excerpt for list-derived entities.
 export function entityText(entity) {
-	try {
-		const doc =
-			typeof entity?.content === 'string' ? JSON.parse(entity.content) : entity?.content;
-		let text = '';
-		const walk = (n) => {
-			if (!n) return;
-			if (n.type === 'text' && n.text) text += `${n.text} `;
-			(n.content || []).forEach(walk);
-		};
-		(doc?.content || []).forEach(walk);
-		return text.replace(/\s+/g, ' ').trim();
-	} catch {
-		return '';
+	const raw = entity?.content;
+	if (raw !== undefined && raw !== null && raw !== '') {
+		try {
+			const doc = typeof raw === 'string' ? JSON.parse(raw) : raw;
+			let text = '';
+			const walk = (n) => {
+				if (!n) return;
+				if (n.type === 'text' && n.text) text += `${n.text} `;
+				(n.content || []).forEach(walk);
+			};
+			(doc?.content || []).forEach(walk);
+			const trimmed = text.replace(/\s+/g, ' ').trim();
+			if (trimmed) return trimmed;
+		} catch {
+			// fall through to the cached excerpt
+		}
 	}
+	if (typeof entity?.excerpt === 'string') return entity.excerpt;
+	return '';
 }
 
 // All tag names across entities, with note counts, sorted alphabetically.

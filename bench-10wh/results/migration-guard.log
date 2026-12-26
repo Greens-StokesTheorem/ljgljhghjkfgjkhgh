@@ -1,0 +1,2 @@
+case v18 (pre user_version=18): cols=true version=19 (ok) backfilled=70/70 list=true → PASS
+case v25 (pre user_version=25): cols=true version=25 (ok) backfilled=70/70 list=true → PASS

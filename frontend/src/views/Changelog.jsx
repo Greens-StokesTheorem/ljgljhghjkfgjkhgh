@@ -1,5 +1,35 @@
 const RELEASES = [
 	{
+		title: "Entity lists stop shipping every note's full content",
+		date: 'Dec 26, 2026',
+		desc: 'GET /api/entities now returns a metadata-only projection with cached excerpt and first_image fields instead of full content and internal search_text for every row — roughly 11–21× smaller payloads on 6k–24k entity workspaces and up to ~8× faster cold loads.',
+		sections: [
+			{
+				label: '🗄️ Data',
+				items: [
+					'Schema v19 adds cached excerpt (first 200 chars of extracted plain text, matching Notes card previews) and first_image (null when none) to entities, backfilled once at startup from existing content. The migration is guarded by both user_version < 19 and a PRAGMA table_info(entities) column check so it still applies on a DB whose version was bumped by a parallel migration, and only bumps user_version to 19 when it is lower.',
+					'Every write path keeps the cache fresh: create (POST /api/entities), update when content changes, duplicate, recurring-task clone, version restore, daily-note creation, vault import, and JSON export import / .db backup restore (older backups without the columns derive them from content). extractSearchText behavior is unchanged; new extractPreviewInfo(content) in backend/search-text.js returns { excerpt, first_image }.',
+					'GET /api/entities selects explicit summary columns (all entity metadata except content and search_text, plus excerpt, first_image, and the props subquery) for both the list and FTS branches. ?include=content (or ?full=1) returns the legacy full-row shape; ?limit= / ?offset= (validated non-negative integers, 400 otherwise) paginate both branches. GET /api/entities/:id still returns full content, and ordering is unchanged.',
+				],
+			},
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'Notes grid/list/gallery previews read excerpt / first_image from list rows with a fallback to parsing content for legacy/full entities; the command palette preview and :search text extraction use excerpt when content is absent.',
+					'Notes search still finds body matches beyond the 200-char cached excerpt: a debounced server FTS query (GET /api/entities?type=note&q=) supplies matching ids while instant local title/tag/excerpt matching keeps the input responsive. Renamed notes/tasks keep their cached preview.',
+					'The onboarding emptiness check now fetches GET /api/entities?limit=1 instead of downloading the whole workspace on first launch.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-perf.spec.js: asserts list/FTS rows omit content/search_text and include excerpt/first_image; create/update/duplicate populate them; ?include=content restores content; limit/offset validate and paginate; entity detail keeps content; and Playwright checks Notes grid/list/gallery previews plus deep body search (creates >200-char + image notes, permanently cleans up).',
+					'bench-10wh/ contains reproducible before/after API + Playwright benchmarks, correctness checks (including old-backup import and every write path), and migration-guard tests (pre-existing user_version 18 and 25).',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

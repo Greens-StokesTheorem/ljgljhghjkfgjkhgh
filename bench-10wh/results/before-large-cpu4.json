@@ -1,0 +1,151 @@
+{
+ "label": "before-large",
+ "base": "http://localhost:3965",
+ "scenario": "cpu4",
+ "results": [
+  {
+   "route": "/",
+   "domMs": 65,
+   "sidebarMs": 264,
+   "contentMs": 5085,
+   "requests": 23,
+   "apiRequests": 12,
+   "totalBytes": 160959269,
+   "totalMB": 153.5,
+   "apiBytes": 159888966,
+   "apiMB": 152.48,
+   "top": {
+    "GET /api/entities": {
+     "n": 3,
+     "bytes": 159885354,
+     "ms": 2797,
+     "status": 200
+    },
+    "GET /assets/editor-DU3islHy.js": {
+     "n": 1,
+     "bytes": 588826,
+     "ms": 628,
+     "status": 200
+    },
+    "GET /assets/index-DaSszKtL.css": {
+     "n": 1,
+     "bytes": 167425,
+     "ms": 18,
+     "status": 200
+    },
+    "GET /assets/react-DFFRzl1D.js": {
+     "n": 1,
+     "bytes": 166864,
+     "ms": 17,
+     "status": 200
+    },
+    "GET /assets/index-DkbcyF2i.js": {
+     "n": 1,
+     "bytes": 89223,
+     "ms": 13,
+     "status": 200
+    },
+    "GET /assets/lucide-BRHsrgFt.js": {
+     "n": 1,
+     "bytes": 28360,
+     "ms": 13,
+     "status": 200
+    },
+    "GET /assets/Workspace-ptrcdu5w.js": {
+     "n": 1,
+     "bytes": 21798,
+     "ms": 16,
+     "status": 200
+    },
+    "GET /assets/FocusTimer-D2hckOkV.js": {
+     "n": 1,
+     "bytes": 3152,
+     "ms": 12,
+     "status": 200
+    }
+   },
+   "metrics": {
+    "jsHeapMB": 172.31,
+    "nodes": 53840,
+    "listeners": 8134,
+    "taskSec": 4.23,
+    "scriptSec": 0.64,
+    "layoutCount": 201,
+    "recalcStyle": 206
+   },
+   "console": []
+  },
+  {
+   "route": "/notes",
+   "domMs": 90,
+   "sidebarMs": 270,
+   "contentMs": 7403,
+   "requests": 24,
+   "apiRequests": 13,
+   "totalBytes": 105037650,
+   "totalMB": 100.17,
+   "apiBytes": 103965067,
+   "apiMB": 99.15,
+   "top": {
+    "GET /api/entities": {
+     "n": 2,
+     "bytes": 53295118,
+     "ms": 5247,
+     "status": 200
+    },
+    "GET /api/entities?type=note": {
+     "n": 1,
+     "bytes": 50595204,
+     "ms": 4938,
+     "status": 200
+    },
+    "GET /assets/editor-DU3islHy.js": {
+     "n": 1,
+     "bytes": 588826,
+     "ms": 3554,
+     "status": 200
+    },
+    "GET /assets/index-DaSszKtL.css": {
+     "n": 1,
+     "bytes": 167425,
+     "ms": 17,
+     "status": 200
+    },
+    "GET /assets/react-DFFRzl1D.js": {
+     "n": 1,
+     "bytes": 166864,
+     "ms": 16,
+     "status": 200
+    },
+    "GET /assets/index-DkbcyF2i.js": {
+     "n": 1,
+     "bytes": 89223,
+     "ms": 16,
+     "status": 200
+    },
+    "GET /api/entities?type=folder": {
+     "n": 1,
+     "bytes": 72200,
+     "ms": 1745,
+     "status": 200
+    },
+    "GET /assets/lucide-BRHsrgFt.js": {
+     "n": 1,
+     "bytes": 28360,
+     "ms": 16,
+     "status": 200
+    }
+   },
+   "metrics": {
+    "jsHeapMB": 154.71,
+    "nodes": 127482,
+    "listeners": 17147,
+    "taskSec": 10.2,
+    "scriptSec": 1.1,
+    "layoutCount": 5,
+    "recalcStyle": 282
+   },
+   "console": []
+  }
+ ]
+}

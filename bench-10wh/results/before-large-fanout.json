@@ -1,0 +1,69 @@
+{
+ "label": "before-large",
+ "base": "http://localhost:3965",
+ "scenario": "fanout",
+ "results": [
+  {
+   "scenario": "fanout",
+   "noteId": "7e24e7de-9efa-403d-af5c-5157cb38212e",
+   "savedMs": 4157,
+   "requests": 7,
+   "apiRequests": 7,
+   "totalBytes": 53305543,
+   "totalMB": 50.84,
+   "apiBytes": 53305543,
+   "apiMB": 50.84,
+   "top": {
+    "GET /api/entities": {
+     "n": 1,
+     "bytes": 53295122,
+     "ms": 1045
+    },
+    "GET /api/entities/7e24e7de-9efa-403d-af5c-5157cb38212e": {
+     "n": 1,
+     "bytes": 7189,
+     "ms": 842
+    },
+    "PUT /api/entities/7e24e7de-9efa-403d-af5c-5157cb38212e": {
+     "n": 1,
+     "bytes": 1964,
+     "ms": 42
+    },
+    "GET /api/health": {
+     "n": 2,
+     "bytes": 562,
+     "ms": 808
+    },
+    "GET /api/categories": {
+     "n": 1,
+     "bytes": 429,
+     "ms": 17
+    },
+    "POST /api/cards/sync": {
+     "n": 1,
+     "bytes": 277,
+     "ms": 855
+    }
+   },
+   "metricsBefore": {
+    "jsHeapMB": 179.61,
+    "nodes": 46372,
+    "listeners": 7160,
+    "taskSec": 1.31,
+    "scriptSec": 0.29,
+    "layoutCount": 11,
+    "recalcStyle": 20
+   },
+   "metricsAfter": {
+    "jsHeapMB": 152.53,
+    "nodes": 46359,
+    "listeners": 7138,
+    "taskSec": 2.11,
+    "scriptSec": 0.64,
+    "layoutCount": 15,
+    "recalcStyle": 23
+   },
+   "console": []
+  }
+ ]
+}

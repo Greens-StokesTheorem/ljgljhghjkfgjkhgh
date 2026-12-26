@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
-import { extractSearchText } from "../search-text.js";
+import { extractSearchText, extractPreviewInfo } from "../search-text.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -326,6 +326,43 @@ if (db.pragma("user_version", { simple: true }) < 17) {
     db.exec("ALTER TABLE entities ADD COLUMN color TEXT");
   }
   db.pragma("user_version = 17");
+}
+
+// List-projection summary columns (schema v19): cached plain-text excerpt +
+// first image src so GET /api/entities never reads or ships full note content.
+// Guarded by BOTH the version pragma and a table_info check so it still applies
+// on a DB whose user_version was bumped by a parallel migration.
+{
+  const versionBefore19 = db.pragma("user_version", { simple: true });
+  const entityCols19 = db.prepare("PRAGMA table_info(entities)").all();
+  const hasExcerptCol = entityCols19.some((c) => c.name === "excerpt");
+  const hasFirstImageCol = entityCols19.some((c) => c.name === "first_image");
+  if (versionBefore19 < 19 || !hasExcerptCol || !hasFirstImageCol) {
+    if (!hasExcerptCol) {
+      db.exec("ALTER TABLE entities ADD COLUMN excerpt TEXT");
+    }
+    if (!hasFirstImageCol) {
+      db.exec("ALTER TABLE entities ADD COLUMN first_image TEXT");
+    }
+    // Backfill existing rows. Rows added by future write paths always fill
+    // these, so anything still NULL here needs deriving from content.
+    const rows = db
+      .prepare(
+        "SELECT id, content FROM entities WHERE excerpt IS NULL OR first_image IS NULL",
+      )
+      .all();
+    const upd = db.prepare(
+      "UPDATE entities SET excerpt = ?, first_image = ? WHERE id = ?",
+    );
+    const txn = db.transaction(() => {
+      for (const r of rows) {
+        const { excerpt, first_image } = extractPreviewInfo(r.content);
+        upd.run(excerpt, first_image, r.id);
+      }
+    });
+    txn();
+    if (versionBefore19 < 19) db.pragma("user_version = 19");
+  }
 }
 
 const seedCategories = db.prepare(

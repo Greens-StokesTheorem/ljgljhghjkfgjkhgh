@@ -1,7 +1,7 @@
 import { Router } from "express";
 import crypto from "crypto";
 import db from "../db/database.js";
-import { extractSearchText } from "../search-text.js";
+import { extractSearchText, extractPreviewInfo } from "../search-text.js";
 
 const router = Router();
 
@@ -40,6 +40,49 @@ function normalizeTags(tags) {
 }
 
 const PROPS_SELECT = `(SELECT json_group_object(key, value) FROM entity_props p WHERE p.entity_id = e.id) AS props`;
+
+// List projection: every entity metadata column except the heavy `content`
+// blob and internal `search_text`, with cached `excerpt` + `first_image` for
+// card previews. Callers that truly need content pass ?include=content (or
+// ?full=1) for the legacy full-row shape.
+const SUMMARY_COLUMNS = [
+  "e.id",
+  "e.type",
+  "e.title",
+  "e.status",
+  "e.position",
+  "e.completed",
+  "e.due_date",
+  "e.category_id",
+  "e.created_at",
+  "e.updated_at",
+  "e.deleted_at",
+  "e.recurrence",
+  "e.tags",
+  "e.parent_id",
+  "e.favorited",
+  "e.icon",
+  "e.cover",
+  "e.remind_at",
+  "e.color",
+  "e.excerpt",
+  "e.first_image",
+].join(", ");
+
+function previewFor(entity) {
+  if (entity && entity.excerpt != null) {
+    return { excerpt: entity.excerpt, first_image: entity.first_image ?? null };
+  }
+  return extractPreviewInfo(entity?.content);
+}
+
+function parseNonNegInt(value) {
+  if (Array.isArray(value)) value = value[0];
+  const s = String(value);
+  if (!/^\d+$/.test(s)) return NaN;
+  const n = Number(s);
+  return Number.isSafeInteger(n) ? n : NaN;
+}
 
 function parseProps(entity) {
   if (!entity) return entity;
@@ -193,6 +236,31 @@ router.get("/", (req, res) => {
     }
     freeText = tokens.join(" ");
 
+    const includeContent =
+      req.query.include === "content" ||
+      req.query.full === "1" ||
+      req.query.full === "true";
+    const selectCols = includeContent ? "e.*" : SUMMARY_COLUMNS;
+
+    let limit;
+    if (req.query.limit !== undefined && req.query.limit !== "") {
+      limit = parseNonNegInt(req.query.limit);
+      if (Number.isNaN(limit)) {
+        return res
+          .status(400)
+          .json({ error: "limit must be a non-negative integer" });
+      }
+    }
+    let offset;
+    if (req.query.offset !== undefined && req.query.offset !== "") {
+      offset = parseNonNegInt(req.query.offset);
+      if (Number.isNaN(offset)) {
+        return res
+          .status(400)
+          .json({ error: "offset must be a non-negative integer" });
+      }
+    }
+
     let entities;
     if (freeText) {
       // FTS5 full-text search with prefix matching, ranked by bm25.
@@ -200,23 +268,38 @@ router.get("/", (req, res) => {
         .map((t) => `"${t.replace(/"/g, '""')}"*`)
         .join(" ");
       const where = conditions.length ? `AND ${conditions.join(" AND ")}` : "";
-      entities = db
-        .prepare(
-          `SELECT e.*, ${PROPS_SELECT} FROM entities_fts f
+      const ftsLimit = limit === undefined ? 100 : Math.min(limit, 100);
+      let sql = `SELECT ${selectCols}, ${PROPS_SELECT} FROM entities_fts f
            JOIN entities e ON e.rowid = f.rowid
            WHERE entities_fts MATCH ? ${where}
-           ORDER BY bm25(entities_fts) LIMIT 100`,
-        )
-        .all(ftsQuery, ...params)
+           ORDER BY bm25(entities_fts) LIMIT ?`;
+      const ftsParams = [ftsQuery, ...params, ftsLimit];
+      if (offset !== undefined) {
+        sql += " OFFSET ?";
+        ftsParams.push(offset);
+      }
+      entities = db
+        .prepare(sql)
+        .all(...ftsParams)
         .map(parseProps);
     } else {
       const where =
         conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+      let sql = `SELECT ${selectCols}, ${PROPS_SELECT} FROM entities e ${where} ORDER BY e.position ASC, e.updated_at DESC`;
+      const listParams = [...params];
+      if (limit !== undefined && offset !== undefined) {
+        sql += " LIMIT ? OFFSET ?";
+        listParams.push(limit, offset);
+      } else if (limit !== undefined) {
+        sql += " LIMIT ?";
+        listParams.push(limit);
+      } else if (offset !== undefined) {
+        sql += " LIMIT -1 OFFSET ?";
+        listParams.push(offset);
+      }
       entities = db
-        .prepare(
-          `SELECT e.*, ${PROPS_SELECT} FROM entities e ${where} ORDER BY e.position ASC, e.updated_at DESC`,
-        )
-        .all(...params)
+        .prepare(sql)
+        .all(...listParams)
         .map(parseProps);
     }
     res.json(entities);
@@ -351,6 +434,7 @@ router.post("/", (req, res) => {
     }
 
     contentValue = contentValue || '{"type":"doc","content":[]}';
+    const preview = extractPreviewInfo(contentValue);
     // POST must not silently drop settable fields — accept them at create
     // time (template values remain the fallback, as before).
     const iconValue = req.body.icon ?? template?.icon ?? null;
@@ -364,8 +448,8 @@ router.post("/", (req, res) => {
     }
     db.prepare(
       `
-      INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, parent_id, created_at, updated_at, search_text, icon, cover, color, remind_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, parent_id, created_at, updated_at, search_text, icon, cover, color, remind_at, excerpt, first_image)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
     ).run(
       id,
@@ -386,6 +470,8 @@ router.post("/", (req, res) => {
       coverValue,
       req.body.color ?? null,
       remindAtValue,
+      preview.excerpt,
+      preview.first_image,
     );
 
     const propsToUse =
@@ -523,9 +609,10 @@ router.post("/:id/duplicate", (req, res) => {
     if (!src) return res.status(404).json({ error: "Entity not found" });
     const now = new Date().toISOString();
     const newId = crypto.randomUUID();
+    const preview = previewFor(src);
     db.prepare(
-      `INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, parent_id, icon, cover, recurrence, remind_at, favorited, color, created_at, updated_at, search_text)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, parent_id, icon, cover, recurrence, remind_at, favorited, color, created_at, updated_at, search_text, excerpt, first_image)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).run(
       newId,
       src.type,
@@ -547,6 +634,8 @@ router.post("/:id/duplicate", (req, res) => {
       now,
       now,
       src.search_text ?? "",
+      preview.excerpt,
+      preview.first_image,
     );
     // Copy custom props.
     const props = db
@@ -581,12 +670,15 @@ router.post("/:id/restore-version", (req, res) => {
       "INSERT INTO entity_versions (id, entity_id, content, title) VALUES (?, ?, ?, ?)",
     ).run(crypto.randomUUID(), existing.id, existing.content, existing.title);
 
+    const preview = extractPreviewInfo(version.content);
     db.prepare(
-      "UPDATE entities SET content = ?, title = ?, search_text = ?, updated_at = ? WHERE id = ?",
+      "UPDATE entities SET content = ?, title = ?, search_text = ?, excerpt = ?, first_image = ?, updated_at = ? WHERE id = ?",
     ).run(
       version.content,
       version.title,
       extractSearchText(version.content),
+      preview.excerpt,
+      preview.first_image,
       new Date().toISOString(),
       req.params.id,
     );
@@ -715,10 +807,15 @@ router.put("/:id", (req, res) => {
       }
     }
 
-    // Keep the search index fresh whenever content changes.
+    // Keep the search index + list-projection preview fresh whenever content changes.
     if (req.body.content !== undefined) {
-      setClauses.push("search_text = ?");
-      params.push(extractSearchText(req.body.content));
+      const preview = extractPreviewInfo(req.body.content);
+      setClauses.push("search_text = ?", "excerpt = ?", "first_image = ?");
+      params.push(
+        extractSearchText(req.body.content),
+        preview.excerpt,
+        preview.first_image,
+      );
     }
 
     if (setClauses.length === 0 && req.body.props === undefined) {
@@ -745,10 +842,11 @@ router.put("/:id", (req, res) => {
       if (nextDue) {
         const now2 = new Date().toISOString();
         const nextId = crypto.randomUUID();
+        const preview = previewFor(updated);
         db.prepare(
           `
-        INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, created_at, updated_at, search_text, color)
-        VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, created_at, updated_at, search_text, color, excerpt, first_image)
+        VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
         ).run(
           nextId,
@@ -764,6 +862,8 @@ router.put("/:id", (req, res) => {
           now2,
           extractSearchText(updated.content),
           updated.color,
+          preview.excerpt,
+          preview.first_image,
         );
         // Copy custom properties to the next occurrence
         if (updated.props && Object.keys(updated.props).length > 0) {

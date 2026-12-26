@@ -1,7 +1,7 @@
 import { Router } from "express";
 import db from "../db/database.js";
 import snapshot from "../backup.js";
-import { extractSearchText } from "../search-text.js";
+import { extractSearchText, extractPreviewInfo } from "../search-text.js";
 import { jsonToMarkdown } from "../markdown.js";
 import {
   scanUploadRefs,
@@ -154,12 +154,15 @@ export function performImport(payload, { snapshotBefore = true } = {}) {
     const insEnt = db.prepare(`
         INSERT INTO entities (
           id, type, title, content, status, position, completed,
-          due_date, category_id, created_at, updated_at, deleted_at, recurrence, tags, parent_id, favorited, icon, cover, color, remind_at, search_text
+          due_date, category_id, created_at, updated_at, deleted_at, recurrence, tags, parent_id, favorited, icon, cover, color, remind_at, search_text, excerpt, first_image
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
     for (const e of entities) {
       const contentVal = e.content ?? '{"type":"doc","content":[]}';
+      // Derive the cached preview fields from content so backups from older
+      // versions (which lack excerpt/first_image columns) still import cleanly.
+      const preview = extractPreviewInfo(contentVal);
       insEnt.run(
         e.id,
         e.type,
@@ -182,6 +185,8 @@ export function performImport(payload, { snapshotBefore = true } = {}) {
         e.color ?? null,
         e.remind_at ?? null,
         extractSearchText(contentVal),
+        preview.excerpt,
+        preview.first_image,
       );
     }
 

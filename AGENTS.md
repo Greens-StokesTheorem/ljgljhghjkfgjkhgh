@@ -78,6 +78,7 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 - **Integrity check** — `GET /api/uploads/check` lists `/uploads/` references with missing files; the app toasts on startup if any are broken.
 - **Sync bridge** — `routes/sync.js`: GitHub Gist push/pull of the full self-contained backup. Config (token + gist id) stored in `backend/sync-config.json` (gitignored). UI: `SyncManager.jsx` via the sidebar sync button.
 - **Full-text search + operators** — `entities_fts` (FTS5, `bm25` ranking) backed by `search_text` (plain-text extracted from content JSON via `backend/search-text.js`). `GET /entities?q=` supports `type:`, `tag:`/`#`, `before:`/`after:` operators.
+- **List projection (Dec 26)** — `GET /api/entities` no longer ships every row's full `content` + internal `search_text`; it selects explicit summary columns (all entity metadata + props) plus cached `excerpt` (first 200 chars of plain text, same as Notes card previews) and `first_image` (first image node's `attrs.src`, `null` if none), in both the list and FTS branches. Schema v19 adds those two columns and backfills them once at startup from `extractPreviewInfo(content)` in `backend/search-text.js` (guarded by `user_version < 19` + `PRAGMA table_info(entities)` check so it still applies after a parallel version bump; only bumps to 19 when lower). Every write path populates them: POST, PUT when content changes, duplicate, recurring-task clone, restore-version, daily creation, vault import, export import and backup restore (older backups derive them from content). Escape hatch `?include=content` (or `?full=1`) returns the legacy `e.*` shape; `?limit=` / `?offset=` (validated non-negative integers, 400 otherwise) paginate both branches. `GET /api/entities/:id` still returns full content. Frontend: Notes grid/list/gallery use `note.excerpt` / `note.first_image` with content-parse fallback, CommandPalette preview + `cmd.js entityText` use `excerpt` when content is absent, onboarding checks emptiness with `api.getEntities({ limit: 1 })`. Notes search combines instant local title/tag/excerpt matching with a debounced server FTS lookup (`api.getEntities({ type: 'note', q })`) so body matches beyond 200 chars still appear. Covered by `e2e/10wh-perf.spec.js`; `bench-10wh/` holds reproducible before/after benchmarks.
 - **Settings + onboarding** — `settings` table via `GET/PUT /api/settings`. `Settings.jsx` (font size, default view, reminders toggle, vault folder) + `Onboarding.jsx` (shown only on a truly empty workspace).
 - **Templates** — `templates` table + `GET/POST/DELETE /api/templates`; `POST /api/entities` accepts `template_id` to clone content/props/icon. UI: `TemplatesManager.jsx` (Notes "Templates" button) + "Save as template" in `EntityDetail`.
 - **Reminders** — `remind_at` column; `hooks/useReminders.js` fires native notifications (via SW) for due/overdue/remind_at; toggle in Settings; datetime input in `EntityDetail`.
@@ -129,7 +130,8 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 syncedspace/
 ├── backend/
 │   ├── server.js            # Express entrypoint, CORS, route mount
-│   ├── db/database.js       # SQLite schema (user_version pragma migration, v14)
+│   ├── db/database.js       # SQLite schema (user_version pragma migration, v19: excerpt + first_image)
+│   ├── search-text.js       # extractSearchText (FTS) + extractPreviewInfo ({excerpt, first_image})
 │   ├── ai.js                # OpenAI-compatible client + ai-config.json load/save
 │   ├── study.js             # 2357 study method: pure session-date math + model teaching block
 │   ├── backup.js            # Self-contained snapshots (VACUUM INTO + upload blobs), prune
@@ -235,13 +237,17 @@ syncedspace/
 - **Migration v15** — Adds `done` (INTEGER 0/1) to `daily_timeline` — plan items are checkable; stays struck in place
 - **Migration v16** — Adds `position` (REAL) + `kind` (TEXT) to `daily_timeline` with a backfill from `t`; carried by export/import and backup-restore
 - **Migration v17** — Adds `color` (TEXT) to entities — per-entity calendar color as a native `hsl(H S L)` string; whitelisted on PUT, carried by duplicate, recurrence clones and export/import
+- **Migration v19** — Adds `excerpt` (TEXT, first 200 chars of extracted plain text) + `first_image` (TEXT, first image node's `attrs.src`) to entities for the list projection; backfilled in one transaction from content. Guarded by `user_version < 19` AND a `PRAGMA table_info(entities)` column check (so it still applies on a DB whose version was bumped by a parallel migration); only sets `user_version = 19` when lower. Carried by export/import and backup-restore (older backups lacking the columns derive them from content)
 
 ## New API Endpoints
 
 ```
-GET    /api/entities?q=term              # Full-text search (title + content + tags); palette derives tag choices from this list
+GET    /api/entities?q=term              # Full-text search (title + content + tags); palette derives tag choices from this list. Rows are a summary projection (metadata + props + excerpt + first_image; NO content/search_text)
 GET  /api/entities?tag=foo             # Filter by tag
 GET  /api/entities?trashed=1           # List trashed entities
+GET  /api/entities?include=content     # Escape hatch: legacy full-row shape incl. content + search_text (alias ?full=1)
+GET  /api/entities?limit=50&offset=100 # Paginate list/FTS branches (non-negative ints; 400 if invalid)
+GET  /api/entities/:id                 # Full entity incl. content (unchanged)
 PUT   /api/entities/:id                # Accepts `props` (replaces entity_props) + `parent_id` (cycle-guarded) + `color` (hsl string)
 DELETE /api/entities/:id               # Soft delete (sets deleted_at, trashes subtree)
 POST   /api/entities/:id/restore       # Restore from trash (+ ancestors)
