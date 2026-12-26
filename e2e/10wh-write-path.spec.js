@@ -164,9 +164,14 @@ test("PUT compatibility opt-ins return the full entity while default stays compa
 	expect(full.content).toBe(content);
 	expect(full.icon).toBe("🧪");
 
-	// Prefer: return=minimal (and default) stay compact {id, updated_at}
-	for (const headers of [{ Prefer: "return=minimal" }, {}]) {
-		res = await request.put(`${API}/entities/${note.id}`, {
+	// Prefer: return=minimal, ?slim=1, ?full=0 and default stay compact
+	for (const [url, headers] of [
+		[`${API}/entities/${note.id}`, { Prefer: "return=minimal" }],
+		[`${API}/entities/${note.id}?slim=1`, {}],
+		[`${API}/entities/${note.id}?full=0`, {}],
+		[`${API}/entities/${note.id}`, {}],
+	]) {
+		res = await request.put(url, {
 			headers,
 			data: { completed: 1 },
 		});
@@ -180,19 +185,80 @@ test("PUT compatibility opt-ins return the full entity while default stays compa
 	}
 });
 
-test("version-history cap defaults to 50 and is configurable via env", async () => {
+test("version-history cap defaults to 100 and is configurable via env", async () => {
 	const mod = await import(
 		pathToFileURL(path.join(process.cwd(), "backend", "version-limit.js"))
 			.href
 	);
-	expect(mod.resolveVersionLimit(undefined)).toBe(50);
-	expect(mod.resolveVersionLimit("")).toBe(50);
+	expect(mod.DEFAULT_VERSION_LIMIT).toBe(100);
+	expect(mod.resolveVersionLimit(undefined)).toBe(100);
+	expect(mod.resolveVersionLimit("")).toBe(100);
 	expect(mod.resolveVersionLimit("100")).toBe(100);
+	expect(mod.resolveVersionLimit("250")).toBe(250);
 	expect(mod.resolveVersionLimit(" 7 ")).toBe(7);
 	expect(mod.resolveVersionLimit("unlimited")).toBe(0);
 	expect(mod.resolveVersionLimit("0")).toBe(0);
-	expect(mod.resolveVersionLimit("-5")).toBe(50);
-	expect(mod.resolveVersionLimit("bogus")).toBe(50);
+	expect(mod.resolveVersionLimit("-5")).toBe(100);
+	expect(mod.resolveVersionLimit("bogus")).toBe(100);
+});
+
+test("PUT response policy supports server-wide full default and explicit slim overrides", async () => {
+	const mod = await import(
+		pathToFileURL(path.join(process.cwd(), "backend", "put-response.js"))
+			.href
+	);
+	expect(mod.resolveDefaultPutResponse(undefined)).toBe("slim");
+	expect(mod.resolveDefaultPutResponse("slim")).toBe("slim");
+	expect(mod.resolveDefaultPutResponse("bogus")).toBe("slim");
+	expect(mod.resolveDefaultPutResponse("full")).toBe("full");
+	expect(mod.resolveDefaultPutResponse("legacy")).toBe("full");
+	expect(mod.resolveDefaultPutResponse("representation")).toBe("full");
+
+	// Default slim; per-request opt-ins return the full entity
+	expect(mod.wantsFullPutResponse({})).toBe(false);
+	expect(
+		mod.wantsFullPutResponse({ query: { full: "1" } }),
+	).toBe(true);
+	expect(
+		mod.wantsFullPutResponse({ query: { include: "content,props" } }),
+	).toBe(true);
+	expect(
+		mod.wantsFullPutResponse({ query: { include: "all" } }),
+	).toBe(true);
+	expect(
+		mod.wantsFullPutResponse({
+			headers: { prefer: "return=representation" },
+		}),
+	).toBe(true);
+	expect(
+		mod.wantsFullPutResponse({ headers: { prefer: "return=minimal" } }),
+	).toBe(false);
+
+	// Server-wide full default (SYNCEDSPACE_PUT_RESPONSE=full)
+	expect(
+		mod.wantsFullPutResponse({ rawDefault: "full" }),
+	).toBe(true);
+	expect(
+		mod.wantsFullPutResponse({ rawDefault: "legacy" }),
+	).toBe(true);
+	expect(
+		mod.wantsFullPutResponse({ rawDefault: "full", query: { slim: "1" } }),
+	).toBe(false);
+	expect(
+		mod.wantsFullPutResponse({ rawDefault: "full", query: { full: "0" } }),
+	).toBe(false);
+	expect(
+		mod.wantsFullPutResponse({
+			rawDefault: "full",
+			headers: { prefer: "return=minimal" },
+		}),
+	).toBe(false);
+	expect(
+		mod.wantsFullPutResponse({
+			rawDefault: "full",
+			headers: { prefer: "return=representation" },
+		}),
+	).toBe(true);
 });
 
 test("FTS index stays in sync across content, title, tags and metadata updates", async ({
@@ -278,14 +344,14 @@ test("FTS index stays in sync across content, title, tags and metadata updates",
 	expect(await searchIds(request, newTitleTok)).toContain(note.id);
 });
 
-test("version history retains newest 50 snapshots and restore still works", async ({
+test("version history retains newest 100 snapshots and restore still works", async ({
 	request,
 }) => {
 	const note = await createEntity(request, {
 		type: "note",
 		title: `WritePath Versions ${stamp}`,
 	});
-	for (let i = 1; i <= 55; i++) {
+	for (let i = 1; i <= 105; i++) {
 		const res = await request.put(`${API}/entities/${note.id}`, {
 			data: { content: doc(`v-${i}`) },
 		});
@@ -294,18 +360,18 @@ test("version history retains newest 50 snapshots and restore still works", asyn
 	const versions = await (
 		await request.get(`${API}/entities/${note.id}/versions`)
 	).json();
-	expect(versions.length).toBe(50);
-	expect(versions[0].content).toContain('"v-54"');
-	expect(versions[49].content).toContain('"v-5"');
+	expect(versions.length).toBe(100);
+	expect(versions[0].content).toContain('"v-104"');
+	expect(versions[99].content).toContain('"v-5"');
 	expect(versions.some((v) => v.content.includes('"v-4"'))).toBe(false);
-	for (const v of [versions[0], versions[49]]) {
+	for (const v of [versions[0], versions[99]]) {
 		expect(v.id).toBeTruthy();
 		expect(v.title).toBe(`WritePath Versions ${stamp}`);
 		expect(v.created_at).toBeTruthy();
 	}
 
 	// Restore an older retained snapshot: current content is snapshotted first,
-	// still capped at 50, and the entity reverts to the chosen version.
+	// still capped at 100, and the entity reverts to the chosen version.
 	const target = versions[10];
 	const restore = await request.post(
 		`${API}/entities/${note.id}/restore-version`,
@@ -319,8 +385,8 @@ test("version history retains newest 50 snapshots and restore still works", asyn
 	const after = await (
 		await request.get(`${API}/entities/${note.id}/versions`)
 	).json();
-	expect(after.length).toBe(50);
-	expect(after[0].content).toContain('"v-55"');
+	expect(after.length).toBe(100);
+	expect(after[0].content).toContain('"v-105"');
 });
 
 test("completing a recurring task still clones the next occurrence", async ({

@@ -1,5 +1,5 @@
 {
-  "env": "fix-write-hard-large",
+  "env": "fix-write-final-large",
   "label": "hard-large",
   "dataset": "workspace.db",
   "port": 3972,
@@ -25,7 +25,7 @@
     "todoTaskCount": 729
   },
   "triggerBefore": "CREATE TRIGGER entities_au AFTER UPDATE ON entities BEGIN\n      DELETE FROM entities_fts WHERE rowid = old.rowid;\n      INSERT INTO entities_fts(rowid, title, search_text, tags) VALUES (new.rowid, new.title, COALESCE(new.search_text,''), COALESCE(new.tags,'[]'));\n    END",
-  "startupMs": 400.9,
+  "startupMs": 365.6,
   "put_long": {
     "favorite": {
       "name": "favorite",
@@ -33,13 +33,13 @@
       "url": "/api/entities/e822a96f-6d99-4c12-ae9f-fcd89af272e9",
       "status": 200,
       "runs": 9,
-      "ttfbMedian": 1.12,
-      "ttfbP95": 1.49,
-      "ttfbMax": "1.56",
-      "totalMedian": 1.29,
+      "ttfbMedian": 1.54,
+      "ttfbP95": 1.67,
+      "ttfbMax": "1.73",
+      "totalMedian": 1.64,
       "bytes": 85,
       "bytesMedian": 85,
-      "healthDuringMs": 0.44,
+      "healthDuringMs": 0.41,
       "responseKeys": [
         "id",
         "updated_at"
@@ -52,10 +52,10 @@
       "url": "/api/entities/e822a96f-6d99-4c12-ae9f-fcd89af272e9",
       "status": 200,
       "runs": 9,
-      "ttfbMedian": 0.55,
-      "ttfbP95": 0.62,
-      "ttfbMax": "0.77",
-      "totalMedian": 0.6,
+      "ttfbMedian": 0.66,
+      "ttfbP95": 0.76,
+      "ttfbMax": "0.82",
+      "totalMedian": 0.71,
       "bytes": 85,
       "bytesMedian": 85,
       "healthDuringMs": null
@@ -66,10 +66,10 @@
       "url": "/api/entities/e822a96f-6d99-4c12-ae9f-fcd89af272e9",
       "status": 200,
       "runs": 9,
-      "ttfbMedian": 0.51,
-      "ttfbP95": 0.54,
-      "ttfbMax": "0.61",
-      "totalMedian": 0.55,
+      "ttfbMedian": 0.54,
+      "ttfbP95": 0.67,
+      "ttfbMax": "0.70",
+      "totalMedian": 0.59,
       "bytes": 85,
       "bytesMedian": 85,
       "healthDuringMs": null
@@ -80,10 +80,10 @@
       "url": "/api/entities/e822a96f-6d99-4c12-ae9f-fcd89af272e9",
       "status": 200,
       "runs": 9,
-      "ttfbMedian": 0.84,
-      "ttfbP95": 1,
-      "ttfbMax": "1.52",
-      "totalMedian": 0.89,
+      "ttfbMedian": 0.89,
+      "ttfbP95": 1.01,
+      "ttfbMax": "1.03",
+      "totalMedian": 0.94,
       "bytes": 85,
       "bytesMedian": 85,
       "healthDuringMs": null
@@ -94,10 +94,10 @@
       "url": "/api/entities/e822a96f-6d99-4c12-ae9f-fcd89af272e9",
       "status": 409,
       "runs": 3,
-      "ttfbMedian": 0.41,
-      "ttfbP95": 0.41,
-      "ttfbMax": "0.41",
-      "totalMedian": 0.45,
+      "ttfbMedian": 0.44,
+      "ttfbP95": 0.44,
+      "ttfbMax": "0.45",
+      "totalMedian": 0.49,
       "bytes": 467,
       "bytesMedian": 467,
       "healthDuringMs": null,
@@ -136,13 +136,13 @@
       "url": "/api/entities/reorder",
       "status": 200,
       "runs": 7,
-      "ttfbMedian": 3.22,
-      "ttfbP95": 7.4,
-      "ttfbMax": "8.08",
-      "totalMedian": 3.28,
+      "ttfbMedian": 3.74,
+      "ttfbP95": 8.32,
+      "ttfbMax": "8.47",
+      "totalMedian": 3.81,
       "bytes": 11,
       "bytesMedian": 11,
-      "healthDuringMs": 2.91,
+      "healthDuringMs": 3.82,
       "responseKeys": [
         "ok"
       ],
@@ -155,26 +155,26 @@
     "runs": 300,
     "requestBytes": 26219,
     "responseBytes": 85,
-    "ttfbMedian": 0.7,
-    "ttfbP95": 1.17,
-    "ttfbMean": 0.79,
-    "ttfbLast50Median": 0.71,
-    "totalMedian": 0.74,
-    "totalLast50Median": 0.75,
-    "healthDuringMs": 0.29,
+    "ttfbMedian": 0.77,
+    "ttfbP95": 2.48,
+    "ttfbMean": 1.14,
+    "ttfbLast50Median": 0.74,
+    "totalMedian": 0.82,
+    "totalLast50Median": 0.79,
+    "healthDuringMs": 0.78,
     "versionStatsBefore": {
       "c": 0,
       "bytes": 0
     },
     "versionStatsAfter": {
-      "c": 50,
-      "bytes": 1261450
+      "c": 100,
+      "bytes": 2522900
     }
   },
-  "dbAfterBytes": 102432768,
-  "dbGrowthBytes": 1462272,
-  "dbGrowthAfterCheckpoint": 102432768,
-  "pageCount": 25008,
+  "dbAfterBytes": 103710720,
+  "dbGrowthBytes": 2740224,
+  "dbGrowthAfterCheckpoint": 103710720,
+  "pageCount": 25320,
   "pageSize": 4096,
   "triggerAfter": "CREATE TRIGGER entities_au AFTER UPDATE OF title, search_text, tags ON entities BEGIN\n    DELETE FROM entities_fts WHERE rowid = old.rowid;\n    INSERT INTO entities_fts(rowid, title, search_text, tags) VALUES (new.rowid, new.title, COALESCE(new.search_text,''), COALESCE(new.tags,'[]'));\n  END",
   "microbench": {
@@ -183,16 +183,16 @@
     "favoritedUpdate": {
       "n": 200,
       "medianMs": 0.02,
-      "p95Ms": 0.03,
-      "meanMs": 0.0248,
-      "totalMs": 5
+      "p95Ms": 0.02,
+      "meanMs": 0.0178,
+      "totalMs": 3.6
     },
     "positionUpdate": {
       "n": 200,
-      "medianMs": 0.02,
-      "p95Ms": 0.02,
-      "meanMs": 0.02,
-      "totalMs": 4
+      "medianMs": 0.01,
+      "p95Ms": 0.03,
+      "meanMs": 0.0162,
+      "totalMs": 3.2
     }
   }
 }

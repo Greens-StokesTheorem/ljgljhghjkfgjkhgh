@@ -1,7 +1,7 @@
-// Maximum version-history snapshots retained per entity. Defaults to 50;
+// Maximum version-history snapshots retained per entity. Defaults to 100;
 // SYNCEDSPACE_MAX_VERSIONS can set any positive integer or "unlimited"/"0" to
 // disable pruning and keep every snapshot (pre-Dec-26 behavior).
-export const DEFAULT_VERSION_LIMIT = 50;
+export const DEFAULT_VERSION_LIMIT = 100;
 
 export function resolveVersionLimit(
   raw = process.env.SYNCEDSPACE_MAX_VERSIONS,

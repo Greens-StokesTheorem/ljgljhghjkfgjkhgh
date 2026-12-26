@@ -3,6 +3,10 @@ import crypto from "crypto";
 import db from "../db/database.js";
 import { extractSearchText } from "../search-text.js";
 import { resolveVersionLimit } from "../version-limit.js";
+import {
+  resolveDefaultPutResponse,
+  wantsFullPutResponse,
+} from "../put-response.js";
 
 const router = Router();
 
@@ -50,6 +54,18 @@ const ENTITY_META_COLUMNS = `id, type, title, status, position, completed, due_d
 // Override with SYNCEDSPACE_MAX_VERSIONS (positive int, or "unlimited"/"0" to
 // disable pruning).
 const MAX_VERSIONS_PER_ENTITY = resolveVersionLimit();
+const DEFAULT_PUT_RESPONSE = resolveDefaultPutResponse();
+console.log(
+  `[write-path] default PUT response: ${
+    DEFAULT_PUT_RESPONSE === "full"
+      ? "full entity (SYNCEDSPACE_PUT_RESPONSE)"
+      : "compact {id, updated_at}"
+  }; version history retention: ${
+    MAX_VERSIONS_PER_ENTITY > 0
+      ? `${MAX_VERSIONS_PER_ENTITY} snapshots/entity`
+      : "unlimited (pruning disabled)"
+  }`,
+);
 const insertVersionStmt = db.prepare(
   "INSERT INTO entity_versions (id, entity_id, content, title) VALUES (?, ?, ?, ?)",
 );
@@ -70,35 +86,8 @@ const saveVersion = db.transaction((entityId, content, title) => {
   }
 });
 
-// Default PUT responses are the compact { id, updated_at } shape. External
-// callers that need the old full entity representation can opt in with
-// `?full=1`, `?include=content` (or `all`) or `Prefer: return=representation`.
-const TRUTHY_QUERY = new Set(["1", "true", "yes", "on"]);
-const FULL_INCLUDE_VALUES = new Set(["content", "all", "full", "*"]);
-
 function wantsFullEntity(req) {
-  const query = req.query || {};
-  const fullVal = Array.isArray(query.full)
-    ? query.full[query.full.length - 1]
-    : query.full;
-  if (TRUTHY_QUERY.has(String(fullVal ?? "").trim().toLowerCase())) {
-    return true;
-  }
-  const rawInclude = Array.isArray(query.include)
-    ? query.include.join(",")
-    : query.include;
-  if (
-    String(rawInclude ?? "")
-      .split(",")
-      .some((part) => FULL_INCLUDE_VALUES.has(part.trim().toLowerCase()))
-  ) {
-    return true;
-  }
-  const prefer = String(req.headers?.prefer || "");
-  const wantsRepresentation =
-    /(?:^|,)\s*return=representation\b/i.test(prefer);
-  const wantsMinimal = /(?:^|,)\s*return=minimal\b/i.test(prefer);
-  return wantsRepresentation && !wantsMinimal;
+  return wantsFullPutResponse({ query: req.query, headers: req.headers });
 }
 
 function parseProps(entity) {

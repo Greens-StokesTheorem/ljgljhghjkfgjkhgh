@@ -1,5 +1,5 @@
 {
-  "env": "fix-write-hard-bignote",
+  "env": "fix-write-final-bignote",
   "label": "hard-bignote",
   "dataset": "workspace.db",
   "port": 3972,
@@ -25,7 +25,7 @@
     "todoTaskCount": 76
   },
   "triggerBefore": "CREATE TRIGGER entities_au AFTER UPDATE ON entities BEGIN\n      DELETE FROM entities_fts WHERE rowid = old.rowid;\n      INSERT INTO entities_fts(rowid, title, search_text, tags) VALUES (new.rowid, new.title, COALESCE(new.search_text,''), COALESCE(new.tags,'[]'));\n    END",
-  "startupMs": 199.4,
+  "startupMs": 212.8,
   "put_bignote": {
     "favorite": {
       "name": "favorite",
@@ -33,13 +33,13 @@
       "url": "/api/entities/e43ee556-52ed-4b40-8874-4903a5a09fcf",
       "status": 200,
       "runs": 9,
-      "ttfbMedian": 1.32,
-      "ttfbP95": 1.89,
-      "ttfbMax": "1.96",
-      "totalMedian": 1.5,
+      "ttfbMedian": 1.44,
+      "ttfbP95": 2.04,
+      "ttfbMax": "2.29",
+      "totalMedian": 1.61,
       "bytes": 85,
       "bytesMedian": 85,
-      "healthDuringMs": 0.73,
+      "healthDuringMs": 0.41,
       "responseKeys": [
         "id",
         "updated_at"
@@ -52,10 +52,10 @@
       "url": "/api/entities/e43ee556-52ed-4b40-8874-4903a5a09fcf",
       "status": 200,
       "runs": 9,
-      "ttfbMedian": 0.66,
-      "ttfbP95": 0.72,
-      "ttfbMax": "0.80",
-      "totalMedian": 0.71,
+      "ttfbMedian": 0.74,
+      "ttfbP95": 0.82,
+      "ttfbMax": "0.87",
+      "totalMedian": 0.79,
       "bytes": 85,
       "bytesMedian": 85,
       "healthDuringMs": null
@@ -67,8 +67,8 @@
       "status": 200,
       "runs": 9,
       "ttfbMedian": 0.71,
-      "ttfbP95": 1.01,
-      "ttfbMax": "2.00",
+      "ttfbP95": 0.76,
+      "ttfbMax": "0.78",
       "totalMedian": 0.75,
       "bytes": 85,
       "bytesMedian": 85,
@@ -80,10 +80,10 @@
       "url": "/api/entities/e43ee556-52ed-4b40-8874-4903a5a09fcf",
       "status": 200,
       "runs": 9,
-      "ttfbMedian": 3.41,
-      "ttfbP95": 4.27,
-      "ttfbMax": "6.34",
-      "totalMedian": 3.46,
+      "ttfbMedian": 3.73,
+      "ttfbP95": 4.02,
+      "ttfbMax": "11.49",
+      "totalMedian": 3.78,
       "bytes": 85,
       "bytesMedian": 85,
       "healthDuringMs": null
@@ -94,10 +94,10 @@
       "url": "/api/entities/e43ee556-52ed-4b40-8874-4903a5a09fcf",
       "status": 409,
       "runs": 3,
-      "ttfbMedian": 0.37,
-      "ttfbP95": 0.37,
-      "ttfbMax": "0.37",
-      "totalMedian": 0.41,
+      "ttfbMedian": 0.6,
+      "ttfbP95": 0.6,
+      "ttfbMax": "0.75",
+      "totalMedian": 0.66,
       "bytes": 457,
       "bytesMedian": 457,
       "healthDuringMs": null,
@@ -136,13 +136,13 @@
       "url": "/api/entities/reorder",
       "status": 200,
       "runs": 7,
-      "ttfbMedian": 0.65,
-      "ttfbP95": 0.72,
-      "ttfbMax": "0.75",
-      "totalMedian": 0.69,
+      "ttfbMedian": 0.67,
+      "ttfbP95": 0.75,
+      "ttfbMax": "0.80",
+      "totalMedian": 0.71,
       "bytes": 11,
       "bytesMedian": 11,
-      "healthDuringMs": 0.63,
+      "healthDuringMs": 0.34,
       "responseKeys": [
         "ok"
       ],
@@ -155,20 +155,20 @@
     "runs": 300,
     "requestBytes": 279411,
     "responseBytes": 85,
-    "ttfbMedian": 2.71,
-    "ttfbP95": 7.88,
-    "ttfbMean": 3.25,
-    "ttfbLast50Median": 2.66,
-    "totalMedian": 2.76,
-    "totalLast50Median": 2.7,
-    "healthDuringMs": 1.79,
+    "ttfbMedian": 2.91,
+    "ttfbP95": 9.21,
+    "ttfbMean": 4.18,
+    "ttfbLast50Median": 2.88,
+    "totalMedian": 2.96,
+    "totalLast50Median": 2.93,
+    "healthDuringMs": 1.57,
     "versionStatsBefore": {
       "c": 150,
       "bytes": 40912200
     },
     "versionStatsAfter": {
-      "c": 50,
-      "bytes": 13673752
+      "c": 100,
+      "bytes": 27349102
     }
   },
   "dbAfterBytes": 48226304,
@@ -182,17 +182,17 @@
     "entityId": "e43ee556-52ed-4b40-8874-4903a5a09fcf",
     "favoritedUpdate": {
       "n": 200,
-      "medianMs": 0.12,
+      "medianMs": 0.11,
       "p95Ms": 0.17,
-      "meanMs": 0.1304,
-      "totalMs": 26.1
+      "meanMs": 0.1285,
+      "totalMs": 25.7
     },
     "positionUpdate": {
       "n": 200,
-      "medianMs": 0.07,
-      "p95Ms": 0.09,
-      "meanMs": 0.0749,
-      "totalMs": 15
+      "medianMs": 0.05,
+      "p95Ms": 0.07,
+      "meanMs": 0.0598,
+      "totalMs": 12
     }
   }
 }

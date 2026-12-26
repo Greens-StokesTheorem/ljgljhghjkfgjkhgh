@@ -7,20 +7,20 @@ const RELEASES = [
 			{
 				label: '🛡️ Reliability',
 				items: [
-					'PUT /api/entities/:id now returns only { id, updated_at } by default instead of the full entity (and reads content/search_text lazily only when the request needs them). On the 273 KB Huge Master Note that shrinks a metadata save response from ~517 KB to 85 bytes; content-save responses also drop to 85 bytes. The default 409 conflict body\'s current now carries metadata only (no content or search_text), from ~517 KB to ~450 bytes. Callers that need the old full representation can opt in with ?full=1, ?include=content (or all), or Prefer: return=representation — including the 409 current body; the default and Prefer: return=minimal stay compact.',
+					'PUT /api/entities/:id now returns only { id, updated_at } by default instead of the full entity (and reads content/search_text lazily only when the request needs them). On the 273 KB Huge Master Note that shrinks a metadata save response from ~517 KB to 85 bytes; content-save responses also drop to 85 bytes. The default 409 conflict body\'s current now carries metadata only (no content or search_text), from ~517 KB to ~450 bytes. Full-entity compatibility stays available per request via ?full=1, ?include=content (or all), or Prefer: return=representation (including the 409 current body), and server-wide via SYNCEDSPACE_PUT_RESPONSE=full (or legacy/representation) to restore the old full-body default for every PUT; explicit slim overrides are ?slim=1, ?full=0 and Prefer: return=minimal. Startup logs the effective [write-path] settings.',
 					'The FTS5 sync trigger entities_au is now AFTER UPDATE OF title, search_text, tags (fresh DBs get it from the v10 migration; existing DBs get an idempotent trigger replacement at startup without a user_version bump). Favoriting, completing, editing props, setting due dates, and task reorders no longer delete + reinsert the entity in entities_fts or re-tokenize a full note. PUT also skips rewriting search_text when the supplied content (or its extracted text) is unchanged. Title, content and tag edits still re-index and search finds them.',
 				],
 			},
 			{
 				label: '🗄️ Data',
 				items: [
-					'Version history now caps at the newest 50 snapshots per entity: each new snapshot (from PUT content/title changes or restore-version) inserts and prunes older rows in one transaction, backed by the idempotent idx_10wh_entity_versions_retention index. Restoring a retained version still works, and GET /:id/versions returns newest-first with deterministic tie-breaking. Existing DBs with more history trim to the cap on their next save. The cap is configurable via SYNCEDSPACE_MAX_VERSIONS (positive integer; unlimited, all, off or 0 disables pruning and keeps every snapshot).',
+					'Version history now caps at the newest 100 snapshots per entity by default: each new snapshot (from PUT content/title changes or restore-version) inserts and prunes older rows in one transaction, backed by the idempotent idx_10wh_entity_versions_retention index. Restoring a retained version still works, and GET /:id/versions returns newest-first with deterministic tie-breaking. Existing DBs with more history trim to the cap on their next save. The cap is configurable via SYNCEDSPACE_MAX_VERSIONS (positive integer; unlimited, all, off or 0 disables pruning and keeps every snapshot). Startup logs the effective retention cap.',
 				],
 			},
 			{
 				label: '🧪 Tests',
 				items: [
-					'New e2e/10wh-write-path.spec.js: asserts compact PUT responses, the slim 409 current shape, full-response compatibility opt-ins (?full=1, ?include=content, Prefer: return=representation + return=minimal staying compact), FTS sync across content/title/tag edits and metadata updates (plus identical-content no-op), the 50-version cap + restore, the configurable env limit resolver, and that recurring tasks still clone their next occurrence. Cleans up every created entity.',
+					'New e2e/10wh-write-path.spec.js: asserts compact PUT responses, the slim 409 current shape, full-response compatibility opt-ins (?full=1, ?include=content, Prefer: return=representation + ?slim=1/?full=0/return=minimal staying compact), the server-wide full-default policy resolver, FTS sync across content/title/tag edits and metadata updates (plus identical-content no-op), the 100-version cap + restore, the configurable env limit resolver, and that recurring tasks still clone their next occurrence. Cleans up every created entity.',
 				],
 			},
 		],
