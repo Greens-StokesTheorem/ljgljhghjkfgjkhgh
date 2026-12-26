@@ -75,6 +75,27 @@
    <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
   </header>
 
+  <!-- ============ RELEASE: DEC 26 (ENTITY-DETAIL PROJECTIONS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Entity detail stops shipping the whole workspace</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">Opening a hub note or its version history no longer serializes every linked entity and snapshot — payloads shrink by hundreds of times.</p>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li><code>GET /api/entities/:id</code> now projects <code>links</code> and <code>backlinks</code> to <code>{id, title, type, status}</code> (what <code>EntityDetail</code> renders) and <code>children</code> (inline and <code>/children</code>) to summaries without <code>content</code>/<code>search_text</code> (props still included). A 1,200-backlink hub drops from ~63.5 MB to ~273 KB and a 400-backlink hub from ~22.4 MB to ~94 KB.</li>
+      <li><code>GET /api/entities/:id/versions</code> returns metadata only (<code>id, entity_id, title, created_at, size</code>) through the covering <code>idx_entity_versions_meta</code> index; 150 snapshots of the Huge Master Note drop from ~40.8 MB to ~26.7 KB and respond in about 1 ms. <code>POST /:id/restore-version</code> still reads snapshot content server-side and restores it.</li>
+      <li>Internal <code>search_text</code> is no longer returned by entity endpoints (detail, list, create, update, duplicate); public fields including <code>content</code> are unchanged. The Huge Master Note detail shrinks from ~2.1 MB to ~340 KB.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-perf.spec.js</code> asserts links/backlinks/children/versions omit <code>content</code>/<code>search_text</code>, version metadata carries <code>size</code>, and <code>restore-version</code> still restores snapshot content; every created entity is permanently deleted.</li>
+    </ul>
+  </section>
+
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">
     <div class="release-head">

@@ -70,6 +70,7 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 - **Auto-backup** — backend snapshots `backend/workspace.db` to `backend/backups/workspace-<ts>.db` on startup + daily, prunes to newest 30. Backups are self-contained: referenced `uploads/` images are embedded into each `.db` snapshot (`upload_files` table) via `VACUUM INTO`, and `restore` re-materializes them. JSON export also embeds uploads (base64), and import restores them. Import auto-backups the current DB before wiping.
 - **Nested pages + breadcrumb** — `parent_id` on entities (schema v7). `EntityDetail` keeps the page uncluttered: sub-pages are navigated from the existing Pages tree in the sidebar, and note pages expose New subpage in More. Backend: `GET /entities/:id/children`, cycle guard on reparent, soft-deleting a page trashes its subtree, restoring brings ancestors back.
 - **Mentions & backlinks** — typing `@` or `[[` in the editor opens the inline page picker (recent pages / fuzzy filter); selecting inserts an entity chip and calls `POST /api/entities/links` to create a backlink. `TipTapEditor` receives an `entityId` prop for this.
+- **Entity-detail projections** — `GET /api/entities/:id` ships `links`/`backlinks` as `{id, title, type, status}` and `children` (inline + `/children`) as summaries without `content`/`search_text` (props still included); `GET /api/entities/:id/versions` returns metadata only (`id, entity_id, title, created_at, octet_length(content) AS size`) via the covering `idx_entity_versions_meta` index, while `POST /:id/restore-version` still reads snapshot content server-side. Internal `search_text` is never returned by entity endpoints (detail/list/create/update/duplicate); public fields including `content` are unchanged.
 - **Icons & covers** — `icon` (emoji) + `cover` (image URL) columns (schema v9). Set via the Icon/Cover popup in `EntityDetail`; shown on the entity page, notes cards (grid/list/gallery), and the sidebar tree.
 - **HSL event colors (hue-only, theme-pinned)** — Categories and events are colored in HSL where **the hue is the only variable**: saturation/lightness are pinned per theme by the `--ev-s`/`--ev-l` tokens (light: 80%/45% vivid jewel tones, dark: 80%/62% neon lift), so every picked hue stays on-brand in both themes. `color.js` exports the 12-hue palette (`HUES`), `hueOf` (parses hsl() strings + legacy hex, near-grays → muted gray), `catColor`/`entityDotColor`/`entityHue`. Resolution order for a calendar item: entity `color` → category color → coral default (hue 4); notes/sidebar category dots → `catColor`. Category manager swatches and the per-event picker (EntityDetail → More → Icon / Cover, shown for due-dated entities: 12 swatches + debounced hue slider + "Use category color") both pick from the same palette; clocks-grid blocks/all-day chips render from a per-block `--ev-h` var. New events roll a random palette hue at birth (`rollEventColor()` in drag-create and `:new event`), so a fresh calendar isn't a wall of coral; re-pin any time via the picker.
 - **Gallery view** — a 4th Notes view (`Images` toggle) using the cover image or the first image in a note.
@@ -129,13 +130,13 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 syncedspace/
 ├── backend/
 │   ├── server.js            # Express entrypoint, CORS, route mount
-│   ├── db/database.js       # SQLite schema (user_version pragma migration, v14)
+│   ├── db/database.js       # SQLite schema (user_version pragma migration, v17 + version-meta index)
 │   ├── ai.js                # OpenAI-compatible client + ai-config.json load/save
 │   ├── study.js             # 2357 study method: pure session-date math + model teaching block
 │   ├── backup.js            # Self-contained snapshots (VACUUM INTO + upload blobs), prune
 │   ├── uploads-store.js     # Upload dir helpers: scan refs, read/write/clear, safe-name check
 │   └── routes/
-│       ├── entities.js      # CRUD + links + soft-delete + backlinks + versions + recurrence + nesting
+│       ├── entities.js      # CRUD + links + soft-delete + backlinks + versions + recurrence + nesting (projected detail payloads)
 │       ├── categories.js    # CRUD
 │       ├── columns.js       # Kanban columns CRUD
 │       ├── backups.js       # Backup list / backup-now / restore (+ uploads) / download
@@ -235,6 +236,7 @@ syncedspace/
 - **Migration v15** — Adds `done` (INTEGER 0/1) to `daily_timeline` — plan items are checkable; stays struck in place
 - **Migration v16** — Adds `position` (REAL) + `kind` (TEXT) to `daily_timeline` with a backfill from `t`; carried by export/import and backup-restore
 - **Migration v17** — Adds `color` (TEXT) to entities — per-entity calendar color as a native `hsl(H S L)` string; whitelisted on PUT, carried by duplicate, recurrence clones and export/import
+- **Index (idempotent)** — `idx_entity_versions_meta` on `entity_versions(entity_id, created_at DESC, title, id)` covers version-history metadata listing without touching snapshot content
 
 ## New API Endpoints
 
@@ -242,13 +244,14 @@ syncedspace/
 GET    /api/entities?q=term              # Full-text search (title + content + tags); palette derives tag choices from this list
 GET  /api/entities?tag=foo             # Filter by tag
 GET  /api/entities?trashed=1           # List trashed entities
-PUT   /api/entities/:id                # Accepts `props` (replaces entity_props) + `parent_id` (cycle-guarded) + `color` (hsl string)
+GET  /api/entities/:id                 # Detail; links/backlinks = {id,title,type,status}, children = summaries (no content/search_text); search_text omitted
+GET  /api/entities/:id/versions        # Version metadata only {id, entity_id, title, created_at, size} (no content)
+PUT   /api/entities/:id                # Accepts `props` (replaces entity_props) + `parent_id` (cycle-guarded) + `color` (hsl string); response omits search_text
 DELETE /api/entities/:id               # Soft delete (sets deleted_at, trashes subtree)
 POST   /api/entities/:id/restore       # Restore from trash (+ ancestors)
 DELETE /api/entities/:id/permanent     # Permanent delete
-GET    /api/entities/:id/versions      # List version snapshots
-POST   /api/entities/:id/restore-version  { versionId }  # Revert to version
-GET    /api/entities/:id/children      # Direct non-trashed children
+POST   /api/entities/:id/restore-version  { versionId }  # Revert to version (reads content server-side)
+GET    /api/entities/:id/children      # Direct non-trashed children (summaries, no content/search_text)
 GET    /api/entities/:id/timeline      # Daily-note timeline entries (ordered by t)
 POST   /api/entities/:id/timeline      # { t?, text, done? } → entry (t defaults to now HH:MM)
 PUT    /api/entities/:id/timeline/:entryId  # { done? t? text? } toggle/update a plan item

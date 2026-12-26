@@ -449,4 +449,13 @@ for (const t of defaultTemplates) {
   seedTemplate.run(...t);
 }
 
+// Covering index for the version-history metadata projection: filtering by
+// entity_id and ordering by created_at are served entirely from the index
+// (title/id included) so listing versions never touches the large content
+// blobs; octet_length(content) reads the byte length from the record header.
+// Idempotent and not tied to a user_version bump so existing DBs get it too.
+db.exec(
+  "CREATE INDEX IF NOT EXISTS idx_entity_versions_meta ON entity_versions(entity_id, created_at DESC, title, id)",
+);
+
 export default db;

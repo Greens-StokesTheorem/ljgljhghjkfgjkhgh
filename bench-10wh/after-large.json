@@ -1,0 +1,30 @@
+{
+  "label": "/private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/entity-projections/bench-10wh/after-large.json",
+  "dataset": "large",
+  "port": 3962,
+  "measuredAt": "2026-12-26T17:07:31.164Z",
+  "conditions": [
+    {
+      "name": "large hub detail (400 links / 399 backlinks)",
+      "path": "/api/entities/c9653374-2048-41cf-a396-d127dc65a058",
+      "status": 200,
+      "bytes": 94440,
+      "ttfbMs": 9.12,
+      "totalMs": 9.34,
+      "runsMs": [
+        1258.53,
+        10.26,
+        5.42,
+        9.12,
+        5.39
+      ],
+      "stallMs": 4.67,
+      "stallRunsMs": [
+        6.85,
+        4.67,
+        3.2
+      ],
+      "heavyDuringStallMs": 6.58
+    }
+  ]
+}

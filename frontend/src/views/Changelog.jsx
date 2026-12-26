@@ -1,5 +1,26 @@
 const RELEASES = [
 	{
+		title: 'Entity detail stops shipping the whole workspace',
+		date: 'Dec 26, 2026',
+		desc: 'Opening a hub note or its version history no longer serializes every linked entity and snapshot — payloads shrink by hundreds of times.',
+		sections: [
+			{
+				label: '🗄️ Data',
+				items: [
+					'GET /api/entities/:id now projects links and backlinks to {id, title, type, status} (what EntityDetail renders) and children (inline and /children) to summaries without content/search_text (props still included). A 1,200-backlink hub drops from ~63.5 MB to ~273 KB and a 400-backlink hub from ~22.4 MB to ~94 KB.',
+					'GET /api/entities/:id/versions returns metadata only (id, entity_id, title, created_at, size) through the covering idx_entity_versions_meta index; 150 snapshots of the Huge Master Note drop from ~40.8 MB to ~26.7 KB and respond in about 1 ms. POST /:id/restore-version still reads snapshot content server-side and restores it.',
+					'Internal search_text is no longer returned by entity endpoints (detail, list, create, update, duplicate); public fields including content are unchanged. The Huge Master Note detail shrinks from ~2.1 MB to ~340 KB.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-perf.spec.js asserts links/backlinks/children/versions omit content/search_text, version metadata carries size, and restore-version still restores snapshot content; every created entity is permanently deleted.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',
