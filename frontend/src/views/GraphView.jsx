@@ -13,6 +13,34 @@ const SVG_NODE_LIMIT = 400;
 
 function readTheme(canvas) {
 	const cs = getComputedStyle(canvas);
+	// Forced-colors (Windows High Contrast): canvas pixels don't inherit CSS
+	// forced colors, so resolve system colors through a temporary probe and
+	// draw with the user's palette instead of the app's theme hues.
+	if (
+		typeof window.matchMedia === 'function' &&
+		window.matchMedia('(forced-colors: active)').matches
+	) {
+		const probe = document.createElement('span');
+		probe.style.cssText =
+			'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;';
+		(canvas.parentNode || document.body).appendChild(probe);
+		const sys = (keyword, fallback) => {
+			probe.style.color = keyword;
+			const c = getComputedStyle(probe).color;
+			return c && c !== 'rgba(0, 0, 0, 0)' ? c : fallback;
+		};
+		const theme = {
+			border: sys('GrayText', '#8a9a96'),
+			borderStrong: sys('CanvasText', '#1a2e2a'),
+			card: sys('Canvas', '#ffffff'),
+			fg: sys('CanvasText', '#1a2e2a'),
+			mutedFg: sys('GrayText', '#8a9a96'),
+			accent: sys('Highlight', '#0d9488'),
+			fontFamily: cs.fontFamily || 'system-ui, sans-serif',
+		};
+		probe.remove();
+		return theme;
+	}
 	const v = (name, fallback) => (cs.getPropertyValue(name) || '').trim() || fallback;
 	return {
 		border: v('--border', '#e8e0d3'),
@@ -164,11 +192,17 @@ function GraphCanvas({ model, positions, selected, onSelect, onOpen }) {
 		const mo = new MutationObserver(redraw);
 		mo.observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
 		window.addEventListener('resize', redraw);
+		const forcedColors =
+			typeof window.matchMedia === 'function'
+				? window.matchMedia('(forced-colors: active)')
+				: null;
+		forcedColors?.addEventListener?.('change', redraw);
 		document.fonts?.ready?.then(redraw).catch(() => {});
 		return () => {
 			alive = false;
 			ro?.disconnect();
 			mo.disconnect();
+			forcedColors?.removeEventListener?.('change', redraw);
 			window.removeEventListener('resize', redraw);
 		};
 	}, []);
@@ -222,6 +256,9 @@ function GraphCanvas({ model, positions, selected, onSelect, onOpen }) {
 		: '';
 
 	const handleKeyDown = (e) => {
+		// Leave modified shortcuts (Alt+Shift+Arrow tabs, Alt+Left history, etc.)
+		// to the browser and global keybinds.
+		if (e.altKey || e.ctrlKey || e.metaKey) return;
 		const key = e.key;
 		if (
 			key !== 'ArrowRight' &&
@@ -275,6 +312,7 @@ function GraphCanvas({ model, positions, selected, onSelect, onOpen }) {
 				aria-roledescription="interactive graph"
 				aria-label={`Graph of ${model.n} nodes and ${model.edgeCount} links`}
 				aria-describedby={helpId}
+				aria-keyshortcuts="ArrowLeft ArrowRight Home End Enter Space Escape"
 				onClick={handleClick}
 				onDoubleClick={handleDoubleClick}
 				onMouseMove={handleMouseMove}
@@ -304,9 +342,17 @@ export default function GraphView() {
 	const { openEntity } = useTabs();
 
 	useEffect(() => {
+		// Ignore responses from superseded filters so fast tag switching always
+		// lands on the last clicked filter.
+		let cancelled = false;
 		api.getGraph(filterTag ? { tag: filterTag } : {})
-			.then(setData)
+			.then((d) => {
+				if (!cancelled) setData(d);
+			})
 			.catch(() => {});
+		return () => {
+			cancelled = true;
+		};
 	}, [filterTag]);
 
 	// One pass over the payload: edge indices, degree/orphan flags, labels and
@@ -399,12 +445,14 @@ export default function GraphView() {
 					worker = null;
 					finish(msg);
 				};
-				worker.onerror = () => {
+				const fallbackToSync = () => {
 					// Worker unavailable/failed: degrade to the synchronous path.
 					worker?.terminate();
 					worker = null;
 					if (!cancelled) runSync();
 				};
+				worker.onerror = fallbackToSync;
+				worker.onmessageerror = fallbackToSync;
 				worker.postMessage({
 					type: 'layout',
 					id: job,

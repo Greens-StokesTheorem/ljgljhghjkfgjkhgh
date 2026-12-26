@@ -7125,6 +7125,11 @@ div.ProseMirror-focused .ProseMirror-gapcursor,
 	outline: 2px solid var(--accent);
 	outline-offset: -2px;
 }
+@media (forced-colors: active) {
+	.graph-canvas:focus-visible {
+		outline: 3px solid Highlight;
+	}
+}
 .graph-sr-only {
 	position: absolute;
 	width: 1px;

@@ -134,6 +134,7 @@ test("graph view: SVG nodes/lines, orphan coloring, click/double-click, tag filt
 test("graph view: 400+ nodes canvas supports keyboard, mouse, a11y, tag filter", async ({
 	page,
 	request,
+	browser,
 }) => {
 	test.setTimeout(60000);
 	const stamp = Date.now();
@@ -265,6 +266,111 @@ test("graph view: 400+ nodes canvas supports keyboard, mouse, a11y, tag filter",
 		await page.locator(".filter-chip", { hasText: "All" }).click();
 		await expect(page.locator(".graph-stats")).toContainText(expectedStats);
 		await expect(page.locator("canvas.graph-canvas")).toBeVisible();
+
+		// Rapid filter switching: a slow earlier response must not overwrite the
+		// later "All" result once it finally arrives.
+		await page.route("**/api/graph?tag=*", async (route) => {
+			await new Promise((r) => setTimeout(r, 250));
+			await route.continue();
+		});
+		await page.locator(".filter-chip", { hasText: `#${tag}` }).click();
+		await page.locator(".filter-chip", { hasText: "All" }).click();
+		await expect(page.locator(".graph-stats")).toContainText(expectedStats);
+		await page.waitForTimeout(450);
+		await expect(page.locator(".graph-stats")).toContainText(expectedStats);
+		await expect(page.locator("canvas.graph-canvas")).toBeVisible();
+
+		const origin = new URL(page.url()).origin;
+
+		// Worker unavailable (Worker === undefined): sync main-thread fallback
+		// still renders the canvas and keyboard selection works.
+		const noWorkerCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+		try {
+			await noWorkerCtx.addInitScript(() => {
+				Object.defineProperty(window, "Worker", {
+					value: undefined,
+					configurable: true,
+					writable: true,
+				});
+			});
+			const fp = await noWorkerCtx.newPage();
+			const errors = [];
+			fp.on("pageerror", (e) => errors.push(String(e)));
+			await fp.goto(`${origin}/graph`);
+			await expect(fp.locator(".graph-canvas-wrap")).toHaveAttribute(
+				"data-graph-ready",
+				"true",
+				{ timeout: 15000 },
+			);
+			await expect(fp.locator("canvas.graph-canvas")).toBeVisible();
+			await expect(fp.locator(".graph-stats")).toContainText(expectedStats);
+			await fp.locator("canvas.graph-canvas").focus();
+			await fp.keyboard.press("ArrowRight");
+			await expect(fp.locator(".graph-detail")).toBeVisible();
+			await expect(fp.locator(".graph-live")).toContainText("Selected ");
+			expect(errors).toEqual([]);
+		} finally {
+			await noWorkerCtx.close();
+		}
+
+		// Worker constructor throws: catch path falls back to sync too.
+		const throwWorkerCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+		try {
+			await throwWorkerCtx.addInitScript(() => {
+				window.Worker = function () {
+					throw new Error("workers disabled");
+				};
+			});
+			const tp = await throwWorkerCtx.newPage();
+			const errors = [];
+			tp.on("pageerror", (e) => errors.push(String(e)));
+			await tp.goto(`${origin}/graph`);
+			await expect(tp.locator(".graph-canvas-wrap")).toHaveAttribute(
+				"data-graph-ready",
+				"true",
+				{ timeout: 15000 },
+			);
+			await expect(tp.locator("canvas.graph-canvas")).toBeVisible();
+			await expect(tp.locator(".graph-stats")).toContainText(expectedStats);
+			expect(errors).toEqual([]);
+		} finally {
+			await throwWorkerCtx.close();
+		}
+
+		// Forced-colors + reduced-motion: canvas paints with resolved system
+		// colors (non-blank pixels) and no page errors.
+		const hcCtx = await browser.newContext({
+			viewport: { width: 1280, height: 800 },
+			forcedColors: "active",
+			reducedMotion: "reduce",
+		});
+		try {
+			const hp = await hcCtx.newPage();
+			const errors = [];
+			hp.on("pageerror", (e) => errors.push(String(e)));
+			await hp.goto(`${origin}/graph`);
+			await expect(hp.locator(".graph-canvas-wrap")).toHaveAttribute(
+				"data-graph-ready",
+				"true",
+				{ timeout: 15000 },
+			);
+			const hc = await hp.evaluate(() => {
+				const c = document.querySelector("canvas.graph-canvas");
+				const g = c.getContext("2d");
+				const forced = matchMedia("(forced-colors: active)").matches;
+				const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+				const data = g.getImageData(0, 0, c.width, c.height).data;
+				let nonEmpty = 0;
+				for (let i = 3; i < data.length; i += 4 * 97) if (data[i] !== 0) nonEmpty++;
+				return { forced, reduce, nonEmpty };
+			});
+			expect(hc.forced).toBe(true);
+			expect(hc.reduce).toBe(true);
+			expect(hc.nonEmpty).toBeGreaterThan(0);
+			expect(errors).toEqual([]);
+		} finally {
+			await hcCtx.close();
+		}
 	} finally {
 		await cleanupEntities(request, ids);
 	}
