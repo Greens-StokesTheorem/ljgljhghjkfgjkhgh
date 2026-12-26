@@ -7116,6 +7116,21 @@ div.ProseMirror-focused .ProseMirror-gapcursor,
 	height: 500px;
 	display: block;
 }
+.graph-canvas {
+	width: 100%;
+	height: 500px;
+	display: block;
+}
+.graph-loading {
+	height: 500px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	letter-spacing: 0.04em;
+	color: var(--muted-fg);
+}
 .graph-detail {
 	position: absolute;
 	bottom: 0.75rem;

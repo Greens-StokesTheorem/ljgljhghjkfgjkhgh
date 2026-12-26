@@ -1,16 +1,234 @@
-import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { api } from '../api.js';
 import { useTabs } from '../contexts/TabContext.jsx';
+import { layoutGraph, GRAPH_W, GRAPH_H } from './graphLayout.js';
+
+// Small graphs lay out inline (a few ms) and skip the worker round-trip.
+const SYNC_LAYOUT_LIMIT = 300;
+// Up to this size nodes stay real SVG <g>/<circle>/<text> elements. Above it
+// the whole graph paints on one <canvas>: at 3k nodes SVG needs 40k+ DOM nodes
+// and hundreds of ms to commit, while a batched canvas draw is a few ms.
+const SVG_NODE_LIMIT = 400;
+
+function readTheme(canvas) {
+	const cs = getComputedStyle(canvas);
+	const v = (name, fallback) => (cs.getPropertyValue(name) || '').trim() || fallback;
+	return {
+		border: v('--border', '#e8e0d3'),
+		borderStrong: v('--border-strong', '#ddd5c7'),
+		card: v('--card', '#ffffff'),
+		fg: v('--fg', '#1a2e2a'),
+		mutedFg: v('--muted-fg', '#8a9a96'),
+		accent: v('--accent', '#0d9488'),
+		fontFamily: cs.fontFamily || 'system-ui, sans-serif',
+	};
+}
+
+const TAU = Math.PI * 2;
+
+// Canvas renderer for large graphs. Draws the same thing as the SVG branch —
+// edges (one batched stroke), node circles (batched by fill), truncated title
+// labels, orphan coloring and selected styling — with hit-tested clicks.
+function GraphCanvas({ model, positions, selected, onSelect, onOpen }) {
+	const canvasRef = useRef(null);
+	const drawRef = useRef(null);
+	const drawnSizeRef = useRef('');
+
+	const draw = useCallback(() => {
+		const canvas = canvasRef.current;
+		if (!canvas || !positions) return;
+		const rect = canvas.getBoundingClientRect();
+		const cssW = Math.max(1, Math.round(rect.width));
+		const cssH = Math.max(1, Math.round(rect.height));
+		const dpr = Math.min(window.devicePixelRatio || 1, 2);
+		const bw = Math.round(cssW * dpr);
+		const bh = Math.round(cssH * dpr);
+		if (canvas.width !== bw || canvas.height !== bh) {
+			canvas.width = bw;
+			canvas.height = bh;
+		}
+		drawnSizeRef.current = `${cssW}x${cssH}@${dpr}`;
+		const ctx = canvas.getContext('2d');
+		if (!ctx) return;
+		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		ctx.clearRect(0, 0, cssW, cssH);
+		// Same letterboxing as preserveAspectRatio="xMidYMid meet" on the SVG.
+		const scale = Math.min(cssW / GRAPH_W, cssH / GRAPH_H);
+		const ox = (cssW - GRAPH_W * scale) / 2;
+		const oy = (cssH - GRAPH_H * scale) / 2;
+		ctx.translate(ox, oy);
+		ctx.scale(scale, scale);
+
+		const colors = readTheme(canvas);
+		const { x, y } = positions;
+		const n = model.n;
+
+		// Edges in one path, one stroke.
+		if (model.edgeCount > 0) {
+			ctx.beginPath();
+			for (let e = 0; e < model.edgeCount; e++) {
+				const a = model.edgeSrc[e];
+				const b = model.edgeDst[e];
+				ctx.moveTo(x[a], y[a]);
+				ctx.lineTo(x[b], y[b]);
+			}
+			ctx.strokeStyle = colors.border;
+			ctx.lineWidth = 1.2;
+			ctx.globalAlpha = 0.6;
+			ctx.stroke();
+			ctx.globalAlpha = 1;
+		}
+
+		let sel = -1;
+		if (selected != null) {
+			const idx = model.index.get(selected);
+			if (idx !== undefined) sel = idx;
+		}
+
+		// Node circles: batch by fill (card / orphan muted), then one stroke pass.
+		const r = 12;
+		const addCircle = (i) => {
+			ctx.moveTo(x[i] + r, y[i]);
+			ctx.arc(x[i], y[i], r, 0, TAU);
+		};
+		ctx.beginPath();
+		for (let i = 0; i < n; i++) if (i !== sel && !model.orphan[i]) addCircle(i);
+		ctx.fillStyle = colors.card;
+		ctx.fill();
+		ctx.beginPath();
+		for (let i = 0; i < n; i++) if (i !== sel && model.orphan[i]) addCircle(i);
+		ctx.fillStyle = colors.mutedFg;
+		ctx.fill();
+		ctx.beginPath();
+		for (let i = 0; i < n; i++) if (i !== sel) addCircle(i);
+		ctx.strokeStyle = colors.borderStrong;
+		ctx.lineWidth = 1.2;
+		ctx.stroke();
+
+		// Title labels.
+		ctx.textAlign = 'center';
+		ctx.textBaseline = 'alphabetic';
+		ctx.fillStyle = colors.fg;
+		ctx.font = `500 9px ${colors.fontFamily}`;
+		for (let i = 0; i < n; i++) {
+			if (i !== sel) ctx.fillText(model.labels[i], x[i], y[i] + 26);
+		}
+
+		// Selected node on top.
+		if (sel !== -1) {
+			const sx = x[sel];
+			const sy = y[sel];
+			ctx.beginPath();
+			ctx.arc(sx, sy, 18, 0, TAU);
+			ctx.fillStyle = colors.accent;
+			ctx.fill();
+			ctx.strokeStyle = colors.accent;
+			ctx.lineWidth = 3;
+			ctx.stroke();
+			ctx.fillStyle = colors.fg;
+			ctx.font = `700 11px ${colors.fontFamily}`;
+			ctx.fillText(model.labels[sel], sx, sy + 32);
+		}
+	}, [model, positions, selected]);
+
+	drawRef.current = draw;
+	// Layout effect so the first canvas frame paints in the same commit as
+	// data-graph-ready=true (no blank frame between commit and paint).
+	useLayoutEffect(() => {
+		draw();
+	}, [draw]);
+
+	// Redraw on resize, theme switch, and once webfonts finish loading.
+	useEffect(() => {
+		const canvas = canvasRef.current;
+		if (!canvas) return;
+		let alive = true;
+		const redraw = () => {
+			if (alive) drawRef.current?.();
+		};
+		const ro =
+			typeof ResizeObserver !== 'undefined'
+				? new ResizeObserver(() => {
+						const rect = canvas.getBoundingClientRect();
+						const key = `${Math.max(1, Math.round(rect.width))}x${Math.max(1, Math.round(rect.height))}@${Math.min(window.devicePixelRatio || 1, 2)}`;
+						if (key !== drawnSizeRef.current) redraw();
+					})
+				: null;
+		ro?.observe(canvas);
+		const mo = new MutationObserver(redraw);
+		mo.observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
+		window.addEventListener('resize', redraw);
+		document.fonts?.ready?.then(redraw).catch(() => {});
+		return () => {
+			alive = false;
+			ro?.disconnect();
+			mo.disconnect();
+			window.removeEventListener('resize', redraw);
+		};
+	}, []);
+
+	const hitTest = useCallback(
+		(e) => {
+			const canvas = canvasRef.current;
+			if (!canvas || !positions) return -1;
+			const rect = canvas.getBoundingClientRect();
+			if (!rect.width || !rect.height) return -1;
+			const scale = Math.min(rect.width / GRAPH_W, rect.height / GRAPH_H);
+			const ox = (rect.width - GRAPH_W * scale) / 2;
+			const oy = (rect.height - GRAPH_H * scale) / 2;
+			const gx = (e.clientX - rect.left - ox) / scale;
+			const gy = (e.clientY - rect.top - oy) / scale;
+			const { x, y } = positions;
+			let best = -1;
+			let bestD2 = 18 * 18;
+			for (let i = 0; i < model.n; i++) {
+				const dx = x[i] - gx;
+				const dy = y[i] - gy;
+				const d2 = dx * dx + dy * dy;
+				if (d2 <= bestD2) {
+					bestD2 = d2;
+					best = i;
+				}
+			}
+			return best;
+		},
+		[model, positions],
+	);
+
+	const handleClick = (e) => {
+		const i = hitTest(e);
+		if (i !== -1) onSelect(model.nodes[i].id);
+	};
+	const handleDoubleClick = (e) => {
+		const i = hitTest(e);
+		if (i !== -1) onOpen(model.nodes[i]);
+	};
+	const handleMouseMove = (e) => {
+		const canvas = canvasRef.current;
+		if (!canvas) return;
+		canvas.style.cursor = hitTest(e) !== -1 ? 'pointer' : 'default';
+	};
+
+	return (
+		<canvas
+			ref={canvasRef}
+			className="graph-canvas"
+			onClick={handleClick}
+			onDoubleClick={handleDoubleClick}
+			onMouseMove={handleMouseMove}
+			role="img"
+			aria-label={`Graph of ${model.n} nodes and ${model.edgeCount} links`}
+		/>
+	);
+}
 
 export default function GraphView() {
 	const [data, setData] = useState({ nodes: [], edges: [] });
 	const [filterTag, setFilterTag] = useState('');
 	const [selected, setSelected] = useState(null);
-	const [positions, setPositions] = useState(new Map());
-	const svgRef = useRef(null);
+	const [layout, setLayout] = useState(null);
+	const jobRef = useRef(0);
 	const { openEntity } = useTabs();
-	const navigate = useNavigate();
 
 	useEffect(() => {
 		api.getGraph(filterTag ? { tag: filterTag } : {})
@@ -18,91 +236,144 @@ export default function GraphView() {
 			.catch(() => {});
 	}, [filterTag]);
 
-	// Simple force layout: circular initial + spring iterations
-	useEffect(() => {
-		if (data.nodes.length === 0) return;
-		const nodes = data.nodes;
-		const edges = data.edges;
-		const w = 800,
-			h = 500;
-		const pos = new Map();
-		// circular init
-		nodes.forEach((n, i) => {
-			const angle = (2 * Math.PI * i) / nodes.length;
-			const r = Math.min(180, nodes.length * 12);
-			pos.set(n.id, {
-				x: w / 2 + Math.cos(angle) * r + (Math.random() - 0.5) * 30,
-				y: h / 2 + Math.sin(angle) * r + (Math.random() - 0.5) * 30,
-				vx: 0,
-				vy: 0,
-			});
-		});
-		// Run 120 iterations of spring + repulsion
-		for (let iter = 0; iter < 120; iter++) {
-			// repulsion
-			for (let i = 0; i < nodes.length; i++) {
-				for (let j = i + 1; j < nodes.length; j++) {
-					const a = pos.get(nodes[i].id);
-					const b = pos.get(nodes[j].id);
-					const dx = a.x - b.x;
-					const dy = a.y - b.y;
-					const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-					const force = 900 / (dist * dist);
-					const fx = (dx / dist) * force;
-					const fy = (dy / dist) * force;
-					a.vx += fx;
-					a.vy += fy;
-					b.vx -= fx;
-					b.vy -= fy;
+	// One pass over the payload: edge indices, degree/orphan flags, labels and
+	// tags. Nothing here depends on selection or layout, so re-renders never
+	// re-scan edges per node (the old code ran edges.some(...) for every node).
+	const model = useMemo(() => {
+		const nodes = data.nodes || [];
+		const n = nodes.length;
+		const index = new Map();
+		for (let i = 0; i < n; i++) index.set(nodes[i].id, i);
+		const src = [];
+		const dst = [];
+		const degree = new Uint32Array(n);
+		for (const e of data.edges || []) {
+			const a = index.get(e.source_id);
+			const b = index.get(e.target_id);
+			if (a === undefined || b === undefined) continue;
+			src.push(a);
+			dst.push(b);
+			degree[a]++;
+			degree[b]++;
+		}
+		const labels = new Array(n);
+		const orphan = new Uint8Array(n);
+		const tagSet = new Set();
+		let orphanCount = 0;
+		for (let i = 0; i < n; i++) {
+			const node = nodes[i];
+			labels[i] = String(node.title ?? '').slice(0, 18);
+			if (degree[i] === 0) {
+				orphan[i] = 1;
+				orphanCount++;
+			}
+			let list = node.tags;
+			if (typeof list === 'string') {
+				try {
+					list = JSON.parse(list || '[]');
+				} catch {
+					list = [];
 				}
 			}
-			// attraction along edges
-			for (const e of edges) {
-				const a = pos.get(e.source_id);
-				const b = pos.get(e.target_id);
-				if (!a || !b) continue;
-				const dx = b.x - a.x;
-				const dy = b.y - a.y;
-				const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-				const force = (dist - 80) * 0.02;
-				const fx = (dx / dist) * force;
-				const fy = (dy / dist) * force;
-				a.vx += fx;
-				a.vy += fy;
-				b.vx -= fx;
-				b.vy -= fy;
-			}
-			// integrate + center gravity + damp
-			for (const n of nodes) {
-				const p = pos.get(n.id);
-				// gravity to center
-				p.vx += (w / 2 - p.x) * 0.005;
-				p.vy += (h / 2 - p.y) * 0.005;
-				p.x += p.vx;
-				p.y += p.vy;
-				p.vx *= 0.85;
-				p.vy *= 0.85;
-				// clamp
-				p.x = Math.max(40, Math.min(w - 40, p.x));
-				p.y = Math.max(30, Math.min(h - 30, p.y));
+			if (Array.isArray(list)) {
+				for (const t of list) tagSet.add(t);
 			}
 		}
-		setPositions(new Map(pos));
+		return {
+			nodes,
+			n,
+			index,
+			labels,
+			orphan,
+			orphanCount,
+			edgeSrc: Uint32Array.from(src),
+			edgeDst: Uint32Array.from(dst),
+			edgeCount: src.length,
+			tags: [...tagSet].sort(),
+		};
 	}, [data]);
 
-	const tags = [
-		...new Set(
-			data.nodes.flatMap((n) => {
-				try {
-					return JSON.parse(n.tags || '[]');
-				} catch {
-					return [];
-				}
-			}),
-		),
-	].sort();
+	// Layout: inline for small graphs, in a module Web Worker above the limit.
+	// Cleanup terminates the worker, so stale jobs are cancelled on data change
+	// or unmount and their results can never overwrite newer positions.
+	useEffect(() => {
+		const n = model.n;
+		if (n === 0) {
+			setLayout(null);
+			return;
+		}
+		const job = ++jobRef.current;
+		let cancelled = false;
+		let worker = null;
+		const finish = (res) => {
+			if (cancelled || jobRef.current !== job) return;
+			setLayout({ model, x: res.x, y: res.y });
+		};
+		const runSync = () => {
+			finish(layoutGraph(n, model.edgeSrc, model.edgeDst));
+		};
+		if (n <= SYNC_LAYOUT_LIMIT || typeof Worker === 'undefined') {
+			runSync();
+		} else {
+			try {
+				worker = new Worker(new URL('./graphLayout.worker.js', import.meta.url), {
+					type: 'module',
+				});
+				worker.onmessage = (e) => {
+					const msg = e.data;
+					if (!msg || msg.type !== 'layout') return;
+					worker?.terminate();
+					worker = null;
+					finish(msg);
+				};
+				worker.onerror = () => {
+					// Worker unavailable/failed: degrade to the synchronous path.
+					worker?.terminate();
+					worker = null;
+					if (!cancelled) runSync();
+				};
+				worker.postMessage({
+					type: 'layout',
+					id: job,
+					n,
+					edgeSrc: model.edgeSrc,
+					edgeDst: model.edgeDst,
+				});
+			} catch {
+				runSync();
+			}
+		}
+		return () => {
+			cancelled = true;
+			if (worker) worker.terminate();
+		};
+	}, [model]);
 
-	if (data.nodes.length === 0) {
+	// Positions only apply to the payload they were computed for.
+	const positions = layout && layout.model === model ? layout : null;
+	const useCanvas = model.n > SVG_NODE_LIMIT;
+
+	// All edges as one SVG path (instead of one <line> per link).
+	const edgesPath = useMemo(() => {
+		if (!positions || useCanvas || model.edgeCount === 0) return '';
+		const { x, y } = positions;
+		let d = '';
+		for (let e = 0; e < model.edgeCount; e++) {
+			const a = model.edgeSrc[e];
+			const b = model.edgeDst[e];
+			d += `M${Math.round(x[a] * 10) / 10} ${Math.round(y[a] * 10) / 10}L${Math.round(x[b] * 10) / 10} ${Math.round(y[b] * 10) / 10}`;
+		}
+		return d;
+	}, [positions, useCanvas, model]);
+
+	const handleOpen = useCallback(
+		(node) => {
+			openEntity(node.id, node.title, node.type || 'note', node.status, false);
+		},
+		[openEntity],
+	);
+
+	if (model.n === 0) {
 		return (
 			<div className="graph-page">
 				<h1 className="page-title">Graph</h1>
@@ -115,20 +386,19 @@ export default function GraphView() {
 		);
 	}
 
-	const orphans = data.nodes.filter(
-		(n) => !data.edges.some((e) => e.source_id === n.id || e.target_id === n.id),
-	);
+	const selectedIdx = selected != null ? model.index.get(selected) : undefined;
+	const selectedNode = selectedIdx !== undefined ? model.nodes[selectedIdx] : null;
 
 	return (
 		<div className="graph-page">
 			<div className="graph-header">
 				<h1 className="page-title">Graph</h1>
 				<div className="graph-stats">
-					{data.nodes.length} nodes · {data.edges.length} links
-					{orphans.length > 0 && ` · ${orphans.length} orphans`}
+					{model.n} nodes · {model.edgeCount} links
+					{model.orphanCount > 0 && ` · ${model.orphanCount} orphans`}
 				</div>
 			</div>
-			{tags.length > 0 && (
+			{model.tags.length > 0 && (
 				<div className="filter-row">
 					<button
 						className={`filter-chip${filterTag === '' ? ' active' : ''}`}
@@ -136,7 +406,7 @@ export default function GraphView() {
 					>
 						All
 					</button>
-					{tags.map((t) => (
+					{model.tags.map((t) => (
 						<button
 							key={t}
 							className={`filter-chip${filterTag === t ? ' active' : ''}`}
@@ -147,94 +417,76 @@ export default function GraphView() {
 					))}
 				</div>
 			)}
-			<div className="graph-canvas-wrap">
-				<svg ref={svgRef} viewBox="0 0 800 500" className="graph-svg">
-					{data.edges.map((e, i) => {
-						const a = positions.get(e.source_id);
-						const b = positions.get(e.target_id);
-						if (!a || !b) return null;
-						return (
-							<line
-								key={i}
-								x1={a.x}
-								y1={a.y}
-								x2={b.x}
-								y2={b.y}
+			<div className="graph-canvas-wrap" data-graph-ready={positions ? 'true' : 'false'}>
+				{positions && useCanvas ? (
+					<GraphCanvas
+						model={model}
+						positions={positions}
+						selected={selected}
+						onSelect={setSelected}
+						onOpen={handleOpen}
+					/>
+				) : positions ? (
+					<svg viewBox="0 0 800 500" className="graph-svg">
+						{edgesPath && (
+							<path
+								className="graph-edges"
+								d={edgesPath}
+								fill="none"
 								stroke="var(--border)"
 								strokeWidth="1.2"
 								opacity="0.6"
 							/>
-						);
-					})}
-					{data.nodes.map((n) => {
-						const p = positions.get(n.id);
-						if (!p) return null;
-						const isSelected = selected === n.id;
-						const isOrphan = !data.edges.some(
-							(e) => e.source_id === n.id || e.target_id === n.id,
-						);
-						return (
-							<g
-								key={n.id}
-								transform={`translate(${p.x},${p.y})`}
-								onClick={() => setSelected(n.id)}
-								onDoubleClick={() =>
-									openEntity(n.id, n.title, n.type || 'note', n.status, false)
-								}
-								style={{ cursor: 'pointer' }}
-							>
-								<circle
-									r={isSelected ? 18 : 12}
-									fill={
-										isSelected
-											? 'var(--accent)'
-											: isOrphan
-												? 'var(--muted-fg)'
-												: 'var(--card)'
-									}
-									stroke={isSelected ? 'var(--accent)' : 'var(--border-strong)'}
-									strokeWidth={isSelected ? 3 : 1.2}
-								/>
-								<text
-									dy={isSelected ? 32 : 26}
-									textAnchor="middle"
-									fontSize={isSelected ? 11 : 9}
-									fontWeight={isSelected ? 700 : 500}
-									fill="var(--fg)"
-									style={{ pointerEvents: 'none' }}
-								>
-									{n.title.slice(0, 18)}
-								</text>
-							</g>
-						);
-					})}
-				</svg>
-				{selected && (
-					<div className="graph-detail">
-						{(() => {
-							const n = data.nodes.find((x) => x.id === selected);
-							if (!n) return null;
+						)}
+						{model.nodes.map((n, i) => {
+							const isSelected = selected === n.id;
+							const isOrphan = model.orphan[i] === 1;
 							return (
-								<>
-									<strong>{n.title}</strong>
-									<span className="graph-detail-type">{n.type}</span>
-									<button
-										className="btn"
-										onClick={() =>
-											openEntity(
-												n.id,
-												n.title,
-												n.type || 'note',
-												n.status,
-												false,
-											)
+								<g
+									key={n.id}
+									transform={`translate(${positions.x[i].toFixed(1)},${positions.y[i].toFixed(1)})`}
+									onClick={() => setSelected(n.id)}
+									onDoubleClick={() => handleOpen(n)}
+									style={{ cursor: 'pointer' }}
+								>
+									<circle
+										r={isSelected ? 18 : 12}
+										fill={
+											isSelected
+												? 'var(--accent)'
+												: isOrphan
+													? 'var(--muted-fg)'
+													: 'var(--card)'
 										}
+										stroke={
+											isSelected ? 'var(--accent)' : 'var(--border-strong)'
+										}
+										strokeWidth={isSelected ? 3 : 1.2}
+									/>
+									<text
+										dy={isSelected ? 32 : 26}
+										textAnchor="middle"
+										fontSize={isSelected ? 11 : 9}
+										fontWeight={isSelected ? 700 : 500}
+										fill="var(--fg)"
+										style={{ pointerEvents: 'none' }}
 									>
-										Open
-									</button>
-								</>
+										{model.labels[i]}
+									</text>
+								</g>
 							);
-						})()}
+						})}
+					</svg>
+				) : (
+					<div className="graph-loading">Laying out {model.n} nodes…</div>
+				)}
+				{selectedNode && (
+					<div className="graph-detail">
+						<strong>{selectedNode.title}</strong>
+						<span className="graph-detail-type">{selectedNode.type}</span>
+						<button className="btn" onClick={() => handleOpen(selectedNode)}>
+							Open
+						</button>
 					</div>
 				)}
 			</div>

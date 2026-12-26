@@ -1,5 +1,32 @@
 const RELEASES = [
 	{
+		title: 'Graph view lays out huge graphs without freezing',
+		date: 'Dec 26, 2026',
+		desc: 'The force-directed graph swaps its synchronous all-pairs layout and per-edge SVG DOM for a Barnes-Hut Web Worker layout and a batched canvas on large graphs — a 3,000-node graph paints in about a second instead of 20+.',
+		sections: [
+			{
+				label: '🎨 Views',
+				items: [
+					'Graph layout is now Barnes-Hut (O(n log n) quadtree repulsion) instead of O(n²) all-pairs × 120 iterations, with the same spring attraction, centre gravity, velocity damping and 800×500 clamp. Starting positions are deterministic (golden-angle spiral + seeded jitter) and iterations adapt to graph size (80 / 64 / 48 with an early stop), so the same graph always draws the same picture and 3k nodes lay out in well under a second — a 20k-node workspace lays out in about 0.6s.',
+					'Above 300 nodes the layout runs in a module Web Worker (graphLayout.worker.js); smaller graphs compute inline, and a worker failure falls back to the main thread. Changing the graph or leaving the page terminates the worker so stale jobs can never overwrite newer positions. A “Laying out N nodes…” placeholder holds the canvas height while a large graph computes.',
+					'Rendering is cheap too: edges are one SVG <path> (not thousands of <line>s); graphs over 400 nodes paint entirely on one <canvas> (batched edges, circles and labels) while keeping click-to-select, double-click-to-open, the detail panel, orphan coloring, selected styling and 18-char title labels. Typical small graphs keep the SVG <g>/<circle>/<text> nodes. Degree, orphan flags, labels and tags are computed once per payload instead of scanning every edge for every node on each render.',
+				],
+			},
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'The Graph page no longer blocks the main thread: the 3,000-node dataset goes from ~20.5s of long tasks (~75s at 4× CPU throttle) to ~0.3s (~2.2s throttled), and from 43,786 to 28,956 DOM nodes. Node positions differ from the old random-seeded layout (the physics and clamping are unchanged, so the picture keeps the same cluster-plus-boundary character).',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/graph-layout.spec.js: SVG mode checks one edges path, orphan circle fills, title labels, click-select with selected styling and detail panel, Open and double-click navigation, and tag filtering; the 401-node canvas test checks click-to-select and double-click-to-open. All created entities are permanently deleted in cleanup.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',
