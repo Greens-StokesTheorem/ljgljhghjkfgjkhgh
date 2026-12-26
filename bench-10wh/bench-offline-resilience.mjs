@@ -228,7 +228,7 @@ async function offlineCadence(browser) {
 }
 
 // 3) Hung PUT: requests never answer until released. Baseline stays "Saving…"
-//    for the whole 60s hang; fixed times out at ~15s → Unsaved + draft, then
+//    for the whole 60s hang; fixed times out at ~20s → Unsaved + draft, then
 //    retry saves after release. Releases at first Unsaved (or at 60s if no
 //    timeout exists — i.e. the baseline 60s hang).
 async function hung60(browser) {
@@ -331,7 +331,7 @@ async function hung60(browser) {
 	return out;
 }
 
-// 4) Slow response: PUT answers after 10s — under the 15s timeout, so both
+// 4) Slow response: PUT answers after 10s — under the 20s timeout, so both
 //    builds must simply wait and save without entering Unsaved.
 async function slow10(browser) {
 	const { ctx, page } = await openEditor(browser);

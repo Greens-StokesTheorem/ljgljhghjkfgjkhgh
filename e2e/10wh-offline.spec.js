@@ -77,7 +77,7 @@ test("hung PUT times out to Unsaved, stays responsive, and retries after release
 	page,
 	request,
 }) => {
-	test.setTimeout(60000);
+	test.setTimeout(70000);
 	const id = await createNote(request, `Hung Save ${stamp}`);
 	const marker1 = `hang-first-${stamp}`;
 	const marker2 = `hang-second-${stamp}`;
@@ -114,8 +114,8 @@ test("hung PUT times out to Unsaved, stays responsive, and retries after release
 		await page.keyboard.type(marker2);
 		await expect(editor).toContainText(marker2, { timeout: 2000 });
 
-		// Request timeout aborts the hung PUT → Unsaved + draft persisted.
-		await expect(saveState).toContainText("Unsaved", { timeout: 20000 });
+		// Request timeout (20s) aborts the hung PUT → Unsaved + draft persisted.
+		await expect(saveState).toContainText("Unsaved", { timeout: 26000 });
 		const draft = await page.evaluate(
 			() => localStorage.getItem("syncedspace_drafts") || "",
 		);
@@ -208,6 +208,65 @@ test("offline retries back off and reconnect flushes promptly", async ({
 		try {
 			await context.setOffline(false);
 		} catch {}
+		await cleanupNote(request, id);
+	}
+});
+
+test("route-aborted API recovers after reconnect without a browser online event", async ({
+	page,
+	request,
+}) => {
+	test.setTimeout(50000);
+	const id = await createNote(request, `Route Abort Reconnect ${stamp}`);
+	const marker = `route-abort-${stamp}`;
+	const putStatuses = [];
+	try {
+		await page.goto(`/entity/${id}`);
+		const editor = page.locator(".ProseMirror");
+		await expect(editor).toBeVisible();
+		await editor.click();
+		// Let deferred dev chunks finish loading before cutting the API
+		await page.waitForTimeout(2500);
+		page.on("response", (res) => {
+			if (
+				res.request().method() === "PUT" &&
+				res.url().includes(`/api/entities/${id}`)
+			) {
+				putStatuses.push(res.status());
+			}
+		});
+
+		// Dropped backend: every API request (saves + health) fails while
+		// navigator.onLine stays true, so no browser `online` event will fire.
+		await page.route("**/api/**", (route) => route.abort());
+		await page.keyboard.type(marker);
+		const saveState = page.locator(".editor-save-state");
+		await expect(saveState).toContainText("Unsaved", { timeout: 10000 });
+		await expect(page.locator(".offline-banner")).toBeVisible({
+			timeout: 10000,
+		});
+		const draftBefore = await page.evaluate(
+			() => localStorage.getItem("syncedspace_drafts") || "",
+		);
+		expect(draftBefore).toContain(marker);
+		expect(draftBefore).toContain("baseUpdatedAt");
+
+		// Route restored only: recovery must come from the retry loop / health
+		// check, with no self-conflict and the draft applied once.
+		const onlineAt = Date.now();
+		await page.unroute("**/api/**");
+		await expect(saveState).toContainText("Saved", { timeout: 10000 });
+		expect(Date.now() - onlineAt).toBeLessThan(10000);
+		await page.waitForTimeout(1500);
+		await expect(page.locator(".confirm-modal")).toHaveCount(0);
+		expect(putStatuses).not.toContain(409);
+		const draftAfter = await page.evaluate(
+			() => localStorage.getItem("syncedspace_drafts") || "",
+		);
+		expect(draftAfter).not.toContain(marker);
+		const res = await request.get(`http://localhost:3001/api/entities/${id}`);
+		expect((await res.json()).content).toContain(marker);
+	} finally {
 		await cleanupNote(request, id);
 	}
 });

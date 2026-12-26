@@ -2,12 +2,14 @@ const API_BASE = '/api';
 const URL_BASE = import.meta.env?.VITE_API_BASE || '';
 
 // Every request is bounded so a hung backend can never stall the UI or leave a
-// save stuck on "Saving…" forever. Normal calls get 15s (ample for a 300 KB
-// note); long-running maintenance and AI calls opt into a longer budget.
-export const DEFAULT_TIMEOUT_MS = 15000;
+// save stuck on "Saving…" forever. Normal calls (including entity saves) get
+// 20s — ample for a 300 KB note even on a slow link. Heavy full-DB reads,
+// maintenance jobs and uploads get 120s; AI calls get 100s (the backend model
+// client itself is bounded at 90s).
+export const DEFAULT_TIMEOUT_MS = 20000;
+const HEAVY_READ_TIMEOUT_MS = 120000;
 const LONG_TIMEOUT_MS = 120000;
 const AI_TIMEOUT_MS = 100000;
-const UPLOAD_TIMEOUT_MS = 60000;
 
 async function request(path, options = {}) {
 	const { timeoutMs = DEFAULT_TIMEOUT_MS, ...fetchOptions } = options;
@@ -66,9 +68,9 @@ const inflightEntityUpdates = new Map();
 export const api = {
 	getEntities: (params = {}) => {
 		const qs = new URLSearchParams(params).toString();
-		return request(`/entities${qs ? '?' + qs : ''}`);
+		return request(`/entities${qs ? '?' + qs : ''}`, { timeoutMs: HEAVY_READ_TIMEOUT_MS });
 	},
-	getEntity: (id) => request(`/entities/${id}`),
+	getEntity: (id) => request(`/entities/${id}`, { timeoutMs: HEAVY_READ_TIMEOUT_MS }),
 	getChildren: (id) => request(`/entities/${id}/children`),
 	createEntity: (data) => request('/entities', { method: 'POST', body: JSON.stringify(data) }),
 	updateEntity: (id, data) => {
@@ -89,7 +91,8 @@ export const api = {
 	deleteEntity: (id) => request(`/entities/${id}`, { method: 'DELETE' }),
 	permanentDelete: (id) => request(`/entities/${id}/permanent`, { method: 'DELETE' }),
 	restoreEntity: (id) => request(`/entities/${id}/restore`, { method: 'POST' }),
-	getVersions: (id) => request(`/entities/${id}/versions`),
+	getVersions: (id) =>
+		request(`/entities/${id}/versions`, { timeoutMs: HEAVY_READ_TIMEOUT_MS }),
 	restoreVersion: (id, versionId) =>
 		request(`/entities/${id}/restore-version`, {
 			method: 'POST',
@@ -140,9 +143,9 @@ export const api = {
 		request('/uploads', {
 			method: 'POST',
 			body: JSON.stringify(data),
-			timeoutMs: UPLOAD_TIMEOUT_MS,
+			timeoutMs: LONG_TIMEOUT_MS,
 		}),
-	checkUploads: () => request('/uploads/check'),
+	checkUploads: () => request('/uploads/check', { timeoutMs: HEAVY_READ_TIMEOUT_MS }),
 	getSyncConfig: () => request('/sync/config'),
 	saveSyncConfig: (data) =>
 		request('/sync/config', { method: 'POST', body: JSON.stringify(data) }),
@@ -153,7 +156,11 @@ export const api = {
 	getTemplates: () => request('/templates'),
 	createTemplate: (data) => request('/templates', { method: 'POST', body: JSON.stringify(data) }),
 	deleteTemplate: (id) => request(`/templates/${id}`, { method: 'DELETE' }),
-	duplicateEntity: (id) => request(`/entities/${id}/duplicate`, { method: 'POST' }),
+	duplicateEntity: (id) =>
+		request(`/entities/${id}/duplicate`, {
+			method: 'POST',
+			timeoutMs: LONG_TIMEOUT_MS,
+		}),
 	vaultConfig: () => request('/vault/config'),
 	saveVaultConfig: (path) =>
 		request('/vault/config', { method: 'POST', body: JSON.stringify({ path }) }),
@@ -181,7 +188,7 @@ export const api = {
 		request(`/entities/${id}/timeline/${entryId}`, { method: 'DELETE' }),
 	getGraph: (params = {}) => {
 		const qs = new URLSearchParams(params).toString();
-		return request(`/graph${qs ? '?' + qs : ''}`);
+		return request(`/graph${qs ? '?' + qs : ''}`, { timeoutMs: HEAVY_READ_TIMEOUT_MS });
 	},
 	getDueCards: (params = {}) => {
 		const qs = new URLSearchParams(params).toString();
@@ -209,7 +216,7 @@ export const api = {
 			body: JSON.stringify(seconds != null ? { seconds } : {}),
 		}),
 	getFocusStats: () => request('/focus/stats'),
-	getInsights: () => request('/insights'),
+	getInsights: () => request('/insights', { timeoutMs: HEAVY_READ_TIMEOUT_MS }),
 	// AI (OpenAI-compatible; config stored server-side, key never returned)
 	getAiConfig: () => request('/ai/config'),
 	saveAiConfig: (data) => request('/ai/config', { method: 'POST', body: JSON.stringify(data) }),

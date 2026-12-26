@@ -2,16 +2,16 @@
  "label": "after",
  "baseUrl": "http://localhost:3982",
  "entityId": "e43ee556-52ed-4b40-8874-4903a5a09fcf",
- "at": "2026-12-26T19:01:49.602Z",
+ "at": "2026-12-26T19:33:03.857Z",
  "results": {
   "offline-race": {
    "failedPutsOffline": 4,
    "conflictDialogShown": false,
    "dialogAtMs": null,
    "overwriteClicks": 0,
-   "reconnectToSavedMs": 313,
+   "reconnectToSavedMs": 324,
    "putResponses": [
-    "200@31220ms"
+    "200@31205ms"
    ],
    "putCountAfterReconnect": 1,
    "refetchGetsAfterReconnect": 3,
@@ -20,43 +20,43 @@
    "contentPersisted": true,
    "events": [
     {
-     "t": 6,
+     "t": 4,
      "name": "offline"
     },
     {
-     "t": 3138,
+     "t": 3082,
      "name": "put-failed",
      "n": 1
     },
     {
-     "t": 7141,
+     "t": 7093,
      "name": "put-failed",
      "n": 2
     },
     {
-     "t": 15146,
+     "t": 15098,
      "name": "put-failed",
      "n": 3
     },
     {
-     "t": 31157,
+     "t": 31118,
      "name": "put-failed",
      "n": 4
     },
     {
-     "t": 31159,
+     "t": 31176,
      "name": "reconnecting",
      "failedPuts": 4
     },
     {
-     "t": 31221,
+     "t": 31205,
      "name": "put-response",
      "status": 200
     },
     {
-     "t": 31472,
+     "t": 31500,
      "name": "saved",
-     "ms": 313
+     "ms": 324
     }
    ]
   },
@@ -66,7 +66,7 @@
    "putAttempts": 4,
    "failedHealth": 2,
    "healthAttempts": 2,
-   "reconnectToSavedMs": 110,
+   "reconnectToSavedMs": 106,
    "saw409": false,
    "conflictDialog": false,
    "finalSaveState": "Saved",
@@ -76,57 +76,57 @@
   "hung-60s": {
    "timedOutBeforeRelease": true,
    "savingObserved": true,
-   "secondEditAcceptedMs": 73,
+   "secondEditAcceptedMs": 51,
    "secondEditAccepted": true,
    "releasedReason": "timeout-unsaved",
-   "timeToUnsavedMs": 15044,
+   "timeToUnsavedMs": 20073,
    "draftBytesAtUnsaved": 279589,
-   "releaseToSavedMs": 4097,
-   "editToSavedMs": 22409,
+   "releaseToSavedMs": 4041,
+   "editToSavedMs": 27219,
    "conflictDialog": false,
    "finalSaveState": "Saved",
    "finalDraftBytes": 2,
    "contentPersisted": true,
    "events": [
     {
-     "t": 3218,
+     "t": 3075,
      "name": "put-held",
      "n": 1
     },
     {
-     "t": 3268,
+     "t": 3105,
      "name": "put-start"
     },
     {
-     "t": 3351,
+     "t": 3162,
      "name": "second-edit",
-     "ms": 73,
+     "ms": 51,
      "accepted": true
     },
     {
-     "t": 18312,
+     "t": 23178,
      "name": "unsaved",
-     "sincePut": 15044,
+     "sincePut": 20073,
      "draftBytes": 279589
     },
     {
-     "t": 18316,
+     "t": 23180,
      "name": "released",
      "reason": "timeout-unsaved",
-     "sincePut": 15044
+     "sincePut": 20073
     },
     {
-     "t": 22409,
+     "t": 27220,
      "name": "saved",
-     "sinceRelease": 4097,
-     "sinceEdit": 22409
+     "sinceRelease": 4041,
+     "sinceEdit": 27219
     }
    ]
   },
   "slow-10s": {
    "serverDelayMs": 10000,
-   "putArrivedMs": 3174,
-   "timeToSavedMs": 13583,
+   "putArrivedMs": 3105,
+   "timeToSavedMs": 13235,
    "sawSaving": true,
    "sawUnsaved": false,
    "finalSaveState": "Saved",
@@ -134,10 +134,10 @@
    "contentPersisted": true
   },
   "idle-health": {
-   "windowMs": 60007,
+   "windowMs": 60002,
    "visibleHealthRequests": 12,
    "hiddenHealthRequests": 0,
-   "hiddenResumeHealthLatencyMs": 153,
+   "hiddenResumeHealthLatencyMs": 105,
    "hiddenResumeHealthRequests": 1
   },
   "real-conflict": {
