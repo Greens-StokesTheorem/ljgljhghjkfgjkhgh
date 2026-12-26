@@ -23,6 +23,7 @@ Scripts (all spawn their own server on the port given and kill it):
 - `verify-uploads.mjs <env> <port>` — 50 referenced uploads (~78.7 MB) embedded + restore re-materializes deleted files.
 - `verify-import-snapshot.mjs <env> <port>` — `POST /api/export` import still makes the synchronous safety snapshot.
 - `verify-hardening.mjs <env> <port> [--skip-kill|--only-kill]` — worker missing → sync fallback 201 + next POST uses worker again; unwritable dir → 500 then recovery 201; sequential snapshots distinct/no temp leaks; SIGKILL mid-snapshot leaves no partial `.db`, prior backup intact, stale `.tmp` + `-journal` swept on next start, auto+explicit backups recover.
+- `verify-flags-concurrency.mjs <env> <port> [--skip-flags|--skip-concurrency|--skip-busy]` — `SS_BACKUP_FORCE_STARTUP=1` forces startup snapshot, `SS_BACKUP_DEDUPE_HOURS=0` disables skip, invalid falls back to 24h, explicit POST always creates new; backup succeeds while another connection holds a long `BEGIN IMMEDIATE` write transaction (`database is locked` probe proves lock held); worker on an exclusively locked DB copy times out ~5s with `ok:false`, no dest/tmp/journal.
 - `embed-micro.mjs <env>` — baseline all-rows JS embed scan vs fixed `embedUploadsInto` (empty uploads dir / prefiltered SQL / uploads-heavy).
 
 Raw outputs from the final run are in `bench-10wh/results/`. Notes on measurements:

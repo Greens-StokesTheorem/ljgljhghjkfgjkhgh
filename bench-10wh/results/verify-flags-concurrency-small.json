@@ -1,0 +1,43 @@
+{
+  "ok": true,
+  "env": "fix-backup-fix-small",
+  "flags": {
+    "coldAuto": 1,
+    "defaultFreshRestartSkipped": true,
+    "forcedStartupAdded": true,
+    "forcedNewest": {
+      "file": "workspace-2026-12-26T21-08-21-526.db",
+      "mb": 0.3,
+      "entities": 70,
+      "quick": "ok"
+    },
+    "dedupeZeroAdded": true,
+    "invalidDedupeFellBackToSkip": true,
+    "explicitStillAlwaysNew": true,
+    "backupCountAtEnd": 4,
+    "leftoverFiles": []
+  },
+  "concurrency": {
+    "jobMs": 36.4,
+    "status": 201,
+    "backup": {
+      "file": "workspace-2026-12-26T21-08-23-437.db",
+      "mb": 0.3,
+      "entities": 70,
+      "quick": "ok"
+    },
+    "txnHeldDuringSnapshotMs": 92.6,
+    "txnTotalHeldMs": 1294.9,
+    "probeBusyMessage": "database is locked",
+    "recoveredWrite": true,
+    "postRollbackBackup": true
+  },
+  "busyTimeout": {
+    "ok": false,
+    "error": "database is locked",
+    "elapsedMs": 5137.1,
+    "partialDest": false,
+    "partialTmp": false,
+    "partialJournal": false
+  }
+}

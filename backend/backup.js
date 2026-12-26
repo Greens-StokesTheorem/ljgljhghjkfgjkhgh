@@ -19,6 +19,23 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const DB_PATH = join(__dirname, "workspace.db");
 const AUTO_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
+function envFlag(name) {
+  const v = process.env[name];
+  return typeof v === "string" && /^(1|true|yes|on)$/i.test(v.trim());
+}
+
+// SS_BACKUP_DEDUPE_HOURS tunes the automatic-snapshot freshness window
+// (default 24h; 0 disables the skip so startup/every hourly check snapshots).
+function autoSnapshotIntervalMs() {
+  const raw = process.env.SS_BACKUP_DEDUPE_HOURS;
+  if (raw === undefined || String(raw).trim() === "") {
+    return AUTO_SNAPSHOT_INTERVAL_MS;
+  }
+  const hours = Number(raw);
+  if (!Number.isFinite(hours) || hours < 0) return AUTO_SNAPSHOT_INTERVAL_MS;
+  return hours * 60 * 60 * 1000;
+}
+
 export { BACKUP_DIR, listBackups };
 
 // Synchronous snapshot on the main connection. Kept for the import safety net
@@ -146,11 +163,13 @@ export function snapshotAsync() {
 }
 
 // Automatic snapshot (startup + daily): skipped when the newest backup is
-// already fresh (< 24h old), so repeated restarts don't pile up full copies.
+// already fresh (< 24h old by default, tunable via SS_BACKUP_DEDUPE_HOURS), so
+// repeated restarts don't pile up full copies. `force` is used by
+// SS_BACKUP_FORCE_STARTUP to take a startup snapshot even when fresh.
 // Overlaps with any in-flight snapshot by coalescing onto it.
-export function autoSnapshot() {
+export function autoSnapshot({ force = false } = {}) {
   const newest = newestBackup();
-  if (newest && Date.now() - newest.mtime < AUTO_SNAPSHOT_INTERVAL_MS) {
+  if (!force && newest && Date.now() - newest.mtime < autoSnapshotIntervalMs()) {
     return Promise.resolve(null);
   }
   if (running) return running.promise;
@@ -161,8 +180,9 @@ export function autoSnapshot() {
 export function initBackup() {
   // Sweep temp files left behind if a previous process died mid-snapshot.
   cleanupStaleTemps();
+  const forceStartup = envFlag("SS_BACKUP_FORCE_STARTUP");
   // Startup snapshot runs off the main event loop, after listen().
-  autoSnapshot()
+  autoSnapshot({ force: forceStartup })
     .then((dest) => {
       if (dest) console.log(`[backup] snapshot → ${dest}`);
       else console.log("[backup] auto snapshot skipped (newest backup is fresh)");

@@ -15,7 +15,7 @@ const RELEASES = [
 			{
 				label: '🗄️ Data',
 				items: [
-					'Automatic snapshots (startup + hourly check) skip when the newest backup is under 24 hours old, so repeated restarts add 0 files instead of a fresh 287 MB copy each time. Explicit POST /api/backups always creates a new backup; prune still keeps the newest 30.',
+					'Automatic snapshots (startup + hourly check) skip when the newest backup is under 24 hours old, so repeated restarts add 0 files instead of a fresh 287 MB copy each time; SS_BACKUP_FORCE_STARTUP=1 forces the startup snapshot and SS_BACKUP_DEDUPE_HOURS tunes/skips the window (0 = never skip). Explicit POST /api/backups always creates a new backup; prune still keeps the newest 30.',
 					"The uploads embed pass skips the entity scan entirely when backend/uploads is empty and prefilters rows in SQL (content LIKE '%/uploads/%' OR cover LIKE '%/uploads/%') otherwise — zero-ref huge scan drops from ~160–260 ms to 0.1 ms (empty uploads) / ~93 ms (prefiltered), while all 50 referenced uploads (~80 MB) still embed and restore re-materializes them.",
 					'Event-loop stall during POST /api/backups drops from 687–1196 ms (huge), 418–463 ms (large) and 406 ms (uploads-heavy) to 8–25 ms, 5–12 ms and 3 ms; backup latency stays dominated by VACUUM INTO.',
 				],
