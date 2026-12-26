@@ -24,7 +24,19 @@ import DetailsSummary from '@tiptap/extension-details-summary';
 import DetailsContent from '@tiptap/extension-details-content';
 import { Extension, Node } from '@tiptap/core';
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
-import { common, createLowlight } from 'lowlight';
+import { createLowlight } from 'lowlight';
+// Register only the grammars the code-block language picker exposes (plus a
+// plaintext fallback) instead of lowlight's 37-language `common` bundle.
+import javascript from 'highlight.js/lib/languages/javascript';
+import typescript from 'highlight.js/lib/languages/typescript';
+import python from 'highlight.js/lib/languages/python';
+import css from 'highlight.js/lib/languages/css';
+import xml from 'highlight.js/lib/languages/xml'; // also registers the `html` alias
+import json from 'highlight.js/lib/languages/json';
+import bash from 'highlight.js/lib/languages/bash';
+import sql from 'highlight.js/lib/languages/sql';
+import markdown from 'highlight.js/lib/languages/markdown';
+import plaintext from 'highlight.js/lib/languages/plaintext';
 import Turndown from 'turndown';
 import { marked } from 'marked';
 import { api } from '../api.js';
@@ -259,7 +271,18 @@ turndown.addRule('clozeCard', {
 	},
 });
 
-const lowlight = createLowlight(common);
+const lowlight = createLowlight({
+	javascript,
+	typescript,
+	python,
+	css,
+	xml,
+	json,
+	bash,
+	sql,
+	markdown,
+	plaintext,
+});
 
 const autoRenderKey = new PluginKey('autoRender');
 const AutoRender = Extension.create({
@@ -856,6 +879,7 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 	}, []);
 
 	const rawSyncRef = useRef(null);
+	const rawOriginalRef = useRef(null);
 
 	const toggleView = useCallback(() => {
 		const ed = editorRef.current;
@@ -865,24 +889,28 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 			const md = turndown.turndown(html);
 			setRawDraft(md);
 			rawDraftRef.current = md;
+			rawOriginalRef.current = md;
 			setViewMode('raw');
-			const json = JSON.stringify(ed.getJSON());
-			scheduleSave(json);
+			// No doc change yet: toggling into raw must not schedule a save.
 		} else {
 			if (rawSyncRef.current) clearTimeout(rawSyncRef.current);
 			const draft = rawDraftRef.current;
-			if (draft === '') {
-				const { state } = ed;
-				const emptyPara = state.schema.nodes.paragraph.create();
-				const tr = state.tr.replaceWith(0, state.doc.content.size, emptyPara);
-				ed.view.dispatch(tr);
-			} else if (draft) {
-				const html = marked.parse(draft);
-				ed.commands.setContent(html, true);
+			const unchanged = draft === rawOriginalRef.current;
+			rawOriginalRef.current = null;
+			if (!unchanged) {
+				if (draft === '') {
+					const { state } = ed;
+					const emptyPara = state.schema.nodes.paragraph.create();
+					const tr = state.tr.replaceWith(0, state.doc.content.size, emptyPara);
+					ed.view.dispatch(tr);
+				} else if (draft) {
+					const html = marked.parse(draft);
+					ed.commands.setContent(html, true);
+				}
 			}
 			setViewMode('display');
 		}
-	}, [viewMode, scheduleSave]);
+	}, [viewMode]);
 
 	const handleRawChange = useCallback((e) => {
 		const md = e.target.value;
@@ -2071,6 +2099,7 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 			if (viewModeRef.current === 'raw') {
 				const md = turndown.turndown(ed.getHTML());
 				rawDraftRef.current = md;
+				rawOriginalRef.current = md;
 				setRawDraft(md);
 			}
 			if (saveTimerRef.current) {

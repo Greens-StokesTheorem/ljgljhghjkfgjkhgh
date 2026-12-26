@@ -1,5 +1,31 @@
 const RELEASES = [
 	{
+		title: 'QuickNote and the editor bundle get out of the startup path',
+		date: 'Dec 26, 2026',
+		desc: 'Pages no longer download or boot TipTap until you actually open an editor, and toggling raw view with no edits no longer rewrites the note.',
+		sections: [
+			{
+				label: '🎨 Views',
+				items: [
+					'QuickNote is now a tiny always-loaded launcher (floating button + open state, no TipTap import) that lazy-loads the editor panel (QuickNotePanel.jsx) only on first open, with a “Loading editor…” fallback while it loads. The ~588 KB editor chunk no longer downloads or boots a second ProseMirror editor 1.2 s after every page load. The panel DOM/classes, inbox category, and Alt+Enter save behavior are unchanged.',
+					"The editor registers only the lowlight grammars the code-block language picker exposes (javascript, typescript, python, css, xml/html, json, bash, sql, markdown) plus a plaintext fallback instead of lowlight's 37-language common bundle, shrinking the editor chunk by ~100 KB raw (~30 KB gzip). All 10 exposed languages (including the html alias for xml) still highlight.",
+				],
+			},
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'Toggling Alt+P into raw source and back with no edits no longer fires a PUT /api/entities/:id. Entering raw never saves, and leaving raw skips the markdown round-trip unless the draft actually changed; raw edits still save through the normal debounced path.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-perf.spec.js: asserts no TipTap/QuickNotePanel/editor-chunk request before QuickNote is opened, then opens, types, saves via Alt+Enter, and reopens empty; asserts a no-edit raw toggle makes zero PUTs while a raw edit still persists; asserts all 10 exposed code languages render highlight spans. Cleans up every note it creates.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

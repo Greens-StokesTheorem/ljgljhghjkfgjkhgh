@@ -75,6 +75,31 @@
    <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
   </header>
 
+  <!-- ============ RELEASE: DEC 26 (QUICKNOTE + EDITOR STARTUP) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">QuickNote and the editor bundle get out of the startup path</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">Pages no longer download or boot TipTap until you actually open an editor, and toggling raw view with no edits no longer rewrites the note.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li><code>QuickNote</code> is now a tiny always-loaded launcher (floating button + open state, no TipTap import) that lazy-loads the editor panel (<code>QuickNotePanel.jsx</code>) only on first open, with a &ldquo;Loading editor&hellip;&rdquo; fallback while it loads. The ~588 KB editor chunk no longer downloads or boots a second ProseMirror editor 1.2 s after every page load. The panel DOM/classes, inbox category, and <code>Alt+Enter</code> save behavior are unchanged.</li>
+      <li>The editor registers only the lowlight grammars the code-block language picker exposes (javascript, typescript, python, css, xml/html, json, bash, sql, markdown) plus a plaintext fallback instead of lowlight's 37-language <code>common</code> bundle, shrinking the editor chunk by ~100 KB raw (~30 KB gzip). All 10 exposed languages (including the <code>html</code> alias for xml) still highlight.</li>
+    </ul>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Toggling <code>Alt+P</code> into raw source and back with no edits no longer fires a <code>PUT /api/entities/:id</code>. Entering raw never saves, and leaving raw skips the markdown round-trip unless the draft actually changed; raw edits still save through the normal debounced path.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-perf.spec.js</code>: asserts no TipTap/QuickNotePanel/editor-chunk request before QuickNote is opened, then opens, types, saves via <code>Alt+Enter</code>, and reopens empty; asserts a no-edit raw toggle makes zero PUTs while a raw edit still persists; asserts all 10 exposed code languages render highlight spans. Cleans up every note it creates.</li>
+    </ul>
+  </section>
+
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">
     <div class="release-head">
