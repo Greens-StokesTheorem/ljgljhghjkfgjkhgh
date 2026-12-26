@@ -177,6 +177,97 @@ try {
         ftsRow.first_image === "/uploads/10wh-b.png",
       ftsRow && { e: ftsRow.excerpt, i: ftsRow.first_image },
     );
+
+    // ---- direct DB writes (bypassing API routes) are covered:
+    // 1) raw INSERT without excerpt columns (NULL cached previews)
+    const directId = `10wh-direct-${Date.now()}`;
+    const directInsertContent = doc(
+      para("raw insert body"),
+      { type: "paragraph", content: [img("/uploads/10wh-direct-1.png")] },
+    );
+    rawDb
+      .prepare(
+        "INSERT INTO entities (id, type, title, content) VALUES (?, 'note', ?, ?)",
+      )
+      .run(directId, "10wh-direct", directInsertContent);
+    const insRaw = rawDb
+      .prepare("SELECT excerpt, first_image FROM entities WHERE id = ?")
+      .get(directId);
+    check(
+      "raw INSERT starts with NULL cached previews",
+      insRaw.excerpt === null && insRaw.first_image === null,
+      insRaw,
+    );
+    const insList = await req("GET", "/api/entities?limit=1000");
+    const insRow = insList.json.find((r) => r.id === directId);
+    check(
+      "raw INSERT row is self-healed on list read",
+      insRow &&
+        insRow.excerpt === "raw insert body" &&
+        insRow.first_image === "/uploads/10wh-direct-1.png",
+      insRow && { e: insRow.excerpt, i: insRow.first_image },
+    );
+    const insStored = rawDb
+      .prepare("SELECT excerpt, first_image FROM entities WHERE id = ?")
+      .get(directId);
+    check(
+      "raw INSERT self-heal is persisted",
+      insStored.excerpt === "raw insert body" &&
+        insStored.first_image === "/uploads/10wh-direct-1.png",
+      insStored,
+    );
+    // 2) raw UPDATE of content only (writer never touches excerpt/first_image)
+    rawDb
+      .prepare("UPDATE entities SET content = ? WHERE id = ?")
+      .run(
+        doc(
+          para("raw update body"),
+          { type: "paragraph", content: [img("/uploads/10wh-direct-2.png")] },
+        ),
+        directId,
+      );
+    const updRaw = rawDb
+      .prepare("SELECT excerpt, first_image FROM entities WHERE id = ?")
+      .get(directId);
+    check(
+      "raw content UPDATE trigger nulls stale cached previews",
+      updRaw.excerpt === null && updRaw.first_image === null,
+      updRaw,
+    );
+    const updList = await req("GET", "/api/entities?limit=1000");
+    const updRow = updList.json.find((r) => r.id === directId);
+    check(
+      "raw content UPDATE row is self-healed on list read",
+      updRow &&
+        updRow.excerpt === "raw update body" &&
+        updRow.first_image === "/uploads/10wh-direct-2.png",
+      updRow && { e: updRow.excerpt, i: updRow.first_image },
+    );
+    // 3) raw UPDATE removing the image + detail read (selectEntity self-heal)
+    rawDb
+      .prepare("UPDATE entities SET content = ? WHERE id = ?")
+      .run(doc(para("raw detail body")), directId);
+    const detailDirect = await req("GET", `/api/entities/${directId}`);
+    check(
+      "raw content UPDATE row is self-healed on detail read",
+      detailDirect.json &&
+        detailDirect.json.excerpt === "raw detail body" &&
+        detailDirect.json.first_image === null,
+      detailDirect.json && {
+        e: detailDirect.json.excerpt,
+        i: detailDirect.json.first_image,
+      },
+    );
+    const detailStored = rawDb
+      .prepare("SELECT excerpt, first_image FROM entities WHERE id = ?")
+      .get(directId);
+    check(
+      "detail self-heal persists cached columns",
+      detailStored.excerpt === "raw detail body" &&
+        detailStored.first_image === null,
+      detailStored,
+    );
+    rawDb.prepare("DELETE FROM entities WHERE id = ?").run(directId);
     rawDb.close();
   }
 

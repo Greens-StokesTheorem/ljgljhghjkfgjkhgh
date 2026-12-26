@@ -365,6 +365,22 @@ if (db.pragma("user_version", { simple: true }) < 17) {
   }
 }
 
+// Direct-SQL writers that update `content` without refreshing the cached
+// preview columns (e.g. sqlite3 scripts) would leave stale excerpt/first_image.
+// Null them on such writes so the read path self-heals from content; app
+// routes set fresh values and SELECT ... FROM entity stays untouched. Created
+// unconditionally + IF NOT EXISTS so DBs already at v19 pick it up too.
+db.exec(`
+  CREATE TRIGGER IF NOT EXISTS entities_preview_au
+  AFTER UPDATE OF content ON entities
+  WHEN (NEW.excerpt IS OLD.excerpt AND NEW.first_image IS OLD.first_image)
+    OR NEW.excerpt IS NULL
+    OR (NEW.first_image IS NULL AND OLD.first_image IS NOT NULL)
+  BEGIN
+    UPDATE entities SET excerpt = NULL, first_image = NULL WHERE id = NEW.id;
+  END;
+`);
+
 const seedCategories = db.prepare(
   "INSERT OR IGNORE INTO categories (id, name, color) VALUES (?, ?, ?)",
 );

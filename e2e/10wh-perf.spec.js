@@ -1,4 +1,8 @@
 import { test, expect } from "@playwright/test";
+import fs from "fs";
+import path from "path";
+import crypto from "crypto";
+import { createRequire } from "module";
 
 const stamp = Date.now();
 const API = "http://localhost:3001/api";
@@ -149,6 +153,236 @@ test("entity list projects summary fields (no content/search_text) with include=
 	}
 });
 
+test("legacy escape hatch works across list, filter and FTS variants and responses advertise projection header", async ({
+	request,
+}) => {
+	const created = [];
+	let categoryId = null;
+	const tag = `projvariant${stamp}`;
+	const word = `variantword${stamp}`;
+	try {
+		const catRes = await request.post(`${API}/categories`, {
+			data: { name: `ProjVariantCat ${stamp}`, color: "hsl(205 80% 45%)" },
+		});
+		expect(catRes.ok()).toBeTruthy();
+		categoryId = (await catRes.json()).id;
+		const note = await createEntity(request, {
+			type: "note",
+			title: `VariantNote ${stamp}`,
+			tags: [tag],
+			category_id: categoryId,
+			content: doc(para(`${word} body text`), {
+				type: "paragraph",
+				content: [image(`/uploads/10wh-variant-${stamp}.png`)],
+			}),
+		});
+		created.push(note.id);
+		const trashed = await createEntity(request, {
+			type: "note",
+			title: `VariantTrash ${stamp}`,
+			content: doc(para(`trashed body ${stamp}`)),
+		});
+		created.push(trashed.id);
+		const delRes = await request.delete(`${API}/entities/${trashed.id}`);
+		expect(delRes.ok()).toBeTruthy();
+
+		const expectSummary = (res, json) => {
+			expect(res.headers()["x-syncedspace-list-projection"]).toBe("summary");
+			expect(json.every((e) => !("content" in e) && !("search_text" in e))).toBe(
+				true,
+			);
+			expect(
+				json.every((e) => "excerpt" in e && "first_image" in e),
+			).toBe(true);
+		};
+		const expectFull = (res, json) => {
+			expect(res.headers()["x-syncedspace-list-projection"]).toBe("full");
+			expect(
+				json.every(
+					(e) => typeof e.content === "string" && "search_text" in e,
+				),
+			).toBe(true);
+		};
+
+		// Default and explicit summary are projected.
+		let res = await request.get(`${API}/entities?limit=5`);
+		expectSummary(res, await res.json());
+		res = await request.get(`${API}/entities?limit=5&include=summary`);
+		expectSummary(res, await res.json());
+		res = await request.get(`${API}/entities?limit=5&projection=summary`);
+		expectSummary(res, await res.json());
+
+		// include=content / full=1 across plain list, type, tag, category, trashed,
+		// includeDaily and paginated requests.
+		for (const qs of [
+			"include=content",
+			"full=1",
+			"full=true",
+			"type=note&include=content",
+			"type=note&full=1",
+			`tag=${tag}&include=content`,
+			`tag=${tag}&full=1`,
+			`category_id=${categoryId}&include=content`,
+			"trashed=1&include=content",
+			"trashed=1&full=1",
+			"includeDaily=1&include=content&limit=5",
+			"include=content&limit=1&offset=1",
+			"type=note&full=1&limit=1&offset=1",
+		]) {
+			res = await request.get(`${API}/entities?${qs}`);
+			expect(res.ok()).toBeTruthy();
+			expectFull(res, await res.json());
+		}
+		let list = await (
+			await request.get(`${API}/entities?tag=${tag}&include=content`)
+		).json();
+		expect(list.find((e) => e.id === note.id)?.content).toContain(word);
+		list = await (
+			await request.get(`${API}/entities?category_id=${categoryId}&include=content`)
+		).json();
+		expect(list.find((e) => e.id === note.id)?.content).toContain(word);
+		list = await (
+			await request.get(`${API}/entities?trashed=1&include=content`)
+		).json();
+		expect(list.find((e) => e.id === trashed.id)?.content).toContain(
+			"trashed body",
+		);
+
+		// FTS branches: summary by default, full with either escape-hatch form.
+		res = await request.get(`${API}/entities?q=${word}`);
+		let json = await res.json();
+		expectSummary(res, json);
+		expect(json.some((e) => e.id === note.id)).toBe(true);
+		for (const qs of [
+			`q=${word}&include=content`,
+			`q=${word}&full=1`,
+			`q=type:note+${word}&include=content`,
+			`q=tag:${tag}+${word}&full=1`,
+			`q=${word}&type=note&include=content&limit=1`,
+		]) {
+			res = await request.get(`${API}/entities?${qs}`);
+			expect(res.ok()).toBeTruthy();
+			expectFull(res, await res.json());
+		}
+		list = await (
+			await request.get(`${API}/entities?q=${word}&include=content`)
+		).json();
+		expect(list.find((e) => e.id === note.id)?.content).toContain(word);
+	} finally {
+		for (const id of created.reverse()) await cleanup(request, id);
+		if (categoryId) {
+			await request.delete(`${API}/categories/${categoryId}`).catch(() => {});
+		}
+	}
+});
+
+test("direct DB writes are self-healed via content trigger and read-time preview fallback", async ({
+	request,
+}) => {
+	const dbPath = path.resolve("backend/workspace.db");
+	test.skip(!fs.existsSync(dbPath), "backend/workspace.db not available");
+	const Database = createRequire(path.resolve("backend/package.json"))(
+		"better-sqlite3",
+	);
+	const ids = [];
+	let raw = null;
+	try {
+		raw = new Database(dbPath);
+		raw.pragma("busy_timeout = 5000");
+		const bodyA = `db-selfheal A ${stamp}`;
+		const imgA = `/uploads/10wh-db-a-${stamp}.png`;
+		const imgB = `/uploads/10wh-db-b-${stamp}.png`;
+		const imgC = `/uploads/10wh-db-c-${stamp}.png`;
+		const note = await createEntity(request, {
+			type: "note",
+			title: `DbSelfHeal ${stamp}`,
+			content: doc(para(bodyA), {
+				type: "paragraph",
+				content: [image(imgA)],
+			}),
+		});
+		ids.push(note.id);
+		expect(note.excerpt).toBe(bodyA);
+		expect(note.first_image).toBe(imgA);
+
+		// 1) raw content UPDATE only: trigger nulls stale cached previews.
+		const bodyB = `db-selfheal B ${stamp}`;
+		raw
+			.prepare("UPDATE entities SET content = ? WHERE id = ?")
+			.run(
+				doc(para(bodyB), { type: "paragraph", content: [image(imgB)] }),
+				note.id,
+			);
+		let cached = raw
+			.prepare("SELECT excerpt, first_image FROM entities WHERE id = ?")
+			.get(note.id);
+		expect(cached.excerpt).toBe(null);
+		expect(cached.first_image).toBe(null);
+
+		// Detail read self-heals + persists.
+		let res = await request.get(`${API}/entities/${note.id}`);
+		expect(res.ok()).toBeTruthy();
+		let ent = await res.json();
+		expect(ent.excerpt).toBe(bodyB);
+		expect(ent.first_image).toBe(imgB);
+		cached = raw
+			.prepare("SELECT excerpt, first_image FROM entities WHERE id = ?")
+			.get(note.id);
+		expect(cached.excerpt).toBe(bodyB);
+		expect(cached.first_image).toBe(imgB);
+
+		// 2) raw content UPDATE then list read self-heals.
+		const bodyC = `db-selfheal C ${stamp}`;
+		raw
+			.prepare("UPDATE entities SET content = ? WHERE id = ?")
+			.run(
+				doc(para(bodyC), { type: "paragraph", content: [image(imgC)] }),
+				note.id,
+			);
+		res = await request.get(`${API}/entities?limit=1000`);
+		const list = await res.json();
+		const row = list.find((e) => e.id === note.id);
+		expect(row.excerpt).toBe(bodyC);
+		expect(row.first_image).toBe(imgC);
+		expect("content" in row).toBe(false);
+		cached = raw
+			.prepare("SELECT excerpt, first_image FROM entities WHERE id = ?")
+			.get(note.id);
+		expect(cached.excerpt).toBe(bodyC);
+		expect(cached.first_image).toBe(imgC);
+
+		// 3) raw INSERT without cached columns is hydrated on first detail read.
+		const directId = crypto.randomUUID();
+		ids.push(directId);
+		const bodyD = `db-selfheal D ${stamp}`;
+		const imgD = `/uploads/10wh-db-d-${stamp}.png`;
+		raw
+			.prepare(
+				"INSERT INTO entities (id, type, title, content) VALUES (?, 'note', ?, ?)",
+			)
+			.run(
+				directId,
+				`DbRawInsert ${stamp}`,
+				doc(para(bodyD), { type: "paragraph", content: [image(imgD)] }),
+			);
+		res = await request.get(`${API}/entities/${directId}`);
+		expect(res.ok()).toBeTruthy();
+		ent = await res.json();
+		expect(ent.excerpt).toBe(bodyD);
+		expect(ent.first_image).toBe(imgD);
+		cached = raw
+			.prepare("SELECT excerpt, first_image FROM entities WHERE id = ?")
+			.get(directId);
+		expect(cached.excerpt).toBe(bodyD);
+		expect(cached.first_image).toBe(imgD);
+	} finally {
+		try {
+			raw?.close();
+		} catch {}
+		for (const id of ids.reverse()) await cleanup(request, id);
+	}
+});
+
 test("PUT title+content, restore-version, recurrence clone keep cached preview fields in sync", async ({
 	request,
 }) => {
@@ -221,6 +455,41 @@ test("PUT title+content, restore-version, recurrence clone keep cached preview f
 		expect(rowRestored.title).toBe(originalTitle);
 		expect(rowRestored.excerpt).toBe(bodyA);
 		expect(rowRestored.first_image).toBe(imgA);
+
+		// Content edits past the 200-char excerpt leave excerpt + first_image
+		// unchanged (the trigger nulls the cache for raw writers); the PUT
+		// response re-hydrates so neither response nor list exposes nulls.
+		const tailImg = `/uploads/10wh-tail-${stamp}.png`;
+		const tailPrefix = `TailEdit ${stamp} ` + "z".repeat(220);
+		const tailNote = await createEntity(request, {
+			type: "note",
+			title: `TailEdit ${stamp}`,
+			content: doc(para(`${tailPrefix} tailA`), {
+				type: "paragraph",
+				content: [image(tailImg)],
+			}),
+		});
+		created.push(tailNote.id);
+		expect(tailNote.excerpt).toBe(tailPrefix.slice(0, 200));
+		expect(tailNote.first_image).toBe(tailImg);
+		const tailPut = await (
+			await request.put(`${API}/entities/${tailNote.id}`, {
+				data: {
+					content: doc(para(`${tailPrefix} tailB`), {
+						type: "paragraph",
+						content: [image(tailImg)],
+					}),
+				},
+			})
+		).json();
+		expect(tailPut.excerpt).toBe(tailPrefix.slice(0, 200));
+		expect(tailPut.first_image).toBe(tailImg);
+		const tailList = await (
+			await request.get(`${API}/entities?limit=1000`)
+		).json();
+		const tailRow = tailList.find((e) => e.id === tailNote.id);
+		expect(tailRow.excerpt).toBe(tailPrefix.slice(0, 200));
+		expect(tailRow.first_image).toBe(tailImg);
 
 		// Completing a recurring task creates the next occurrence with the cached preview.
 		const recImg = `/uploads/10wh-rec-${stamp}.png`;

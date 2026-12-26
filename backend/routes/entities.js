@@ -44,7 +44,10 @@ const PROPS_SELECT = `(SELECT json_group_object(key, value) FROM entity_props p 
 // List projection: every entity metadata column except the heavy `content`
 // blob and internal `search_text`, with cached `excerpt` + `first_image` for
 // card previews. Callers that truly need content pass ?include=content (or
-// ?full=1) for the legacy full-row shape.
+// ?full=1) for the legacy full-row shape; external clients that cannot change
+// URLs can start the backend with SYNCEDSPACE_LIST_FULL=1 (legacy full rows by
+// default, ?include=summary opts back into the projection). Responses also
+// carry X-SyncedSpace-List-Projection: summary|full.
 const SUMMARY_COLUMNS = [
   "e.id",
   "e.type",
@@ -133,11 +136,20 @@ function parseProps(entity) {
 }
 
 function selectEntity(id) {
-  return parseProps(
+  const entity = parseProps(
     db
       .prepare(`SELECT e.*, ${PROPS_SELECT} FROM entities e WHERE e.id = ?`)
       .get(id),
   );
+  if (
+    entity &&
+    (entity.excerpt === null ||
+      entity.excerpt === undefined ||
+      entity.first_image === undefined)
+  ) {
+    hydrateMissingPreviews([entity]);
+  }
+  return entity;
 }
 
 // Ancestors from root → immediate parent (for breadcrumbs).
@@ -274,11 +286,19 @@ router.get("/", (req, res) => {
     }
     freeText = tokens.join(" ");
 
-    const includeContent =
+    const fullRequested =
       req.query.include === "content" ||
       req.query.full === "1" ||
       req.query.full === "true";
+    const summaryRequested =
+      req.query.include === "summary" || req.query.projection === "summary";
+    const legacyFullDefault = /^(1|true|yes|on)$/i.test(
+      String(process.env.SYNCEDSPACE_LIST_FULL || "").trim(),
+    );
+    const includeContent =
+      fullRequested || (legacyFullDefault && !summaryRequested);
     const selectCols = includeContent ? "e.*" : SUMMARY_COLUMNS;
+    res.set("X-SyncedSpace-List-Projection", includeContent ? "full" : "summary");
 
     let limit;
     if (req.query.limit !== undefined && req.query.limit !== "") {

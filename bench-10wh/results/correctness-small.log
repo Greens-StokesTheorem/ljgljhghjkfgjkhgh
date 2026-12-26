@@ -1,4 +1,4 @@
-server up in 442ms
+server up in 92ms
   ok   GET /api/entities 200 array
   ok   list rows > 0
   ok   list rows omit content
@@ -40,6 +40,13 @@ server up in 442ms
   ok   read-time fallback hydrates first_image
   ok   read-time fallback persists cached columns
   ok   read-time fallback hydrates null excerpt in FTS branch
+  ok   raw INSERT starts with NULL cached previews
+  ok   raw INSERT row is self-healed on list read
+  ok   raw INSERT self-heal is persisted
+  ok   raw content UPDATE trigger nulls stale cached previews
+  ok   raw content UPDATE row is self-healed on list read
+  ok   raw content UPDATE row is self-healed on detail read
+  ok   detail self-heal persists cached columns
   ok   duplicate 201
   ok   duplicate excerpt/first_image
   ok   versions exist after content edits

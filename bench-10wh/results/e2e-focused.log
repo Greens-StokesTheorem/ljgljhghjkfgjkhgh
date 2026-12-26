@@ -1,18 +1,20 @@
-[WebServer] (node:38017) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:33739) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
-[WebServer] (node:38025) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:33750) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
 
-Running 4 tests using 1 worker
+Running 6 tests using 1 worker
 
-(node:38039) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:33753) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 
-[1/4] .e2e-tmp/e2e/10wh-perf.spec.js:24:5 › entity list projects summary fields (no content/search_text) with include=content and limit
-[2/4] .e2e-tmp/e2e/10wh-perf.spec.js:152:5 › PUT title+content, restore-version, recurrence clone keep cached preview fields in sync
-[3/4] .e2e-tmp/e2e/10wh-perf.spec.js:279:5 › categorized notes render in list and gallery views without crashing
-[4/4] .e2e-tmp/e2e/10wh-perf.spec.js:352:5 › Notes grid/list previews render from excerpt, gallery from first_image, and body search finds deep matches
-  4 passed (8.9s)
+[1/6] .e2e-tmp/e2e/10wh-perf.spec.js:28:5 › entity list projects summary fields (no content/search_text) with include=content and limit
+[2/6] .e2e-tmp/e2e/10wh-perf.spec.js:156:5 › legacy escape hatch works across list, filter and FTS variants and responses advertise projection header
+[3/6] .e2e-tmp/e2e/10wh-perf.spec.js:279:5 › direct DB writes are self-healed via content trigger and read-time preview fallback
+[4/6] .e2e-tmp/e2e/10wh-perf.spec.js:386:5 › PUT title+content, restore-version, recurrence clone keep cached preview fields in sync
+[5/6] .e2e-tmp/e2e/10wh-perf.spec.js:548:5 › categorized notes render in list and gallery views without crashing
+[6/6] .e2e-tmp/e2e/10wh-perf.spec.js:621:5 › Notes grid/list previews render from excerpt, gallery from first_image, and body search finds deep matches
+  6 passed (3.9s)
