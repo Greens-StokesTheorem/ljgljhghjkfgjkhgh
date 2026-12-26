@@ -294,3 +294,477 @@ test("Alt+P raw toggle without edits issues no PUT, raw edits still save", async
 		await cleanupNote(request, id);
 	}
 });
+
+async function seedTabs(page, tabs, activeId) {
+	await page.addInitScript(
+		({ tabs, activeId }) => {
+			localStorage.setItem(
+				"syncedspace_tabs",
+				JSON.stringify({ tabs, activeTabId: activeId }),
+			);
+			localStorage.setItem("syncedspace_drafts", "{}");
+		},
+		{ tabs, activeId },
+	);
+}
+
+async function waitPut(page, id) {
+	return page.waitForResponse(
+		(r) =>
+			r.request().method() === "PUT" &&
+			new URL(r.url()).pathname === `/api/entities/${id}` &&
+			r.ok(),
+		{ timeout: 12000 },
+	);
+}
+
+async function settle(page) {
+	await page.waitForLoadState("networkidle");
+	await page.waitForTimeout(400);
+}
+
+const notesReads = (reqs) =>
+	reqs.filter(
+		(r) =>
+			r.method === "GET" &&
+			r.path === "/api/entities" &&
+			r.search.includes("type=note"),
+	);
+const allEntityReads = (reqs) =>
+	reqs.filter(
+		(r) =>
+			r.method === "GET" &&
+			r.path === "/api/entities" &&
+			!r.search.includes("type="),
+	);
+const selfReads = (reqs, id) =>
+	reqs.filter(
+		(r) =>
+			r.method === "GET" && r.path === `/api/entities/${id}` && !r.search,
+	);
+const cardReads = (reqs) =>
+	reqs.filter(
+		(r) =>
+			r.method === "GET" &&
+			(r.path === "/api/cards/due" || r.path === "/api/cards/stats"),
+	);
+
+test("content save keeps hidden Notes/Dashboard/Review quiet, then each catches up on activation", async ({
+	page,
+	request,
+}) => {
+	const titleOld = `Hidden Old ${stamp}`;
+	const titleNew = `Hidden New ${stamp}`;
+	const idOld = await createNote(request, titleOld);
+	await new Promise((r) => setTimeout(r, 30));
+	const idNew = await createNote(request, titleNew);
+	try {
+		await seedTabs(
+			page,
+			[
+				{
+					id: "tab_notes",
+					type: "page",
+					page: "notes",
+					title: "Notes",
+				},
+				{
+					id: "tab_dash",
+					type: "page",
+					page: "dashboard",
+					title: "Dashboard",
+				},
+				{
+					id: "tab_review",
+					type: "page",
+					page: "review",
+					title: "Review",
+				},
+				{
+					id: "tab_ent",
+					type: "entity",
+					entityId: idOld,
+					title: titleOld,
+					entityType: "note",
+					status: null,
+				},
+			],
+			"tab_ent",
+		);
+		await page.goto(`/entity/${idOld}`);
+		const editor = page.locator(".ProseMirror:visible");
+		await expect(editor).toBeVisible();
+		// Hidden Notes mounted with both cards; hidden Dashboard recent starts New first.
+		await expect(
+			page.locator(".note-card", { hasText: titleOld }),
+		).toHaveCount(1);
+		await expect(
+			page.locator(".note-card", { hasText: titleNew }),
+		).toHaveCount(1);
+		await expect(page.locator(".feed-item").first()).toContainText(
+			titleNew,
+		);
+		await settle(page);
+
+		const reqs = trackRequests(page);
+		const marker = `hidden-marker-${stamp}`;
+		await editor.click();
+		const saved = waitPut(page, idOld);
+		await page.keyboard.type(marker);
+		await saved;
+		await page.waitForTimeout(900);
+
+		// Content-only save: only the PUT (+ one-time first card sync); hidden
+		// Notes/Dashboard/Review do not refetch.
+		expect(putsFor(reqs, idOld)).toHaveLength(1);
+		expect(notesReads(reqs)).toHaveLength(0);
+		expect(allEntityReads(reqs)).toHaveLength(0);
+		expect(cardReads(reqs)).toHaveLength(0);
+		expect(selfReads(reqs, idOld)).toHaveLength(0);
+
+		// Notes is now the oldest -> editing it makes it newest.
+		reqs.length = 0;
+		await page.locator(".tab", { hasText: "Notes" }).click();
+		const notesTab = page.locator(".tab-content:visible");
+		await expect(notesTab.locator(".note-card").first()).toContainText(
+			titleOld,
+			{
+				timeout: 8000,
+			},
+		);
+		await expect(
+			notesTab.locator(".note-card", { hasText: titleOld }),
+		).toContainText(marker);
+		expect(notesReads(reqs)).toHaveLength(1);
+		// Dashboard was still hidden and did not refresh during the Notes visit.
+		expect(allEntityReads(reqs)).toHaveLength(0);
+		expect(cardReads(reqs)).toHaveLength(0);
+
+		// Dashboard activation refreshes its recent list (edited note now newest).
+		reqs.length = 0;
+		await page.locator(".tab", { hasText: "Dashboard" }).click();
+		await expect(
+			page.locator(".tab-content:visible .feed-item").first(),
+		).toContainText(titleOld, { timeout: 8000 });
+		expect(allEntityReads(reqs).length).toBeGreaterThanOrEqual(1);
+		expect(notesReads(reqs)).toHaveLength(0);
+		// Review stayed hidden/stale during the Dashboard visit.
+		expect(cardReads(reqs)).toHaveLength(0);
+
+		// Review activation refetches the due queue + stats once.
+		reqs.length = 0;
+		await page.locator(".tab", { hasText: "Review" }).click();
+		await expect
+			.poll(() => cardReads(reqs).length, { timeout: 8000 })
+			.toBeGreaterThanOrEqual(2);
+	} finally {
+		await cleanupNote(request, idOld);
+		await cleanupNote(request, idNew);
+	}
+});
+
+test("metadata save propagates immediately to hidden Notes/Dashboard while the editing tab stays put", async ({
+	page,
+	request,
+}) => {
+	const titleOld = `MetaProp ${stamp}`;
+	const titleNew = `${titleOld} Renamed`;
+	const id = await createNote(request, titleOld);
+	try {
+		await seedTabs(
+			page,
+			[
+				{
+					id: "tab_notes",
+					type: "page",
+					page: "notes",
+					title: "Notes",
+				},
+				{
+					id: "tab_dash",
+					type: "page",
+					page: "dashboard",
+					title: "Dashboard",
+				},
+				{
+					id: "tab_ent",
+					type: "entity",
+					entityId: id,
+					title: titleOld,
+					entityType: "note",
+					status: null,
+				},
+			],
+			"tab_ent",
+		);
+		await page.goto(`/entity/${id}`);
+		await expect(page.locator(".ProseMirror:visible")).toBeVisible();
+		await expect(
+			page.locator(".note-card", { hasText: titleOld }),
+		).toHaveCount(1);
+		await settle(page);
+
+		const reqs = trackRequests(page);
+		const detailTitle = page.locator(".entity-detail-title:visible");
+		await detailTitle.click();
+		const input = page.locator(".detail-title-input:visible");
+		await input.fill(titleNew);
+		const saved = waitPut(page, id);
+		await input.press("Enter");
+		await saved;
+
+		// Still on the entity tab: hidden Notes refetched note cards, hidden
+		// Dashboard + Sidebar refetched the entity list, and the editing tab did
+		// NOT self-GET /:id.
+		await expect
+			.poll(() => notesReads(reqs).length, { timeout: 8000 })
+			.toBeGreaterThanOrEqual(1);
+		await expect
+			.poll(() => allEntityReads(reqs).length, { timeout: 8000 })
+			.toBeGreaterThanOrEqual(2);
+		expect(selfReads(reqs, id)).toHaveLength(0);
+		expect(cardReads(reqs)).toHaveLength(0);
+
+		// Optimistic detail title + tab label + sidebar tree + hidden Notes DOM
+		// all reflect the rename immediately, without switching tabs.
+		await expect(detailTitle).toContainText(titleNew);
+		await expect(page.locator(".tab", { hasText: titleNew })).toBeVisible();
+		await expect(
+			page.locator(".tree-row", { hasText: titleNew }),
+		).toBeVisible();
+		await expect(
+			page.locator(".note-card", { hasText: titleNew }),
+		).toHaveCount(1);
+		await expect(
+			page.locator(".tab-content").getByText(titleOld, { exact: true }),
+		).toHaveCount(0);
+
+		// Switching to Notes needs no extra refetch — it was refreshed immediately.
+		const before = notesReads(reqs).length;
+		await page.locator(".tab", { hasText: "Notes" }).click();
+		await expect(
+			page.locator(".tab-content:visible .note-card", {
+				hasText: titleNew,
+			}),
+		).toBeVisible();
+		await page.waitForTimeout(500);
+		expect(notesReads(reqs).length).toBe(before);
+		expect((await apiEntity(request, id)).title).toBe(titleNew);
+	} finally {
+		await cleanupNote(request, id);
+	}
+});
+
+test("rapid tab switch before autosave flushes refreshes active Notes when the save lands", async ({
+	page,
+	request,
+}) => {
+	const title = `RapidSwitch ${stamp}`;
+	const id = await createNote(request, title);
+	try {
+		await seedTabs(
+			page,
+			[
+				{
+					id: "tab_notes",
+					type: "page",
+					page: "notes",
+					title: "Notes",
+				},
+				{
+					id: "tab_ent",
+					type: "entity",
+					entityId: id,
+					title,
+					entityType: "note",
+					status: null,
+				},
+			],
+			"tab_ent",
+		);
+		await page.goto(`/entity/${id}`);
+		await expect(page.locator(".ProseMirror:visible")).toBeVisible();
+		await expect(
+			page.locator(".note-card", { hasText: title }),
+		).toHaveCount(1);
+		await settle(page);
+
+		const reqs = trackRequests(page);
+		const marker = `rapid-marker-${stamp}`;
+		await page.locator(".ProseMirror:visible").click();
+		await page.keyboard.type(marker);
+		// Switch immediately — before the 1.5s capture + 1.5s flush debounce.
+		await page.locator(".tab", { hasText: "Notes" }).click();
+		const notesTab = page.locator(".tab-content:visible");
+		await expect(
+			notesTab.locator(".note-card", { hasText: title }),
+		).toBeVisible();
+		expect(notesReads(reqs)).toHaveLength(0);
+
+		// Save still fires from the mounted editor tab while Notes is active; the
+		// content-only event then refreshes Notes immediately.
+		const saved = waitPut(page, id);
+		await saved;
+		await expect(
+			notesTab.locator(".note-card", { hasText: title }),
+		).toContainText(marker, { timeout: 8000 });
+		expect(notesReads(reqs).length).toBeGreaterThanOrEqual(1);
+		expect((await apiEntity(request, id)).content).toContain(marker);
+	} finally {
+		await cleanupNote(request, id);
+	}
+});
+
+test("deleting the open note propagates immediately to hidden Notes/Dashboard", async ({
+	page,
+	request,
+}) => {
+	const title = `DeleteProp ${stamp}`;
+	const id = await createNote(request, title);
+	try {
+		await seedTabs(
+			page,
+			[
+				{
+					id: "tab_notes",
+					type: "page",
+					page: "notes",
+					title: "Notes",
+				},
+				{
+					id: "tab_dash",
+					type: "page",
+					page: "dashboard",
+					title: "Dashboard",
+				},
+				{
+					id: "tab_ent",
+					type: "entity",
+					entityId: id,
+					title,
+					entityType: "note",
+					status: null,
+				},
+			],
+			"tab_ent",
+		);
+		await page.goto(`/entity/${id}`);
+		await expect(page.locator(".ProseMirror:visible")).toBeVisible();
+		await expect(
+			page.locator(".note-card", { hasText: title }),
+		).toHaveCount(1);
+		await settle(page);
+
+		const reqs = trackRequests(page);
+		const del = page.waitForResponse(
+			(r) =>
+				r.request().method() === "DELETE" &&
+				new URL(r.url()).pathname === `/api/entities/${id}` &&
+				r.ok(),
+		);
+		await page.locator(".detail-delete").click();
+		await page.locator(".confirm-modal .btn-danger").click();
+		await del;
+
+		// Plain (non-content) deletion event refreshes hidden views immediately.
+		await expect
+			.poll(() => notesReads(reqs).length, { timeout: 8000 })
+			.toBeGreaterThanOrEqual(1);
+		await expect
+			.poll(() => allEntityReads(reqs).length, { timeout: 8000 })
+			.toBeGreaterThanOrEqual(1);
+		await expect(
+			page.locator(".note-card", { hasText: title }),
+		).toHaveCount(0);
+		await expect(
+			page.locator(".feed-item", { hasText: title }),
+		).toHaveCount(0);
+		const active = await (await request.get(`${API}/entities`)).json();
+		expect(active.some((e) => e.id === id)).toBe(false);
+		const trashed = await (
+			await request.get(`${API}/entities?trashed=1`)
+		).json();
+		expect(trashed.some((e) => e.id === id)).toBe(true);
+	} finally {
+		await cleanupNote(request, id);
+	}
+});
+
+test("inline database block refreshes on return after a content-only save in another tab", async ({
+	page,
+	request,
+}) => {
+	const titleB = `DbOther ${stamp}`;
+	const idB = await createNote(request, titleB);
+	await new Promise((r) => setTimeout(r, 30));
+	const titleA = `DbHost ${stamp}`;
+	const contentA = JSON.stringify({
+		type: "doc",
+		content: [
+			{
+				type: "paragraph",
+				content: [{ type: "text", text: "Database host note" }],
+			},
+			{ type: "databaseView" },
+			{ type: "paragraph" },
+		],
+	});
+	const idA = await createNote(request, titleA, contentA);
+	try {
+		await seedTabs(
+			page,
+			[
+				{
+					id: "tab_b",
+					type: "entity",
+					entityId: idB,
+					title: titleB,
+					entityType: "note",
+					status: null,
+				},
+				{
+					id: "tab_a",
+					type: "entity",
+					entityId: idA,
+					title: titleA,
+					entityType: "note",
+					status: null,
+				},
+			],
+			"tab_b",
+		);
+		await page.goto(`/entity/${idB}`);
+		await expect(page.locator(".ProseMirror:visible")).toBeVisible();
+		// Hidden host tab's database table loaded, with the newer host note first.
+		await expect(
+			page.locator(".database-table tbody tr").first(),
+		).toContainText(titleA);
+		await settle(page);
+
+		const reqs = trackRequests(page);
+		const marker = `db-marker-${stamp}`;
+		await page.locator(".ProseMirror:visible").click();
+		const saved = waitPut(page, idB);
+		await page.keyboard.type(marker);
+		await saved;
+		await page.waitForTimeout(800);
+
+		// Content-only save in B: hidden A's database block just marks stale.
+		expect(putsFor(reqs, idB)).toHaveLength(1);
+		expect(notesReads(reqs)).toHaveLength(0);
+
+		// Returning to A refreshes the table; B (just edited) is now newest.
+		reqs.length = 0;
+		await page.locator(".tab", { hasText: titleA }).click();
+		await expect(
+			page
+				.locator(".tab-content:visible .database-table tbody tr")
+				.first(),
+		).toContainText(titleB, { timeout: 8000 });
+		expect(notesReads(reqs).length).toBeGreaterThanOrEqual(1);
+		expect(selfReads(reqs, idA)).toHaveLength(0);
+	} finally {
+		await cleanupNote(request, idA);
+		await cleanupNote(request, idB);
+	}
+});

@@ -7,7 +7,7 @@ const RELEASES = [
 			{
 				label: '🛡️ Reliability',
 				items: [
-					'Content saves broadcast a scoped entity-changed event ({ entityId, source, contentOnly: true }). EntityDetail ignores saves from its own tab (it applies the fresh updated_at straight from the PUT response) and tabs showing a different entity skip them; metadata edits keep the plain event so titles, tags, due dates and favorites still propagate everywhere.',
+					"Content saves broadcast a scoped entity-changed event ({ entityId, source, contentOnly: true }) after any card sync, so a tab activated mid-save never reads stale cards. EntityDetail ignores saves from its own tab (applies the fresh updated_at from the PUT response, and updates its tab label on rename), refreshes if another entity's metadata changes while it is visible, and leaves hidden detail tabs stale until their next activation; metadata edits keep the plain event so titles, tags, due dates and favorites still propagate everywhere.",
 					"The editor remembers the last card set synced per entity and only calls POST /api/cards/sync when the note's flashcard/cloze blocks actually differ (first save still syncs once; deleting the last card still clears the server). A 50-card note no longer pays a wipe-and-reinsert on every autosave.",
 					'Alt+P raw view no longer schedules a save just for opening, and toggling back with no raw edits skips re-parsing and saving entirely — raw edits still apply and persist when you switch back.',
 				],
@@ -22,7 +22,7 @@ const RELEASES = [
 			{
 				label: '🧪 Tests',
 				items: [
-					'New e2e/10wh-save-fanout.spec.js: a content-only autosave issues no entity-list/Sidebar refetch and no self GET /:id; a hidden Notes tab shows the edit after switching back; title edits still refresh the Sidebar tree; cards/sync fires only when cards are added/removed; and an unedited Alt+P round-trip fires zero PUTs while raw edits still persist. All test notes are permanently deleted.',
+					'New e2e/10wh-save-fanout.spec.js (8 tests): a content-only autosave issues no entity-list/Sidebar refetch and no self GET /:id; hidden Notes, Dashboard and Review stay quiet during a content save and each refreshes on activation (edited note moves to the top); metadata renames propagate immediately to hidden Notes/Dashboard + Sidebar tree while still on the editor tab; a rapid tab switch before the autosave flushes still refreshes the now-active Notes tab when the save lands; deleting the open note refreshes hidden Notes/Dashboard immediately; an inline database block refreshes when returning to its tab; cards/sync fires only when cards are added/removed; and an unedited Alt+P round-trip fires zero PUTs while raw edits still persist. All test notes are permanently deleted.',
 					'bench-10wh/bench.mjs before/after: single-tab autosave on large 53.4 MB → 48 KB (1,110×), on bignote 6.01 MB → 529 KB (11.4×); 5 mounted tabs large 263.9 MB → 48 KB (5,482×), bignote 9.10 MB → 529 KB (17.2×); unedited raw toggle 10 requests / 106.8 MB → 0; a 50-card save drops the extra cards/sync round-trip (~3 ms vs ~27 ms total).',
 				],
 			},

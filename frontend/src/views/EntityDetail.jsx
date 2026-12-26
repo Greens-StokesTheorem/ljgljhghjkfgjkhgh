@@ -216,8 +216,12 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 				if (tabId && detail.source === tabId) return;
 				if (detail.entityId && detail.entityId !== id) {
 					// Another entity changed (e.g. a linked page renamed): don't
-					// refetch a hidden tab now; catch up when it becomes active.
-					if (!detail.contentOnly && !isActive) staleOnActivateRef.current = true;
+					// refetch hidden tabs now; visible ones refresh, hidden ones
+					// catch up when they become active.
+					if (!detail.contentOnly) {
+						if (isActive) refreshEntity();
+						else staleOnActivateRef.current = true;
+					}
 					return;
 				}
 			}
@@ -326,9 +330,10 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 				);
 			}
 			clearDraft(entity.id);
-			notifyChanged({ entityId: entity.id, contentOnly: true });
-			// Sync flashcards extracted from content only when the set changed
+			// Wait for the card sync first so listeners (Review, etc.) that refresh
+			// when this event fires see the new card set.
 			await syncCardsIfChanged(entity.id, content);
+			notifyChanged({ entityId: entity.id, contentOnly: true });
 		} catch (err) {
 			// Another tab changed this note since we loaded it — ask before overwriting.
 			if (err.status === 409) {
@@ -347,8 +352,8 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 						);
 					}
 					clearDraft(entity.id);
-					notifyChanged({ entityId: entity.id, contentOnly: true });
 					await syncCardsIfChanged(entity.id, content);
+					notifyChanged({ entityId: entity.id, contentOnly: true });
 				} else {
 					toast('Discarded your unsaved edits — reloading the latest version', 'warning');
 					window.location.reload();
@@ -368,6 +373,9 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 	// completes. On failure, the change is kept locally as a draft patch and replayed.
 	async function updateEntitySafe(id, patch) {
 		setEntity((prev) => (prev && prev.id === id ? { ...prev, ...patch } : prev));
+		if (tabId && updateTab && patch.title !== undefined) {
+			updateTab(tabId, { title: patch.title });
+		}
 		try {
 			const updated = await api.updateEntity(id, patch);
 			if (updated?.updated_at) {
