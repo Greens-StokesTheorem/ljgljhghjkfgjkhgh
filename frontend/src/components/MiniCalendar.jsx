@@ -47,7 +47,14 @@ export default function MiniCalendar() {
 	}, []);
 
 	useEffect(loadDots, [loadDots]);
-	useEffect(() => onEntityChanged(loadDots), [loadDots]);
+	useEffect(
+		() =>
+			onEntityChanged((e) => {
+				if (e?.detail?.timelineOnly) return;
+				loadDots();
+			}),
+		[loadDots],
+	);
 	useEffect(
 		() =>
 			onCalendarJump((ev) => {

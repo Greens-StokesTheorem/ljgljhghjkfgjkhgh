@@ -160,7 +160,14 @@ export default function Workspace() {
 		fetchAll();
 	}, [fetchAll]);
 
-	useEffect(() => onEntityChanged(fetchAll), [fetchAll]);
+	useEffect(
+		() =>
+			onEntityChanged((e) => {
+				if (e?.detail?.timelineOnly) return;
+				fetchAll();
+			}),
+		[fetchAll],
+	);
 
 	const fetchInsights = useCallback(() => {
 		api.getInsights()
@@ -172,7 +179,14 @@ export default function Workspace() {
 		fetchInsights();
 	}, [fetchInsights]);
 
-	useEffect(() => onEntityChanged(fetchInsights), [fetchInsights]);
+	useEffect(
+		() =>
+			onEntityChanged((e) => {
+				if (e?.detail?.timelineOnly) return;
+				fetchInsights();
+			}),
+		[fetchInsights],
+	);
 
 	if (loading) return <div className="loading">Loading workspace...</div>;
 	if (error) return <div className="error-message">{error}</div>;

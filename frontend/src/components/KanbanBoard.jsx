@@ -92,7 +92,14 @@ export default function KanbanBoard() {
 	useEffect(() => {
 		fetchAll();
 	}, [fetchAll]);
-	useEffect(() => onEntityChanged(fetchAll), [fetchAll]);
+	useEffect(
+		() =>
+			onEntityChanged((e) => {
+				if (e?.detail?.timelineOnly) return;
+				fetchAll();
+			}),
+		[fetchAll],
+	);
 
 	useEffect(() => {
 		if (addingCol && addInputRef.current) addInputRef.current.focus();

@@ -72,8 +72,36 @@
 <div class="wrap">
   <header>
     <h1>SyncedSpace · Changelog</h1>
-   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
+   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 26, 2026</strong>.</div>
   </header>
+
+  <!-- ============ RELEASE: DEC 26 (TIMELINE ACTIONS STAY TIMELINE-ONLY) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Daily-plan actions stop refetching the whole workspace</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">Checking off a plan item &mdash; or adding, editing or deleting one &mdash; now touches only the plan instead of pulling every note in the workspace.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li><code>TimelinePanel</code> now loads plan rows and due-date auto entries separately. Plan mutations (done toggle, add, inline edit, delete) apply the API response locally and broadcast <code>entity-changed</code> with <code>{ entityId, source: 'timeline', timelineOnly: true }</code>; they never re-fetch <code>/api/entities</code> or fire a second timeline GET. <code>DailyNote.cleanupIfEmpty</code> reuses the panel&rsquo;s updated row list so only deleting the last row removes an empty daily.</li>
+      <li>Sidebar, Dashboard, Notes, Calendar, Agenda, MiniCalendar, Kanban, Review, EntityDetail, DatabaseView and EmbeddedPageView ignore <code>timelineOnly</code> events. <code>TimelinePanel</code> ignores its own broadcasts, refreshes only the timeline on <code>timelineOnly</code> events from other sources (Daily Prep), and still fully refreshes on plain events. <code>DailyNote</code> still refreshes its day list + streak so calendar markers stay accurate.</li>
+      <li>Auto (due-dated) entries update their completion from the PUT response and emit a normal-scoped <code>{ entityId, source: 'timeline' }</code> event, so completion still propagates to other views once without <code>TimelinePanel</code> double-fetching the workspace list.</li>
+    </ul>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>A plan checkbox, inline edit, add or delete now costs 3 requests (&lt;1&nbsp;KB: the timeline write plus daily days/streak) instead of 10 requests / 152&nbsp;MB on <code>large</code> (461&nbsp;MB on <code>huge</code>), cutting click&rarr;UI from ~0.7&ndash;3.1&nbsp;s to ~70&ndash;120&nbsp;ms on <code>large</code> and ~80&ndash;330&nbsp;ms on <code>huge</code>.</li>
+      <li>Checking an auto calendar entry drops from 3 workspace-list fetches + 2 timeline reloads to 1 workspace-list refresh from Sidebar; click&rarr;UI drops from ~4.1&nbsp;s to ~27&nbsp;ms on <code>large</code> and ~16.6&nbsp;s to ~57&nbsp;ms on <code>huge</code>.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-timeline.spec.js</code>: plan toggle/edit/add/delete persist with zero <code>GET /api/entities</code> and zero duplicate timeline GETs; auto entry toggle completes the entity with a single Sidebar refresh; plain events still refresh TimelinePanel + Sidebar while external <code>timelineOnly</code> events refresh the timeline only; first plan row on an empty day creates the daily + calendar marker and deleting the last row removes it. All test entities/timelines are permanently deleted.</li>
+      <li><code>bench-10wh/daily-timeline.mjs</code> (Playwright + CDP network bytes, 3 trials, <code>large</code> + <code>huge</code>): before/after medians saved under <code>bench-10wh/results/</code>.</li>
+    </ul>
+  </section>
 
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">

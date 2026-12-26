@@ -1,0 +1,2387 @@
+{
+  "label": "fix-huge",
+  "base": "http://localhost:3984",
+  "trials": 3,
+  "cpu": 1,
+  "folded": {
+    "load": {
+      "requests": 27,
+      "bytes": 484278579,
+      "mb": 461.844,
+      "wallMs": 11653,
+      "byUrl": {
+        "GET /daily": {
+          "n": 1,
+          "bytes": 2604,
+          "ms": 4,
+          "status": 200
+        },
+        "GET /assets/index-NfNJA8uC.js": {
+          "n": 1,
+          "bytes": 89381,
+          "ms": 6,
+          "status": 200
+        },
+        "GET /assets/react-DFFRzl1D.js": {
+          "n": 1,
+          "bytes": 166864,
+          "ms": 7,
+          "status": 200
+        },
+        "GET /assets/lucide-BRHsrgFt.js": {
+          "n": 1,
+          "bytes": 28360,
+          "ms": 6,
+          "status": 200
+        },
+        "GET /assets/index-DaSszKtL.css": {
+          "n": 1,
+          "bytes": 167425,
+          "ms": 7,
+          "status": 200
+        },
+        "GET https://fonts.googleapis.com/css2": {
+          "n": 1,
+          "bytes": 1843,
+          "ms": 112,
+          "status": 200
+        },
+        "GET /assets/DailyNote-c9Pe5iw4.js": {
+          "n": 1,
+          "bytes": 21230,
+          "ms": 6,
+          "status": 200
+        },
+        "GET /assets/EntityDetail-DI5gLnu3.js": {
+          "n": 1,
+          "bytes": 124581,
+          "ms": 11,
+          "status": 200
+        },
+        "GET /assets/editor-DU3islHy.js": {
+          "n": 1,
+          "bytes": 588826,
+          "ms": 2697,
+          "status": 200
+        },
+        "GET /assets/tags-CV2tRyfP.js": {
+          "n": 1,
+          "bytes": 641,
+          "ms": 9,
+          "status": 200
+        },
+        "GET /assets/ai-C16ohkOp.css": {
+          "n": 1,
+          "bytes": 9620,
+          "ms": 8,
+          "status": 200
+        },
+        "GET /assets/FocusTimer-Dsn3nqx3.js": {
+          "n": 1,
+          "bytes": 3152,
+          "ms": 9,
+          "status": 200
+        },
+        "GET /api/categories": {
+          "n": 2,
+          "bytes": 639,
+          "ms": 1216,
+          "status": 200
+        },
+        "GET /api/entities": {
+          "n": 3,
+          "bytes": 482929988,
+          "ms": 5688,
+          "status": 200
+        },
+        "GET /api/uploads/check": {
+          "n": 1,
+          "bytes": 280,
+          "ms": 1394,
+          "status": 200
+        },
+        "GET /api/settings": {
+          "n": 1,
+          "bytes": 267,
+          "ms": 1394,
+          "status": 200
+        },
+        "GET /api/focus/stats": {
+          "n": 1,
+          "bytes": 327,
+          "ms": 1387,
+          "status": 200
+        },
+        "GET https://fonts.gstatic.com/s/elmssans/v7/q5uFsoS_Lf9xv7Su1Fp4BDRZq4ZYCA.woff2": {
+          "n": 1,
+          "bytes": 28557,
+          "ms": 61,
+          "status": 200
+        },
+        "GET https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2": {
+          "n": 1,
+          "bytes": 31466,
+          "ms": 69,
+          "status": 200
+        },
+        "GET /assets/QuickNote-01o9PFGQ.js": {
+          "n": 1,
+          "bytes": 2051,
+          "ms": 1481,
+          "status": 200
+        },
+        "GET /api/daily/2099-08-08": {
+          "n": 1,
+          "bytes": 906,
+          "ms": 1027,
+          "status": 200
+        },
+        "GET /api/daily/days": {
+          "n": 1,
+          "bytes": 78384,
+          "ms": 1123,
+          "status": 200
+        },
+        "GET /api/daily/streak/current": {
+          "n": 1,
+          "bytes": 278,
+          "ms": 1216,
+          "status": 200
+        },
+        "GET /api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline": {
+          "n": 1,
+          "bytes": 909,
+          "ms": 181,
+          "status": 200
+        }
+      }
+    },
+    "actions": {
+      "togglePlan": {
+        "requests": 3,
+        "bytes": 902,
+        "mb": 0.001,
+        "uiMs": 77,
+        "settleMs": 1040,
+        "taskMsToUi": 69.3,
+        "scriptMsToUi": 2.5,
+        "longTasksMs": 0,
+        "maxLongTaskMs": 0,
+        "byUrl": {
+          "PUT /api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline/0d3d0eeb-ce13-4dcd-b20a-0f819207463e": {
+            "n": 1,
+            "bytes": 480,
+            "ms": 3,
+            "status": 200
+          },
+          "GET /api/daily/days": {
+            "n": 1,
+            "bytes": 213,
+            "ms": 107,
+            "status": 200
+          },
+          "GET /api/daily/streak/current": {
+            "n": 1,
+            "bytes": 209,
+            "ms": 221,
+            "status": 200
+          }
+        },
+        "checks": {
+          "persisted": true
+        }
+      },
+      "inlineEdit": {
+        "requests": 3,
+        "bytes": 909,
+        "mb": 0.001,
+        "uiMs": 224,
+        "settleMs": 1225,
+        "taskMsToUi": 164.9,
+        "scriptMsToUi": 9.5,
+        "longTasksMs": 0,
+        "maxLongTaskMs": 0,
+        "byUrl": {
+          "PUT /api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline/9a6ce037-4d9a-4938-97e5-6ac33c28326b": {
+            "n": 1,
+            "bytes": 487,
+            "ms": 2,
+            "status": 200
+          },
+          "GET /api/daily/days": {
+            "n": 1,
+            "bytes": 213,
+            "ms": 140,
+            "status": 200
+          },
+          "GET /api/daily/streak/current": {
+            "n": 1,
+            "bytes": 209,
+            "ms": 258,
+            "status": 200
+          }
+        },
+        "checks": {
+          "persisted": true
+        }
+      },
+      "addEntry": {
+        "requests": 3,
+        "bytes": 873,
+        "mb": 0.001,
+        "uiMs": 322,
+        "settleMs": 1197,
+        "taskMsToUi": 255.2,
+        "scriptMsToUi": 10.2,
+        "longTasksMs": 0,
+        "maxLongTaskMs": 0,
+        "byUrl": {
+          "POST /api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline": {
+            "n": 1,
+            "bytes": 451,
+            "ms": 5,
+            "status": 201
+          },
+          "GET /api/daily/days": {
+            "n": 1,
+            "bytes": 213,
+            "ms": 101,
+            "status": 200
+          },
+          "GET /api/daily/streak/current": {
+            "n": 1,
+            "bytes": 209,
+            "ms": 189,
+            "status": 200
+          }
+        },
+        "checks": {
+          "persisted": true
+        }
+      },
+      "deleteEntry": {
+        "requests": 3,
+        "bytes": 699,
+        "mb": 0.001,
+        "uiMs": 168,
+        "settleMs": 1124,
+        "taskMsToUi": 96.4,
+        "scriptMsToUi": 15.2,
+        "longTasksMs": 0,
+        "maxLongTaskMs": 0,
+        "byUrl": {
+          "DELETE /api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline/230d4bc9-05e6-4db8-92be-6c895f822cb4": {
+            "n": 1,
+            "bytes": 277,
+            "ms": 2,
+            "status": 200
+          },
+          "GET /api/daily/days": {
+            "n": 1,
+            "bytes": 213,
+            "ms": 124,
+            "status": 200
+          },
+          "GET /api/daily/streak/current": {
+            "n": 1,
+            "bytes": 209,
+            "ms": 235,
+            "status": 200
+          }
+        },
+        "checks": {
+          "persisted": true
+        }
+      },
+      "toggleAuto": {
+        "requests": 5,
+        "bytes": 160977962,
+        "mb": 153.521,
+        "uiMs": 57,
+        "settleMs": 3358,
+        "taskMsToUi": 43.8,
+        "scriptMsToUi": 3,
+        "longTasksMs": 0,
+        "maxLongTaskMs": 0,
+        "byUrl": {
+          "PUT /api/entities/8405e559-4bec-4353-bc07-fd4d83b4c64f": {
+            "n": 1,
+            "bytes": 739,
+            "ms": 4,
+            "status": 200
+          },
+          "GET /api/categories": {
+            "n": 1,
+            "bytes": 210,
+            "ms": 1655,
+            "status": 200
+          },
+          "GET /api/entities": {
+            "n": 1,
+            "bytes": 160976591,
+            "ms": 2196,
+            "status": 200
+          },
+          "GET /api/daily/days": {
+            "n": 1,
+            "bytes": 213,
+            "ms": 1849,
+            "status": 200
+          },
+          "GET /api/daily/streak/current": {
+            "n": 1,
+            "bytes": 209,
+            "ms": 2005,
+            "status": 200
+          }
+        },
+        "checks": {
+          "persisted": true
+        }
+      }
+    }
+  },
+  "raw": [
+    {
+      "trial": 1,
+      "load": {
+        "label": "load",
+        "wallMs": 11653,
+        "requests": 27,
+        "bytes": 484278579,
+        "mb": 461.844,
+        "byUrl": {
+          "GET /daily": {
+            "n": 1,
+            "bytes": 2604,
+            "ms": 4,
+            "status": 200
+          },
+          "GET /assets/index-NfNJA8uC.js": {
+            "n": 1,
+            "bytes": 89381,
+            "ms": 6,
+            "status": 200
+          },
+          "GET /assets/react-DFFRzl1D.js": {
+            "n": 1,
+            "bytes": 166864,
+            "ms": 7,
+            "status": 200
+          },
+          "GET /assets/lucide-BRHsrgFt.js": {
+            "n": 1,
+            "bytes": 28360,
+            "ms": 6,
+            "status": 200
+          },
+          "GET /assets/index-DaSszKtL.css": {
+            "n": 1,
+            "bytes": 167425,
+            "ms": 7,
+            "status": 200
+          },
+          "GET https://fonts.googleapis.com/css2": {
+            "n": 1,
+            "bytes": 1843,
+            "ms": 112,
+            "status": 200
+          },
+          "GET /assets/DailyNote-c9Pe5iw4.js": {
+            "n": 1,
+            "bytes": 21230,
+            "ms": 6,
+            "status": 200
+          },
+          "GET /assets/EntityDetail-DI5gLnu3.js": {
+            "n": 1,
+            "bytes": 124581,
+            "ms": 11,
+            "status": 200
+          },
+          "GET /assets/editor-DU3islHy.js": {
+            "n": 1,
+            "bytes": 588826,
+            "ms": 2697,
+            "status": 200
+          },
+          "GET /assets/tags-CV2tRyfP.js": {
+            "n": 1,
+            "bytes": 641,
+            "ms": 9,
+            "status": 200
+          },
+          "GET /assets/ai-C16ohkOp.css": {
+            "n": 1,
+            "bytes": 9620,
+            "ms": 8,
+            "status": 200
+          },
+          "GET /assets/FocusTimer-Dsn3nqx3.js": {
+            "n": 1,
+            "bytes": 3152,
+            "ms": 9,
+            "status": 200
+          },
+          "GET /api/categories": {
+            "n": 2,
+            "bytes": 639,
+            "ms": 1216,
+            "status": 200
+          },
+          "GET /api/entities": {
+            "n": 3,
+            "bytes": 482929988,
+            "ms": 5688,
+            "status": 200
+          },
+          "GET /api/uploads/check": {
+            "n": 1,
+            "bytes": 280,
+            "ms": 1394,
+            "status": 200
+          },
+          "GET /api/settings": {
+            "n": 1,
+            "bytes": 267,
+            "ms": 1394,
+            "status": 200
+          },
+          "GET /api/focus/stats": {
+            "n": 1,
+            "bytes": 327,
+            "ms": 1387,
+            "status": 200
+          },
+          "GET https://fonts.gstatic.com/s/elmssans/v7/q5uFsoS_Lf9xv7Su1Fp4BDRZq4ZYCA.woff2": {
+            "n": 1,
+            "bytes": 28557,
+            "ms": 61,
+            "status": 200
+          },
+          "GET https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2": {
+            "n": 1,
+            "bytes": 31466,
+            "ms": 69,
+            "status": 200
+          },
+          "GET /assets/QuickNote-01o9PFGQ.js": {
+            "n": 1,
+            "bytes": 2051,
+            "ms": 1481,
+            "status": 200
+          },
+          "GET /api/daily/2099-08-08": {
+            "n": 1,
+            "bytes": 906,
+            "ms": 1027,
+            "status": 200
+          },
+          "GET /api/daily/days": {
+            "n": 1,
+            "bytes": 78384,
+            "ms": 1123,
+            "status": 200
+          },
+          "GET /api/daily/streak/current": {
+            "n": 1,
+            "bytes": 278,
+            "ms": 1216,
+            "status": 200
+          },
+          "GET /api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline": {
+            "n": 1,
+            "bytes": 909,
+            "ms": 181,
+            "status": 200
+          }
+        },
+        "detail": [
+          {
+            "m": "GET",
+            "u": "/daily?date=2099-08-08",
+            "status": 200,
+            "bytes": 2604,
+            "ms": 4
+          },
+          {
+            "m": "GET",
+            "u": "/assets/index-NfNJA8uC.js",
+            "status": 200,
+            "bytes": 89381,
+            "ms": 6
+          },
+          {
+            "m": "GET",
+            "u": "/assets/react-DFFRzl1D.js",
+            "status": 200,
+            "bytes": 166864,
+            "ms": 7
+          },
+          {
+            "m": "GET",
+            "u": "/assets/lucide-BRHsrgFt.js",
+            "status": 200,
+            "bytes": 28360,
+            "ms": 6
+          },
+          {
+            "m": "GET",
+            "u": "/assets/index-DaSszKtL.css",
+            "status": 200,
+            "bytes": 167425,
+            "ms": 7
+          },
+          {
+            "m": "GET",
+            "u": "https://fonts.googleapis.com/css2?family=Elms+Sans:wght@400;500;600;700;800&family=Calistoga&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,400&display=swap",
+            "status": 200,
+            "bytes": 1843,
+            "ms": 112
+          },
+          {
+            "m": "GET",
+            "u": "/assets/DailyNote-c9Pe5iw4.js",
+            "status": 200,
+            "bytes": 21230,
+            "ms": 6
+          },
+          {
+            "m": "GET",
+            "u": "/assets/EntityDetail-DI5gLnu3.js",
+            "status": 200,
+            "bytes": 124581,
+            "ms": 11
+          },
+          {
+            "m": "GET",
+            "u": "/assets/editor-DU3islHy.js",
+            "status": 200,
+            "bytes": 588826,
+            "ms": 2697
+          },
+          {
+            "m": "GET",
+            "u": "/assets/tags-CV2tRyfP.js",
+            "status": 200,
+            "bytes": 641,
+            "ms": 9
+          },
+          {
+            "m": "GET",
+            "u": "/assets/ai-C16ohkOp.css",
+            "status": 200,
+            "bytes": 9620,
+            "ms": 8
+          },
+          {
+            "m": "GET",
+            "u": "/assets/FocusTimer-Dsn3nqx3.js",
+            "status": 200,
+            "bytes": 3152,
+            "ms": 9
+          },
+          {
+            "m": "GET",
+            "u": "/api/categories",
+            "status": 200,
+            "bytes": 429,
+            "ms": 3
+          },
+          {
+            "m": "GET",
+            "u": "/api/entities",
+            "status": 200,
+            "bytes": 160976591,
+            "ms": 5688
+          },
+          {
+            "m": "GET",
+            "u": "/api/uploads/check",
+            "status": 200,
+            "bytes": 280,
+            "ms": 1394
+          },
+          {
+            "m": "GET",
+            "u": "/api/settings",
+            "status": 200,
+            "bytes": 267,
+            "ms": 1394
+          },
+          {
+            "m": "GET",
+            "u": "/api/focus/stats",
+            "status": 200,
+            "bytes": 327,
+            "ms": 1387
+          },
+          {
+            "m": "GET",
+            "u": "https://fonts.gstatic.com/s/elmssans/v7/q5uFsoS_Lf9xv7Su1Fp4BDRZq4ZYCA.woff2",
+            "status": 200,
+            "bytes": 28557,
+            "ms": 61
+          },
+          {
+            "m": "GET",
+            "u": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
+            "status": 200,
+            "bytes": 31466,
+            "ms": 69
+          },
+          {
+            "m": "GET",
+            "u": "/assets/QuickNote-01o9PFGQ.js",
+            "status": 200,
+            "bytes": 2051,
+            "ms": 1481
+          },
+          {
+            "m": "GET",
+            "u": "/api/entities",
+            "status": 200,
+            "bytes": 160976806,
+            "ms": 3865
+          },
+          {
+            "m": "GET",
+            "u": "/api/daily/2099-08-08?create=0",
+            "status": 200,
+            "bytes": 906,
+            "ms": 1027
+          },
+          {
+            "m": "GET",
+            "u": "/api/daily/days",
+            "status": 200,
+            "bytes": 78384,
+            "ms": 1123
+          },
+          {
+            "m": "GET",
+            "u": "/api/daily/streak/current",
+            "status": 200,
+            "bytes": 278,
+            "ms": 1216
+          },
+          {
+            "m": "GET",
+            "u": "/api/categories",
+            "status": 200,
+            "bytes": 210,
+            "ms": 1216
+          },
+          {
+            "m": "GET",
+            "u": "/api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline",
+            "status": 200,
+            "bytes": 909,
+            "ms": 181
+          },
+          {
+            "m": "GET",
+            "u": "/api/entities?due=1",
+            "status": 200,
+            "bytes": 160976591,
+            "ms": 2932
+          }
+        ]
+      },
+      "actions": {
+        "togglePlan": {
+          "label": "togglePlan",
+          "uiMs": 77,
+          "settleMs": 1040,
+          "quiet": true,
+          "requests": 3,
+          "bytes": 902,
+          "mb": 0.001,
+          "byUrl": {
+            "PUT /api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline/0d3d0eeb-ce13-4dcd-b20a-0f819207463e": {
+              "n": 1,
+              "bytes": 480,
+              "ms": 3,
+              "status": 200
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 213,
+              "ms": 107,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 209,
+              "ms": 221,
+              "status": 200
+            }
+          },
+          "taskMsToUi": 69.3,
+          "scriptMsToUi": 2.6,
+          "layoutMsToUi": 0.1,
+          "taskMsSettle": 85.1,
+          "heapMB": 209.1,
+          "longTasksMs": 0,
+          "longTasksCount": 0,
+          "maxLongTaskMs": 0,
+          "requestsDetail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline/0d3d0eeb-ce13-4dcd-b20a-0f819207463e",
+              "status": 200,
+              "bytes": 480,
+              "ms": 3
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/days",
+              "status": 200,
+              "bytes": 213,
+              "ms": 107
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/streak/current",
+              "status": 200,
+              "bytes": 209,
+              "ms": 221
+            }
+          ],
+          "persistedDone": true
+        },
+        "inlineEdit": {
+          "label": "inlineEdit",
+          "uiMs": 261,
+          "settleMs": 1767,
+          "quiet": true,
+          "requests": 3,
+          "bytes": 909,
+          "mb": 0.001,
+          "byUrl": {
+            "PUT /api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline/9a6ce037-4d9a-4938-97e5-6ac33c28326b": {
+              "n": 1,
+              "bytes": 487,
+              "ms": 2,
+              "status": 200
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 213,
+              "ms": 140,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 209,
+              "ms": 258,
+              "status": 200
+            }
+          },
+          "taskMsToUi": 204.8,
+          "scriptMsToUi": 11,
+          "layoutMsToUi": 0.8,
+          "taskMsSettle": 208.5,
+          "heapMB": 224.5,
+          "longTasksMs": 0,
+          "longTasksCount": 0,
+          "maxLongTaskMs": 0,
+          "requestsDetail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline/9a6ce037-4d9a-4938-97e5-6ac33c28326b",
+              "status": 200,
+              "bytes": 487,
+              "ms": 2
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/days",
+              "status": 200,
+              "bytes": 213,
+              "ms": 140
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/streak/current",
+              "status": 200,
+              "bytes": 209,
+              "ms": 258
+            }
+          ],
+          "persistedText": true
+        },
+        "addEntry": {
+          "label": "addEntry",
+          "uiMs": 272,
+          "settleMs": 1148,
+          "quiet": true,
+          "requests": 3,
+          "bytes": 873,
+          "mb": 0.001,
+          "byUrl": {
+            "POST /api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline": {
+              "n": 1,
+              "bytes": 451,
+              "ms": 5,
+              "status": 201
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 213,
+              "ms": 101,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 209,
+              "ms": 189,
+              "status": 200
+            }
+          },
+          "taskMsToUi": 213.7,
+          "scriptMsToUi": 10.4,
+          "layoutMsToUi": 1.2,
+          "taskMsSettle": 220.3,
+          "heapMB": 215.6,
+          "longTasksMs": 0,
+          "longTasksCount": 0,
+          "maxLongTaskMs": 0,
+          "requestsDetail": [
+            {
+              "m": "POST",
+              "u": "/api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline",
+              "status": 201,
+              "bytes": 451,
+              "ms": 5
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/days",
+              "status": 200,
+              "bytes": 213,
+              "ms": 101
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/streak/current",
+              "status": 200,
+              "bytes": 209,
+              "ms": 189
+            }
+          ],
+          "persistedText": true
+        },
+        "deleteEntry": {
+          "label": "deleteEntry",
+          "uiMs": 159,
+          "settleMs": 1124,
+          "quiet": true,
+          "requests": 3,
+          "bytes": 699,
+          "mb": 0.001,
+          "byUrl": {
+            "DELETE /api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline/230d4bc9-05e6-4db8-92be-6c895f822cb4": {
+              "n": 1,
+              "bytes": 277,
+              "ms": 2,
+              "status": 200
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 213,
+              "ms": 124,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 209,
+              "ms": 235,
+              "status": 200
+            }
+          },
+          "taskMsToUi": 101.9,
+          "scriptMsToUi": 16.1,
+          "layoutMsToUi": 0.1,
+          "taskMsSettle": 108.5,
+          "heapMB": 221.9,
+          "longTasksMs": 0,
+          "longTasksCount": 0,
+          "maxLongTaskMs": 0,
+          "requestsDetail": [
+            {
+              "m": "DELETE",
+              "u": "/api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline/230d4bc9-05e6-4db8-92be-6c895f822cb4",
+              "status": 200,
+              "bytes": 277,
+              "ms": 2
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/days",
+              "status": 200,
+              "bytes": 213,
+              "ms": 124
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/streak/current",
+              "status": 200,
+              "bytes": 209,
+              "ms": 235
+            }
+          ],
+          "persistedGone": true
+        },
+        "toggleAuto": {
+          "label": "toggleAuto",
+          "uiMs": 52,
+          "settleMs": 3511,
+          "quiet": true,
+          "requests": 5,
+          "bytes": 160977962,
+          "mb": 153.521,
+          "byUrl": {
+            "PUT /api/entities/8405e559-4bec-4353-bc07-fd4d83b4c64f": {
+              "n": 1,
+              "bytes": 739,
+              "ms": 4,
+              "status": 200
+            },
+            "GET /api/categories": {
+              "n": 1,
+              "bytes": 210,
+              "ms": 1655,
+              "status": 200
+            },
+            "GET /api/entities": {
+              "n": 1,
+              "bytes": 160976591,
+              "ms": 2196,
+              "status": 200
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 213,
+              "ms": 1849,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 209,
+              "ms": 2005,
+              "status": 200
+            }
+          },
+          "taskMsToUi": 38.6,
+          "scriptMsToUi": 3,
+          "layoutMsToUi": 0.1,
+          "taskMsSettle": 1101,
+          "heapMB": 401.6,
+          "longTasksMs": 0,
+          "longTasksCount": 0,
+          "maxLongTaskMs": 0,
+          "requestsDetail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/8405e559-4bec-4353-bc07-fd4d83b4c64f",
+              "status": 200,
+              "bytes": 739,
+              "ms": 4
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "status": 200,
+              "bytes": 210,
+              "ms": 1655
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "status": 200,
+              "bytes": 160976591,
+              "ms": 2196
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/days",
+              "status": 200,
+              "bytes": 213,
+              "ms": 1849
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/streak/current",
+              "status": 200,
+              "bytes": 209,
+              "ms": 2005
+            }
+          ],
+          "persistedCompleted": true
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "load": {
+        "label": "load",
+        "wallMs": 14593,
+        "requests": 27,
+        "bytes": 484278364,
+        "mb": 461.844,
+        "byUrl": {
+          "GET /daily": {
+            "n": 1,
+            "bytes": 2604,
+            "ms": 5,
+            "status": 200
+          },
+          "GET /assets/index-NfNJA8uC.js": {
+            "n": 1,
+            "bytes": 89381,
+            "ms": 13,
+            "status": 200
+          },
+          "GET /assets/react-DFFRzl1D.js": {
+            "n": 1,
+            "bytes": 166864,
+            "ms": 13,
+            "status": 200
+          },
+          "GET /assets/lucide-BRHsrgFt.js": {
+            "n": 1,
+            "bytes": 28360,
+            "ms": 11,
+            "status": 200
+          },
+          "GET /assets/index-DaSszKtL.css": {
+            "n": 1,
+            "bytes": 167425,
+            "ms": 12,
+            "status": 200
+          },
+          "GET https://fonts.googleapis.com/css2": {
+            "n": 1,
+            "bytes": 1843,
+            "ms": 83,
+            "status": 200
+          },
+          "GET /assets/DailyNote-c9Pe5iw4.js": {
+            "n": 1,
+            "bytes": 21230,
+            "ms": 6,
+            "status": 200
+          },
+          "GET /assets/EntityDetail-DI5gLnu3.js": {
+            "n": 1,
+            "bytes": 124581,
+            "ms": 2058,
+            "status": 200
+          },
+          "GET /assets/editor-DU3islHy.js": {
+            "n": 1,
+            "bytes": 588826,
+            "ms": 6152,
+            "status": 200
+          },
+          "GET /assets/tags-CV2tRyfP.js": {
+            "n": 1,
+            "bytes": 641,
+            "ms": 2059,
+            "status": 200
+          },
+          "GET /assets/ai-C16ohkOp.css": {
+            "n": 1,
+            "bytes": 9620,
+            "ms": 2062,
+            "status": 200
+          },
+          "GET /assets/FocusTimer-Dsn3nqx3.js": {
+            "n": 1,
+            "bytes": 3152,
+            "ms": 2066,
+            "status": 200
+          },
+          "GET /api/categories": {
+            "n": 2,
+            "bytes": 639,
+            "ms": 345,
+            "status": 200
+          },
+          "GET /api/entities": {
+            "n": 3,
+            "bytes": 482929773,
+            "ms": 9317,
+            "status": 200
+          },
+          "GET /api/uploads/check": {
+            "n": 1,
+            "bytes": 280,
+            "ms": 2255,
+            "status": 200
+          },
+          "GET /api/settings": {
+            "n": 1,
+            "bytes": 267,
+            "ms": 2256,
+            "status": 200
+          },
+          "GET https://fonts.gstatic.com/s/elmssans/v7/q5uFsoS_Lf9xv7Su1Fp4BDRZq4ZYCA.woff2": {
+            "n": 1,
+            "bytes": 28142,
+            "ms": 82,
+            "status": 200
+          },
+          "GET https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2": {
+            "n": 1,
+            "bytes": 31881,
+            "ms": 76,
+            "status": 200
+          },
+          "GET /assets/QuickNote-01o9PFGQ.js": {
+            "n": 1,
+            "bytes": 2051,
+            "ms": 2977,
+            "status": 200
+          },
+          "GET /api/focus/stats": {
+            "n": 1,
+            "bytes": 327,
+            "ms": 201,
+            "status": 200
+          },
+          "GET /api/daily/2099-08-08": {
+            "n": 1,
+            "bytes": 906,
+            "ms": 37,
+            "status": 200
+          },
+          "GET /api/daily/days": {
+            "n": 1,
+            "bytes": 78384,
+            "ms": 195,
+            "status": 200
+          },
+          "GET /api/daily/streak/current": {
+            "n": 1,
+            "bytes": 278,
+            "ms": 345,
+            "status": 200
+          },
+          "GET /api/entities/0bf417cd-c5c4-4bb0-a760-d73c6dc0ece5/timeline": {
+            "n": 1,
+            "bytes": 909,
+            "ms": 301,
+            "status": 200
+          }
+        },
+        "detail": [
+          {
+            "m": "GET",
+            "u": "/daily?date=2099-08-08",
+            "status": 200,
+            "bytes": 2604,
+            "ms": 5
+          },
+          {
+            "m": "GET",
+            "u": "/assets/index-NfNJA8uC.js",
+            "status": 200,
+            "bytes": 89381,
+            "ms": 13
+          },
+          {
+            "m": "GET",
+            "u": "/assets/react-DFFRzl1D.js",
+            "status": 200,
+            "bytes": 166864,
+            "ms": 13
+          },
+          {
+            "m": "GET",
+            "u": "/assets/lucide-BRHsrgFt.js",
+            "status": 200,
+            "bytes": 28360,
+            "ms": 11
+          },
+          {
+            "m": "GET",
+            "u": "/assets/index-DaSszKtL.css",
+            "status": 200,
+            "bytes": 167425,
+            "ms": 12
+          },
+          {
+            "m": "GET",
+            "u": "https://fonts.googleapis.com/css2?family=Elms+Sans:wght@400;500;600;700;800&family=Calistoga&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,400&display=swap",
+            "status": 200,
+            "bytes": 1843,
+            "ms": 83
+          },
+          {
+            "m": "GET",
+            "u": "/assets/DailyNote-c9Pe5iw4.js",
+            "status": 200,
+            "bytes": 21230,
+            "ms": 6
+          },
+          {
+            "m": "GET",
+            "u": "/assets/EntityDetail-DI5gLnu3.js",
+            "status": 200,
+            "bytes": 124581,
+            "ms": 2058
+          },
+          {
+            "m": "GET",
+            "u": "/assets/editor-DU3islHy.js",
+            "status": 200,
+            "bytes": 588826,
+            "ms": 6152
+          },
+          {
+            "m": "GET",
+            "u": "/assets/tags-CV2tRyfP.js",
+            "status": 200,
+            "bytes": 641,
+            "ms": 2059
+          },
+          {
+            "m": "GET",
+            "u": "/assets/ai-C16ohkOp.css",
+            "status": 200,
+            "bytes": 9620,
+            "ms": 2062
+          },
+          {
+            "m": "GET",
+            "u": "/assets/FocusTimer-Dsn3nqx3.js",
+            "status": 200,
+            "bytes": 3152,
+            "ms": 2066
+          },
+          {
+            "m": "GET",
+            "u": "/api/categories",
+            "status": 200,
+            "bytes": 429,
+            "ms": 8
+          },
+          {
+            "m": "GET",
+            "u": "/api/entities",
+            "status": 200,
+            "bytes": 160976591,
+            "ms": 9317
+          },
+          {
+            "m": "GET",
+            "u": "/api/uploads/check",
+            "status": 200,
+            "bytes": 280,
+            "ms": 2255
+          },
+          {
+            "m": "GET",
+            "u": "/api/settings",
+            "status": 200,
+            "bytes": 267,
+            "ms": 2256
+          },
+          {
+            "m": "GET",
+            "u": "https://fonts.gstatic.com/s/elmssans/v7/q5uFsoS_Lf9xv7Su1Fp4BDRZq4ZYCA.woff2",
+            "status": 200,
+            "bytes": 28142,
+            "ms": 82
+          },
+          {
+            "m": "GET",
+            "u": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
+            "status": 200,
+            "bytes": 31881,
+            "ms": 76
+          },
+          {
+            "m": "GET",
+            "u": "/assets/QuickNote-01o9PFGQ.js",
+            "status": 200,
+            "bytes": 2051,
+            "ms": 2977
+          },
+          {
+            "m": "GET",
+            "u": "/api/focus/stats",
+            "status": 200,
+            "bytes": 327,
+            "ms": 201
+          },
+          {
+            "m": "GET",
+            "u": "/api/entities",
+            "status": 200,
+            "bytes": 160976591,
+            "ms": 6648
+          },
+          {
+            "m": "GET",
+            "u": "/api/daily/2099-08-08?create=0",
+            "status": 200,
+            "bytes": 906,
+            "ms": 37
+          },
+          {
+            "m": "GET",
+            "u": "/api/daily/days",
+            "status": 200,
+            "bytes": 78384,
+            "ms": 195
+          },
+          {
+            "m": "GET",
+            "u": "/api/daily/streak/current",
+            "status": 200,
+            "bytes": 278,
+            "ms": 345
+          },
+          {
+            "m": "GET",
+            "u": "/api/categories",
+            "status": 200,
+            "bytes": 210,
+            "ms": 345
+          },
+          {
+            "m": "GET",
+            "u": "/api/entities/0bf417cd-c5c4-4bb0-a760-d73c6dc0ece5/timeline",
+            "status": 200,
+            "bytes": 909,
+            "ms": 301
+          },
+          {
+            "m": "GET",
+            "u": "/api/entities?due=1",
+            "status": 200,
+            "bytes": 160976591,
+            "ms": 2953
+          }
+        ]
+      },
+      "actions": {
+        "togglePlan": {
+          "label": "togglePlan",
+          "uiMs": 94,
+          "settleMs": 1229,
+          "quiet": true,
+          "requests": 3,
+          "bytes": 902,
+          "mb": 0.001,
+          "byUrl": {
+            "PUT /api/entities/0bf417cd-c5c4-4bb0-a760-d73c6dc0ece5/timeline/c99783ba-9cd7-4029-ba3b-48dc148ce187": {
+              "n": 1,
+              "bytes": 480,
+              "ms": 7,
+              "status": 200
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 213,
+              "ms": 207,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 209,
+              "ms": 389,
+              "status": 200
+            }
+          },
+          "taskMsToUi": 79.7,
+          "scriptMsToUi": 2.5,
+          "layoutMsToUi": 0.3,
+          "taskMsSettle": 95,
+          "heapMB": 211.7,
+          "longTasksMs": 0,
+          "longTasksCount": 0,
+          "maxLongTaskMs": 0,
+          "requestsDetail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/0bf417cd-c5c4-4bb0-a760-d73c6dc0ece5/timeline/c99783ba-9cd7-4029-ba3b-48dc148ce187",
+              "status": 200,
+              "bytes": 480,
+              "ms": 7
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/days",
+              "status": 200,
+              "bytes": 213,
+              "ms": 207
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/streak/current",
+              "status": 200,
+              "bytes": 209,
+              "ms": 389
+            }
+          ],
+          "persistedDone": true
+        },
+        "inlineEdit": {
+          "label": "inlineEdit",
+          "uiMs": 224,
+          "settleMs": 1225,
+          "quiet": true,
+          "requests": 3,
+          "bytes": 909,
+          "mb": 0.001,
+          "byUrl": {
+            "PUT /api/entities/0bf417cd-c5c4-4bb0-a760-d73c6dc0ece5/timeline/ec6db764-7164-420a-9ed4-4da80ed5c4cb": {
+              "n": 1,
+              "bytes": 487,
+              "ms": 3,
+              "status": 200
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 213,
+              "ms": 173,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 209,
+              "ms": 335,
+              "status": 200
+            }
+          },
+          "taskMsToUi": 164.9,
+          "scriptMsToUi": 9.5,
+          "layoutMsToUi": 0.7,
+          "taskMsSettle": 167.6,
+          "heapMB": 227.2,
+          "longTasksMs": 0,
+          "longTasksCount": 0,
+          "maxLongTaskMs": 0,
+          "requestsDetail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/0bf417cd-c5c4-4bb0-a760-d73c6dc0ece5/timeline/ec6db764-7164-420a-9ed4-4da80ed5c4cb",
+              "status": 200,
+              "bytes": 487,
+              "ms": 3
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/days",
+              "status": 200,
+              "bytes": 213,
+              "ms": 173
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/streak/current",
+              "status": 200,
+              "bytes": 209,
+              "ms": 335
+            }
+          ],
+          "persistedText": true
+        },
+        "addEntry": {
+          "label": "addEntry",
+          "uiMs": 322,
+          "settleMs": 1629,
+          "quiet": true,
+          "requests": 3,
+          "bytes": 873,
+          "mb": 0.001,
+          "byUrl": {
+            "POST /api/entities/0bf417cd-c5c4-4bb0-a760-d73c6dc0ece5/timeline": {
+              "n": 1,
+              "bytes": 451,
+              "ms": 2,
+              "status": 201
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 213,
+              "ms": 331,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 209,
+              "ms": 585,
+              "status": 200
+            }
+          },
+          "taskMsToUi": 255.2,
+          "scriptMsToUi": 10.2,
+          "layoutMsToUi": 1.2,
+          "taskMsSettle": 262.2,
+          "heapMB": 221.6,
+          "longTasksMs": 0,
+          "longTasksCount": 0,
+          "maxLongTaskMs": 0,
+          "requestsDetail": [
+            {
+              "m": "POST",
+              "u": "/api/entities/0bf417cd-c5c4-4bb0-a760-d73c6dc0ece5/timeline",
+              "status": 201,
+              "bytes": 451,
+              "ms": 2
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/days",
+              "status": 200,
+              "bytes": 213,
+              "ms": 331
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/streak/current",
+              "status": 200,
+              "bytes": 209,
+              "ms": 585
+            }
+          ],
+          "persistedText": true
+        },
+        "deleteEntry": {
+          "label": "deleteEntry",
+          "uiMs": 168,
+          "settleMs": 1305,
+          "quiet": true,
+          "requests": 3,
+          "bytes": 699,
+          "mb": 0.001,
+          "byUrl": {
+            "DELETE /api/entities/0bf417cd-c5c4-4bb0-a760-d73c6dc0ece5/timeline/b2e0984b-5c7c-41ca-9078-2c651f9d2837": {
+              "n": 1,
+              "bytes": 277,
+              "ms": 7,
+              "status": 200
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 213,
+              "ms": 192,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 209,
+              "ms": 397,
+              "status": 200
+            }
+          },
+          "taskMsToUi": 92.1,
+          "scriptMsToUi": 14.5,
+          "layoutMsToUi": 0.1,
+          "taskMsSettle": 97.7,
+          "heapMB": 228,
+          "longTasksMs": 0,
+          "longTasksCount": 0,
+          "maxLongTaskMs": 0,
+          "requestsDetail": [
+            {
+              "m": "DELETE",
+              "u": "/api/entities/0bf417cd-c5c4-4bb0-a760-d73c6dc0ece5/timeline/b2e0984b-5c7c-41ca-9078-2c651f9d2837",
+              "status": 200,
+              "bytes": 277,
+              "ms": 7
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/days",
+              "status": 200,
+              "bytes": 213,
+              "ms": 192
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/streak/current",
+              "status": 200,
+              "bytes": 209,
+              "ms": 397
+            }
+          ],
+          "persistedGone": true
+        },
+        "toggleAuto": {
+          "label": "toggleAuto",
+          "uiMs": 74,
+          "settleMs": 3358,
+          "quiet": true,
+          "requests": 5,
+          "bytes": 160977962,
+          "mb": 153.521,
+          "byUrl": {
+            "PUT /api/entities/f0862f8e-9ec3-4e44-99f5-61a4b510e476": {
+              "n": 1,
+              "bytes": 739,
+              "ms": 9,
+              "status": 200
+            },
+            "GET /api/categories": {
+              "n": 1,
+              "bytes": 210,
+              "ms": 1929,
+              "status": 200
+            },
+            "GET /api/entities": {
+              "n": 1,
+              "bytes": 160976591,
+              "ms": 2316,
+              "status": 200
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 213,
+              "ms": 2039,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 209,
+              "ms": 2140,
+              "status": 200
+            }
+          },
+          "taskMsToUi": 50.9,
+          "scriptMsToUi": 3.1,
+          "layoutMsToUi": 0.1,
+          "taskMsSettle": 670.4,
+          "heapMB": 399.8,
+          "longTasksMs": 0,
+          "longTasksCount": 0,
+          "maxLongTaskMs": 0,
+          "requestsDetail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/f0862f8e-9ec3-4e44-99f5-61a4b510e476",
+              "status": 200,
+              "bytes": 739,
+              "ms": 9
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "status": 200,
+              "bytes": 210,
+              "ms": 1929
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "status": 200,
+              "bytes": 160976591,
+              "ms": 2316
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/days",
+              "status": 200,
+              "bytes": 213,
+              "ms": 2039
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/streak/current",
+              "status": 200,
+              "bytes": 209,
+              "ms": 2140
+            }
+          ],
+          "persistedCompleted": true
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "load": {
+        "label": "load",
+        "wallMs": 11317,
+        "requests": 27,
+        "bytes": 484278579,
+        "mb": 461.844,
+        "byUrl": {
+          "GET /daily": {
+            "n": 1,
+            "bytes": 2604,
+            "ms": 3,
+            "status": 200
+          },
+          "GET /assets/index-NfNJA8uC.js": {
+            "n": 1,
+            "bytes": 89381,
+            "ms": 6,
+            "status": 200
+          },
+          "GET /assets/react-DFFRzl1D.js": {
+            "n": 1,
+            "bytes": 166864,
+            "ms": 7,
+            "status": 200
+          },
+          "GET /assets/lucide-BRHsrgFt.js": {
+            "n": 1,
+            "bytes": 28360,
+            "ms": 6,
+            "status": 200
+          },
+          "GET /assets/index-DaSszKtL.css": {
+            "n": 1,
+            "bytes": 167425,
+            "ms": 7,
+            "status": 200
+          },
+          "GET https://fonts.googleapis.com/css2": {
+            "n": 1,
+            "bytes": 1843,
+            "ms": 69,
+            "status": 200
+          },
+          "GET /assets/DailyNote-c9Pe5iw4.js": {
+            "n": 1,
+            "bytes": 21230,
+            "ms": 5,
+            "status": 200
+          },
+          "GET /assets/EntityDetail-DI5gLnu3.js": {
+            "n": 1,
+            "bytes": 124581,
+            "ms": 8,
+            "status": 200
+          },
+          "GET /assets/editor-DU3islHy.js": {
+            "n": 1,
+            "bytes": 588826,
+            "ms": 3666,
+            "status": 200
+          },
+          "GET /assets/tags-CV2tRyfP.js": {
+            "n": 1,
+            "bytes": 641,
+            "ms": 6,
+            "status": 200
+          },
+          "GET /assets/ai-C16ohkOp.css": {
+            "n": 1,
+            "bytes": 9620,
+            "ms": 7,
+            "status": 200
+          },
+          "GET /assets/FocusTimer-Dsn3nqx3.js": {
+            "n": 1,
+            "bytes": 3152,
+            "ms": 7,
+            "status": 200
+          },
+          "GET /api/categories": {
+            "n": 2,
+            "bytes": 639,
+            "ms": 238,
+            "status": 200
+          },
+          "GET /api/entities": {
+            "n": 3,
+            "bytes": 482929988,
+            "ms": 3958,
+            "status": 200
+          },
+          "GET /api/uploads/check": {
+            "n": 1,
+            "bytes": 280,
+            "ms": 1386,
+            "status": 200
+          },
+          "GET /api/settings": {
+            "n": 1,
+            "bytes": 267,
+            "ms": 1387,
+            "status": 200
+          },
+          "GET /api/focus/stats": {
+            "n": 1,
+            "bytes": 327,
+            "ms": 1261,
+            "status": 200
+          },
+          "GET https://fonts.gstatic.com/s/elmssans/v7/q5uFsoS_Lf9xv7Su1Fp4BDRZq4ZYCA.woff2": {
+            "n": 1,
+            "bytes": 28557,
+            "ms": 61,
+            "status": 200
+          },
+          "GET https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2": {
+            "n": 1,
+            "bytes": 31466,
+            "ms": 70,
+            "status": 200
+          },
+          "GET /assets/QuickNote-01o9PFGQ.js": {
+            "n": 1,
+            "bytes": 2051,
+            "ms": 2453,
+            "status": 200
+          },
+          "GET /api/daily/2099-08-08": {
+            "n": 1,
+            "bytes": 906,
+            "ms": 31,
+            "status": 200
+          },
+          "GET /api/daily/days": {
+            "n": 1,
+            "bytes": 78384,
+            "ms": 143,
+            "status": 200
+          },
+          "GET /api/daily/streak/current": {
+            "n": 1,
+            "bytes": 278,
+            "ms": 238,
+            "status": 200
+          },
+          "GET /api/entities/dac8f0d7-9d7f-4740-ae2f-dc6519015e19/timeline": {
+            "n": 1,
+            "bytes": 909,
+            "ms": 3,
+            "status": 200
+          }
+        },
+        "detail": [
+          {
+            "m": "GET",
+            "u": "/daily?date=2099-08-08",
+            "status": 200,
+            "bytes": 2604,
+            "ms": 3
+          },
+          {
+            "m": "GET",
+            "u": "/assets/index-NfNJA8uC.js",
+            "status": 200,
+            "bytes": 89381,
+            "ms": 6
+          },
+          {
+            "m": "GET",
+            "u": "/assets/react-DFFRzl1D.js",
+            "status": 200,
+            "bytes": 166864,
+            "ms": 7
+          },
+          {
+            "m": "GET",
+            "u": "/assets/lucide-BRHsrgFt.js",
+            "status": 200,
+            "bytes": 28360,
+            "ms": 6
+          },
+          {
+            "m": "GET",
+            "u": "/assets/index-DaSszKtL.css",
+            "status": 200,
+            "bytes": 167425,
+            "ms": 7
+          },
+          {
+            "m": "GET",
+            "u": "https://fonts.googleapis.com/css2?family=Elms+Sans:wght@400;500;600;700;800&family=Calistoga&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,400&display=swap",
+            "status": 200,
+            "bytes": 1843,
+            "ms": 69
+          },
+          {
+            "m": "GET",
+            "u": "/assets/DailyNote-c9Pe5iw4.js",
+            "status": 200,
+            "bytes": 21230,
+            "ms": 5
+          },
+          {
+            "m": "GET",
+            "u": "/assets/EntityDetail-DI5gLnu3.js",
+            "status": 200,
+            "bytes": 124581,
+            "ms": 8
+          },
+          {
+            "m": "GET",
+            "u": "/assets/editor-DU3islHy.js",
+            "status": 200,
+            "bytes": 588826,
+            "ms": 3666
+          },
+          {
+            "m": "GET",
+            "u": "/assets/tags-CV2tRyfP.js",
+            "status": 200,
+            "bytes": 641,
+            "ms": 6
+          },
+          {
+            "m": "GET",
+            "u": "/assets/ai-C16ohkOp.css",
+            "status": 200,
+            "bytes": 9620,
+            "ms": 7
+          },
+          {
+            "m": "GET",
+            "u": "/assets/FocusTimer-Dsn3nqx3.js",
+            "status": 200,
+            "bytes": 3152,
+            "ms": 7
+          },
+          {
+            "m": "GET",
+            "u": "/api/categories",
+            "status": 200,
+            "bytes": 429,
+            "ms": 2
+          },
+          {
+            "m": "GET",
+            "u": "/api/entities",
+            "status": 200,
+            "bytes": 160976591,
+            "ms": 3958
+          },
+          {
+            "m": "GET",
+            "u": "/api/uploads/check",
+            "status": 200,
+            "bytes": 280,
+            "ms": 1386
+          },
+          {
+            "m": "GET",
+            "u": "/api/settings",
+            "status": 200,
+            "bytes": 267,
+            "ms": 1387
+          },
+          {
+            "m": "GET",
+            "u": "/api/focus/stats",
+            "status": 200,
+            "bytes": 327,
+            "ms": 1261
+          },
+          {
+            "m": "GET",
+            "u": "https://fonts.gstatic.com/s/elmssans/v7/q5uFsoS_Lf9xv7Su1Fp4BDRZq4ZYCA.woff2",
+            "status": 200,
+            "bytes": 28557,
+            "ms": 61
+          },
+          {
+            "m": "GET",
+            "u": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
+            "status": 200,
+            "bytes": 31466,
+            "ms": 70
+          },
+          {
+            "m": "GET",
+            "u": "/assets/QuickNote-01o9PFGQ.js",
+            "status": 200,
+            "bytes": 2051,
+            "ms": 2453
+          },
+          {
+            "m": "GET",
+            "u": "/api/entities",
+            "status": 200,
+            "bytes": 160976806,
+            "ms": 2973
+          },
+          {
+            "m": "GET",
+            "u": "/api/daily/2099-08-08?create=0",
+            "status": 200,
+            "bytes": 906,
+            "ms": 31
+          },
+          {
+            "m": "GET",
+            "u": "/api/daily/days",
+            "status": 200,
+            "bytes": 78384,
+            "ms": 143
+          },
+          {
+            "m": "GET",
+            "u": "/api/daily/streak/current",
+            "status": 200,
+            "bytes": 278,
+            "ms": 238
+          },
+          {
+            "m": "GET",
+            "u": "/api/categories",
+            "status": 200,
+            "bytes": 210,
+            "ms": 238
+          },
+          {
+            "m": "GET",
+            "u": "/api/entities/dac8f0d7-9d7f-4740-ae2f-dc6519015e19/timeline",
+            "status": 200,
+            "bytes": 909,
+            "ms": 3
+          },
+          {
+            "m": "GET",
+            "u": "/api/entities?due=1",
+            "status": 200,
+            "bytes": 160976591,
+            "ms": 1405
+          }
+        ]
+      },
+      "actions": {
+        "togglePlan": {
+          "label": "togglePlan",
+          "uiMs": 64,
+          "settleMs": 971,
+          "quiet": true,
+          "requests": 3,
+          "bytes": 902,
+          "mb": 0.001,
+          "byUrl": {
+            "PUT /api/entities/dac8f0d7-9d7f-4740-ae2f-dc6519015e19/timeline/529f7658-9d01-4682-90e1-4a14055d0a1a": {
+              "n": 1,
+              "bytes": 480,
+              "ms": 2,
+              "status": 200
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 213,
+              "ms": 85,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 209,
+              "ms": 168,
+              "status": 200
+            }
+          },
+          "taskMsToUi": 60.4,
+          "scriptMsToUi": 2.4,
+          "layoutMsToUi": 0.1,
+          "taskMsSettle": 72.8,
+          "heapMB": 510.5,
+          "longTasksMs": 0,
+          "longTasksCount": 0,
+          "maxLongTaskMs": 0,
+          "requestsDetail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/dac8f0d7-9d7f-4740-ae2f-dc6519015e19/timeline/529f7658-9d01-4682-90e1-4a14055d0a1a",
+              "status": 200,
+              "bytes": 480,
+              "ms": 2
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/days",
+              "status": 200,
+              "bytes": 213,
+              "ms": 85
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/streak/current",
+              "status": 200,
+              "bytes": 209,
+              "ms": 168
+            }
+          ],
+          "persistedDone": true
+        },
+        "inlineEdit": {
+          "label": "inlineEdit",
+          "uiMs": 207,
+          "settleMs": 1034,
+          "quiet": true,
+          "requests": 3,
+          "bytes": 909,
+          "mb": 0.001,
+          "byUrl": {
+            "PUT /api/entities/dac8f0d7-9d7f-4740-ae2f-dc6519015e19/timeline/cdfe2596-7462-4bad-b0a7-7409ac90853a": {
+              "n": 1,
+              "bytes": 487,
+              "ms": 2,
+              "status": 200
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 213,
+              "ms": 85,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 209,
+              "ms": 167,
+              "status": 200
+            }
+          },
+          "taskMsToUi": 155.3,
+          "scriptMsToUi": 9,
+          "layoutMsToUi": 0.6,
+          "taskMsSettle": 157.1,
+          "heapMB": 526,
+          "longTasksMs": 0,
+          "longTasksCount": 0,
+          "maxLongTaskMs": 0,
+          "requestsDetail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/dac8f0d7-9d7f-4740-ae2f-dc6519015e19/timeline/cdfe2596-7462-4bad-b0a7-7409ac90853a",
+              "status": 200,
+              "bytes": 487,
+              "ms": 2
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/days",
+              "status": 200,
+              "bytes": 213,
+              "ms": 85
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/streak/current",
+              "status": 200,
+              "bytes": 209,
+              "ms": 167
+            }
+          ],
+          "persistedText": true
+        },
+        "addEntry": {
+          "label": "addEntry",
+          "uiMs": 328,
+          "settleMs": 1197,
+          "quiet": true,
+          "requests": 3,
+          "bytes": 873,
+          "mb": 0.001,
+          "byUrl": {
+            "POST /api/entities/dac8f0d7-9d7f-4740-ae2f-dc6519015e19/timeline": {
+              "n": 1,
+              "bytes": 451,
+              "ms": 3,
+              "status": 201
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 213,
+              "ms": 94,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 209,
+              "ms": 179,
+              "status": 200
+            }
+          },
+          "taskMsToUi": 279.1,
+          "scriptMsToUi": 9.7,
+          "layoutMsToUi": 1.1,
+          "taskMsSettle": 285.4,
+          "heapMB": 220.8,
+          "longTasksMs": 0,
+          "longTasksCount": 0,
+          "maxLongTaskMs": 0,
+          "requestsDetail": [
+            {
+              "m": "POST",
+              "u": "/api/entities/dac8f0d7-9d7f-4740-ae2f-dc6519015e19/timeline",
+              "status": 201,
+              "bytes": 451,
+              "ms": 3
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/days",
+              "status": 200,
+              "bytes": 213,
+              "ms": 94
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/streak/current",
+              "status": 200,
+              "bytes": 209,
+              "ms": 179
+            }
+          ],
+          "persistedText": true
+        },
+        "deleteEntry": {
+          "label": "deleteEntry",
+          "uiMs": 177,
+          "settleMs": 1080,
+          "quiet": true,
+          "requests": 3,
+          "bytes": 699,
+          "mb": 0.001,
+          "byUrl": {
+            "DELETE /api/entities/dac8f0d7-9d7f-4740-ae2f-dc6519015e19/timeline/8f65d4cc-2304-4771-8b8a-f03a26c6012b": {
+              "n": 1,
+              "bytes": 277,
+              "ms": 2,
+              "status": 200
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 213,
+              "ms": 87,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 209,
+              "ms": 172,
+              "status": 200
+            }
+          },
+          "taskMsToUi": 96.4,
+          "scriptMsToUi": 15.2,
+          "layoutMsToUi": 0.1,
+          "taskMsSettle": 101.1,
+          "heapMB": 227.2,
+          "longTasksMs": 0,
+          "longTasksCount": 0,
+          "maxLongTaskMs": 0,
+          "requestsDetail": [
+            {
+              "m": "DELETE",
+              "u": "/api/entities/dac8f0d7-9d7f-4740-ae2f-dc6519015e19/timeline/8f65d4cc-2304-4771-8b8a-f03a26c6012b",
+              "status": 200,
+              "bytes": 277,
+              "ms": 2
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/days",
+              "status": 200,
+              "bytes": 213,
+              "ms": 87
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/streak/current",
+              "status": 200,
+              "bytes": 209,
+              "ms": 172
+            }
+          ],
+          "persistedGone": true
+        },
+        "toggleAuto": {
+          "label": "toggleAuto",
+          "uiMs": 57,
+          "settleMs": 2631,
+          "quiet": true,
+          "requests": 5,
+          "bytes": 160977962,
+          "mb": 153.521,
+          "byUrl": {
+            "PUT /api/entities/42535372-d4f7-4da8-b838-d34c354fb10f": {
+              "n": 1,
+              "bytes": 739,
+              "ms": 4,
+              "status": 200
+            },
+            "GET /api/categories": {
+              "n": 1,
+              "bytes": 210,
+              "ms": 1068,
+              "status": 200
+            },
+            "GET /api/entities": {
+              "n": 1,
+              "bytes": 160976591,
+              "ms": 1405,
+              "status": 200
+            },
+            "GET /api/daily/days": {
+              "n": 1,
+              "bytes": 213,
+              "ms": 1164,
+              "status": 200
+            },
+            "GET /api/daily/streak/current": {
+              "n": 1,
+              "bytes": 209,
+              "ms": 1256,
+              "status": 200
+            }
+          },
+          "taskMsToUi": 43.8,
+          "scriptMsToUi": 2.8,
+          "layoutMsToUi": 0.1,
+          "taskMsSettle": 680.8,
+          "heapMB": 398.9,
+          "longTasksMs": 0,
+          "longTasksCount": 0,
+          "maxLongTaskMs": 0,
+          "requestsDetail": [
+            {
+              "m": "PUT",
+              "u": "/api/entities/42535372-d4f7-4da8-b838-d34c354fb10f",
+              "status": 200,
+              "bytes": 739,
+              "ms": 4
+            },
+            {
+              "m": "GET",
+              "u": "/api/categories",
+              "status": 200,
+              "bytes": 210,
+              "ms": 1068
+            },
+            {
+              "m": "GET",
+              "u": "/api/entities",
+              "status": 200,
+              "bytes": 160976591,
+              "ms": 1405
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/days",
+              "status": 200,
+              "bytes": 213,
+              "ms": 1164
+            },
+            {
+              "m": "GET",
+              "u": "/api/daily/streak/current",
+              "status": 200,
+              "bytes": 209,
+              "ms": 1256
+            }
+          ],
+          "persistedCompleted": true
+        }
+      }
+    }
+  ],
+  "at": "2026-12-26T19:10:36.354Z"
+}

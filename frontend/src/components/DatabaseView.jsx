@@ -27,7 +27,8 @@ export default function DatabaseViewComponent({ node, deleteNode, onNavigate }) 
 
 	useEffect(
 		() =>
-			onEntityChanged(() => {
+			onEntityChanged((e) => {
+				if (e?.detail?.timelineOnly) return;
 				api.getEntities({ type: 'note' })
 					.then(setEntities)
 					.catch(() => {});

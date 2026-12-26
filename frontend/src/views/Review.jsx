@@ -56,7 +56,14 @@ export default function ReviewView() {
 	}
 
 	useEffect(load, [filterTag, showAll, mode]);
-	useEffect(() => onEntityChanged(load), []);
+	useEffect(
+		() =>
+			onEntityChanged((e) => {
+				if (e?.detail?.timelineOnly) return;
+				load();
+			}),
+		[],
+	);
 
 	const card = cards[idx];
 

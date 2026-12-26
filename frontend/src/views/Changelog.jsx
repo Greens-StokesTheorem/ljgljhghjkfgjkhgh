@@ -1,5 +1,34 @@
 const RELEASES = [
 	{
+		title: 'Daily-plan actions stop refetching the whole workspace',
+		date: 'Dec 26, 2026',
+		desc: 'Checking off a plan item — or adding, editing or deleting one — now touches only the plan instead of pulling every note in the workspace.',
+		sections: [
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'TimelinePanel now loads plan rows and due-date auto entries separately. Plan mutations (done toggle, add, inline edit, delete) apply the API response locally and broadcast entity-changed with { entityId, source: \'timeline\', timelineOnly: true }; they never re-fetch /api/entities or fire a second timeline GET. DailyNote.cleanupIfEmpty reuses the panel\'s updated row list so only deleting the last row removes an empty daily.',
+					'Sidebar, Dashboard, Notes, Calendar, Agenda, MiniCalendar, Kanban, Review, EntityDetail, DatabaseView and EmbeddedPageView ignore timelineOnly events. TimelinePanel ignores its own broadcasts, refreshes only the timeline on timelineOnly events from other sources (Daily Prep), and still fully refreshes on plain events. DailyNote still refreshes its day list + streak so calendar markers stay accurate.',
+					'Auto (due-dated) entries update their completion from the PUT response and emit a normal-scoped { entityId, source: \'timeline\' } event, so completion still propagates to other views once without TimelinePanel double-fetching the workspace list.',
+				],
+			},
+			{
+				label: '🎨 Views',
+				items: [
+					'A plan checkbox, inline edit, add or delete now costs 3 requests (<1 KB: the timeline write plus daily days/streak) instead of 10 requests / 152 MB on large (461 MB on huge), cutting click→UI from ~0.7–3.1 s to ~70–120 ms on large and ~80–330 ms on huge.',
+					'Checking an auto calendar entry drops from 3 workspace-list fetches + 2 timeline reloads to 1 workspace-list refresh from Sidebar; click→UI drops from ~4.1 s to ~27 ms on large and ~16.6 s to ~57 ms on huge.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-timeline.spec.js: plan toggle/edit/add/delete persist with zero GET /api/entities and zero duplicate timeline GETs; auto entry toggle completes the entity with a single Sidebar refresh; plain events still refresh TimelinePanel + Sidebar while external timelineOnly events refresh the timeline only; first plan row on an empty day creates the daily + calendar marker and deleting the last row removes it. All test entities/timelines are permanently deleted.',
+					'bench-10wh/daily-timeline.mjs (Playwright + CDP network bytes, 3 trials, large + huge): before/after medians saved under bench-10wh/results/.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

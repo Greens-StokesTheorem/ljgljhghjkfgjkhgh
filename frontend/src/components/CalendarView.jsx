@@ -139,7 +139,14 @@ export default function CalendarView() {
 		fetchEntities();
 	}, [fetchEntities]);
 
-	useEffect(() => onEntityChanged(fetchEntities), [fetchEntities]);
+	useEffect(
+		() =>
+			onEntityChanged((e) => {
+				if (e?.detail?.timelineOnly) return;
+				fetchEntities();
+			}),
+		[fetchEntities],
+	);
 
 	// dayKey → entities (built once per entity change; cells just look up)
 	const byDay = useMemo(() => {

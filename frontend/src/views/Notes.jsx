@@ -385,7 +385,14 @@ export default function Notes() {
 	useEffect(() => {
 		fetchNotes();
 	}, [fetchNotes]);
-	useEffect(() => onEntityChanged(fetchNotes), [fetchNotes]);
+	useEffect(
+		() =>
+			onEntityChanged((e) => {
+				if (e?.detail?.timelineOnly) return;
+				fetchNotes();
+			}),
+		[fetchNotes],
+	);
 
 	async function handleNewNote() {
 		try {

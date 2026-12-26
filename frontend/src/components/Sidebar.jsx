@@ -90,7 +90,10 @@ export default function Sidebar({
 	}, []);
 	useEffect(
 		() =>
-			onEntityChanged(() => {
+			onEntityChanged((e) => {
+				// Timeline plan-row mutations never change entity rows (pages,
+				// categories, favorites) — skip the full workspace refetch.
+				if (e?.detail?.timelineOnly) return;
 				Promise.all([api.getCategories(), api.getEntities()])
 					.then(([cats, ents]) => {
 						setCategories(cats);

@@ -1,0 +1,55 @@
+[fix-huge] trial 1/3: load 27 req / 461.844 MB in 11653ms; togglePlan 3req/0.001MB ui=77ms settle=1040ms; inlineEdit 3req/0.001MB ui=261ms settle=1767ms; addEntry 3req/0.001MB ui=272ms settle=1148ms; deleteEntry 3req/0.001MB ui=159ms settle=1124ms; toggleAuto 5req/153.521MB ui=52ms settle=3511ms
+[fix-huge] trial 2/3: load 27 req / 461.844 MB in 14593ms; togglePlan 3req/0.001MB ui=94ms settle=1229ms; inlineEdit 3req/0.001MB ui=224ms settle=1225ms; addEntry 3req/0.001MB ui=322ms settle=1629ms; deleteEntry 3req/0.001MB ui=168ms settle=1305ms; toggleAuto 5req/153.521MB ui=74ms settle=3358ms
+[fix-huge] trial 3/3: load 27 req / 461.844 MB in 11317ms; togglePlan 3req/0.001MB ui=64ms settle=971ms; inlineEdit 3req/0.001MB ui=207ms settle=1034ms; addEntry 3req/0.001MB ui=328ms settle=1197ms; deleteEntry 3req/0.001MB ui=177ms settle=1080ms; toggleAuto 5req/153.521MB ui=57ms settle=2631ms
+
+=== fix-huge (median of 3) ===
+load: 27 req, 461.844 MB, wall 11653 ms
+togglePlan: req=3 bytes=902 (0.001 MB) uiMs=77 settleMs=1040 taskToUi=69.3ms longTasks=0ms(max 0) checks=true
+    PUT /api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline/0d3d0eeb-ce13-4dcd-b20a-0f819207463e x1 480 B (0 MB)
+    GET /api/daily/days x1 213 B (0 MB)
+    GET /api/daily/streak/current x1 209 B (0 MB)
+inlineEdit: req=3 bytes=909 (0.001 MB) uiMs=224 settleMs=1225 taskToUi=164.9ms longTasks=0ms(max 0) checks=true
+    PUT /api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline/9a6ce037-4d9a-4938-97e5-6ac33c28326b x1 487 B (0 MB)
+    GET /api/daily/days x1 213 B (0 MB)
+    GET /api/daily/streak/current x1 209 B (0 MB)
+addEntry: req=3 bytes=873 (0.001 MB) uiMs=322 settleMs=1197 taskToUi=255.2ms longTasks=0ms(max 0) checks=true
+    POST /api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline x1 451 B (0 MB)
+    GET /api/daily/days x1 213 B (0 MB)
+    GET /api/daily/streak/current x1 209 B (0 MB)
+deleteEntry: req=3 bytes=699 (0.001 MB) uiMs=168 settleMs=1124 taskToUi=96.4ms longTasks=0ms(max 0) checks=true
+    DELETE /api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline/230d4bc9-05e6-4db8-92be-6c895f822cb4 x1 277 B (0 MB)
+    GET /api/daily/days x1 213 B (0 MB)
+    GET /api/daily/streak/current x1 209 B (0 MB)
+toggleAuto: req=5 bytes=160977962 (153.521 MB) uiMs=57 settleMs=3358 taskToUi=43.8ms longTasks=0ms(max 0) checks=true
+    PUT /api/entities/8405e559-4bec-4353-bc07-fd4d83b4c64f x1 739 B (0 MB)
+    GET /api/categories x1 210 B (0 MB)
+    GET /api/entities x1 160976591 B (153.52 MB)
+    GET /api/daily/days x1 213 B (0 MB)
+    GET /api/daily/streak/current x1 209 B (0 MB)
+
+load breakdown:
+    GET /daily x1 2604 B (0 MB)
+    GET /assets/index-NfNJA8uC.js x1 89381 B (0.09 MB)
+    GET /assets/react-DFFRzl1D.js x1 166864 B (0.16 MB)
+    GET /assets/lucide-BRHsrgFt.js x1 28360 B (0.03 MB)
+    GET /assets/index-DaSszKtL.css x1 167425 B (0.16 MB)
+    GET https://fonts.googleapis.com/css2 x1 1843 B (0 MB)
+    GET /assets/DailyNote-c9Pe5iw4.js x1 21230 B (0.02 MB)
+    GET /assets/EntityDetail-DI5gLnu3.js x1 124581 B (0.12 MB)
+    GET /assets/editor-DU3islHy.js x1 588826 B (0.56 MB)
+    GET /assets/tags-CV2tRyfP.js x1 641 B (0 MB)
+    GET /assets/ai-C16ohkOp.css x1 9620 B (0.01 MB)
+    GET /assets/FocusTimer-Dsn3nqx3.js x1 3152 B (0 MB)
+    GET /api/categories x2 639 B (0 MB)
+    GET /api/entities x3 482929988 B (460.56 MB)
+    GET /api/uploads/check x1 280 B (0 MB)
+    GET /api/settings x1 267 B (0 MB)
+    GET /api/focus/stats x1 327 B (0 MB)
+    GET https://fonts.gstatic.com/s/elmssans/v7/q5uFsoS_Lf9xv7Su1Fp4BDRZq4ZYCA.woff2 x1 28557 B (0.03 MB)
+    GET https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2 x1 31466 B (0.03 MB)
+    GET /assets/QuickNote-01o9PFGQ.js x1 2051 B (0 MB)
+    GET /api/daily/2099-08-08 x1 906 B (0 MB)
+    GET /api/daily/days x1 78384 B (0.07 MB)
+    GET /api/daily/streak/current x1 278 B (0 MB)
+    GET /api/entities/54979c49-7ea1-4c70-ad50-f69ba2f2376b/timeline x1 909 B (0 MB)
+saved bench-10wh/results/after-huge.json

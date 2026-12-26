@@ -5,8 +5,17 @@ export function onEntityChanged(handler) {
 	return () => window.removeEventListener(ENTITY_CHANGED, handler);
 }
 
-export function dispatchEntityChanged() {
-	window.dispatchEvent(new CustomEvent(ENTITY_CHANGED));
+// Broadcast that an entity changed. Optional `detail` lets listeners scope their
+// reaction: `{ entityId, source, timelineOnly }` — `timelineOnly` marks a
+// daily-plan row change (daily_timeline): no entity row changed, so views that
+// only show entities/notes/calendar can ignore it. `source: 'timeline'` marks
+// TimelinePanel's own actions (it already applied the API response locally —
+// it must not reload on its own broadcast; an auto-entry toggle also carries
+// the changed entity id, since that DOES change the entity's completed flag).
+export function dispatchEntityChanged(detail) {
+	window.dispatchEvent(
+		detail ? new CustomEvent(ENTITY_CHANGED, { detail }) : new CustomEvent(ENTITY_CHANGED),
+	);
 }
 
 // Force-save request (used by the `:w` ex-command).

@@ -30,7 +30,8 @@ export default function EmbeddedPageView({ node, deleteNode, onNavigate }) {
 	// Keep the live title/icon in sync (rename, unfavorite, etc.).
 	useEffect(
 		() =>
-			onEntityChanged(() => {
+			onEntityChanged((e) => {
+				if (e?.detail?.timelineOnly) return;
 				api.getEntity(node.attrs.id)
 					.then((data) => {
 						setEntity(data);

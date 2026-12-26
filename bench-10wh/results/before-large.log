@@ -1,0 +1,67 @@
+[base-large] trial 1/3: load 27 req / 153.737 MB in 8752ms; togglePlan 10req/152.484MB ui=821ms settle=5378ms; inlineEdit 10req/152.484MB ui=939ms settle=4412ms; addEntry 10req/152.484MB ui=156ms settle=5467ms; deleteEntry 10req/152.484MB ui=139ms settle=7314ms; toggleAuto 10req/152.483MB ui=4782ms settle=6044ms
+[base-large] trial 2/3: load 27 req / 153.731 MB in 8860ms; togglePlan 10req/152.484MB ui=737ms settle=6758ms; inlineEdit 10req/152.484MB ui=1023ms settle=5908ms; addEntry 10req/152.484MB ui=106ms settle=3832ms; deleteEntry 10req/152.484MB ui=654ms settle=4734ms; toggleAuto 10req/152.483MB ui=4089ms settle=4829ms
+[base-large] trial 3/3: load 27 req / 153.731 MB in 8797ms; togglePlan 10req/152.484MB ui=661ms settle=6356ms; inlineEdit 10req/152.484MB ui=931ms settle=5416ms; addEntry 10req/152.484MB ui=138ms settle=7007ms; deleteEntry 10req/152.483MB ui=829ms settle=7090ms; toggleAuto 10req/152.483MB ui=3364ms settle=5376ms
+
+=== base-large (median of 3) ===
+load: 27 req, 153.731 MB, wall 8797 ms
+togglePlan: req=10 bytes=159891040 (152.484 MB) uiMs=737 settleMs=6356 taskToUi=125.2ms longTasks=0ms(max 0) checks=true
+    PUT /api/entities/a199aab9-b2cb-4499-a442-6f3418788855/timeline/dc38d71f-7c1f-40e3-8716-8bb47f5732d6 x1 480 B (0 MB)
+    GET /api/entities/a199aab9-b2cb-4499-a442-6f3418788855/timeline x3 1331 B (0 MB)
+    GET /api/entities x3 159888383 B (152.48 MB)
+    GET /api/categories x1 210 B (0 MB)
+    GET /api/daily/days x1 212 B (0 MB)
+    GET /api/daily/streak/current x1 209 B (0 MB)
+inlineEdit: req=10 bytes=159890839 (152.484 MB) uiMs=939 settleMs=5416 taskToUi=130.9ms longTasks=0ms(max 0) checks=true
+    PUT /api/entities/a199aab9-b2cb-4499-a442-6f3418788855/timeline/241cc4f4-a44a-41db-ba8b-1f732c30bc12 x1 487 B (0 MB)
+    GET /api/entities/a199aab9-b2cb-4499-a442-6f3418788855/timeline x3 1338 B (0 MB)
+    GET /api/entities x3 159888383 B (152.48 MB)
+    GET /api/categories x1 210 B (0 MB)
+    GET /api/daily/days x1 212 B (0 MB)
+    GET /api/daily/streak/current x1 209 B (0 MB)
+addEntry: req=10 bytes=159891232 (152.484 MB) uiMs=138 settleMs=5467 taskToUi=82.1ms longTasks=0ms(max 0) checks=true
+    POST /api/entities/a199aab9-b2cb-4499-a442-6f3418788855/timeline x1 451 B (0 MB)
+    GET /api/entities/a199aab9-b2cb-4499-a442-6f3418788855/timeline x3 1552 B (0 MB)
+    GET /api/entities x3 159888598 B (152.48 MB)
+    GET /api/categories x1 210 B (0 MB)
+    GET /api/daily/days x1 212 B (0 MB)
+    GET /api/daily/streak/current x1 209 B (0 MB)
+deleteEntry: req=10 bytes=159890629 (152.484 MB) uiMs=654 settleMs=7090 taskToUi=89.7ms longTasks=0ms(max 0) checks=true
+    DELETE /api/entities/a199aab9-b2cb-4499-a442-6f3418788855/timeline/eb58ee17-3b9f-45ae-a4d0-6d1b7bd78176 x1 277 B (0 MB)
+    GET /api/entities/a199aab9-b2cb-4499-a442-6f3418788855/timeline x3 1338 B (0 MB)
+    GET /api/entities x3 159888383 B (152.48 MB)
+    GET /api/categories x1 210 B (0 MB)
+    GET /api/daily/days x1 212 B (0 MB)
+    GET /api/daily/streak/current x1 209 B (0 MB)
+toggleAuto: req=10 bytes=159890171 (152.483 MB) uiMs=4089 settleMs=5376 taskToUi=967.2ms longTasks=470ms(max 172) checks=true
+    PUT /api/entities/f35c9ab5-2be6-4901-8749-72a43a6b7535 x1 739 B (0 MB)
+    GET /api/entities/a199aab9-b2cb-4499-a442-6f3418788855/timeline x3 633 B (0 MB)
+    GET /api/entities x3 159888168 B (152.48 MB)
+    GET /api/categories x1 210 B (0 MB)
+    GET /api/daily/days x1 212 B (0 MB)
+    GET /api/daily/streak/current x1 209 B (0 MB)
+
+load breakdown:
+    GET /daily x1 2604 B (0 MB)
+    GET /assets/index-DkbcyF2i.js x1 89223 B (0.09 MB)
+    GET /assets/react-DFFRzl1D.js x1 166864 B (0.16 MB)
+    GET /assets/lucide-BRHsrgFt.js x1 28360 B (0.03 MB)
+    GET /assets/index-DaSszKtL.css x1 167425 B (0.16 MB)
+    GET https://fonts.googleapis.com/css2 x1 1996 B (0 MB)
+    GET /assets/DailyNote-Dxs2uBWN.js x1 20250 B (0.02 MB)
+    GET /assets/EntityDetail-rGw0zisb.js x1 124405 B (0.12 MB)
+    GET /assets/editor-DU3islHy.js x1 588826 B (0.56 MB)
+    GET /assets/tags-CV2tRyfP.js x1 641 B (0 MB)
+    GET /assets/ai-C16ohkOp.css x1 9620 B (0.01 MB)
+    GET /assets/FocusTimer-D2hckOkV.js x1 3152 B (0 MB)
+    GET /api/categories x2 639 B (0 MB)
+    GET /api/entities x3 159888383 B (152.48 MB)
+    GET /api/uploads/check x1 280 B (0 MB)
+    GET /api/settings x1 267 B (0 MB)
+    GET https://fonts.gstatic.com/l/font x2 66066 B (0.06 MB)
+    GET /api/focus/stats x1 325 B (0 MB)
+    GET /assets/QuickNote-BWrKSgFS.js x1 2051 B (0 MB)
+    GET /api/daily/2099-08-08 x1 906 B (0 MB)
+    GET /api/daily/days x1 41153 B (0.04 MB)
+    GET /api/daily/streak/current x1 278 B (0 MB)
+    GET /api/entities/a199aab9-b2cb-4499-a442-6f3418788855/timeline x1 909 B (0 MB)
+saved bench-10wh/results/before-large.json
