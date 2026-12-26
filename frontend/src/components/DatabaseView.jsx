@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { NodeViewWrapper } from '@tiptap/react';
 import { X } from 'lucide-react';
 import { api } from '../api.js';
 import useEntityRefresh from '../hooks/useEntityRefresh.js';
+import useContentPatches from '../hooks/useContentPatches.js';
 
 function fmtDate(str) {
 	if (!str) return '';
@@ -13,29 +14,47 @@ function fmtDate(str) {
 }
 
 export default function DatabaseViewComponent({ node, deleteNode, onNavigate }) {
-	const [entities, setEntities] = useState([]);
+	const [rawEntities, setEntities] = useState([]);
+	// Content-only saves patch the matching row's updated_at locally and re-sort
+	// (active tab updates immediately; hidden tab merges on its activation render).
+	const {
+		merged: entities,
+		onContentOnly,
+		mergeFetched,
+	} = useContentPatches(rawEntities, { withContent: false });
 
 	useEffect(() => {
 		let cancelled = false;
 		api.getEntities({ type: 'note' })
-			.then((data) => !cancelled && setEntities(data))
+			.then((data) => !cancelled && setEntities(mergeFetched(data)))
 			.catch(() => {});
 		return () => {
 			cancelled = true;
 		};
-	}, []);
+	}, [mergeFetched]);
 
-	// Lives inside the note being edited, so content-only autosaves just mark the
-	// table stale; it refetches next time the tab is re-activated (or on metadata
-	// changes, which still refresh immediately).
+	// Metadata changes / deletes still refetch immediately; content-only saves
+	// are handled locally via the summary (no whole-list refetch).
 	const refresh = () => {
 		api.getEntities({ type: 'note' })
-			.then(setEntities)
+			.then((data) => setEntities(mergeFetched(data)))
 			.catch(() => {});
 	};
-	useEntityRefresh(refresh, { deferContent: true });
+	useEntityRefresh(refresh, { onContentOnly });
 
-	const shown = entities.slice(0, 30);
+	// Same order as the server list (position ASC, updated_at DESC), recomputed
+	// locally after a content-only patch moves a row's updated_at.
+	const shown = useMemo(() => {
+		const ordered = [...entities].sort((a, b) => {
+			const pa = a.position ?? -Infinity;
+			const pb = b.position ?? -Infinity;
+			if (pa !== pb) return pa - pb;
+			const au = a.updated_at || '';
+			const bu = b.updated_at || '';
+			return bu < au ? -1 : bu > au ? 1 : 0;
+		});
+		return ordered.slice(0, 30);
+	}, [entities]);
 
 	return (
 		<NodeViewWrapper className="database-block" data-database-view="">

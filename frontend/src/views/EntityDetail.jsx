@@ -144,12 +144,16 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 	async function syncCardsIfChanged(entityId, content) {
 		const cards = extractCards(content);
 		const sig = JSON.stringify(cards);
-		if (syncedCardsEntityRef.current === entityId && syncedCardsRef.current === sig) return;
+		if (syncedCardsEntityRef.current === entityId && syncedCardsRef.current === sig)
+			return false;
 		try {
 			await api.syncCards(entityId, cards);
 			syncedCardsEntityRef.current = entityId;
 			syncedCardsRef.current = sig;
-		} catch {}
+			return true;
+		} catch {
+			return false;
+		}
 	}
 
 	useEffect(() => {
@@ -331,9 +335,17 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 			}
 			clearDraft(entity.id);
 			// Wait for the card sync first so listeners (Review, etc.) that refresh
-			// when this event fires see the new card set.
-			await syncCardsIfChanged(entity.id, content);
-			notifyChanged({ entityId: entity.id, contentOnly: true });
+			// when this event fires see the new card set. The event carries the
+			// saved summary so list views can patch previews/updated_at/tab order
+			// locally without refetching whole lists.
+			const cardsChanged = await syncCardsIfChanged(entity.id, content);
+			notifyChanged({
+				entityId: entity.id,
+				contentOnly: true,
+				updatedAt: updated?.updated_at || null,
+				content,
+				cardsChanged,
+			});
 		} catch (err) {
 			// Another tab changed this note since we loaded it — ask before overwriting.
 			if (err.status === 409) {
@@ -352,8 +364,14 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 						);
 					}
 					clearDraft(entity.id);
-					await syncCardsIfChanged(entity.id, content);
-					notifyChanged({ entityId: entity.id, contentOnly: true });
+					const cardsChanged = await syncCardsIfChanged(entity.id, content);
+					notifyChanged({
+						entityId: entity.id,
+						contentOnly: true,
+						updatedAt: updated?.updated_at || null,
+						content,
+						cardsChanged,
+					});
 				} else {
 					toast('Discarded your unsaved edits — reloading the latest version', 'warning');
 					window.location.reload();

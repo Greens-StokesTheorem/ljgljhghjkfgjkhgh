@@ -14,22 +14,30 @@ import { useTabActive } from '../contexts/TabContext.jsx';
 //  - `deferContent: true`: mark stale on content edits even while active and
 //    refresh on the next inactive → active transition (in-editor blocks like
 //    DatabaseView that stay mounted while the note autosaves).
+//  - `onContentOnly(detail)`: custom handler for content-only saves; return
+//    truthy when the detail was consumed (e.g. merged locally via
+//    useContentPatches or an immediate targeted refresh) so the default
+//    stale/refresh behavior is skipped.
 export function useEntityRefresh(
 	refresh,
-	{ ignoreContentOnly = false, deferContent = false } = {},
+	{ ignoreContentOnly = false, deferContent = false, onContentOnly = null } = {},
 ) {
 	const active = useTabActive();
 	const activeRef = useRef(active);
 	activeRef.current = active;
 	const refreshRef = useRef(refresh);
 	refreshRef.current = refresh;
+	const onContentOnlyRef = useRef(onContentOnly);
+	onContentOnlyRef.current = onContentOnly;
 	const staleRef = useRef(false);
 	const wasActiveRef = useRef(active);
 
 	useEffect(
 		() =>
 			onEntityChanged((e) => {
-				if (e?.detail?.contentOnly) {
+				const detail = e?.detail;
+				if (detail?.contentOnly) {
+					if (onContentOnlyRef.current && onContentOnlyRef.current(detail)) return;
 					if (ignoreContentOnly) return;
 					if (!deferContent && activeRef.current) {
 						staleRef.current = false;

@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { entityDotColor, catColor } from '../color.js';
 import { dispatchEntityChanged } from '../events.js';
 import useEntityRefresh from '../hooks/useEntityRefresh.js';
+import useContentPatches from '../hooks/useContentPatches.js';
 import Skeleton from '../components/Skeleton.jsx';
 import { useTabs } from '../contexts/TabContext.jsx';
 import {
@@ -100,7 +101,14 @@ function loadViewConfig() {
 }
 
 export default function Notes() {
-	const [notes, setNotes] = useState([]);
+	const [rawNotes, setNotes] = useState([]);
+	// Content-only saves patch previews/updated_at/order locally from the saved
+	// summary — no whole-list refetch while hidden or on return.
+	const {
+		merged: notes,
+		onContentOnly,
+		mergeFetched,
+	} = useContentPatches(rawNotes, { withContent: true });
 	const [folders, setFolders] = useState([]);
 	const [categories, setCategories] = useState([]);
 	const [loading, setLoading] = useState(true);
@@ -372,23 +380,26 @@ export default function Notes() {
 					if (!exists) setCurrentFolderId(null);
 				}
 				if (filterCat) {
-					setNotes(filteredDaily.filter((e) => e.category_id === filterCat));
+					setNotes(
+						mergeFetched(filteredDaily.filter((e) => e.category_id === filterCat)),
+					);
 				} else {
-					setNotes(filteredDaily);
+					setNotes(mergeFetched(filteredDaily));
 				}
 				setFolders(allFolders);
 				setCategories(cats);
 			})
 			.catch((err) => setError(err.message))
 			.finally(() => setLoading(false));
-	}, [filterCat, currentFolderId]);
+	}, [filterCat, currentFolderId, mergeFetched]);
 
 	useEffect(() => {
 		fetchNotes();
 	}, [fetchNotes]);
-	// Cards show updated_at + content previews: a hidden Notes tab marks itself
-	// stale on content-only autosaves and refetches once when activated again.
-	useEntityRefresh(fetchNotes);
+	// Cards show updated_at + content previews; content-only saves are merged
+	// locally via the saved summary (see useContentPatches); metadata / deletes
+	// still refresh immediately.
+	useEntityRefresh(fetchNotes, { onContentOnly });
 
 	async function handleNewNote() {
 		try {
