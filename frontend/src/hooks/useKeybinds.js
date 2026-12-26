@@ -187,7 +187,7 @@ export default function useKeybinds({
 				const page = PAGE_CODE_MAP[e.code] || PAGE_MAP[e.key];
 				if (page) {
 					e.preventDefault();
-					if (tabs.length > 0 && sidebarNavigate) sidebarNavigate(page.page, page.title);
+					if (sidebarNavigate) sidebarNavigate(page.page, page.title);
 					navigate(page.route);
 					return;
 				}

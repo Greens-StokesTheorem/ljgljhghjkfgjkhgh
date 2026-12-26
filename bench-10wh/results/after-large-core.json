@@ -1,0 +1,1382 @@
+{
+  "label": "after-large",
+  "base": "http://localhost:3975",
+  "throttle": "none",
+  "reps": 3,
+  "summary": {
+    "cold-root": {
+      "reps": 3,
+      "readyMs": 7271,
+      "settleMs": 7656,
+      "apiCount": 10,
+      "apiBytes": 159888396,
+      "assetBytes": 1070459,
+      "totalBytes": 160959417,
+      "longTasks": 6,
+      "longTaskMs": 716,
+      "longestTaskMs": 150,
+      "api": {
+        "GET /api/categories": 3,
+        "GET /api/entities": 3,
+        "GET /api/uploads/check": 1,
+        "GET /api/settings": 1,
+        "GET /api/insights": 1,
+        "GET /api/focus/stats": 1
+      },
+      "apiBytesBy": {
+        "GET /api/categories": 849,
+        "GET /api/entities": 159885784,
+        "GET /api/uploads/check": 280,
+        "GET /api/settings": 267,
+        "GET /api/insights": 891,
+        "GET /api/focus/stats": 325
+      },
+      "readyOk": true,
+      "finalPaths": [],
+      "errors": []
+    },
+    "cold-notes": {
+      "reps": 3,
+      "readyMs": 8722,
+      "settleMs": 9419,
+      "apiCount": 12,
+      "apiBytes": 157260052,
+      "assetBytes": 1070135,
+      "totalBytes": 158333353,
+      "longTasks": 8,
+      "longTaskMs": 1991,
+      "longestTaskMs": 1119,
+      "api": {
+        "GET /api/categories": 3,
+        "GET /api/entities": 2,
+        "GET /api/uploads/check": 1,
+        "GET /api/settings": 2,
+        "GET /api/views": 1,
+        "GET /api/entities?type=note": 1,
+        "GET /api/entities?type=folder": 1,
+        "GET /api/focus/stats": 1
+      },
+      "apiBytesBy": {
+        "GET /api/categories": 849,
+        "GET /api/entities": 106590451,
+        "GET /api/uploads/check": 280,
+        "GET /api/settings": 476,
+        "GET /api/views": 267,
+        "GET /api/entities?type=note": 50595204,
+        "GET /api/entities?type=folder": 72200,
+        "GET /api/focus/stats": 325
+      },
+      "readyOk": true,
+      "finalPaths": [],
+      "errors": []
+    },
+    "cold-calendar": {
+      "reps": 3,
+      "readyMs": 7322,
+      "settleMs": 8079,
+      "apiCount": 9,
+      "apiBytes": 159887505,
+      "assetBytes": 1064350,
+      "totalBytes": 160955021,
+      "longTasks": 5,
+      "longTaskMs": 728,
+      "longestTaskMs": 155,
+      "api": {
+        "GET /api/categories": 3,
+        "GET /api/entities": 3,
+        "GET /api/uploads/check": 1,
+        "GET /api/settings": 1,
+        "GET /api/focus/stats": 1
+      },
+      "apiBytesBy": {
+        "GET /api/categories": 849,
+        "GET /api/entities": 159885784,
+        "GET /api/uploads/check": 280,
+        "GET /api/settings": 267,
+        "GET /api/focus/stats": 325
+      },
+      "readyOk": true,
+      "finalPaths": [],
+      "errors": []
+    },
+    "nav-notes": {
+      "reps": 3,
+      "readyMs": 4677,
+      "settleMs": 4677,
+      "apiCount": 5,
+      "apiBytes": 50668090,
+      "assetBytes": 24078,
+      "totalBytes": 50692168,
+      "longTasks": 5,
+      "longTaskMs": 521,
+      "longestTaskMs": 200,
+      "api": {
+        "GET /api/views": 1,
+        "GET /api/settings": 1,
+        "GET /api/entities?type=note": 1,
+        "GET /api/entities?type=folder": 1,
+        "GET /api/categories": 1
+      },
+      "apiBytesBy": {
+        "GET /api/views": 267,
+        "GET /api/settings": 209,
+        "GET /api/entities?type=note": 50595204,
+        "GET /api/entities?type=folder": 72200,
+        "GET /api/categories": 210
+      },
+      "readyOk": true,
+      "finalPaths": [
+        "/notes"
+      ],
+      "errors": []
+    },
+    "nav-calendar": {
+      "reps": 3,
+      "readyMs": 2177,
+      "settleMs": 2410,
+      "apiCount": 2,
+      "apiBytes": 53295328,
+      "assetBytes": 18293,
+      "totalBytes": 53313902,
+      "longTasks": 4,
+      "longTaskMs": 390,
+      "longestTaskMs": 140,
+      "api": {
+        "GET /api/entities": 1,
+        "GET /api/categories": 1
+      },
+      "apiBytesBy": {
+        "GET /api/entities": 53295118,
+        "GET /api/categories": 210
+      },
+      "readyOk": true,
+      "finalPaths": [
+        "/calendar"
+      ],
+      "errors": []
+    }
+  },
+  "results": [
+    {
+      "name": "cold-root",
+      "rep": 1,
+      "throttle": "none",
+      "readyMs": 7271,
+      "settleMs": 7656,
+      "readyOk": true,
+      "requests": 21,
+      "healthPolls": 2,
+      "apiCount": 10,
+      "apiBytes": 159888396,
+      "assetBytes": 1070459,
+      "totalBytes": 160959417,
+      "api": {
+        "GET /api/categories": 3,
+        "GET /api/entities": 3,
+        "GET /api/uploads/check": 1,
+        "GET /api/settings": 1,
+        "GET /api/insights": 1,
+        "GET /api/focus/stats": 1
+      },
+      "apiBytesBy": {
+        "GET /api/categories": 849,
+        "GET /api/entities": 159885784,
+        "GET /api/uploads/check": 280,
+        "GET /api/settings": 267,
+        "GET /api/insights": 891,
+        "GET /api/focus/stats": 325
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 91,
+          "path": "/api/categories",
+          "wire": 429,
+          "status": 200
+        },
+        {
+          "ms": 91,
+          "path": "/api/entities",
+          "wire": 53295118,
+          "status": 200
+        },
+        {
+          "ms": 92,
+          "path": "/api/uploads/check",
+          "wire": 280,
+          "status": 200
+        },
+        {
+          "ms": 92,
+          "path": "/api/settings",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 1770,
+          "path": "/api/entities",
+          "wire": 53295333,
+          "status": 200
+        },
+        {
+          "ms": 1770,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        },
+        {
+          "ms": 1771,
+          "path": "/api/insights",
+          "wire": 891,
+          "status": 200
+        },
+        {
+          "ms": 1771,
+          "path": "/api/focus/stats",
+          "wire": 325,
+          "status": 200
+        },
+        {
+          "ms": 2931,
+          "path": "/api/entities",
+          "wire": 53295333,
+          "status": 200
+        },
+        {
+          "ms": 5506,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 6,
+      "longTaskMs": 716,
+      "longestTaskMs": 150,
+      "errors": []
+    },
+    {
+      "name": "cold-root",
+      "rep": 2,
+      "throttle": "none",
+      "readyMs": 6902,
+      "settleMs": 7318,
+      "readyOk": true,
+      "requests": 21,
+      "healthPolls": 2,
+      "apiCount": 10,
+      "apiBytes": 159888181,
+      "assetBytes": 1070459,
+      "totalBytes": 160959202,
+      "api": {
+        "GET /api/categories": 3,
+        "GET /api/entities": 3,
+        "GET /api/uploads/check": 1,
+        "GET /api/settings": 1,
+        "GET /api/insights": 1,
+        "GET /api/focus/stats": 1
+      },
+      "apiBytesBy": {
+        "GET /api/categories": 849,
+        "GET /api/entities": 159885569,
+        "GET /api/uploads/check": 280,
+        "GET /api/settings": 267,
+        "GET /api/insights": 891,
+        "GET /api/focus/stats": 325
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 47,
+          "path": "/api/categories",
+          "wire": 429,
+          "status": 200
+        },
+        {
+          "ms": 47,
+          "path": "/api/entities",
+          "wire": 53295118,
+          "status": 200
+        },
+        {
+          "ms": 47,
+          "path": "/api/uploads/check",
+          "wire": 280,
+          "status": 200
+        },
+        {
+          "ms": 47,
+          "path": "/api/settings",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 1752,
+          "path": "/api/entities",
+          "wire": 53295118,
+          "status": 200
+        },
+        {
+          "ms": 1757,
+          "path": "/api/entities",
+          "wire": 53295333,
+          "status": 200
+        },
+        {
+          "ms": 1757,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        },
+        {
+          "ms": 1757,
+          "path": "/api/insights",
+          "wire": 891,
+          "status": 200
+        },
+        {
+          "ms": 1757,
+          "path": "/api/focus/stats",
+          "wire": 325,
+          "status": 200
+        },
+        {
+          "ms": 1807,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 7,
+      "longTaskMs": 788,
+      "longestTaskMs": 149,
+      "errors": []
+    },
+    {
+      "name": "cold-root",
+      "rep": 3,
+      "throttle": "none",
+      "readyMs": 9327,
+      "settleMs": 9929,
+      "readyOk": true,
+      "requests": 21,
+      "healthPolls": 2,
+      "apiCount": 10,
+      "apiBytes": 159888611,
+      "assetBytes": 1070459,
+      "totalBytes": 160959632,
+      "api": {
+        "GET /api/categories": 3,
+        "GET /api/entities": 3,
+        "GET /api/uploads/check": 1,
+        "GET /api/settings": 1,
+        "GET /api/insights": 1,
+        "GET /api/focus/stats": 1
+      },
+      "apiBytesBy": {
+        "GET /api/categories": 849,
+        "GET /api/entities": 159885999,
+        "GET /api/uploads/check": 280,
+        "GET /api/settings": 267,
+        "GET /api/insights": 891,
+        "GET /api/focus/stats": 325
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 75,
+          "path": "/api/categories",
+          "wire": 429,
+          "status": 200
+        },
+        {
+          "ms": 76,
+          "path": "/api/entities",
+          "wire": 53295118,
+          "status": 200
+        },
+        {
+          "ms": 76,
+          "path": "/api/uploads/check",
+          "wire": 280,
+          "status": 200
+        },
+        {
+          "ms": 76,
+          "path": "/api/settings",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 82,
+          "path": "/api/entities",
+          "wire": 53295333,
+          "status": 200
+        },
+        {
+          "ms": 82,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        },
+        {
+          "ms": 82,
+          "path": "/api/insights",
+          "wire": 891,
+          "status": 200
+        },
+        {
+          "ms": 82,
+          "path": "/api/focus/stats",
+          "wire": 325,
+          "status": 200
+        },
+        {
+          "ms": 1779,
+          "path": "/api/entities",
+          "wire": 53295548,
+          "status": 200
+        },
+        {
+          "ms": 9201,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 5,
+      "longTaskMs": 629,
+      "longestTaskMs": 161,
+      "errors": []
+    },
+    {
+      "name": "cold-notes",
+      "rep": 1,
+      "throttle": "none",
+      "readyMs": 11354,
+      "settleMs": 12117,
+      "readyOk": true,
+      "requests": 25,
+      "healthPolls": 3,
+      "apiCount": 12,
+      "apiBytes": 157259837,
+      "assetBytes": 1070135,
+      "totalBytes": 158333419,
+      "api": {
+        "GET /api/categories": 3,
+        "GET /api/entities": 2,
+        "GET /api/uploads/check": 1,
+        "GET /api/settings": 2,
+        "GET /api/views": 1,
+        "GET /api/entities?type=note": 1,
+        "GET /api/entities?type=folder": 1,
+        "GET /api/focus/stats": 1
+      },
+      "apiBytesBy": {
+        "GET /api/categories": 849,
+        "GET /api/entities": 106590236,
+        "GET /api/uploads/check": 280,
+        "GET /api/settings": 476,
+        "GET /api/views": 267,
+        "GET /api/entities?type=note": 50595204,
+        "GET /api/entities?type=folder": 72200,
+        "GET /api/focus/stats": 325
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 97,
+          "path": "/api/categories",
+          "wire": 429,
+          "status": 200
+        },
+        {
+          "ms": 97,
+          "path": "/api/entities",
+          "wire": 53295118,
+          "status": 200
+        },
+        {
+          "ms": 98,
+          "path": "/api/uploads/check",
+          "wire": 280,
+          "status": 200
+        },
+        {
+          "ms": 98,
+          "path": "/api/settings",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 105,
+          "path": "/api/views",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 106,
+          "path": "/api/settings",
+          "wire": 209,
+          "status": 200
+        },
+        {
+          "ms": 106,
+          "path": "/api/entities?type=note",
+          "wire": 50595204,
+          "status": 200
+        },
+        {
+          "ms": 106,
+          "path": "/api/entities?type=folder",
+          "wire": 72200,
+          "status": 200
+        },
+        {
+          "ms": 106,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        },
+        {
+          "ms": 106,
+          "path": "/api/focus/stats",
+          "wire": 325,
+          "status": 200
+        },
+        {
+          "ms": 2389,
+          "path": "/api/entities",
+          "wire": 53295118,
+          "status": 200
+        },
+        {
+          "ms": 10214,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 7,
+      "longTaskMs": 1991,
+      "longestTaskMs": 1119,
+      "errors": []
+    },
+    {
+      "name": "cold-notes",
+      "rep": 2,
+      "throttle": "none",
+      "readyMs": 8015,
+      "settleMs": 8711,
+      "readyOk": true,
+      "requests": 24,
+      "healthPolls": 2,
+      "apiCount": 12,
+      "apiBytes": 157260052,
+      "assetBytes": 1070135,
+      "totalBytes": 158333353,
+      "api": {
+        "GET /api/categories": 3,
+        "GET /api/entities": 2,
+        "GET /api/uploads/check": 1,
+        "GET /api/settings": 2,
+        "GET /api/views": 1,
+        "GET /api/entities?type=note": 1,
+        "GET /api/entities?type=folder": 1,
+        "GET /api/focus/stats": 1
+      },
+      "apiBytesBy": {
+        "GET /api/categories": 849,
+        "GET /api/entities": 106590451,
+        "GET /api/uploads/check": 280,
+        "GET /api/settings": 476,
+        "GET /api/views": 267,
+        "GET /api/entities?type=note": 50595204,
+        "GET /api/entities?type=folder": 72200,
+        "GET /api/focus/stats": 325
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 92,
+          "path": "/api/categories",
+          "wire": 429,
+          "status": 200
+        },
+        {
+          "ms": 92,
+          "path": "/api/entities",
+          "wire": 53295118,
+          "status": 200
+        },
+        {
+          "ms": 93,
+          "path": "/api/uploads/check",
+          "wire": 280,
+          "status": 200
+        },
+        {
+          "ms": 93,
+          "path": "/api/settings",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 100,
+          "path": "/api/views",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 101,
+          "path": "/api/settings",
+          "wire": 209,
+          "status": 200
+        },
+        {
+          "ms": 101,
+          "path": "/api/entities?type=note",
+          "wire": 50595204,
+          "status": 200
+        },
+        {
+          "ms": 101,
+          "path": "/api/entities?type=folder",
+          "wire": 72200,
+          "status": 200
+        },
+        {
+          "ms": 101,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        },
+        {
+          "ms": 101,
+          "path": "/api/focus/stats",
+          "wire": 325,
+          "status": 200
+        },
+        {
+          "ms": 1223,
+          "path": "/api/entities",
+          "wire": 53295333,
+          "status": 200
+        },
+        {
+          "ms": 6786,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 8,
+      "longTaskMs": 2074,
+      "longestTaskMs": 1205,
+      "errors": []
+    },
+    {
+      "name": "cold-notes",
+      "rep": 3,
+      "throttle": "none",
+      "readyMs": 8722,
+      "settleMs": 9419,
+      "readyOk": true,
+      "requests": 24,
+      "healthPolls": 2,
+      "apiCount": 12,
+      "apiBytes": 157260052,
+      "assetBytes": 1070135,
+      "totalBytes": 158333353,
+      "api": {
+        "GET /api/categories": 3,
+        "GET /api/entities": 2,
+        "GET /api/uploads/check": 1,
+        "GET /api/settings": 2,
+        "GET /api/views": 1,
+        "GET /api/entities?type=note": 1,
+        "GET /api/entities?type=folder": 1,
+        "GET /api/focus/stats": 1
+      },
+      "apiBytesBy": {
+        "GET /api/categories": 849,
+        "GET /api/entities": 106590451,
+        "GET /api/uploads/check": 280,
+        "GET /api/settings": 476,
+        "GET /api/views": 267,
+        "GET /api/entities?type=note": 50595204,
+        "GET /api/entities?type=folder": 72200,
+        "GET /api/focus/stats": 325
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 63,
+          "path": "/api/categories",
+          "wire": 429,
+          "status": 200
+        },
+        {
+          "ms": 63,
+          "path": "/api/entities",
+          "wire": 53295118,
+          "status": 200
+        },
+        {
+          "ms": 63,
+          "path": "/api/uploads/check",
+          "wire": 280,
+          "status": 200
+        },
+        {
+          "ms": 63,
+          "path": "/api/settings",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 81,
+          "path": "/api/entities",
+          "wire": 53295333,
+          "status": 200
+        },
+        {
+          "ms": 874,
+          "path": "/api/views",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 874,
+          "path": "/api/settings",
+          "wire": 209,
+          "status": 200
+        },
+        {
+          "ms": 874,
+          "path": "/api/entities?type=note",
+          "wire": 50595204,
+          "status": 200
+        },
+        {
+          "ms": 874,
+          "path": "/api/entities?type=folder",
+          "wire": 72200,
+          "status": 200
+        },
+        {
+          "ms": 874,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        },
+        {
+          "ms": 1933,
+          "path": "/api/focus/stats",
+          "wire": 325,
+          "status": 200
+        },
+        {
+          "ms": 7568,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 8,
+      "longTaskMs": 938,
+      "longestTaskMs": 205,
+      "errors": []
+    },
+    {
+      "name": "cold-calendar",
+      "rep": 1,
+      "throttle": "none",
+      "readyMs": 7322,
+      "settleMs": 8079,
+      "readyOk": true,
+      "requests": 20,
+      "healthPolls": 2,
+      "apiCount": 9,
+      "apiBytes": 159887505,
+      "assetBytes": 1064350,
+      "totalBytes": 160955021,
+      "api": {
+        "GET /api/categories": 3,
+        "GET /api/entities": 3,
+        "GET /api/uploads/check": 1,
+        "GET /api/settings": 1,
+        "GET /api/focus/stats": 1
+      },
+      "apiBytesBy": {
+        "GET /api/categories": 849,
+        "GET /api/entities": 159885784,
+        "GET /api/uploads/check": 280,
+        "GET /api/settings": 267,
+        "GET /api/focus/stats": 325
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 82,
+          "path": "/api/categories",
+          "wire": 429,
+          "status": 200
+        },
+        {
+          "ms": 82,
+          "path": "/api/entities",
+          "wire": 53295118,
+          "status": 200
+        },
+        {
+          "ms": 83,
+          "path": "/api/uploads/check",
+          "wire": 280,
+          "status": 200
+        },
+        {
+          "ms": 83,
+          "path": "/api/settings",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 1267,
+          "path": "/api/focus/stats",
+          "wire": 325,
+          "status": 200
+        },
+        {
+          "ms": 1347,
+          "path": "/api/entities",
+          "wire": 53295333,
+          "status": 200
+        },
+        {
+          "ms": 1347,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        },
+        {
+          "ms": 1357,
+          "path": "/api/entities",
+          "wire": 53295333,
+          "status": 200
+        },
+        {
+          "ms": 7250,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 554,
+      "longestTaskMs": 148,
+      "errors": []
+    },
+    {
+      "name": "cold-calendar",
+      "rep": 2,
+      "throttle": "none",
+      "readyMs": 14310,
+      "settleMs": 15243,
+      "readyOk": true,
+      "requests": 22,
+      "healthPolls": 4,
+      "apiCount": 9,
+      "apiBytes": 159887505,
+      "assetBytes": 1064350,
+      "totalBytes": 160955583,
+      "api": {
+        "GET /api/categories": 3,
+        "GET /api/entities": 3,
+        "GET /api/uploads/check": 1,
+        "GET /api/settings": 1,
+        "GET /api/focus/stats": 1
+      },
+      "apiBytesBy": {
+        "GET /api/categories": 849,
+        "GET /api/entities": 159885784,
+        "GET /api/uploads/check": 280,
+        "GET /api/settings": 267,
+        "GET /api/focus/stats": 325
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 107,
+          "path": "/api/categories",
+          "wire": 429,
+          "status": 200
+        },
+        {
+          "ms": 108,
+          "path": "/api/entities",
+          "wire": 53295118,
+          "status": 200
+        },
+        {
+          "ms": 109,
+          "path": "/api/uploads/check",
+          "wire": 280,
+          "status": 200
+        },
+        {
+          "ms": 109,
+          "path": "/api/settings",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 135,
+          "path": "/api/entities",
+          "wire": 53295333,
+          "status": 200
+        },
+        {
+          "ms": 135,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        },
+        {
+          "ms": 135,
+          "path": "/api/focus/stats",
+          "wire": 325,
+          "status": 200
+        },
+        {
+          "ms": 2368,
+          "path": "/api/entities",
+          "wire": 53295333,
+          "status": 200
+        },
+        {
+          "ms": 13880,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 5,
+      "longTaskMs": 792,
+      "longestTaskMs": 186,
+      "errors": []
+    },
+    {
+      "name": "cold-calendar",
+      "rep": 3,
+      "throttle": "none",
+      "readyMs": 6509,
+      "settleMs": 7049,
+      "readyOk": true,
+      "requests": 20,
+      "healthPolls": 2,
+      "apiCount": 9,
+      "apiBytes": 159887290,
+      "assetBytes": 1064350,
+      "totalBytes": 160954806,
+      "api": {
+        "GET /api/categories": 3,
+        "GET /api/entities": 3,
+        "GET /api/uploads/check": 1,
+        "GET /api/settings": 1,
+        "GET /api/focus/stats": 1
+      },
+      "apiBytesBy": {
+        "GET /api/categories": 849,
+        "GET /api/entities": 159885569,
+        "GET /api/uploads/check": 280,
+        "GET /api/settings": 267,
+        "GET /api/focus/stats": 325
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 70,
+          "path": "/api/categories",
+          "wire": 429,
+          "status": 200
+        },
+        {
+          "ms": 70,
+          "path": "/api/entities",
+          "wire": 53295118,
+          "status": 200
+        },
+        {
+          "ms": 71,
+          "path": "/api/uploads/check",
+          "wire": 280,
+          "status": 200
+        },
+        {
+          "ms": 71,
+          "path": "/api/settings",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 1241,
+          "path": "/api/entities",
+          "wire": 53295333,
+          "status": 200
+        },
+        {
+          "ms": 1259,
+          "path": "/api/entities",
+          "wire": 53295118,
+          "status": 200
+        },
+        {
+          "ms": 1259,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        },
+        {
+          "ms": 1260,
+          "path": "/api/focus/stats",
+          "wire": 325,
+          "status": 200
+        },
+        {
+          "ms": 6321,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 6,
+      "longTaskMs": 728,
+      "longestTaskMs": 155,
+      "errors": []
+    },
+    {
+      "name": "nav-notes",
+      "rep": 1,
+      "throttle": "none",
+      "readyMs": 4815,
+      "settleMs": 4815,
+      "readyOk": true,
+      "finalPath": "/notes",
+      "requests": 8,
+      "healthPolls": 1,
+      "apiCount": 5,
+      "apiBytes": 50668090,
+      "assetBytes": 24078,
+      "totalBytes": 50692449,
+      "api": {
+        "GET /api/views": 1,
+        "GET /api/settings": 1,
+        "GET /api/entities?type=note": 1,
+        "GET /api/entities?type=folder": 1,
+        "GET /api/categories": 1
+      },
+      "apiBytesBy": {
+        "GET /api/views": 267,
+        "GET /api/settings": 209,
+        "GET /api/entities?type=note": 50595204,
+        "GET /api/entities?type=folder": 72200,
+        "GET /api/categories": 210
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 307,
+          "path": "/api/views",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 307,
+          "path": "/api/settings",
+          "wire": 209,
+          "status": 200
+        },
+        {
+          "ms": 308,
+          "path": "/api/entities?type=note",
+          "wire": 50595204,
+          "status": 200
+        },
+        {
+          "ms": 308,
+          "path": "/api/entities?type=folder",
+          "wire": 72200,
+          "status": 200
+        },
+        {
+          "ms": 308,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 5,
+      "longTaskMs": 521,
+      "longestTaskMs": 182,
+      "errors": []
+    },
+    {
+      "name": "nav-notes",
+      "rep": 2,
+      "throttle": "none",
+      "readyMs": 4035,
+      "settleMs": 4035,
+      "readyOk": true,
+      "finalPath": "/notes",
+      "requests": 8,
+      "healthPolls": 1,
+      "apiCount": 5,
+      "apiBytes": 50668090,
+      "assetBytes": 24078,
+      "totalBytes": 50692168,
+      "api": {
+        "GET /api/views": 1,
+        "GET /api/settings": 1,
+        "GET /api/entities?type=note": 1,
+        "GET /api/entities?type=folder": 1,
+        "GET /api/categories": 1
+      },
+      "apiBytesBy": {
+        "GET /api/views": 267,
+        "GET /api/settings": 209,
+        "GET /api/entities?type=note": 50595204,
+        "GET /api/entities?type=folder": 72200,
+        "GET /api/categories": 210
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 268,
+          "path": "/api/views",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 269,
+          "path": "/api/settings",
+          "wire": 209,
+          "status": 200
+        },
+        {
+          "ms": 269,
+          "path": "/api/entities?type=note",
+          "wire": 50595204,
+          "status": 200
+        },
+        {
+          "ms": 269,
+          "path": "/api/entities?type=folder",
+          "wire": 72200,
+          "status": 200
+        },
+        {
+          "ms": 269,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 476,
+      "longestTaskMs": 200,
+      "errors": []
+    },
+    {
+      "name": "nav-notes",
+      "rep": 3,
+      "throttle": "none",
+      "readyMs": 4677,
+      "settleMs": 4677,
+      "readyOk": true,
+      "finalPath": "/notes",
+      "requests": 8,
+      "healthPolls": 1,
+      "apiCount": 5,
+      "apiBytes": 50668090,
+      "assetBytes": 24078,
+      "totalBytes": 50692168,
+      "api": {
+        "GET /api/views": 1,
+        "GET /api/settings": 1,
+        "GET /api/entities?type=note": 1,
+        "GET /api/entities?type=folder": 1,
+        "GET /api/categories": 1
+      },
+      "apiBytesBy": {
+        "GET /api/views": 267,
+        "GET /api/settings": 209,
+        "GET /api/entities?type=note": 50595204,
+        "GET /api/entities?type=folder": 72200,
+        "GET /api/categories": 210
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 273,
+          "path": "/api/views",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 273,
+          "path": "/api/settings",
+          "wire": 209,
+          "status": 200
+        },
+        {
+          "ms": 274,
+          "path": "/api/entities?type=note",
+          "wire": 50595204,
+          "status": 200
+        },
+        {
+          "ms": 274,
+          "path": "/api/entities?type=folder",
+          "wire": 72200,
+          "status": 200
+        },
+        {
+          "ms": 274,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 5,
+      "longTaskMs": 655,
+      "longestTaskMs": 251,
+      "errors": []
+    },
+    {
+      "name": "nav-calendar",
+      "rep": 1,
+      "throttle": "none",
+      "readyMs": 1690,
+      "settleMs": 1850,
+      "readyOk": true,
+      "finalPath": "/calendar",
+      "requests": 3,
+      "healthPolls": 0,
+      "apiCount": 2,
+      "apiBytes": 53295328,
+      "assetBytes": 18293,
+      "totalBytes": 53313621,
+      "api": {
+        "GET /api/entities": 1,
+        "GET /api/categories": 1
+      },
+      "apiBytesBy": {
+        "GET /api/entities": 53295118,
+        "GET /api/categories": 210
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 264,
+          "path": "/api/entities",
+          "wire": 53295118,
+          "status": 200
+        },
+        {
+          "ms": 264,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 351,
+      "longestTaskMs": 123,
+      "errors": []
+    },
+    {
+      "name": "nav-calendar",
+      "rep": 2,
+      "throttle": "none",
+      "readyMs": 2863,
+      "settleMs": 3096,
+      "readyOk": true,
+      "finalPath": "/calendar",
+      "requests": 4,
+      "healthPolls": 1,
+      "apiCount": 2,
+      "apiBytes": 53295328,
+      "assetBytes": 18293,
+      "totalBytes": 53313902,
+      "api": {
+        "GET /api/entities": 1,
+        "GET /api/categories": 1
+      },
+      "apiBytesBy": {
+        "GET /api/entities": 53295118,
+        "GET /api/categories": 210
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 264,
+          "path": "/api/entities",
+          "wire": 53295118,
+          "status": 200
+        },
+        {
+          "ms": 264,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 390,
+      "longestTaskMs": 154,
+      "errors": []
+    },
+    {
+      "name": "nav-calendar",
+      "rep": 3,
+      "throttle": "none",
+      "readyMs": 2177,
+      "settleMs": 2410,
+      "readyOk": true,
+      "finalPath": "/calendar",
+      "requests": 4,
+      "healthPolls": 1,
+      "apiCount": 2,
+      "apiBytes": 53295328,
+      "assetBytes": 18293,
+      "totalBytes": 53313902,
+      "api": {
+        "GET /api/entities": 1,
+        "GET /api/categories": 1
+      },
+      "apiBytesBy": {
+        "GET /api/entities": 53295118,
+        "GET /api/categories": 210
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 265,
+          "path": "/api/entities",
+          "wire": 53295118,
+          "status": 200
+        },
+        {
+          "ms": 265,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 393,
+      "longestTaskMs": 140,
+      "errors": []
+    }
+  ]
+}

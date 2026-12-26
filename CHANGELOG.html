@@ -72,8 +72,34 @@
 <div class="wrap">
   <header>
     <h1>SyncedSpace · Changelog</h1>
-   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
+   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 26, 2026</strong>.</div>
   </header>
+
+  <!-- ============ RELEASE: DEC 26 (SINGLE-MOUNT PAGE NAVIGATION) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Pages open once: no more double mounts or duplicate fetches</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">Opening or switching to a page mounts it once and fetches its data once — a fresh / → Notes or / → Calendar navigation no longer pulls the entity list twice.</p>
+
+    <h3>🧭 Navigation</h3>
+    <ul>
+      <li><code>TabProvider</code> hydrates a page tab from the URL on load when saved tabs are empty (<code>/notes</code>, <code>/calendar</code>, … via shared <code>frontend/src/pages.js</code>; <code>/</code> stays tab-less), so a direct page load lands in tab-content immediately instead of rendering through <code>Route</code> and then remounting when URL sync opens the tab.</li>
+      <li><code>sidebarNavigate</code> now opens the page tab immediately when there are none (previously it returned early), and the Alt+N/C/B/D shortcuts also route through it — clicking Notes or Calendar from the first tab-less dashboard mounts the page exactly once instead of twice. Tab-less dashboard at <code>/</code> still renders without a tab.</li>
+      <li>Active-tab URL sync compares against <code>window.location.pathname</code> (updated synchronously by history.pushState) so a NavLink click that also switches the active page tab no longer pushes duplicate history entries; back/forward walks cleanly.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li><code>MiniCalendar</code> now reuses the Sidebar's existing entity list (and its <code>entity-changed</code> refresh) instead of fetching <code>GET /api/entities</code> a second time: a calendar navigation makes one full-list request instead of three, and a cold <code>/calendar</code> drops one full copy (four → three).</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-page-mount.spec.js</code>: counts API requests for cold <code>/notes</code> and <code>/calendar</code>, sidebar/keyboard/command-palette navigation, back/forward history, Alt+T + Alt+1 tab behavior, and direct entity links — asserting a single entity-list fetch per page.</li>
+    </ul>
+  </section>
 
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">

@@ -122,6 +122,7 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 - **Code block header cleanup** — The header uses a minimal language selector on the left and action buttons on the right, matching the code surface boundary without an extra `Lang:` label.
 - **Cleaner entity toolbar (Sep 2)** — `EntityDetail` top bar collapsed to `Back badge date` + `Links More⋯ Star Delete` (overflow holds History / Icon & Cover / Duplicate / Save as template); options row keeps category + tags pinned while due date/time/recurrence lives behind a `Due ▾` pill popover (notes without a due stay clean) — its date/time inputs save optimistically so they keep up with typing, the HH/MM number boxes are one native time picker, and a time typed before any date parks locally until a date is picked. `TipTapEditor` toolbar is grouped (`Highlight Callout Toggle Table Image | Tasks | Raw Link`) with muted labels.
 - **Code splitting** — views (Workspace/Notes/Board/Calendar/Preview/EntityDetail) are `React.lazy`; QuickNote mounts after 1.2s so the TipTap bundle isn't on the critical path; `manualChunks` split `react`/`editor`/`lucide` (build is chunk-warning-free).
+- **Single-mount page navigation (Dec 26, 2026)** — shared `frontend/src/pages.js` (`PAGE_ROUTES`, `pageFromPath`, `pageTitle`) drives the router and tab URL hydration. `TabContext.initState` opens a page tab from the URL on direct loads when saved tabs are empty (`/` stays tab-less so Dashboard renders via its route); `sidebarNavigate` opens a page tab immediately when there are none; Alt+N/B/C/D go through `sidebarNavigate` even with zero tabs; active-tab URL sync compares `window.location.pathname` so NavLink clicks don't push duplicate history entries. `MiniCalendar` receives `entities` from Sidebar (already refreshed on `entity-changed`) instead of fetching `GET /api/entities` again — one full-list fetch on a fresh `/` → Calendar navigation (was three), cold `/calendar` four → three. Regression: `e2e/10wh-page-mount.spec.js`.
 
 ## Structure
 
@@ -158,12 +159,13 @@ syncedspace/
 │   │   ├── App.jsx          # Router, tab layout, keybinds wiring
 │   │   ├── color.js         # HSL hue system: palette, hueOf, catColor/entityDotColor
 │   │   ├── holidays.js      # Yearly countdown date math (pure: July 4 + Thanksgiving, rolls yearly)
+│   │   ├── pages.js         # Shared PAGE_ROUTES + pageFromPath/pageTitle (router + tab URL hydration)
 │   │   ├── ErrorBoundary.jsx # Crash boundary for app root + tabs (Reload / Download data)
 │   │   ├── index.css        # Full design system, all component styles
 │   │   ├── api.js           # Fetch wrappers for all endpoints
 │   │   ├── cmd.js           # Ex-command registry + resolver + completer (pure)
 │   │   ├── events.js        # Custom event helpers (entity-changed)
-│   │   ├── contexts/TabContext.jsx  # Tab state (useReducer + localStorage)
+│   │   ├── contexts/TabContext.jsx  # Tab state (useReducer + localStorage + URL page hydration)
 │   │   ├── hooks/useKeybinds.js     # Global keyboard shortcuts
 │   │   ├── components/
 │   │   │   ├── Sidebar.jsx           # Nav + categories + shortcuts + export/import/trash/backups
@@ -176,6 +178,7 @@ syncedspace/
 │   │   │   ├── KanbanBoard.jsx       # Dynamic columns, inline task mgmt
 │   │   │   ├── CalendarView.jsx      # Month stream + day/week clock grids (view switch, due items)
 │   │   │   ├── CalendarTimeGrid.jsx  # Day/week 24h clock columns (now-thread, event blocks)
+│   │   │   ├── MiniCalendar.jsx      # Sidebar mini month (due dots reuse Sidebar's entity list)
 │   │   │   ├── AgendaView.jsx        # Standalone agenda: due items grouped by day (overdue + 14-day window)
 │   │   │   ├── CountdownPicker.jsx   # Add-countdown modal: search entity, pick/set date prop
 │   │   │   ├── QuickNote.jsx         # Floating mini editor capture
@@ -329,7 +332,7 @@ POST   /api/ai/study-plan             # { entity_id } → { title, exam_date, se
 - **Slash menu** uses ref-based open state + capture-phase DOM listener for arrow/Tab/Enter
 - **Debounced save** — 1.5s after last keystroke, saves on unmount
 - **Deferred editor init** — initial `setContent` runs in a zero-delay task past the commit phase, so mounting React node views never trips React's dev-only flushSync warning (regression: `e2e/editor-warnings.spec.js`)
-- **Tab state persisted** to localStorage via useReducer
+- **Tab state persisted** to localStorage via useReducer; direct page loads hydrate their page tab from the URL up front (tab-less `/` dashboard stays tab-less), and active-tab URL sync compares `window.location.pathname` to avoid duplicate history entries
 - **Indentation** — tabs, 4-width (Prettier + .editorconfig)
 - **Backend SQLite** auto-creates workspace.db with user_version schema check
 - **Entity default content** — `{"type":"doc","content":[]}` (valid TipTap empty doc)

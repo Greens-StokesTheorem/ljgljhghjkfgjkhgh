@@ -1,4 +1,5 @@
 import { createContext, useContext, useReducer, useCallback, useEffect, useState } from 'react';
+import { pageFromPath, pageTitle } from '../pages.js';
 
 const STORAGE_KEY = 'syncedspace_tabs';
 
@@ -26,13 +27,23 @@ function genId() {
 	return 'tab_' + Date.now() + '_' + nextId++;
 }
 
-const saved = loadSaved();
-
-const initialState = {
-	tabs: saved.tabs || [],
-	activeTabId: saved.activeTabId || null,
-	tabBarPos: 'top-content',
-};
+// Hydrate from localStorage; when there are no saved tabs, a direct load of a
+// page route (e.g. /notes) opens its page tab up front so the first render
+// lands in tab-content instead of Route → URL-sync remount. `/` stays tab-less
+// so the dashboard renders through the dashboard route.
+function initState() {
+	const saved = loadSaved();
+	const tabs = Array.isArray(saved.tabs) ? saved.tabs : [];
+	const activeTabId = saved.activeTabId || null;
+	if (tabs.length === 0 && typeof window !== 'undefined') {
+		const page = pageFromPath(window.location.pathname);
+		if (page && page !== 'dashboard') {
+			const tab = { id: genId(), type: 'page', page, title: pageTitle(page) };
+			return { tabs: [tab], activeTabId: tab.id, tabBarPos: 'top-content' };
+		}
+	}
+	return { tabs, activeTabId, tabBarPos: 'top-content' };
+}
 
 function reducer(state, action) {
 	switch (action.type) {
@@ -78,7 +89,7 @@ function reducer(state, action) {
 }
 
 export function TabProvider({ children }) {
-	const [state, dispatch] = useReducer(reducer, initialState);
+	const [state, dispatch] = useReducer(reducer, undefined, initState);
 	const [categoryFilter, setCategoryFilter] = useState(null);
 
 	useEffect(() => {
@@ -86,7 +97,9 @@ export function TabProvider({ children }) {
 	}, [state.tabs, state.activeTabId]);
 
 	const openTab = useCallback((data) => {
-		dispatch({ type: 'OPEN_TAB', payload: { id: genId(), ...data } });
+		const id = data.id || genId();
+		dispatch({ type: 'OPEN_TAB', payload: { ...data, id } });
+		return id;
 	}, []);
 
 	const closeTab = useCallback((id) => {
@@ -145,10 +158,16 @@ export function TabProvider({ children }) {
 		[state.tabs, state.activeTabId, openTab, updateTab],
 	);
 
-	// Sidebar nav helper: creates/reuses page tabs only when tabs already exist
+	// Sidebar nav helper: creates/reuses page tabs. With no tabs yet (initial
+	// dashboard at `/`), open the page tab immediately so the page mounts once
+	// inside tab-content instead of first through Route and then remounting.
 	const sidebarNavigate = useCallback(
 		(page, title) => {
-			if (state.tabs.length === 0) return;
+			if (state.tabs.length === 0) {
+				if (page === 'dashboard') return;
+				openTab({ type: 'page', page, title });
+				return;
+			}
 
 			const activeTab = state.tabs.find((t) => t.id === state.activeTabId);
 
@@ -178,9 +197,7 @@ export function TabProvider({ children }) {
 				activateTab(existing.id);
 				return existing.id;
 			}
-			const tab = { type: 'page', page, title };
-			openTab(tab);
-			return tab.id;
+			return openTab({ type: 'page', page, title });
 		},
 		[state.tabs, openTab, activateTab],
 	);

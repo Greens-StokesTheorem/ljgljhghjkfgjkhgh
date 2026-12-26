@@ -1,0 +1,2 @@
+[after-huge] nav-notes                rep1 ready=19031ms settle=19031ms api=5 apiKB=147060 totalKB=147084 long=1550ms/622ms
+[after-huge] nav-calendar             rep1 ready=5436ms settle=5590ms api=2 apiKB=157203 totalKB=157221 long=1171ms/319ms

@@ -1,7 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { api } from '../api.js';
-import { onEntityChanged, onCalendarJump, dispatchCalendarJump } from '../events.js';
+import { onCalendarJump, dispatchCalendarJump } from '../events.js';
 
 function toISO(d) {
 	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
@@ -26,28 +25,23 @@ const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 // Apple-style mini month for the sidebar (shown instead of Categories on the
 // calendar page): arrows flip months, dots mark days with due items, clicking
 // a day jumps the main week stream to that week (and selects the day).
-export default function MiniCalendar() {
+// `entities` comes from Sidebar's existing entity list (refetched on
+// entity-changed) so the sidebar's calendar doesn't fetch the full list again.
+export default function MiniCalendar({ entities = [] }) {
 	const now = new Date();
 	const [view, setView] = useState({ y: now.getFullYear(), mo: now.getMonth() });
-	const [dueDays, setDueDays] = useState(new Set());
 	const [sel, setSel] = useState(toISO(now));
 
-	const loadDots = useCallback(() => {
-		api.getEntities()
-			.then((all) => {
-				const s = new Set();
-				for (const e of all) {
-					if (e.deleted_at) continue;
-					const k = dueDayKey(e.due_date);
-					if (k) s.add(k);
-				}
-				setDueDays(s);
-			})
-			.catch(() => {});
-	}, []);
+	const dueDays = useMemo(() => {
+		const s = new Set();
+		for (const e of entities) {
+			if (e.deleted_at) continue;
+			const k = dueDayKey(e.due_date);
+			if (k) s.add(k);
+		}
+		return s;
+	}, [entities]);
 
-	useEffect(loadDots, [loadDots]);
-	useEffect(() => onEntityChanged(loadDots), [loadDots]);
 	useEffect(
 		() =>
 			onCalendarJump((ev) => {

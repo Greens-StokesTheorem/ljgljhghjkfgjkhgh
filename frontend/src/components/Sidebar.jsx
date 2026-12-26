@@ -458,7 +458,7 @@ export default function Sidebar({
 
 			{/* categories — swapped for a mini month on the calendar page */}
 			{pathname === '/calendar' ? (
-				<MiniCalendar />
+				<MiniCalendar entities={entities} />
 			) : (
 				<div className="sidebar-section">
 					<div className="sidebar-section-title">

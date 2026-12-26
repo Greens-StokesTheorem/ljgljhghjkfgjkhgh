@@ -1,5 +1,32 @@
 const RELEASES = [
 	{
+		title: 'Pages open once: no more double mounts or duplicate fetches',
+		date: 'Dec 26, 2026',
+		desc: 'Opening or switching to a page mounts it once and fetches its data once — a fresh / → Notes or / → Calendar navigation no longer pulls the entity list twice.',
+		sections: [
+			{
+				label: '🧭 Navigation',
+				items: [
+					'TabProvider hydrates a page tab from the URL on load when saved tabs are empty (/notes, /calendar, … via shared frontend/src/pages.js; / stays tab-less), so a direct page load lands in tab-content immediately instead of rendering through Route and then remounting when URL sync opens the tab.',
+					'sidebarNavigate now opens the page tab immediately when there are none (previously it returned early), and the Alt+N/C/B/D shortcuts also route through it — clicking Notes or Calendar from the first tab-less dashboard mounts the page exactly once instead of twice. Tab-less dashboard at / still renders without a tab.',
+					'Active-tab URL sync compares against window.location.pathname (updated synchronously by history.pushState) so a NavLink click that also switches the active page tab no longer pushes duplicate history entries; back/forward walks cleanly.',
+				],
+			},
+			{
+				label: '🗄️ Data',
+				items: [
+					"MiniCalendar now reuses the Sidebar's existing entity list (and its entity-changed refresh) instead of fetching GET /api/entities a second time: a calendar navigation makes one full-list request instead of three, and a cold /calendar drops one full copy (four → three).",
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-page-mount.spec.js: counts API requests for cold /notes and /calendar, sidebar/keyboard/command-palette navigation, back/forward history, Alt+T + Alt+1 tab behavior, and direct entity links — asserting a single entity-list fetch per page.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

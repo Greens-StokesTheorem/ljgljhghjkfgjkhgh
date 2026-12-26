@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspense } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { useTabs, TabProvider } from './contexts/TabContext.jsx';
+import { PAGE_ROUTES, pageFromPath, pageTitle } from './pages.js';
 import { onEntityChanged, dispatchEntityChanged, onSaveNow, dispatchSaveNow } from './events.js';
 import Sidebar from './components/Sidebar.jsx';
 import TabBar from './components/TabBar.jsx';
@@ -50,20 +51,6 @@ const PAGE_COMPONENTS = {
 	graph: GraphView,
 	review: Review,
 	ask: Ask,
-};
-
-const PAGE_ROUTES = {
-	dashboard: '/',
-	notes: '/notes',
-	board: '/board',
-	calendar: '/calendar',
-	agenda: '/agenda',
-	preview: '/preview',
-	changelog: '/changelog',
-	daily: '/daily',
-	graph: '/graph',
-	review: '/review',
-	ask: '/ask',
 };
 
 function AppInner() {
@@ -243,9 +230,8 @@ function AppInner() {
 		}
 
 		// Page route — find matching page tab
-		const pageEntry = Object.entries(PAGE_ROUTES).find(([, route]) => route === path);
-		if (pageEntry) {
-			const [page] = pageEntry;
+		const page = pageFromPath(path);
+		if (page) {
 			const existing = tabs.find((t) => t.type === 'page' && t.page === page);
 			if (existing) {
 				activateTab(existing.id);
@@ -253,13 +239,13 @@ function AppInner() {
 				updateTab(activeTabId, {
 					type: 'page',
 					page,
-					title: page.charAt(0).toUpperCase() + page.slice(1),
+					title: pageTitle(page),
 				});
 			} else {
 				openTab({
 					type: 'page',
 					page,
-					title: page.charAt(0).toUpperCase() + page.slice(1),
+					title: pageTitle(page),
 				});
 			}
 		}
@@ -283,20 +269,21 @@ function AppInner() {
 					tab.type === 'entity'
 						? `/entity/${tab.entityId}`
 						: PAGE_ROUTES[tab.page] || '/';
-				if (location.pathname !== url) {
+				// browser location is updated synchronously by history.pushState (React
+				// Router's location state can lag behind a transition — e.g. a NavLink
+				// click that also updates the active tab), so compare against it to
+				// avoid pushing a duplicate history entry for the same navigation.
+				if (window.location.pathname !== url) {
 					navigate(url, { replace: firstNav.current });
 				}
 			}
 		} else if (tabs.length === 0 && location.pathname !== '/') {
-			const pageEntry = Object.entries(PAGE_ROUTES).find(
-				([, route]) => route === location.pathname,
-			);
-			if (pageEntry) {
-				const [page] = pageEntry;
+			const page = pageFromPath(location.pathname);
+			if (page) {
 				openTab({
 					type: 'page',
 					page,
-					title: page.charAt(0).toUpperCase() + page.slice(1),
+					title: pageTitle(page),
 				});
 			} else {
 				navigate('/', { replace: firstNav.current });
