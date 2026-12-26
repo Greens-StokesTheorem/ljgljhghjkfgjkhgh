@@ -75,6 +75,26 @@
    <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
   </header>
 
+  <!-- ============ RELEASE: DEC 26 (MENTION PICKER FETCH STORM) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Mention, link, and embed pickers stop refetching the whole workspace while typing</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">The <code>@</code>/<code>[[</code> mention picker, the <code>/entity</code> link picker, and the <code>/page</code> embed picker now download the workspace entity list once per open and filter it locally — instead of downloading every entity again on every debounced keystroke.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li><code>TipTapEditor</code> caches the entity list for the lifetime of the picker: opening fetches <code>GET /api/entities</code> once, and query changes only re-filter the cached list locally (same match rules: 8 most-recent items on an empty mention/embed query, title substring match sliced to 10, notes-only for <code>/page</code>, 200ms debounce kept).</li>
+      <li>Closing the picker clears the cache and invalidates any in-flight fetch so a stale response can&rsquo;t set state after close; reopening refetches so newly created or renamed entities appear immediately. On the large dataset a mention session typing <code>@lo</code> … <code>rem</code> drops from 3 × 53.3 MB (~160 MB) to 1 × 53.3 MB.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-mention.spec.js</code>: counts <code>GET /api/entities</code> requests while typing multiple debounced queries in the mention, <code>/entity</code>, and <code>/page</code> pickers (≤1 per open), checks reopening sees a newly created note, and verifies mention insertion still creates a chip + backlink; cleans up every entity.</li>
+    </ul>
+  </section>
+
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">
     <div class="release-head">

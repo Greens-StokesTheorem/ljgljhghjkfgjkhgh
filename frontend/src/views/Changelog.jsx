@@ -1,5 +1,25 @@
 const RELEASES = [
 	{
+		title: 'Mention, link, and embed pickers stop refetching the whole workspace while typing',
+		date: 'Dec 26, 2026',
+		desc: 'The @/[[ mention picker, the /entity link picker, and the /page embed picker now download the workspace entity list once per open and filter it locally — instead of downloading every entity again on every debounced keystroke.',
+		sections: [
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'TipTapEditor caches the entity list for the lifetime of the picker: opening fetches GET /api/entities once, and query changes only re-filter the cached list locally (same match rules: 8 most-recent items on an empty mention/embed query, title substring match sliced to 10, notes-only for /page, 200ms debounce kept).',
+					'Closing the picker clears the cache and invalidates any in-flight fetch so a stale response can\'t set state after close; reopening refetches so newly created or renamed entities appear immediately. On the large dataset a mention session typing @lo … rem drops from 3 × 53.3 MB (~160 MB) to 1 × 53.3 MB.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-mention.spec.js: counts GET /api/entities requests while typing multiple debounced queries in the mention, /entity, and /page pickers (≤1 per open), checks reopening sees a newly created note, and verifies mention insertion still creates a chip + backlink; cleans up every entity.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

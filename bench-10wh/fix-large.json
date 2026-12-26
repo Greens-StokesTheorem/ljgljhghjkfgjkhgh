@@ -1,0 +1,108 @@
+{
+  "label": "fixed",
+  "base": "http://localhost:3976",
+  "scenarios": [
+    {
+      "name": "mention-@",
+      "pickerRequests": 1,
+      "pickerBytes": 53296690,
+      "backgroundRequests": 0,
+      "backgroundBytes": 0,
+      "backgroundCallers": [],
+      "visible": true,
+      "visibleMs": 1384,
+      "afterLastKeyMs": 463,
+      "longTasksMs": 176,
+      "longTasksMaxMs": 108,
+      "longTasks": [
+        68,
+        108
+      ]
+    },
+    {
+      "name": "mention-insert",
+      "chip": 1,
+      "chipId": "ffba90cd-6974-4146-9e6a-ee162bd2d522",
+      "targetId": "ffba90cd-6974-4146-9e6a-ee162bd2d522",
+      "chipMatchesTarget": true,
+      "backlinked": true,
+      "savedChipInContent": true
+    },
+    {
+      "name": "mention-[[",
+      "pickerRequests": 1,
+      "pickerBytes": 53297429,
+      "backgroundRequests": 0,
+      "backgroundBytes": 0,
+      "backgroundCallers": [],
+      "visible": true,
+      "visibleMs": 1560,
+      "afterLastKeyMs": 471,
+      "longTasksMs": 318,
+      "longTasksMaxMs": 168,
+      "longTasks": [
+        168,
+        66,
+        84
+      ]
+    },
+    {
+      "name": "/entity-slash",
+      "pickerRequests": 1,
+      "pickerBytes": 53297899,
+      "backgroundRequests": 0,
+      "backgroundBytes": 0,
+      "backgroundCallers": [],
+      "visible": true,
+      "visibleMs": 1463,
+      "afterLastKeyMs": 463,
+      "longTasksMs": 141,
+      "longTasksMaxMs": 88,
+      "longTasks": [
+        53,
+        88
+      ]
+    },
+    {
+      "name": "/page-embed",
+      "pickerRequests": 1,
+      "pickerBytes": 53298367,
+      "backgroundRequests": 0,
+      "backgroundBytes": 0,
+      "backgroundCallers": [],
+      "visible": true,
+      "visibleMs": 1473,
+      "afterLastKeyMs": 461,
+      "longTasksMs": 147,
+      "longTasksMaxMs": 91,
+      "longTasks": [
+        56,
+        91
+      ]
+    },
+    {
+      "name": "mention-@-throttle-50mbps",
+      "pickerRequests": 1,
+      "pickerBytes": 53298933,
+      "backgroundRequests": 1,
+      "backgroundBytes": 53298933,
+      "backgroundCallers": [
+        "/assets/EntityDetail-DBWWBsUJ.js:128:46792"
+      ],
+      "visible": true,
+      "visibleMs": 38914,
+      "afterLastKeyMs": 37999,
+      "longTasksMs": 664,
+      "longTasksMaxMs": 107,
+      "longTasks": [
+        97,
+        92,
+        107,
+        92,
+        97,
+        92,
+        87
+      ]
+    }
+  ]
+}

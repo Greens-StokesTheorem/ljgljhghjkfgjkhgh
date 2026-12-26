@@ -1,0 +1,8 @@
+[baseline] picker call-site frame: /assets/EntityDetail-rGw0zisb.js:128:23411
+[baseline] mention-@: picker /api/entities requests=3 bytes=152.48MiB | background requests=0 bytes=0.00MiB | visible=true visibleMs=3635 afterLastKeyMs=2653 longTasks=5 total=431ms max=105ms
+[baseline] mention-insert: chip=1 chipId=bebe76ae-db9b-4a81-9983-08a081e985b2 targetId=bebe76ae-db9b-4a81-9983-08a081e985b2 savedChipInContent=true backlinked=true
+[baseline] mention-[[: picker /api/entities requests=3 bytes=152.49MiB | background requests=0 bytes=0.00MiB | visible=true visibleMs=1693 afterLastKeyMs=716 longTasks=6 total=412ms max=88ms
+[baseline] /entity-slash: picker /api/entities requests=3 bytes=152.49MiB | background requests=0 bytes=0.00MiB | visible=true visibleMs=1924 afterLastKeyMs=903 longTasks=6 total=465ms max=96ms
+[baseline] /page-embed: picker /api/entities requests=3 bytes=152.49MiB | background requests=1 bytes=50.83MiB | visible=false visibleMs=null afterLastKeyMs=null longTasks=5 total=415ms max=97ms
+[baseline] mention-@-throttle-50mbps: picker /api/entities requests=3 bytes=152.49MiB | background requests=1 bytes=50.83MiB | visible=true visibleMs=55204 afterLastKeyMs=54286 longTasks=10 total=1041ms max=162ms
+[baseline] cleaned 8 entities
