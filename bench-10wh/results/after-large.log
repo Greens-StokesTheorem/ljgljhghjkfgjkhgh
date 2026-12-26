@@ -1,0 +1,27 @@
+[http] /api/entities?type=note                                          status=200 bytes=50594926 median=358.4ms
+[http] /api/entities?type=note&limit=30&count=1                         status=200 bytes=472060 median=34.8ms total=3635
+[http] full Page 0004 consectetur (645B content)                        status=200 bytes=6809 median=2.5ms
+[http] summary Page 0004 consectetur                                    status=200 bytes=219 median=0.7ms
+[http] full Long Note 397 — elit vector (16946B content)                status=200 bytes=82956 median=3.5ms
+[http] summary Long Note 397 — elit vector                              status=200 bytes=229 median=0.4ms
+[http] full Long Note 968 — lattice sit (25215B content)                status=200 bytes=47846 median=1.4ms
+[http] summary Long Note 968 — lattice sit                              status=200 bytes=227 median=0.3ms
+
+[browser large] mount: 15 api reqs, 152.937 MB (2749ms)
+  GET /api/categories                                      n=3 0.001 MB
+  GET /api/entities                                        n=3 152.482 MB
+  GET /api/uploads/check                                   n=1 0 MB
+  GET /api/settings                                        n=1 0 MB
+  GET /api/health                                          n=1 0 MB
+  GET /api/focus/stats                                     n=1 0 MB
+  GET /api/entities/:id                                    n=1 0.001 MB
+  GET /api/entities?type=note&limit=30&count=1             n=1 0.45 MB
+  GET /api/entities/:id?summary=1                          n=3 0.001 MB
+[browser large] one entity-changed: 7 api reqs, 51.28 MB (1757ms, health during 319.5ms)
+  GET /api/categories                                      n=1 0 MB
+  GET /api/entities                                        n=1 50.827 MB
+  GET /api/entities/:id                                    n=1 0.001 MB
+  GET /api/entities?type=note&limit=30&count=1             n=1 0.45 MB
+  GET /api/entities/:id?summary=1                          n=3 0.001 MB
+[browser large] ui: dbBlocks=5 rows=150 emb=3 titles=["Page 0004 consectetur","Long Note 397 — elit vector","Long Note 968 — lattice sit"] icons=["","📘",""]
+wrote bench-10wh/results/after-large.json

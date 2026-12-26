@@ -1,5 +1,32 @@
 const RELEASES = [
 	{
+		title: 'Database and embedded-page blocks share requests',
+		date: 'Dec 26, 2026',
+		desc: 'Every /database and /page block used to download the whole workspace on mount and on every entity-changed event — now they share one small request each.',
+		sections: [
+			{
+				label: '🛡️ Reliability',
+				items: [
+					"Inline /database blocks and embedded /page blocks no longer each fetch the workspace: all databaseView blocks on a page share one GET /api/entities?type=note&limit=30&count=1 request and one refetch per entity-changed event, and every embeddedPage block pointing at the same entity shares one lightweight summary request (one refetch per unique id per event). The shared cache (frontend/src/blockCache.js) is invalidated on entity-changed, drops entries when the last block unmounts, and ignores stale in-flight responses, so content can't go stale after a mutation or rename.",
+				],
+			},
+			{
+				label: '🗄️ Data',
+				items: [
+					'GET /api/entities now accepts validated non-negative limit and offset query params in both the list and FTS branches (invalid values return 400); passing count=1 adds the total matching row count in the X-Total-Count response header while the body stays a plain array. Database blocks request only the 30 rows they display and keep showing the full total from the header.',
+					'Added GET /api/entities/:id?summary=1, returning only scalar metadata (id, type, title, status, completed, due_date, favorited, icon, updated_at, deleted_at) with no content, props, links, backlinks, ancestors, or children; the full detail endpoint is unchanged. Embedded-page blocks show live title/icon from this summary (e.g. Huge Master Note: 2,099,594 B → 216 B; typical summary ~220 B).',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-dbblocks.spec.js: API contract for limit/offset/count=1 (list + FTS, invalid params, total header) and ?summary=1 (metadata only, 404, full entity unchanged); browser test seeds a note with 2 database blocks + 3 embedded blocks (2 unique ids) and counts requests — mount and each entity-changed issue exactly 1 limited list request and 1 summary request per unique id, with zero full entity fetches for embedded ids — then renames the embedded page, verifies the live title update, and exercises both block delete controls; everything is permanently deleted in cleanup.',
+					'Measured with bench-10wh/dbblocks.mjs (Playwright, cache disabled, note with 5 database blocks + 3 embedded pages): large mount 20 reqs / 393.9 MiB → 15 reqs / 152.9 MiB and one entity-changed 12 reqs / 292.2 MiB → 7 reqs / 51.3 MiB (block-owned bytes 241.4 MiB → 0.45 MiB, ~535×); huge one entity-changed 14 reqs / 870.7 MiB → 8 reqs / 153.9 MiB (block-owned 717.2 MiB → 0.41 MiB, ~1,750×; remaining full-list traffic comes from unrelated /api/entities callers).',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',
@@ -32,7 +59,7 @@ const RELEASES = [
 			{
 				label: '🗄️ Data',
 				items: [
-					'The rollover rule is now explicit and pure: on the day the card points at this year\'s occurrence, and the very next day it derives next year\'s from new Date() on every render. Nothing is written, no job runs, and nothing can go stale — frontend/src/holidays.js reduced to a documented nextAnniversary() helper over the two dates.',
+					"The rollover rule is now explicit and pure: on the day the card points at this year's occurrence, and the very next day it derives next year's from new Date() on every render. Nothing is written, no job runs, and nothing can go stale — frontend/src/holidays.js reduced to a documented nextAnniversary() helper over the two dates.",
 				],
 			},
 			{
@@ -63,7 +90,7 @@ const RELEASES = [
 			{
 				label: '🎨 Views',
 				items: [
-					'July 4th and Thanksgiving stay visible as yearly countdowns on the dashboard — the same cards with the bunting, fireworks, falling leaves, and turkey, but computed from date math that rolls to next year by itself instead of living in the calendar as an event. They can\'t be dismissed, and they never appear in Due, Overdue, or AI prep.',
+					"July 4th and Thanksgiving stay visible as yearly countdowns on the dashboard — the same cards with the bunting, fireworks, falling leaves, and turkey, but computed from date math that rolls to next year by itself instead of living in the calendar as an event. They can't be dismissed, and they never appear in Due, Overdue, or AI prep.",
 				],
 			},
 			{

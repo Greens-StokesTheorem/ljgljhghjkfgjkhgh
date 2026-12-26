@@ -1,0 +1,187 @@
+{
+ "dataset": "huge",
+ "endpoints": [
+  {
+   "url": "/api/entities?type=note",
+   "status": 200,
+   "bytes": 150396216,
+   "totalMs": 1384.1,
+   "headerCount": null,
+   "medianMs": 1401.6
+  },
+  {
+   "url": "/api/entities?type=note&limit=30&count=1",
+   "status": 200,
+   "bytes": 150396216,
+   "totalMs": 1817.3,
+   "headerCount": null,
+   "medianMs": 1564.1
+  },
+  {
+   "url": "/api/entities/b6d9c22d-7a4d-4a6b-a101-2ef31e2109f8",
+   "status": 200,
+   "bytes": 6888,
+   "totalMs": 44.8,
+   "headerCount": null,
+   "medianMs": 61.9,
+   "label": "full Page 0643 labore (643B content)"
+  },
+  {
+   "url": "/api/entities/b6d9c22d-7a4d-4a6b-a101-2ef31e2109f8?summary=1",
+   "status": 200,
+   "bytes": 6888,
+   "totalMs": 19.1,
+   "headerCount": null,
+   "medianMs": 20.9,
+   "label": "summary Page 0643 labore"
+  },
+  {
+   "url": "/api/entities/6dfa140c-407b-4774-a6ac-7c22b8b73282",
+   "status": 200,
+   "bytes": 17435,
+   "totalMs": 18.9,
+   "headerCount": null,
+   "medianMs": 21.5,
+   "label": "full Note 6728 elit ut (3473B content)"
+  },
+  {
+   "url": "/api/entities/6dfa140c-407b-4774-a6ac-7c22b8b73282?summary=1",
+   "status": 200,
+   "bytes": 17435,
+   "totalMs": 23.3,
+   "headerCount": null,
+   "medianMs": 20.9,
+   "label": "summary Note 6728 elit ut"
+  },
+  {
+   "url": "/api/entities/95fc4a28-ea04-4ad3-b744-5521d4a12d24",
+   "status": 200,
+   "bytes": 48037,
+   "totalMs": 47.7,
+   "headerCount": null,
+   "medianMs": 44,
+   "label": "full Long Note 2345 — ut proof (25307B content)"
+  },
+  {
+   "url": "/api/entities/95fc4a28-ea04-4ad3-b744-5521d4a12d24?summary=1",
+   "status": 200,
+   "bytes": 48037,
+   "totalMs": 31.9,
+   "headerCount": null,
+   "medianMs": 31.7,
+   "label": "summary Long Note 2345 — ut proof"
+  }
+ ],
+ "browser": {
+  "dataset": "huge",
+  "noteId": "efc3792b-6c8c-4d45-94af-39b1ffd48a7d",
+  "targets": [
+   {
+    "id": "b6d9c22d-7a4d-4a6b-a101-2ef31e2109f8",
+    "title": "Page 0643 labore",
+    "contentBytes": 643
+   },
+   {
+    "id": "6dfa140c-407b-4774-a6ac-7c22b8b73282",
+    "title": "Note 6728 elit ut",
+    "contentBytes": 3473
+   },
+   {
+    "id": "95fc4a28-ea04-4ad3-b744-5521d4a12d24",
+    "title": "Long Note 2345 — ut proof",
+    "contentBytes": 25307
+   }
+  ],
+  "mount": {
+   "count": 24,
+   "bytes": 1234996068,
+   "MB": 1177.784,
+   "groups": {
+    "GET /api/categories": {
+     "n": 3,
+     "bytes": 1287
+    },
+    "GET /api/entities": {
+     "n": 3,
+     "bytes": 482930055
+    },
+    "GET /api/uploads/check": {
+     "n": 1,
+     "bytes": 280
+    },
+    "GET /api/settings": {
+     "n": 1,
+     "bytes": 267
+    },
+    "GET /api/health": {
+     "n": 6,
+     "bytes": 1686
+    },
+    "GET /api/focus/stats": {
+     "n": 1,
+     "bytes": 327
+    },
+    "GET /api/entities/:id": {
+     "n": 4,
+     "bytes": 74531
+    },
+    "GET /api/entities?type=note": {
+     "n": 5,
+     "bytes": 751987635
+    }
+   },
+   "wallMs": 27818
+  },
+  "event": {
+   "count": 14,
+   "bytes": 913040123,
+   "MB": 870.743,
+   "groups": {
+    "GET /api/categories": {
+     "n": 1,
+     "bytes": 429
+    },
+    "GET /api/entities": {
+     "n": 1,
+     "bytes": 160976685
+    },
+    "GET /api/entities/:id": {
+     "n": 4,
+     "bytes": 74531
+    },
+    "GET /api/entities?type=note": {
+     "n": 5,
+     "bytes": 751987635
+    },
+    "GET /api/health": {
+     "n": 3,
+     "bytes": 843
+    }
+   },
+   "wallMs": 15057,
+   "healthDuringMs": 5415
+  },
+  "ui": {
+   "dbBlocks": 5,
+   "dbTitles": [
+    "Database · 14271 notes",
+    "Database · 14271 notes",
+    "Database · 14271 notes",
+    "Database · 14271 notes",
+    "Database · 14271 notes"
+   ],
+   "tableRows": 150,
+   "embBlockCount": 3,
+   "embTitles": [
+    "Page 0643 labore",
+    "Note 6728 elit ut",
+    "Long Note 2345 — ut proof"
+   ],
+   "embIcons": [
+    "",
+    "",
+    ""
+   ]
+  }
+ }
+}

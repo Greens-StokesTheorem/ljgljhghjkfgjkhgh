@@ -1,0 +1,187 @@
+{
+ "dataset": "large",
+ "endpoints": [
+  {
+   "url": "/api/entities?type=note",
+   "status": 200,
+   "bytes": 50594926,
+   "totalMs": 455,
+   "headerCount": null,
+   "medianMs": 429.8
+  },
+  {
+   "url": "/api/entities?type=note&limit=30&count=1",
+   "status": 200,
+   "bytes": 50594926,
+   "totalMs": 433.4,
+   "headerCount": null,
+   "medianMs": 422.1
+  },
+  {
+   "url": "/api/entities/912ff31b-2fdb-437e-996f-5487d133350b",
+   "status": 200,
+   "bytes": 6809,
+   "totalMs": 2.7,
+   "headerCount": null,
+   "medianMs": 2.7,
+   "label": "full Page 0004 consectetur (645B content)"
+  },
+  {
+   "url": "/api/entities/912ff31b-2fdb-437e-996f-5487d133350b?summary=1",
+   "status": 200,
+   "bytes": 6809,
+   "totalMs": 1.1,
+   "headerCount": null,
+   "medianMs": 1.2,
+   "label": "summary Page 0004 consectetur"
+  },
+  {
+   "url": "/api/entities/61d71b93-5d99-4af9-9894-85a110765ff1",
+   "status": 200,
+   "bytes": 82956,
+   "totalMs": 2.5,
+   "headerCount": null,
+   "medianMs": 2.1,
+   "label": "full Long Note 397 — elit vector (16946B content)"
+  },
+  {
+   "url": "/api/entities/61d71b93-5d99-4af9-9894-85a110765ff1?summary=1",
+   "status": 200,
+   "bytes": 82956,
+   "totalMs": 1.6,
+   "headerCount": null,
+   "medianMs": 1.6,
+   "label": "summary Long Note 397 — elit vector"
+  },
+  {
+   "url": "/api/entities/617e791c-cd2d-4414-9cc8-0a0490afb47b",
+   "status": 200,
+   "bytes": 47846,
+   "totalMs": 1.5,
+   "headerCount": null,
+   "medianMs": 1.4,
+   "label": "full Long Note 968 — lattice sit (25215B content)"
+  },
+  {
+   "url": "/api/entities/617e791c-cd2d-4414-9cc8-0a0490afb47b?summary=1",
+   "status": 200,
+   "bytes": 47846,
+   "totalMs": 1.6,
+   "headerCount": null,
+   "medianMs": 1.8,
+   "label": "summary Long Note 968 — lattice sit"
+  }
+ ],
+ "browser": {
+  "dataset": "large",
+  "noteId": "84ee9b63-1163-4d35-a318-d64932808820",
+  "targets": [
+   {
+    "id": "912ff31b-2fdb-437e-996f-5487d133350b",
+    "title": "Page 0004 consectetur",
+    "contentBytes": 645
+   },
+   {
+    "id": "61d71b93-5d99-4af9-9894-85a110765ff1",
+    "title": "Long Note 397 — elit vector",
+    "contentBytes": 16946
+   },
+   {
+    "id": "617e791c-cd2d-4414-9cc8-0a0490afb47b",
+    "title": "Long Note 968 — lattice sit",
+    "contentBytes": 25215
+   }
+  ],
+  "mount": {
+   "count": 20,
+   "bytes": 413012305,
+   "MB": 393.879,
+   "groups": {
+    "GET /api/categories": {
+     "n": 3,
+     "bytes": 1287
+    },
+    "GET /api/entities": {
+     "n": 3,
+     "bytes": 159888507
+    },
+    "GET /api/uploads/check": {
+     "n": 1,
+     "bytes": 280
+    },
+    "GET /api/settings": {
+     "n": 1,
+     "bytes": 267
+    },
+    "GET /api/health": {
+     "n": 2,
+     "bytes": 562
+    },
+    "GET /api/focus/stats": {
+     "n": 1,
+     "bytes": 325
+    },
+    "GET /api/entities/:id": {
+     "n": 4,
+     "bytes": 139802
+    },
+    "GET /api/entities?type=note": {
+     "n": 5,
+     "bytes": 252981275
+    }
+   },
+   "wallMs": 6077
+  },
+  "event": {
+   "count": 12,
+   "bytes": 306417956,
+   "MB": 292.223,
+   "groups": {
+    "GET /api/categories": {
+     "n": 1,
+     "bytes": 429
+    },
+    "GET /api/entities": {
+     "n": 1,
+     "bytes": 53296169
+    },
+    "GET /api/entities/:id": {
+     "n": 4,
+     "bytes": 139802
+    },
+    "GET /api/entities?type=note": {
+     "n": 5,
+     "bytes": 252981275
+    },
+    "GET /api/health": {
+     "n": 1,
+     "bytes": 281
+    }
+   },
+   "wallMs": 3728,
+   "healthDuringMs": 2073.3
+  },
+  "ui": {
+   "dbBlocks": 5,
+   "dbTitles": [
+    "Database · 3636 notes",
+    "Database · 3636 notes",
+    "Database · 3636 notes",
+    "Database · 3636 notes",
+    "Database · 3636 notes"
+   ],
+   "tableRows": 150,
+   "embBlockCount": 3,
+   "embTitles": [
+    "Page 0004 consectetur",
+    "Long Note 397 — elit vector",
+    "Long Note 968 — lattice sit"
+   ],
+   "embIcons": [
+    "",
+    "📘",
+    ""
+   ]
+  }
+ }
+}

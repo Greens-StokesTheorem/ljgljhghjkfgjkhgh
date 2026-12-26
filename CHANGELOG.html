@@ -75,6 +75,32 @@
    <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
   </header>
 
+  <!-- ============ RELEASE: DEC 26 (BLOCK REQUEST DEDUPE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Database and embedded-page blocks share requests</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">Every <code>/database</code> and <code>/page</code> block used to download the whole workspace on mount and on every <code>entity-changed</code> event — now they share one small request each.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Inline <code>/database</code> blocks and embedded <code>/page</code> blocks no longer each fetch the workspace: all <code>databaseView</code> blocks on a page share one <code>GET /api/entities?type=note&amp;limit=30&amp;count=1</code> request and one refetch per <code>entity-changed</code> event, and every <code>embeddedPage</code> block pointing at the same entity shares one lightweight summary request (one refetch per unique id per event). The shared cache (<code>frontend/src/blockCache.js</code>) is invalidated on <code>entity-changed</code>, drops entries when the last block unmounts, and ignores stale in-flight responses, so content can't go stale after a mutation or rename.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li><code>GET /api/entities</code> now accepts validated non-negative <code>limit</code> and <code>offset</code> query params in both the list and FTS branches (invalid values return 400); passing <code>count=1</code> adds the total matching row count in the <code>X-Total-Count</code> response header while the body stays a plain array. Database blocks request only the 30 rows they display and keep showing the full total from the header.</li>
+      <li>Added <code>GET /api/entities/:id?summary=1</code>, returning only scalar metadata (<code>id</code>, <code>type</code>, <code>title</code>, <code>status</code>, <code>completed</code>, <code>due_date</code>, <code>favorited</code>, <code>icon</code>, <code>updated_at</code>, <code>deleted_at</code>) with no content, props, links, backlinks, ancestors, or children; the full detail endpoint is unchanged. Embedded-page blocks show live title/icon from this summary (e.g. Huge Master Note: 2,099,594 B → 216 B; typical summary ~220 B).</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-dbblocks.spec.js</code>: API contract for <code>limit</code>/<code>offset</code>/<code>count=1</code> (list + FTS, invalid params, total header) and <code>?summary=1</code> (metadata only, 404, full entity unchanged); browser test seeds a note with 2 database blocks + 3 embedded blocks (2 unique ids) and counts requests — mount and each <code>entity-changed</code> issue exactly 1 limited list request and 1 summary request per unique id, with zero full entity fetches for embedded ids — then renames the embedded page, verifies the live title update, and exercises both block delete controls; everything is permanently deleted in cleanup.</li>
+      <li>Measured with <code>bench-10wh/dbblocks.mjs</code> (Playwright, cache disabled, note with 5 database blocks + 3 embedded pages): large mount 20 reqs / 393.9 MiB → 15 reqs / 152.9 MiB and one <code>entity-changed</code> 12 reqs / 292.2 MiB → 7 reqs / 51.3 MiB (block-owned bytes 241.4 MiB → 0.45 MiB, ~535×); huge one <code>entity-changed</code> 14 reqs / 870.7 MiB → 8 reqs / 153.9 MiB (block-owned 717.2 MiB → 0.41 MiB, ~1,750×; remaining full-list traffic comes from unrelated <code>/api/entities</code> callers).</li>
+    </ul>
+  </section>
+
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">
     <div class="release-head">

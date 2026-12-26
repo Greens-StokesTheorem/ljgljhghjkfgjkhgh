@@ -1,0 +1,191 @@
+{
+ "dataset": "large",
+ "endpoints": [
+  {
+   "url": "/api/entities?type=note",
+   "status": 200,
+   "bytes": 50594926,
+   "totalMs": 349.1,
+   "headerCount": null,
+   "medianMs": 358.4
+  },
+  {
+   "url": "/api/entities?type=note&limit=30&count=1",
+   "status": 200,
+   "bytes": 472060,
+   "totalMs": 33,
+   "headerCount": "3635",
+   "medianMs": 34.8
+  },
+  {
+   "url": "/api/entities/912ff31b-2fdb-437e-996f-5487d133350b",
+   "status": 200,
+   "bytes": 6809,
+   "totalMs": 2.9,
+   "headerCount": null,
+   "medianMs": 2.5,
+   "label": "full Page 0004 consectetur (645B content)"
+  },
+  {
+   "url": "/api/entities/912ff31b-2fdb-437e-996f-5487d133350b?summary=1",
+   "status": 200,
+   "bytes": 219,
+   "totalMs": 0.4,
+   "headerCount": null,
+   "medianMs": 0.7,
+   "label": "summary Page 0004 consectetur"
+  },
+  {
+   "url": "/api/entities/61d71b93-5d99-4af9-9894-85a110765ff1",
+   "status": 200,
+   "bytes": 82956,
+   "totalMs": 4,
+   "headerCount": null,
+   "medianMs": 3.5,
+   "label": "full Long Note 397 — elit vector (16946B content)"
+  },
+  {
+   "url": "/api/entities/61d71b93-5d99-4af9-9894-85a110765ff1?summary=1",
+   "status": 200,
+   "bytes": 229,
+   "totalMs": 0.4,
+   "headerCount": null,
+   "medianMs": 0.4,
+   "label": "summary Long Note 397 — elit vector"
+  },
+  {
+   "url": "/api/entities/617e791c-cd2d-4414-9cc8-0a0490afb47b",
+   "status": 200,
+   "bytes": 47846,
+   "totalMs": 1.3,
+   "headerCount": null,
+   "medianMs": 1.4,
+   "label": "full Long Note 968 — lattice sit (25215B content)"
+  },
+  {
+   "url": "/api/entities/617e791c-cd2d-4414-9cc8-0a0490afb47b?summary=1",
+   "status": 200,
+   "bytes": 227,
+   "totalMs": 0.3,
+   "headerCount": null,
+   "medianMs": 0.3,
+   "label": "summary Long Note 968 — lattice sit"
+  }
+ ],
+ "browser": {
+  "dataset": "large",
+  "noteId": "3749209b-e946-49ab-bb05-fb6afb8eef35",
+  "targets": [
+   {
+    "id": "912ff31b-2fdb-437e-996f-5487d133350b",
+    "title": "Page 0004 consectetur",
+    "contentBytes": 645
+   },
+   {
+    "id": "61d71b93-5d99-4af9-9894-85a110765ff1",
+    "title": "Long Note 397 — elit vector",
+    "contentBytes": 16946
+   },
+   {
+    "id": "617e791c-cd2d-4414-9cc8-0a0490afb47b",
+    "title": "Long Note 968 — lattice sit",
+    "contentBytes": 25215
+   }
+  ],
+  "mount": {
+   "count": 15,
+   "bytes": 160365555,
+   "MB": 152.937,
+   "groups": {
+    "GET /api/categories": {
+     "n": 3,
+     "bytes": 1287
+    },
+    "GET /api/entities": {
+     "n": 3,
+     "bytes": 159888507
+    },
+    "GET /api/uploads/check": {
+     "n": 1,
+     "bytes": 280
+    },
+    "GET /api/settings": {
+     "n": 1,
+     "bytes": 267
+    },
+    "GET /api/health": {
+     "n": 1,
+     "bytes": 281
+    },
+    "GET /api/focus/stats": {
+     "n": 1,
+     "bytes": 325
+    },
+    "GET /api/entities/:id": {
+     "n": 1,
+     "bytes": 1375
+    },
+    "GET /api/entities?type=note&limit=30&count=1": {
+     "n": 1,
+     "bytes": 471754
+    },
+    "GET /api/entities/:id?summary=1": {
+     "n": 3,
+     "bytes": 1479
+    }
+   },
+   "wallMs": 2749
+  },
+  "event": {
+   "count": 7,
+   "bytes": 53771206,
+   "MB": 51.28,
+   "groups": {
+    "GET /api/categories": {
+     "n": 1,
+     "bytes": 429
+    },
+    "GET /api/entities": {
+     "n": 1,
+     "bytes": 53296169
+    },
+    "GET /api/entities/:id": {
+     "n": 1,
+     "bytes": 1375
+    },
+    "GET /api/entities?type=note&limit=30&count=1": {
+     "n": 1,
+     "bytes": 471754
+    },
+    "GET /api/entities/:id?summary=1": {
+     "n": 3,
+     "bytes": 1479
+    }
+   },
+   "wallMs": 1757,
+   "healthDuringMs": 319.5
+  },
+  "ui": {
+   "dbBlocks": 5,
+   "dbTitles": [
+    "Database · 3636 notes",
+    "Database · 3636 notes",
+    "Database · 3636 notes",
+    "Database · 3636 notes",
+    "Database · 3636 notes"
+   ],
+   "tableRows": 150,
+   "embBlockCount": 3,
+   "embTitles": [
+    "Page 0004 consectetur",
+    "Long Note 397 — elit vector",
+    "Long Note 968 — lattice sit"
+   ],
+   "embIcons": [
+    "",
+    "📘",
+    ""
+   ]
+  }
+ }
+}

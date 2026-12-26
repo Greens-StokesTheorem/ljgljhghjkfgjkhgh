@@ -1,0 +1,25 @@
+[http] /api/entities?type=note                                          status=200 bytes=3091657 median=29.6ms
+[http] /api/entities?type=note&limit=30&count=1                         status=200 bytes=3091657 median=31.2ms
+[http] full Linker 0 (107B content)                                     status=200 bytes=529513 median=14.5ms
+[http] summary Linker 0                                                 status=200 bytes=529513 median=7.4ms
+[http] full Note 487 labore sit (2730B content)                         status=200 bytes=19945 median=3.7ms
+[http] summary Note 487 labore sit                                      status=200 bytes=19945 median=1.9ms
+[http] full Huge Master Note (273493B content)                          status=200 bytes=2099594 median=24.3ms
+[http] summary Huge Master Note                                         status=200 bytes=2099594 median=31.7ms
+
+[browser bignote] mount: 19 api reqs, 26.945 MB (1566ms)
+  GET /api/categories                                      n=3 0.001 MB
+  GET /api/entities                                        n=3 9.666 MB
+  GET /api/uploads/check                                   n=1 0 MB
+  GET /api/settings                                        n=1 0 MB
+  GET /api/health                                          n=1 0 MB
+  GET /api/focus/stats                                     n=1 0 MB
+  GET /api/entities/:id                                    n=4 2.528 MB
+  GET /api/entities?type=note                              n=5 14.748 MB
+[browser bignote] one entity-changed: 11 api reqs, 20.499 MB (1761ms, health during 273.5ms)
+  GET /api/categories                                      n=1 0 MB
+  GET /api/entities                                        n=1 3.222 MB
+  GET /api/entities/:id                                    n=4 2.528 MB
+  GET /api/entities?type=note                              n=5 14.748 MB
+[browser bignote] ui: dbBlocks=5 rows=150 emb=3 titles=["Linker 0","Note 487 labore sit","Huge Master Note"] icons=["","","📚"]
+wrote bench-10wh/results/before-bignote.json

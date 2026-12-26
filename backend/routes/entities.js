@@ -41,6 +41,19 @@ function normalizeTags(tags) {
 
 const PROPS_SELECT = `(SELECT json_group_object(key, value) FROM entity_props p WHERE p.entity_id = e.id) AS props`;
 
+// Lightweight projection for `GET /entities/:id?summary=1`: metadata only,
+// no content/search_text, props, links, backlinks, ancestors, or children.
+const ENTITY_SUMMARY_COLUMNS =
+  "id, type, title, status, completed, due_date, favorited, icon, updated_at, deleted_at";
+
+function parseNonNegInt(value) {
+  if (Array.isArray(value)) value = value[0];
+  const s = String(value);
+  if (!/^\d+$/.test(s)) return NaN;
+  const n = Number(s);
+  return Number.isSafeInteger(n) ? n : NaN;
+}
+
 function parseProps(entity) {
   if (!entity) return entity;
   try {
@@ -193,31 +206,85 @@ router.get("/", (req, res) => {
     }
     freeText = tokens.join(" ");
 
+    let limit;
+    if (req.query.limit !== undefined && req.query.limit !== "") {
+      limit = parseNonNegInt(req.query.limit);
+      if (Number.isNaN(limit)) {
+        return res
+          .status(400)
+          .json({ error: "limit must be a non-negative integer" });
+      }
+    }
+    let offset;
+    if (req.query.offset !== undefined && req.query.offset !== "") {
+      offset = parseNonNegInt(req.query.offset);
+      if (Number.isNaN(offset)) {
+        return res
+          .status(400)
+          .json({ error: "offset must be a non-negative integer" });
+      }
+    }
+    const withCount = req.query.count === "1" || req.query.count === "true";
+
     let entities;
+    let total;
     if (freeText) {
       // FTS5 full-text search with prefix matching, ranked by bm25.
       const ftsQuery = tokens
         .map((t) => `"${t.replace(/"/g, '""')}"*`)
         .join(" ");
       const where = conditions.length ? `AND ${conditions.join(" AND ")}` : "";
-      entities = db
-        .prepare(
-          `SELECT e.*, ${PROPS_SELECT} FROM entities_fts f
+      const ftsLimit = limit === undefined ? 100 : Math.min(limit, 100);
+      let sql = `SELECT e.*, ${PROPS_SELECT} FROM entities_fts f
            JOIN entities e ON e.rowid = f.rowid
            WHERE entities_fts MATCH ? ${where}
-           ORDER BY bm25(entities_fts) LIMIT 100`,
-        )
-        .all(ftsQuery, ...params)
+           ORDER BY bm25(entities_fts) LIMIT ?`;
+      const ftsParams = [ftsQuery, ...params, ftsLimit];
+      if (offset !== undefined) {
+        sql += " OFFSET ?";
+        ftsParams.push(offset);
+      }
+      entities = db
+        .prepare(sql)
+        .all(...ftsParams)
         .map(parseProps);
+      if (withCount) {
+        total = db
+          .prepare(
+            `SELECT COUNT(*) AS c FROM entities_fts f
+             JOIN entities e ON e.rowid = f.rowid
+             WHERE entities_fts MATCH ? ${where}`,
+          )
+          .get(ftsQuery, ...params).c;
+      }
     } else {
       const where =
         conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+      let sql = `SELECT e.*, ${PROPS_SELECT} FROM entities e ${where} ORDER BY e.position ASC, e.updated_at DESC`;
+      const listParams = [...params];
+      if (limit !== undefined && offset !== undefined) {
+        sql += " LIMIT ? OFFSET ?";
+        listParams.push(limit, offset);
+      } else if (limit !== undefined) {
+        sql += " LIMIT ?";
+        listParams.push(limit);
+      } else if (offset !== undefined) {
+        sql += " LIMIT -1 OFFSET ?";
+        listParams.push(offset);
+      }
       entities = db
-        .prepare(
-          `SELECT e.*, ${PROPS_SELECT} FROM entities e ${where} ORDER BY e.position ASC, e.updated_at DESC`,
-        )
-        .all(...params)
+        .prepare(sql)
+        .all(...listParams)
         .map(parseProps);
+      if (withCount) {
+        total = db
+          .prepare(`SELECT COUNT(*) AS c FROM entities e ${where}`)
+          .get(...params).c;
+      }
+    }
+    if (withCount) {
+      res.set("X-Total-Count", String(total));
+      res.set("Access-Control-Expose-Headers", "X-Total-Count");
     }
     res.json(entities);
   } catch (err) {
@@ -438,6 +505,16 @@ router.post("/reorder", (req, res) => {
 
 router.get("/:id", (req, res) => {
   try {
+    if (req.query.summary === "1" || req.query.summary === "true") {
+      const summary = db
+        .prepare(
+          `SELECT ${ENTITY_SUMMARY_COLUMNS} FROM entities WHERE id = ?`,
+        )
+        .get(req.params.id);
+      if (!summary) return res.status(404).json({ error: "Entity not found" });
+      return res.json(summary);
+    }
+
     const entity = selectEntity(req.params.id);
     if (!entity) return res.status(404).json({ error: "Entity not found" });
 

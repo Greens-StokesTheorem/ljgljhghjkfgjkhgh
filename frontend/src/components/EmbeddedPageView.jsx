@@ -2,45 +2,21 @@ import { useState, useEffect } from 'react';
 import { NodeViewWrapper } from '@tiptap/react';
 import { FileText, X } from 'lucide-react';
 import { api } from '../api.js';
-import { onEntityChanged, dispatchEntityChanged } from '../events.js';
+import { subscribeEntitySummary } from '../blockCache.js';
+import { dispatchEntityChanged } from '../events.js';
 import { useToast } from '../toast.jsx';
 
 export default function EmbeddedPageView({ node, deleteNode, onNavigate }) {
 	const toast = useToast();
-	const [entity, setEntity] = useState(null);
-	const [deleted, setDeleted] = useState(false);
+	const [summary, setSummary] = useState({ entity: null, deleted: false });
 	const [menuOpen, setMenuOpen] = useState(false);
 
-	useEffect(() => {
-		let cancelled = false;
-		api.getEntity(node.attrs.id)
-			.then((data) => {
-				if (cancelled) return;
-				setEntity(data);
-				setDeleted(false);
-			})
-			.catch(() => {
-				if (!cancelled) setDeleted(true);
-			});
-		return () => {
-			cancelled = true;
-		};
-	}, [node.attrs.id]);
+	// Lightweight summary fetch shared by every block pointing at the same
+	// entity; keeps the live title/icon in sync without downloading content.
+	useEffect(() => subscribeEntitySummary(node.attrs.id, setSummary), [node.attrs.id]);
 
-	// Keep the live title/icon in sync (rename, unfavorite, etc.).
-	useEffect(
-		() =>
-			onEntityChanged(() => {
-				api.getEntity(node.attrs.id)
-					.then((data) => {
-						setEntity(data);
-						setDeleted(false);
-					})
-					.catch(() => setDeleted(true));
-			}),
-		[node.attrs.id],
-	);
-
+	const entity = summary.entity;
+	const deleted = summary.deleted;
 	const title = entity?.title || node.attrs.title || 'Deleted page';
 
 	function removeAndDelete() {
