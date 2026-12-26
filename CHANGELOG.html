@@ -85,18 +85,18 @@
 
     <h3>🛡️ Reliability</h3>
     <ul>
-      <li><code>PUT /api/entities/:id</code> now returns only <code>{ id, updated_at }</code> instead of the full entity (and reads <code>content</code>/<code>search_text</code> lazily only when the request needs them). On the 273 KB Huge Master Note that shrinks a metadata save response from ~517 KB to 85 bytes; content-save responses also drop to 85 bytes. The 409 conflict body&rsquo;s <code>current</code> now carries metadata only (no <code>content</code> or <code>search_text</code>), from ~517 KB to ~450 bytes.</li>
+      <li><code>PUT /api/entities/:id</code> now returns only <code>{ id, updated_at }</code> by default instead of the full entity (and reads <code>content</code>/<code>search_text</code> lazily only when the request needs them). On the 273 KB Huge Master Note that shrinks a metadata save response from ~517 KB to 85 bytes; content-save responses also drop to 85 bytes. The default 409 conflict body&rsquo;s <code>current</code> now carries metadata only (no <code>content</code> or <code>search_text</code>), from ~517 KB to ~450 bytes. Callers that need the old full representation can opt in with <code>?full=1</code>, <code>?include=content</code> (or <code>all</code>), or <code>Prefer: return=representation</code> — including the 409 <code>current</code> body; the default and <code>Prefer: return=minimal</code> stay compact.</li>
       <li>The FTS5 sync trigger <code>entities_au</code> is now <code>AFTER UPDATE OF title, search_text, tags</code> (fresh DBs get it from the v10 migration; existing DBs get an idempotent trigger replacement at startup without a <code>user_version</code> bump). Favoriting, completing, editing props, setting due dates, and task reorders no longer delete + reinsert the entity in <code>entities_fts</code> or re-tokenize a full note. <code>PUT</code> also skips rewriting <code>search_text</code> when the supplied content (or its extracted text) is unchanged. Title, content and tag edits still re-index and search finds them.</li>
     </ul>
 
     <h3>🗄️ Data</h3>
     <ul>
-      <li>Version history now caps at the newest 50 snapshots per entity: each new snapshot (from <code>PUT</code> content/title changes or <code>restore-version</code>) inserts and prunes older rows in one transaction, backed by the idempotent <code>idx_10wh_entity_versions_retention</code> index. Restoring a retained version still works, and <code>GET /:id/versions</code> returns newest-first with deterministic tie-breaking. Existing DBs with more history trim to 50 on their next save.</li>
+      <li>Version history now caps at the newest 50 snapshots per entity: each new snapshot (from <code>PUT</code> content/title changes or <code>restore-version</code>) inserts and prunes older rows in one transaction, backed by the idempotent <code>idx_10wh_entity_versions_retention</code> index. Restoring a retained version still works, and <code>GET /:id/versions</code> returns newest-first with deterministic tie-breaking. Existing DBs with more history trim to the cap on their next save. The cap is configurable via <code>SYNCEDSPACE_MAX_VERSIONS</code> (positive integer; <code>unlimited</code>, <code>all</code>, <code>off</code> or <code>0</code> disables pruning and keeps every snapshot).</li>
     </ul>
 
     <h3>🧪 Tests</h3>
     <ul>
-      <li>New <code>e2e/10wh-write-path.spec.js</code>: asserts compact PUT responses, the slim 409 <code>current</code> shape, FTS sync across content/title/tag edits and metadata updates (plus identical-content no-op), the 50-version cap + restore, and that recurring tasks still clone their next occurrence. Cleans up every created entity.</li>
+      <li>New <code>e2e/10wh-write-path.spec.js</code>: asserts compact PUT responses, the slim 409 <code>current</code> shape, full-response compatibility opt-ins (<code>?full=1</code>, <code>?include=content</code>, <code>Prefer: return=representation</code> + <code>return=minimal</code> staying compact), FTS sync across content/title/tag edits and metadata updates (plus identical-content no-op), the 50-version cap + restore, the configurable env limit resolver, and that recurring tasks still clone their next occurrence. Cleans up every created entity.</li>
     </ul>
   </section>
 

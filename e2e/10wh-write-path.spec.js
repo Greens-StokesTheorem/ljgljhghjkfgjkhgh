@@ -1,4 +1,6 @@
 import { test, expect } from "@playwright/test";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 const stamp = Date.now();
 const API = "http://localhost:3001/api";
@@ -109,6 +111,88 @@ test("409 conflict body carries compact current metadata, not content", async ({
 		await request.get(`${API}/entities/${note.id}`)
 	).json();
 	expect(fetched.title).toBe(`WritePath Conflict ${stamp}`);
+
+	// Compatibility opt-in restores the old full 409 current shape.
+	const fullRes = await request.put(`${API}/entities/${note.id}?full=1`, {
+		data: { title: "stale write", ifUpdatedAt: "1970-01-01T00:00:00.000Z" },
+	});
+	expect(fullRes.status()).toBe(409);
+	const fullBody = await fullRes.json();
+	expect(fullBody.current.content).toContain(marker);
+	expect(fullBody.current.search_text).toContain(marker);
+});
+
+test("PUT compatibility opt-ins return the full entity while default stays compact", async ({
+	request,
+}) => {
+	const title = `WritePath Compat ${stamp}`;
+	const note = await createEntity(request, { type: "note", title });
+	const content = doc("compat full body marker");
+
+	// ?full=1
+	let res = await request.put(`${API}/entities/${note.id}?full=1`, {
+		data: { content, props: { Mode: "full" } },
+	});
+	expect(res.status()).toBe(200);
+	let full = await res.json();
+	expect(full.id).toBe(note.id);
+	expect(full.type).toBe("note");
+	expect(full.title).toBe(title);
+	expect(full.content).toBe(content);
+	expect(full.props).toEqual({ Mode: "full" });
+	expect(full.search_text).toContain("compat full body marker");
+	expect(typeof full.updated_at).toBe("string");
+	expect(full).toHaveProperty("status");
+	expect(full).toHaveProperty("favorited");
+
+	// ?include=content (also applies to metadata-only updates)
+	res = await request.put(`${API}/entities/${note.id}?include=content`, {
+		data: { favorited: 1 },
+	});
+	expect(res.status()).toBe(200);
+	full = await res.json();
+	expect(full.content).toBe(content);
+	expect(full.favorited).toBe(1);
+
+	// Prefer: return=representation
+	res = await request.put(`${API}/entities/${note.id}`, {
+		headers: { Prefer: "return=representation" },
+		data: { icon: "🧪" },
+	});
+	expect(res.status()).toBe(200);
+	full = await res.json();
+	expect(full.content).toBe(content);
+	expect(full.icon).toBe("🧪");
+
+	// Prefer: return=minimal (and default) stay compact {id, updated_at}
+	for (const headers of [{ Prefer: "return=minimal" }, {}]) {
+		res = await request.put(`${API}/entities/${note.id}`, {
+			headers,
+			data: { completed: 1 },
+		});
+		expect(res.status()).toBe(200);
+		const text = await res.text();
+		expect(text.length).toBeLessThan(250);
+		const compact = JSON.parse(text);
+		expect(Object.keys(compact).sort()).toEqual(["id", "updated_at"]);
+		expect(compact.content).toBeUndefined();
+		expect(compact.search_text).toBeUndefined();
+	}
+});
+
+test("version-history cap defaults to 50 and is configurable via env", async () => {
+	const mod = await import(
+		pathToFileURL(path.join(process.cwd(), "backend", "version-limit.js"))
+			.href
+	);
+	expect(mod.resolveVersionLimit(undefined)).toBe(50);
+	expect(mod.resolveVersionLimit("")).toBe(50);
+	expect(mod.resolveVersionLimit("100")).toBe(100);
+	expect(mod.resolveVersionLimit(" 7 ")).toBe(7);
+	expect(mod.resolveVersionLimit("unlimited")).toBe(0);
+	expect(mod.resolveVersionLimit("0")).toBe(0);
+	expect(mod.resolveVersionLimit("-5")).toBe(50);
+	expect(mod.resolveVersionLimit("bogus")).toBe(50);
 });
 
 test("FTS index stays in sync across content, title, tags and metadata updates", async ({

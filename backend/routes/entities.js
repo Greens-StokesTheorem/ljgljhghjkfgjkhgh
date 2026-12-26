@@ -2,6 +2,7 @@ import { Router } from "express";
 import crypto from "crypto";
 import db from "../db/database.js";
 import { extractSearchText } from "../search-text.js";
+import { resolveVersionLimit } from "../version-limit.js";
 
 const router = Router();
 
@@ -46,7 +47,9 @@ const ENTITY_META_COLUMNS = `id, type, title, status, position, completed, due_d
 
 // Keep the newest N snapshots per entity. Each snapshot stores a full copy of
 // the previous content, so unbounded history grew the DB by one note per save.
-const MAX_VERSIONS_PER_ENTITY = 50;
+// Override with SYNCEDSPACE_MAX_VERSIONS (positive int, or "unlimited"/"0" to
+// disable pruning).
+const MAX_VERSIONS_PER_ENTITY = resolveVersionLimit();
 const insertVersionStmt = db.prepare(
   "INSERT INTO entity_versions (id, entity_id, content, title) VALUES (?, ?, ?, ?)",
 );
@@ -62,8 +65,41 @@ const pruneVersionsStmt = db.prepare(
 );
 const saveVersion = db.transaction((entityId, content, title) => {
   insertVersionStmt.run(crypto.randomUUID(), entityId, content, title);
-  pruneVersionsStmt.run(entityId, entityId, MAX_VERSIONS_PER_ENTITY);
+  if (MAX_VERSIONS_PER_ENTITY > 0) {
+    pruneVersionsStmt.run(entityId, entityId, MAX_VERSIONS_PER_ENTITY);
+  }
 });
+
+// Default PUT responses are the compact { id, updated_at } shape. External
+// callers that need the old full entity representation can opt in with
+// `?full=1`, `?include=content` (or `all`) or `Prefer: return=representation`.
+const TRUTHY_QUERY = new Set(["1", "true", "yes", "on"]);
+const FULL_INCLUDE_VALUES = new Set(["content", "all", "full", "*"]);
+
+function wantsFullEntity(req) {
+  const query = req.query || {};
+  const fullVal = Array.isArray(query.full)
+    ? query.full[query.full.length - 1]
+    : query.full;
+  if (TRUTHY_QUERY.has(String(fullVal ?? "").trim().toLowerCase())) {
+    return true;
+  }
+  const rawInclude = Array.isArray(query.include)
+    ? query.include.join(",")
+    : query.include;
+  if (
+    String(rawInclude ?? "")
+      .split(",")
+      .some((part) => FULL_INCLUDE_VALUES.has(part.trim().toLowerCase()))
+  ) {
+    return true;
+  }
+  const prefer = String(req.headers?.prefer || "");
+  const wantsRepresentation =
+    /(?:^|,)\s*return=representation\b/i.test(prefer);
+  const wantsMinimal = /(?:^|,)\s*return=minimal\b/i.test(prefer);
+  return wantsRepresentation && !wantsMinimal;
+}
 
 function parseProps(entity) {
   if (!entity) return entity;
@@ -648,6 +684,7 @@ router.post("/:id/restore", (req, res) => {
 
 router.put("/:id", (req, res) => {
   try {
+    const wantsFull = wantsFullEntity(req);
     const existing = db
       .prepare(`SELECT ${ENTITY_META_COLUMNS} FROM entities WHERE id = ?`)
       .get(req.params.id);
@@ -671,7 +708,11 @@ router.put("/:id", (req, res) => {
       if (String(req.body.ifUpdatedAt) !== String(existing.updated_at)) {
         return res.status(409).json({
           error: "This entity was modified elsewhere",
-          current: existing,
+          current: wantsFull
+            ? db
+                .prepare("SELECT * FROM entities WHERE id = ?")
+                .get(req.params.id)
+            : existing,
         });
       }
     }
@@ -843,8 +884,13 @@ router.put("/:id", (req, res) => {
       }
     }
 
-    // Compact response: in-repo callers only read `updated_at` (plus `id`).
-    res.json({ id: req.params.id, updated_at: now });
+    // Compact default response: in-repo callers only read `updated_at` (plus
+    // `id`). Full representation stays available via the compatibility opt-ins.
+    res.json(
+      wantsFull
+        ? selectEntity(req.params.id)
+        : { id: req.params.id, updated_at: now },
+    );
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
