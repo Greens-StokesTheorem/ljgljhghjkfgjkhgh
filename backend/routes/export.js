@@ -1,16 +1,16 @@
 import { Router } from "express";
+import { Worker } from "worker_threads";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
 import db from "../db/database.js";
 import snapshot from "../backup.js";
 import { extractSearchText } from "../search-text.js";
 import { jsonToMarkdown } from "../markdown.js";
-import {
-  scanUploadRefs,
-  scanCoverRef,
-  readUpload,
-  clearUploads,
-  writeUpload,
-  isSafeUploadName,
-} from "../uploads-store.js";
+import { buildPayloadFromDb } from "../export-payload.js";
+import { clearUploads, writeUpload, isSafeUploadName } from "../uploads-store.js";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const WORKSPACE_DB_PATH = join(__dirname, "..", "workspace.db");
 
 const router = Router();
 
@@ -22,69 +22,72 @@ function sanitizeFilename(name) {
     .slice(0, 120);
 }
 
+// Synchronous builder on the main connection (entities exclude derived
+// search_text — see export-payload.js). Kept for callers that need a plain
+// object; routes serving clients should use buildBackupExport() /
+// buildBackupPayloadString() so the read + stringify happen on the export
+// worker thread instead.
 export function buildBackupPayload() {
-  const entities = db.prepare("SELECT * FROM entities").all();
+  return buildPayloadFromDb(db);
+}
 
-  // Embed referenced uploads (base64) so the payload is self-contained.
-  // Covers live in the `cover` column, not in content — include both.
-  const uploads = {};
-  const refs = new Set();
-  for (const e of entities) {
-    for (const f of scanUploadRefs(e.content)) refs.add(f);
-    const coverRef = scanCoverRef(e.cover);
-    if (coverRef) refs.add(coverRef);
-  }
-  for (const name of refs) {
-    const buf = readUpload(name);
-    if (buf) uploads[name] = buf.toString("base64");
-  }
+function runExportWorker() {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const worker = new Worker(new URL("../export-worker.js", import.meta.url), {
+      workerData: { dbPath: WORKSPACE_DB_PATH },
+    });
+    const settle = (err, value) => {
+      if (settled) return;
+      settled = true;
+      worker.removeAllListeners();
+      // Swallow any late error after we settled (terminate() can emit one).
+      worker.on("error", () => {});
+      if (err) {
+        worker.terminate().catch(() => {});
+        reject(err);
+      } else {
+        resolve(value);
+      }
+    };
+    worker.once("message", (msg) => {
+      if (msg && msg.ok && msg.buffer) {
+        const bytes = msg.buffer;
+        settle(null, {
+          buffer: Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength),
+          etag: msg.etag || null,
+        });
+      } else {
+        settle(new Error(msg?.error || "Export worker failed"));
+      }
+    });
+    worker.once("error", (err) => settle(err));
+    worker.once("exit", (code) => {
+      if (!settled) settle(new Error(`Export worker exited with code ${code}`));
+    });
+  });
+}
 
-  return {
-    entities,
-    categories: db.prepare("SELECT * FROM categories").all(),
-    columns: db.prepare("SELECT * FROM kanban_columns").all(),
-    links: db.prepare("SELECT * FROM entity_links").all(),
-    versions: db.prepare("SELECT * FROM entity_versions").all(),
-    props: db.prepare("SELECT * FROM entity_props").all(),
-    cards: (() => {
-      try {
-        return db.prepare("SELECT * FROM cards").all();
-      } catch {
-        return [];
-      }
-    })(),
-    reviews: (() => {
-      try {
-        return db.prepare("SELECT * FROM reviews").all();
-      } catch {
-        return [];
-      }
-    })(),
-    saved_views: (() => {
-      try {
-        return db.prepare("SELECT * FROM saved_views").all();
-      } catch {
-        return [];
-      }
-    })(),
-    focus_sessions: (() => {
-      try {
-        return db.prepare("SELECT * FROM focus_sessions").all();
-      } catch {
-        return [];
-      }
-    })(),
-    daily_timeline: (() => {
-      try {
-        return db.prepare("SELECT * FROM daily_timeline").all();
-      } catch {
-        return [];
-      }
-    })(),
-    settings: db.prepare("SELECT * FROM settings").all(),
-    templates: db.prepare("SELECT * FROM templates").all(),
-    uploads,
-  };
+let inflightExport = null;
+
+// Single-flight: concurrent GET /api/export requests share one worker build
+// (one snapshot, one Buffer) instead of spawning N workers / duplicating
+// hundreds of MB. The in-flight slot clears as soon as the build settles.
+export function buildBackupExport() {
+  if (!inflightExport) {
+    inflightExport = runExportWorker().finally(() => {
+      inflightExport = null;
+    });
+  }
+  return inflightExport;
+}
+
+export async function buildBackupPayloadBuffer() {
+  return (await buildBackupExport()).buffer;
+}
+
+export async function buildBackupPayloadString() {
+  return (await buildBackupPayloadBuffer()).toString("utf8");
 }
 
 export function performImport(payload, { snapshotBefore = true } = {}) {
@@ -325,10 +328,16 @@ export function performImport(payload, { snapshotBefore = true } = {}) {
   return { message: "Import complete", restoredFiles };
 }
 
-router.get("/", (_req, res) => {
+router.get("/", async (_req, res) => {
   try {
-    res.json(buildBackupPayload());
+    // Built + stringified (and ETagged) in a worker thread; the main event
+    // loop stays free for other requests while a large workspace exports.
+    const { buffer, etag } = await buildBackupExport();
+    res.set("Content-Type", "application/json; charset=utf-8");
+    if (etag) res.set("ETag", etag);
+    res.send(buffer);
   } catch (err) {
+    if (res.headersSent) return res.end();
     res.status(500).json({ error: err.message });
   }
 });

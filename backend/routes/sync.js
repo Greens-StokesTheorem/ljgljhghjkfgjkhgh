@@ -2,7 +2,7 @@ import { Router } from "express";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { buildBackupPayload, performImport } from "./export.js";
+import { buildBackupPayloadString, performImport } from "./export.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG_PATH = path.join(__dirname, "..", "sync-config.json");
@@ -80,8 +80,10 @@ router.post("/config", (req, res) => {
 router.post("/push", async (_req, res) => {
   try {
     const cfg = loadConfig();
-    const payload = buildBackupPayload();
-    const content = JSON.stringify(payload);
+    if (!cfg.token) {
+      return res.status(400).json({ error: "Sync not configured (no token)" });
+    }
+    const content = await buildBackupPayloadString();
 
     let gist;
     if (cfg.gistId) {

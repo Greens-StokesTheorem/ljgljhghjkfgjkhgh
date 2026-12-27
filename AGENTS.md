@@ -76,7 +76,7 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 - **Inline database block** — `/database` slash inserts an atom `databaseView` node rendering a live table of notes (React node view in `components/DatabaseView.jsx`), refreshed on `entity-changed`.
 - **Conflict detection** — `PUT /api/entities/:id` accepts `ifUpdatedAt`; a mismatch returns 409. The editor content save sends it and, on conflict, prompts to overwrite or reload (`api.js` errors carry `status`/`data`).
 - **Integrity check** — `GET /api/uploads/check` lists `/uploads/` references with missing files; the app toasts on startup if any are broken.
-- **Sync bridge** — `routes/sync.js`: GitHub Gist push/pull of the full self-contained backup. Config (token + gist id) stored in `backend/sync-config.json` (gitignored). UI: `SyncManager.jsx` via the sidebar sync button.
+- **Sync bridge** — `routes/sync.js`: GitHub Gist push/pull of the full self-contained backup. Config (token + gist id) stored in `backend/sync-config.json` (gitignored). UI: `SyncManager.jsx` via the sidebar sync button. Push awaits the same export worker string as `GET /api/export` and returns 400 JSON when no token is configured.
 - **Full-text search + operators** — `entities_fts` (FTS5, `bm25` ranking) backed by `search_text` (plain-text extracted from content JSON via `backend/search-text.js`). `GET /entities?q=` supports `type:`, `tag:`/`#`, `before:`/`after:` operators.
 - **Settings + onboarding** — `settings` table via `GET/PUT /api/settings`. `Settings.jsx` (font size, default view, reminders toggle, vault folder) + `Onboarding.jsx` (shown only on a truly empty workspace).
 - **Templates** — `templates` table + `GET/POST/DELETE /api/templates`; `POST /api/entities` accepts `template_id` to clone content/props/icon. UI: `TemplatesManager.jsx` (Notes "Templates" button) + "Save as template" in `EntityDetail`.
@@ -134,6 +134,8 @@ syncedspace/
 │   ├── ai.js                # OpenAI-compatible client + ai-config.json load/save
 │   ├── study.js             # 2357 study method: pure session-date math + model teaching block
 │   ├── backup.js            # Self-contained snapshots (VACUUM INTO + upload blobs), prune
+│   ├── export-payload.js    # Pure backup payload builder (explicit entity columns, no search_text)
+│   ├── export-worker.js     # Worker thread: read-only SQLite → payload → transferred JSON buffer + ETag
 │   ├── uploads-store.js     # Upload dir helpers: scan refs, read/write/clear, safe-name check
 │   └── routes/
 │       ├── entities.js      # CRUD + links + soft-delete + backlinks + versions + recurrence + nesting
@@ -152,7 +154,7 @@ syncedspace/
 │       ├── focus.js         # Focus sessions: start/stop/sessions/stats
 │       ├── insights.js      # GET /api/insights productivity aggregates
 │       ├── ai.js            # AI config/status + flashcards + ask (OpenAI-compatible)
-│       └── export.js        # Backup/restore (JSON, incl. uploads) + /markdown/:id
+│       └── export.js        # Backup/restore (worker-built JSON, incl. uploads, no search_text) + /markdown/:id
 ├── frontend/
 │   ├── src/
 │   │   ├── main.jsx         # React entrypoint
@@ -220,7 +222,8 @@ syncedspace/
 - **Recurring tasks/events** — `recurrence` field (daily/weekly/monthly/yearly); completing an occurrence auto-creates next with advanced due_date
 - **Due/overdue reminders** — Workspace dashboard shows overdue, due today, and upcoming (7d) tasks/events
 - **Calendar** — Full-bleed grid-only monthly view (`/calendar`, no card chrome; negative margins pull it to the content edges): month nav (month/year selects, ←/→), due-dated items in day cells, selected-day footer; infinite week-stream window slides ±4 weeks per sentinel crossing (window sized from the scroller height via ResizeObserver, fixed 120px sentinel margins, per-direction sentinel re-arming, prune/prepend compensation from recorded row heights — no lurches, no bounce-back, no deadlocks; regression: `e2e/calendar-scroll.spec.js`); Apple-style focused month (`titleMonth` = month at the top edge): days outside it get `other-month` dimming, and the header month/year selects follow it as you scroll; first load opens on the current week, focus read ~30% down the viewport, month stepping relative to the focused month; desk-diary styling: oversized sticky masthead (landings offset below it), display numerals in-month / small mono out-of-month, weekend wash, flat header; sidebar mini month (`MiniCalendar.jsx`) replaces Categories on `/calendar` for quick week jumps (click a day → `ss-calendar-jump` → stream re-windows + selects; due dots, synced selection). **Day/Week views (Sep 6)**: a Day/Week/Month segmented control swaps the stream for `CalendarTimeGrid.jsx` — Apple-style clock columns (54px mono 24h ruler, hairline hours, coral now-thread), due-dated entities as one-hour blocks with a category-colored rail (lane-packed so overlaps never cover each other; date-only dues are all-day chips in the day header). Grid lands at 07:00 or an hour before the earliest item; the oversized sticky masthead is **day-view only** (week view drops it — the grid's day header already shows the dates; day view also drops the footer date line, since it tracks selection rather than the visible day, and hides the single-column date header (it only renders as a home for all-day chips, collapsing entirely when there are none), leaving the masthead as the single date display); ‹ Today › and ←/→ step by the active mode; mode persists (`ss-cal-view`); mini-month jumps + selection sync work in all modes, and month view re-lands on the selected date's week when returning. **Drag-to-create (Sep 6)**: press-drag on a column sketches a dashed ghost snapped to 15 min (plain click quick-creates a 1h block), release opens an inline name box (↵ save / esc cancel / blur save) that creates an event with `due_date` start + `end` HH:mm prop; blocks render true-height from the `end` prop and lane packing respects real ends; blocks under 45 min show time + title on one inline row (taller blocks keep the stacked time-range layout). **Click-to-select / dblclick-to-open (Sep 6)**: single-clicking a clock-grid block (timed or all-day chip) selects it (ring + tint in its own color, no navigation); double-click opens the entity tab; clicking empty column space drops the selection. **⌫ delete (Sep 6)**: with a block selected, Backspace/Delete arms the delete (block flushes `--danger`, hint toast); a second ⌫ within 5s confirms — soft-delete to Trash with an Undo toast; key-repeat is ignored and inputs never arm. **Agenda** — standalone page (`/agenda`, `Alt+A`, `:agenda`, `AgendaView.jsx`): all due-dated entities grouped by day — Overdue block (red-tinted) when the window starts today, then a rolling 14-day window with ←/→ week stepping and a Today reset; per-day counts, Today pill, "Nothing due" empty states; items open on click.
-- **Export/Import** — `GET /api/export` downloads full JSON backup (with embedded uploads); `POST /api/export` restores (auto-backups first, then wipes DB + uploads)
+- **Export/Import** — `GET /api/export` downloads full JSON backup (with embedded uploads; built in the export worker off the main thread, derived `search_text` omitted); `POST /api/export` restores (auto-backups first, then wipes DB + uploads and recomputes `search_text`/FTS)
+- **Fast JSON export (Dec 26)** — `GET /api/export` and `POST /api/sync/push` share `buildBackupPayloadString()`/`buildBackupExport()` in `routes/export.js`, which spawn `backend/export-worker.js` (`worker_threads`) with its own read-only better-sqlite3 connection. The worker runs the pure builder `backend/export-payload.js` (a single read transaction over all tables + base64 uploads, explicit `ENTITY_EXPORT_COLUMNS` excluding derived `search_text`), `JSON.stringify`s it, computes the weak ETag Express would have emitted, and transfers the UTF-8 bytes back as a zero-copy ArrayBuffer-backed Buffer. The main thread only sets headers + `res.send(buffer)`. Concurrent exports are single-flight-coalesced onto one worker build; the worker is per-request so its memory is released afterwards. Import paths (`performImport`, `.db` backup restore) already recompute `search_text` via `extractSearchText(content)`, so round-trips are byte-identical and FTS stays intact. Synchronous `buildBackupPayload()` remains exported for internal callers. Measured (23,900-entity fixture): payload 178.9 MB → 114.1 MB (36% smaller), `/api/health` stall during export 862 ms → 6 ms max (median 857 → 4 ms), 3 concurrent exports 2.85 s → 0.83 s. Large 6,350-entity payload drops under the 50 MB JSON limit (65.8 → 43.7 MB) so `POST /api/export` accepts it again; a missing sync token now returns 400 before spawning the worker.
 - **Entity chip toolbar button** — `↗` in TipTapEditor toolbar opens entity linker at cursor
 - **Migration v4** — Adds `deleted_at`, `recurrence` to entities; creates `entity_versions` table
 - **Migration v5** — Adds `tags` (JSON-array string) to entities
@@ -255,13 +258,13 @@ GET    /api/entities/:id/timeline      # Daily-note timeline entries (ordered by
 POST   /api/entities/:id/timeline      # { t?, text, done? } → entry (t defaults to now HH:MM)
 PUT    /api/entities/:id/timeline/:entryId  # { done? t? text? } toggle/update a plan item
 DELETE /api/entities/:id/timeline/:entryId  # Remove an entry
-GET    /api/export                     # Full JSON backup (incl. uploads)
-POST   /api/export                     # Import JSON (auto-backups, then wipes DB + uploads)
+GET    /api/export                     # Full JSON backup (incl. uploads; worker-built, search_text omitted, weak ETag)
+POST   /api/export                     # Import JSON (auto-backups, then wipes DB + uploads; recomputes search_text/FTS)
 POST   /api/uploads                    # { name, data(base64) } → { url: "/uploads/<file>" }
 GET    /api/uploads/check              # { missing: [names] } — integrity check
 GET    /api/sync/config                # { configured, hasGist, gistId }
 POST   /api/sync/config                # { token, gistId } (saved to backend/sync-config.json)
-POST   /api/sync/push                  # Export → create/update a private GitHub Gist
+POST   /api/sync/push                  # Export via worker → create/update a private GitHub Gist (400 if no token)
 POST   /api/sync/pull                  # Fetch gist → import (wipes + restores)
 GET    /api/settings                  # All settings as an object
 PUT    /api/settings                  # Upsert settings keys
