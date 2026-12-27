@@ -41,8 +41,16 @@ function normalizeTags(tags) {
 
 const PROPS_SELECT = `(SELECT json_group_object(key, value) FROM entity_props p WHERE p.entity_id = e.id) AS props`;
 
+// List projections: entity-detail endpoints embed related rows; ship only the
+// columns the UI uses, never the full content/search_text blobs.
+const LINK_FIELDS = "e.id, e.title, e.type, e.status";
+const SUMMARY_FIELDS =
+  "e.id, e.type, e.title, e.status, e.completed, e.due_date, e.category_id, e.created_at, e.updated_at, e.parent_id, e.favorited, e.icon, e.cover, e.color, e.tags, e.position, e.recurrence, e.remind_at";
+
 function parseProps(entity) {
   if (!entity) return entity;
+  // search_text is an internal FTS mirror of content — never ship it.
+  delete entity.search_text;
   try {
     entity.props = entity.props ? JSON.parse(entity.props) : {};
   } catch {
@@ -444,7 +452,7 @@ router.get("/:id", (req, res) => {
     const links = db
       .prepare(
         `
-      SELECT e.* FROM entities e
+      SELECT ${LINK_FIELDS} FROM entities e
       JOIN entity_links el ON el.source_id = ? AND el.target_id = e.id
       WHERE e.deleted_at IS NULL
     `,
@@ -454,7 +462,7 @@ router.get("/:id", (req, res) => {
     const backlinks = db
       .prepare(
         `
-      SELECT e.* FROM entities e
+      SELECT ${LINK_FIELDS} FROM entities e
       JOIN entity_links el ON el.target_id = ? AND el.source_id = e.id
       WHERE e.deleted_at IS NULL
       ORDER BY el.rowid
@@ -469,9 +477,7 @@ router.get("/:id", (req, res) => {
       ancestors: getAncestors(req.params.id),
       children: db
         .prepare(
-          "SELECT e.*, " +
-            PROPS_SELECT +
-            " FROM entities e WHERE e.parent_id = ? AND e.deleted_at IS NULL ORDER BY e.position ASC, e.updated_at DESC",
+          `SELECT ${SUMMARY_FIELDS}, ${PROPS_SELECT} FROM entities e WHERE e.parent_id = ? AND e.deleted_at IS NULL ORDER BY e.position ASC, e.updated_at DESC`,
         )
         .all(req.params.id)
         .map(parseProps),
@@ -489,7 +495,7 @@ router.get("/:id/children", (req, res) => {
     if (!entity) return res.status(404).json({ error: "Entity not found" });
     const children = db
       .prepare(
-        `SELECT e.*, ${PROPS_SELECT} FROM entities e WHERE e.parent_id = ? AND e.deleted_at IS NULL ORDER BY e.position ASC, e.updated_at DESC`,
+        `SELECT ${SUMMARY_FIELDS}, ${PROPS_SELECT} FROM entities e WHERE e.parent_id = ? AND e.deleted_at IS NULL ORDER BY e.position ASC, e.updated_at DESC`,
       )
       .all(req.params.id)
       .map(parseProps);
@@ -505,9 +511,12 @@ router.get("/:id/versions", (req, res) => {
       .prepare("SELECT id FROM entities WHERE id = ?")
       .get(req.params.id);
     if (!entity) return res.status(404).json({ error: "Entity not found" });
+    // Version history: metadata only. octet_length() reads the snapshot's byte
+    // length from the record header (length() would scan every content char);
+    // the covering index serves id/title/created_at without touching content.
     const versions = db
       .prepare(
-        "SELECT * FROM entity_versions WHERE entity_id = ? ORDER BY created_at DESC",
+        "SELECT id, entity_id, title, created_at, octet_length(content) AS size FROM entity_versions INDEXED BY idx_entity_versions_meta WHERE entity_id = ? ORDER BY created_at DESC",
       )
       .all(req.params.id);
     res.json(versions);
@@ -631,6 +640,7 @@ router.put("/:id", (req, res) => {
       .prepare("SELECT * FROM entities WHERE id = ?")
       .get(req.params.id);
     if (!existing) return res.status(404).json({ error: "Entity not found" });
+    delete existing.search_text;
 
     // Optimistic concurrency: if the caller provides the updated_at it loaded
     // and it no longer matches, someone else changed the entity — return 409.

@@ -1,0 +1,74 @@
+{
+  "label": "/private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/entity-projections/bench-10wh/after-huge.json",
+  "dataset": "huge",
+  "port": 3962,
+  "measuredAt": "2026-12-26T17:07:43.992Z",
+  "conditions": [
+    {
+      "name": "huge hub detail (1200 links / 1200 backlinks)",
+      "path": "/api/entities/bb76e37e-e137-44f3-a90d-ce5d2dc3ef4f",
+      "status": 200,
+      "bytes": 272790,
+      "ttfbMs": 26.98,
+      "totalMs": 27.18,
+      "runsMs": [
+        2395.89,
+        133.96,
+        25.72,
+        26.98,
+        25.5
+      ],
+      "stallMs": 25.92,
+      "stallRunsMs": [
+        25.83,
+        35.46,
+        25.92
+      ],
+      "heavyDuringStallMs": 27.89
+    },
+    {
+      "name": "huge children (folder w/ 7 children)",
+      "path": "/api/entities/c9f210ed-bab1-4ae1-80b4-5d5c89df6a32/children",
+      "status": 200,
+      "bytes": 2808,
+      "ttfbMs": 18.91,
+      "totalMs": 18.97,
+      "runsMs": [
+        19.03,
+        18.91,
+        18.27,
+        19.7,
+        18.59
+      ],
+      "stallMs": 17.47,
+      "stallRunsMs": [
+        17.47,
+        16.05,
+        17.5
+      ],
+      "heavyDuringStallMs": 18.88
+    },
+    {
+      "name": "huge plain note detail (no links/versions)",
+      "path": "/api/entities/a51bdf61-438e-46d3-8813-7167f1074b7a",
+      "status": 200,
+      "bytes": 1783,
+      "ttfbMs": 19.65,
+      "totalMs": 19.74,
+      "runsMs": [
+        19.26,
+        20.69,
+        19.65,
+        18.94,
+        22.41
+      ],
+      "stallMs": 18.29,
+      "stallRunsMs": [
+        23.99,
+        18.29,
+        17.76
+      ],
+      "heavyDuringStallMs": 19.93
+    }
+  ]
+}
