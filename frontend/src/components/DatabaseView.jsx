@@ -7,6 +7,14 @@ import useEntityChange from '../hooks/useEntityChange.js';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+// Mirror GET /api/entities ordering: position ASC, updated_at DESC.
+function sortNotes(a, b) {
+	const pa = typeof a.position === 'number' ? a.position : 0;
+	const pb = typeof b.position === 'number' ? b.position : 0;
+	if (pa !== pb) return pa - pb;
+	return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
+}
+
 function fmtDate(str) {
 	if (!str) return '';
 	return new Date(str).toLocaleDateString('en-US', {
@@ -59,6 +67,27 @@ export default function DatabaseViewComponent({ node, deleteNode, onNavigate }) 
 						accept: (e) => e.type === 'note' && !DATE_RE.test(e.title || ''),
 					}),
 				);
+			} else if (kind === 'contentOnly') {
+				// Content saves bump updated_at. The sibling save-fanout contract
+				// doesn't carry a timestamp, so stamp the row locally now (and sort
+				// it like the server list) — the Updated column and row order stay
+				// fresh without refetching every note on each typing pause.
+				const ts =
+					typeof detail.updated_at === 'string' && detail.updated_at
+						? detail.updated_at
+						: typeof detail.entity?.updated_at === 'string' &&
+							  detail.entity.updated_at
+							? detail.entity.updated_at
+							: new Date().toISOString();
+				setEntities((prev) => {
+					let touched = false;
+					const next = prev.map((e) => {
+						if (e.id !== detail.entityId) return e;
+						touched = true;
+						return { ...e, updated_at: ts };
+					});
+					return touched ? next.sort(sortNotes) : prev;
+				});
 			}
 			return true;
 		},

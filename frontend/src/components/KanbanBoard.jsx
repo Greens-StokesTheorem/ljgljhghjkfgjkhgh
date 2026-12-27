@@ -177,7 +177,7 @@ export default function KanbanBoard() {
 			);
 			try {
 				const res = await api.reorderEntities(targetStatus, ids);
-				if (res?.updated_at) {
+				if (res?.updated_at && Array.isArray(res.updates)) {
 					dispatchEntityChanged({
 						action: 'reorder',
 						source: 'kanban',
@@ -185,6 +185,7 @@ export default function KanbanBoard() {
 						entityType: 'task',
 						ids,
 						updatedAt: res.updated_at,
+						updates: res.updates,
 					});
 				} else {
 					// Older backend without updated_at: fall back to a plain refresh
@@ -218,7 +219,11 @@ export default function KanbanBoard() {
 					api.reorderEntities(targetStatus, targetIds),
 				]);
 				const updatedAt = resTarget?.updated_at || resSource?.updated_at || null;
-				if (updatedAt) {
+				if (
+					updatedAt &&
+					Array.isArray(resSource?.updates) &&
+					Array.isArray(resTarget?.updates)
+				) {
 					dispatchEntityChanged({
 						action: 'reorder',
 						source: 'kanban',
@@ -226,6 +231,7 @@ export default function KanbanBoard() {
 						entityType: 'task',
 						ids: [...sourceIds, ...targetIds],
 						updatedAt,
+						updates: [...resSource.updates, ...resTarget.updates],
 						patches: [{ entityId: draggedTaskId, patch: { status: targetStatus } }],
 					});
 				} else {

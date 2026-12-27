@@ -555,6 +555,24 @@ test("unknown or missing-field event details always fall back to a full refresh"
 		{ action: "links", entityId: note.id, targetId: note.id },
 		{ action: "reorder", entityId: note.id, ids: [], updatedAt: iso },
 		{ action: "reorder", entityId: note.id, ids: [note.id] },
+		{
+			action: "reorder",
+			ids: [note.id],
+			updatedAt: iso,
+			updates: [{ id: note.id }],
+		},
+		{
+			action: "reorder",
+			ids: [note.id],
+			updatedAt: iso,
+			updates: [{ id: "other", position: 0, updated_at: iso }],
+		},
+		{
+			action: "reorder",
+			ids: [note.id],
+			updatedAt: iso,
+			updates: "nope",
+		},
 		{ action: "columns" },
 		{ contentOnly: true },
 		{ timelineOnly: true },
@@ -1102,6 +1120,29 @@ test("Review ignores favorite patches, refreshes cards on title only, and never 
 	const tracker = trackRequests(page);
 	tracker.take();
 
+	// Sibling save-fanout contract: contentOnly without cardsChanged is ignored.
+	await dispatchDetail(page, {
+		entityId: note.id,
+		source: "other-tab",
+		contentOnly: true,
+	});
+	await page.waitForTimeout(250);
+	expect(tracker.take().filter((r) => r.path.startsWith("/api/cards")).length).toBe(0);
+	// ...with cardsChanged it refreshes the light cards endpoints (not entities).
+	await dispatchDetail(page, {
+		entityId: note.id,
+		source: "other-tab",
+		contentOnly: true,
+		cardsChanged: true,
+	});
+	await expect
+		.poll(() =>
+			tracker.peek().some((r) => r.path.startsWith("/api/cards/due")),
+		)
+		.toBe(true);
+	await page.waitForTimeout(200);
+	expect(listGets(tracker.take())).toEqual([]);
+
 	const fav = await apiPut(request, note.id, { favorited: 1 });
 	await dispatchDetail(page, patchDetail(fav, { favorited: 1, updated_at: fav.updated_at }));
 	await page.waitForTimeout(300);
@@ -1236,5 +1277,112 @@ test("editor mention picker uses the lightweight picker endpoint", async ({
 		)
 		.toBe(true);
 	await page.waitForTimeout(150);
+	expect(listGets(tracker.take())).toEqual([]);
+});
+
+
+test("Kanban reorder updates Sidebar favorite order immediately without list refetches", async ({
+	page,
+	request,
+}) => {
+	const cols = await (await request.get(`${API}/columns`)).json();
+	const status = cols[0]?.name || "To Do";
+	const titleA = `MetaFavOrderA ${stamp}`;
+	const titleB = `MetaFavOrderB ${stamp}`;
+	const a = await createEntity(request, { type: "task", title: titleA, status });
+	const b = await createEntity(request, { type: "task", title: titleB, status });
+	await apiPut(request, a.id, { favorited: 1 });
+	await apiPut(request, b.id, { favorited: 1 });
+
+	await page.goto("/board");
+	const cardA = page.locator(".kanban-card", { hasText: titleA }).first();
+	const cardB = page.locator(".kanban-card", { hasText: titleB }).first();
+	await expect(cardA).toBeVisible();
+	await expect(cardB).toBeVisible();
+	await page.waitForTimeout(700);
+
+	const favoriteTitles = () =>
+		page
+			.locator(".sidebar-section", { hasText: "Favorites" })
+			.first()
+			.locator(".category-item-text")
+			.allInnerTexts();
+	await expect
+		.poll(async () => {
+			const list = await favoriteTitles();
+			return list.indexOf(titleA) !== -1 && list.indexOf(titleA) < list.indexOf(titleB);
+		})
+		.toBe(true);
+
+	const tracker = trackRequests(page);
+	tracker.take();
+	// Drag B above A in the same column → reorder ids [B, A].
+	await cardB.dragTo(cardA, { targetPosition: { x: 20, y: 1 } });
+	await expect
+		.poll(async () => {
+			const list = await favoriteTitles();
+			return list.indexOf(titleB) !== -1 && list.indexOf(titleB) < list.indexOf(titleA);
+		})
+		.toBe(true);
+	await page.waitForTimeout(250);
+	const reqs = tracker.take();
+	expect(
+		reqs.some((r) => r.method === "POST" && r.path === "/api/entities/reorder"),
+	).toBe(true);
+	expect(listGets(reqs)).toEqual([]);
+	const rows = await (await request.get(`${API}/entities?type=task`)).json();
+	const byId = new Map(rows.map((t) => [t.id, t]));
+	expect(byId.get(b.id).position).toBeLessThan(byId.get(a.id).position);
+});
+
+test("DatabaseView contentOnly bumps Updated + row order locally (incl. sibling detail without timestamp)", async ({
+	page,
+	request,
+}) => {
+	const title = `MetaDbView ${stamp}`;
+	const otherTitle = `MetaDbOther ${stamp}`;
+	const content = JSON.stringify({
+		type: "doc",
+		content: [{ type: "databaseView" }],
+	});
+	const note = await createEntity(request, { type: "note", title, content });
+	// Created after the fixture so it sorts first initially.
+	await createEntity(request, { type: "note", title: otherTitle });
+
+	await page.goto(`/entity/${note.id}`);
+	const block = page.locator(".database-block");
+	await expect(block).toBeVisible();
+	await expect(block.locator(".database-table tbody tr").first()).toContainText(
+		otherTitle,
+	);
+	await page.waitForTimeout(800);
+	const tracker = trackRequests(page);
+	tracker.take();
+
+	// Content save with a timestamp (our own/future contract): row moves to the
+	// top and shows the new date without refetching every note.
+	const future = "2030-01-05T12:00:00.000Z";
+	await dispatchDetail(page, {
+		entityId: note.id,
+		source: "e2e-other-tab",
+		contentOnly: true,
+		updated_at: future,
+	});
+	await expect(block.locator(".database-table tbody tr").first()).toContainText(title);
+	await expect(block.locator(".database-table tbody tr").first()).toContainText("Jan 5");
+	await page.waitForTimeout(250);
+	expect(listGets(tracker.take())).toEqual([]);
+
+	// Sibling save-fanout detail: contentOnly with NO timestamp — the row is
+	// stamped locally (fresh) and still no collection refetch fires.
+	await dispatchDetail(page, {
+		entityId: note.id,
+		source: "other-tab",
+		contentOnly: true,
+	});
+	await expect(block.locator(".database-table tbody tr").first()).toContainText(
+		title,
+	);
+	await page.waitForTimeout(250);
 	expect(listGets(tracker.take())).toEqual([]);
 });

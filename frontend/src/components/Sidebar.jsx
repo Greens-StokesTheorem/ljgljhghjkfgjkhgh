@@ -43,6 +43,14 @@ const THEMES = [
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+// Mirror GET /api/entities ordering: position ASC, updated_at DESC.
+function sortEntityOrder(a, b) {
+	const pa = typeof a.position === 'number' ? a.position : 0;
+	const pb = typeof b.position === 'number' ? b.position : 0;
+	if (pa !== pb) return pa - pb;
+	return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
+}
+
 export default function Sidebar({
 	onToggleHelp,
 	onOpenCategoryManager,
@@ -113,9 +121,41 @@ export default function Sidebar({
 						accept: (e) => !DATE_RE.test(e.title || ''),
 					}),
 				);
+			} else if (kind === 'reorder') {
+				// Kanban drags renumber positions + bump updated_at. Keep the
+				// server list ordering (position ASC, updated_at DESC) so the
+				// Favorites section reflects a reordered favorite immediately.
+				setEntities((prev) => {
+					const updates = Array.isArray(detail.updates) ? detail.updates : null;
+					let touched = false;
+					if (updates && updates.length) {
+						const byId = new Map(updates.map((u) => [u.id, u]));
+						const next = prev.map((e) => {
+							const u = byId.get(e.id);
+							if (!u) return e;
+							touched = true;
+							return {
+								...e,
+								position: u.position,
+								status: u.status ?? null,
+								updated_at: u.updated_at,
+							};
+						});
+						if (!touched) return prev;
+						return next.sort(sortEntityOrder);
+					}
+					const ids = new Set(Array.isArray(detail.ids) ? detail.ids : []);
+					if (!ids.size || !detail.updatedAt) return prev;
+					const next = prev.map((e) => {
+						if (!ids.has(e.id)) return e;
+						touched = true;
+						return { ...e, updated_at: detail.updatedAt };
+					});
+					return touched ? next.sort(sortEntityOrder) : prev;
+				});
 			}
-			// timelineOnly / contentOnly / links / reorder / columns don't change
-			// the sidebar tree, favorites, folders or counts.
+			// timelineOnly / contentOnly / links / columns don't change the
+			// sidebar tree, folders or counts.
 			return true;
 		},
 		loadAll,

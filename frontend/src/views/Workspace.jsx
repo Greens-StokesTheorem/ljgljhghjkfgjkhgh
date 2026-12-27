@@ -207,16 +207,28 @@ export default function Workspace() {
 			}
 			if (kind === 'reorder') {
 				const ids = new Set(detail.ids);
+				const updatesById = new Map(
+					(detail.updates || []).map((u) => [u.id, u]),
+				);
 				const patchesById = new Map(
 					(detail.patches || []).map((p) => [p.entityId, p.patch]),
 				);
 				setEntities((prev) =>
 					prev.map((e) => {
+						const update = updatesById.get(e.id);
 						const extra = patchesById.get(e.id);
-						if (!ids.has(e.id) && !extra) return e;
+						if (!update && !ids.has(e.id) && !extra) return e;
 						return {
 							...e,
-							...(ids.has(e.id) ? { updated_at: detail.updatedAt } : {}),
+							...(update
+								? {
+										position: update.position,
+										status: update.status ?? null,
+										updated_at: update.updated_at,
+									}
+								: ids.has(e.id)
+									? { updated_at: detail.updatedAt }
+									: {}),
 							...(extra || {}),
 						};
 					}),

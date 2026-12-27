@@ -191,6 +191,26 @@ export function classifyEntityChange(detail) {
 					if (!isValidPatchObject(p.patch)) return 'plain';
 				}
 			}
+			if (detail.updates !== undefined) {
+				if (!Array.isArray(detail.updates)) return 'plain';
+				const idSet = new Set(detail.ids);
+				for (const u of detail.updates) {
+					if (!isPlainObject(u)) return 'plain';
+					if (!isNonEmptyString(u.id) || !idSet.has(u.id)) return 'plain';
+					if (
+						typeof u.position !== 'number' ||
+						!Number.isFinite(u.position)
+					)
+						return 'plain';
+					if (!isNonEmptyString(u.updated_at)) return 'plain';
+					if (
+						u.status !== undefined &&
+						u.status !== null &&
+						typeof u.status !== 'string'
+					)
+						return 'plain';
+				}
+			}
 			return 'reorder';
 		}
 		if (detail.action === 'columns') {

@@ -453,7 +453,16 @@ router.post("/reorder", (req, res) => {
       });
     });
     txn();
-    res.json({ ok: true, updated_at: now });
+    res.json({
+      ok: true,
+      updated_at: now,
+      updates: orderedIds.map((id, idx) => ({
+        id,
+        position: idx,
+        status: status || null,
+        updated_at: now,
+      })),
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
