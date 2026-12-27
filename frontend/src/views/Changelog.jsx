@@ -1,5 +1,33 @@
 const RELEASES = [
 	{
+		title: 'JSON export gets 36% smaller and stops freezing the server',
+		date: 'Dec 26, 2026',
+		desc: 'Full-workspace export/backup now leaves derived data out of the JSON and does the heavy reading/stringifying on a worker thread.',
+		sections: [
+			{
+				label: '🗄️ Data',
+				items: [
+					'JSON export payloads no longer ship the derived search_text column. Both import paths (performImport and .db backup restore) already recompute it from content, so the field was pure dead weight: on a 23,900-entity workspace the payload drops from 178.9 MB to 114.1 MB (36% smaller, 1.57×). Every public entity field (including content, tags, icon, cover, remind_at, color) is still exported.',
+					'Large exports from the 6,350-entity fixture now fit under the 50 MB JSON body limit (65.8 MB → 43.7 MB), so POST /api/export can re-import them without a 413.',
+				],
+			},
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'GET /api/export now builds and stringifies the payload (and computes its ETag) in a new worker thread (backend/export-worker.js) with its own read-only SQLite connection, then transfers the UTF-8 bytes back as a zero-copy Buffer. The main event loop stays responsive: during a 23,900-entity export, the worst /api/health stall drops from ~860 ms to ~4 ms, and concurrent exports share one single-flight build.',
+					'Sync bridge push (POST /api/sync/push) uses the same worker-built JSON string; a missing token now returns its intended 400 JSON error before doing any work.',
+					'Import round-trips stay byte-identical: export → import → export reproduces the same payload, and search_text/FTS are rebuilt identically (verified by hash + FTS integrity check on the small and 6,350-entity datasets).',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-export-fast.spec.js: asserts exported entities have every public field and never search_text, content-only search resolves through FTS before and after POST /api/export, re-export is byte-identical, concurrent exports agree, and sync config is unchanged. Cleans up its note and auto-backup snapshot.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

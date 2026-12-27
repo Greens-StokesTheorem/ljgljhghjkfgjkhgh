@@ -75,6 +75,33 @@
    <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
   </header>
 
+  <!-- ============ RELEASE: DEC 26 (FAST JSON EXPORT) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">JSON export gets 36% smaller and stops freezing the server</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">Full-workspace export/backup now leaves derived data out of the JSON and does the heavy reading/stringifying on a worker thread.</p>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li>JSON export payloads no longer ship the derived <code>search_text</code> column. Both import paths (<code>performImport</code> and <code>.db</code> backup restore) already recompute it from <code>content</code>, so the field was pure dead weight: on a 23,900-entity workspace the payload drops from 178.9 MB to 114.1 MB (36% smaller, 1.57&times;). Every public entity field (including <code>content</code>, <code>tags</code>, <code>icon</code>, <code>cover</code>, <code>remind_at</code>, <code>color</code>) is still exported.</li>
+      <li>Large exports from the 6,350-entity fixture now fit under the 50 MB JSON body limit (65.8 MB &rarr; 43.7 MB), so <code>POST /api/export</code> can re-import them without a 413.</li>
+    </ul>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li><code>GET /api/export</code> now builds and stringifies the payload (and computes its ETag) in a new worker thread (<code>backend/export-worker.js</code>) with its own read-only SQLite connection, then transfers the UTF-8 bytes back as a zero-copy Buffer. The main event loop stays responsive: during a 23,900-entity export, the worst <code>/api/health</code> stall drops from ~860 ms to ~4 ms, and concurrent exports share one single-flight build.</li>
+      <li>Sync bridge push (<code>POST /api/sync/push</code>) uses the same worker-built JSON string; a missing token now returns its intended 400 JSON error before doing any work.</li>
+      <li>Import round-trips stay byte-identical: export &rarr; import &rarr; export reproduces the same payload, and <code>search_text</code>/FTS are rebuilt identically (verified by hash + FTS integrity check on the small and 6,350-entity datasets).</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-export-fast.spec.js</code>: asserts exported entities have every public field and never <code>search_text</code>, content-only search resolves through FTS before and after <code>POST /api/export</code>, re-export is byte-identical, concurrent exports agree, and sync config is unchanged. Cleans up its note and auto-backup snapshot.</li>
+    </ul>
+  </section>
+
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">
     <div class="release-head">
