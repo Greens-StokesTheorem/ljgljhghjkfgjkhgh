@@ -7121,6 +7121,41 @@ div.ProseMirror-focused .ProseMirror-gapcursor,
 	height: 500px;
 	display: block;
 }
+.graph-canvas {
+	width: 100%;
+	height: 500px;
+	display: block;
+}
+.graph-canvas:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+@media (forced-colors: active) {
+	.graph-canvas:focus-visible {
+		outline: 3px solid Highlight;
+	}
+}
+.graph-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+.graph-loading {
+	height: 500px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	letter-spacing: 0.04em;
+	color: var(--muted-fg);
+}
 .graph-detail {
 	position: absolute;
 	bottom: 0.75rem;
