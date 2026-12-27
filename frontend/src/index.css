@@ -7688,6 +7688,9 @@ div.ProseMirror-focused .ProseMirror-gapcursor,
 	inset: 0;
 	pointer-events: none;
 	overflow: hidden;
+	/* container query height units let the falling leaves translate across the
+	   card without animating `top` (layout); see @keyframes leaf-fall. */
+	container-type: size;
 }
 .thanks-leaves .leaf {
 	position: absolute;
@@ -7696,6 +7699,7 @@ div.ProseMirror-focused .ProseMirror-gapcursor,
 	line-height: 1;
 	opacity: 0;
 	animation: leaf-fall linear infinite;
+	will-change: transform, opacity;
 }
 .thanks-leaves .leaf-1 {
 	left: 18%;
@@ -7716,28 +7720,53 @@ div.ProseMirror-focused .ProseMirror-gapcursor,
 }
 @keyframes leaf-fall {
 	0% {
-		top: -1.4rem;
 		opacity: 0;
-		transform: translateX(0) rotate(0deg);
+		transform: translateY(0) translateX(0) rotate(0deg);
 	}
 	12% {
 		opacity: 0.9;
 	}
 	50% {
-		transform: translateX(-0.7rem) rotate(-70deg);
+		transform: translateY(calc(52.5cqh + 0.7rem)) translateX(-0.7rem) rotate(-70deg);
 	}
 	88% {
 		opacity: 0.85;
 	}
 	100% {
-		top: 105%;
 		opacity: 0;
-		transform: translateX(0.7rem) rotate(70deg);
+		transform: translateY(calc(105cqh + 1.4rem)) translateX(0.7rem) rotate(70deg);
+	}
+}
+@keyframes leaf-fall-px {
+	0% {
+		opacity: 0;
+		transform: translateY(0) translateX(0) rotate(0deg);
+	}
+	12% {
+		opacity: 0.9;
+	}
+	50% {
+		transform: translateY(9.5rem) translateX(-0.7rem) rotate(-70deg);
+	}
+	88% {
+		opacity: 0.85;
+	}
+	100% {
+		opacity: 0;
+		transform: translateY(19rem) translateX(0.7rem) rotate(70deg);
+	}
+}
+@supports not (height: 1cqh) {
+	.thanks-leaves .leaf {
+		animation-name: leaf-fall-px;
 	}
 }
 @media (prefers-reduced-motion: reduce) {
 	.thanks-leaves {
 		display: none;
+	}
+	.thanks-leaves .leaf {
+		animation: none;
 	}
 }
 
@@ -7776,6 +7805,7 @@ div.ProseMirror-focused .ProseMirror-gapcursor,
 	pointer-events: none;
 	transform: rotate(8deg);
 	animation: usa-boom 3s ease-in-out infinite;
+	will-change: transform, opacity;
 }
 @keyframes usa-boom {
 	0%,
@@ -7799,6 +7829,7 @@ div.ProseMirror-focused .ProseMirror-gapcursor,
 	line-height: 1;
 	opacity: 0;
 	animation: usa-twinkle 2.6s ease-in-out infinite;
+	will-change: transform, opacity;
 }
 .usa-sparkles .spark-1 {
 	top: 22%;
@@ -7832,6 +7863,10 @@ div.ProseMirror-focused .ProseMirror-gapcursor,
 	.countdown-item.usa::after,
 	.usa-sparkles {
 		display: none;
+	}
+	.countdown-item.usa::after,
+	.usa-sparkles .spark {
+		animation: none;
 	}
 }
 .countdown-item.usa strong {
