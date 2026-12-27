@@ -4,7 +4,7 @@ import path from "path";
 import crypto from "crypto";
 import db from "../db/database.js";
 import { jsonToMarkdown } from "../markdown.js";
-import { extractSearchText } from "../search-text.js";
+import { extractSearchText, extractPreviewInfo } from "../search-text.js";
 
 const router = Router();
 
@@ -202,11 +202,11 @@ router.post("/import", (_req, res) => {
     let updated = 0;
 
     const upd = db.prepare(`
-      UPDATE entities SET content = ?, search_text = ?, updated_at = ?, tags = ?, category_id = ?, icon = ?, cover = ?, parent_id = ?, completed = ?, due_date = ?, recurrence = ?, remind_at = ?, favorited = ? WHERE id = ?
+      UPDATE entities SET content = ?, search_text = ?, updated_at = ?, tags = ?, category_id = ?, icon = ?, cover = ?, parent_id = ?, completed = ?, due_date = ?, recurrence = ?, remind_at = ?, favorited = ?, excerpt = ?, first_image = ? WHERE id = ?
     `);
     const ins = db.prepare(`
-      INSERT INTO entities (id, type, title, content, category_id, tags, parent_id, icon, cover, completed, due_date, recurrence, remind_at, favorited, created_at, updated_at, search_text)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO entities (id, type, title, content, category_id, tags, parent_id, icon, cover, completed, due_date, recurrence, remind_at, favorited, created_at, updated_at, search_text, excerpt, first_image)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     // Hoisted lookup statements — previously db.prepare() ran up to 3x per
@@ -255,10 +255,12 @@ router.post("/import", (_req, res) => {
           : existing
             ? existing.parent_id
             : null;
+        const contentVal = body || '{"type":"doc","content":[]}';
+        const preview = extractPreviewInfo(contentVal);
 
         if (existing) {
           upd.run(
-            body || '{"type":"doc","content":[]}',
+            contentVal,
             extractSearchText(body),
             now,
             tags,
@@ -271,6 +273,8 @@ router.post("/import", (_req, res) => {
             meta.recurrence || null,
             meta.remind_at || null,
             meta.favorited === true || meta.favorited === "true" ? 1 : 0,
+            preview.excerpt,
+            preview.first_image,
             existing.id,
           );
           if (hasParentKey && meta.parent && !cleanParent)
@@ -282,7 +286,7 @@ router.post("/import", (_req, res) => {
             newId,
             meta.type === "task" || meta.type === "event" ? meta.type : "note",
             title,
-            body || '{"type":"doc","content":[]}',
+            contentVal,
             meta.category || null,
             tags,
             null,
@@ -296,6 +300,8 @@ router.post("/import", (_req, res) => {
             now,
             now,
             extractSearchText(body),
+            preview.excerpt,
+            preview.first_image,
           );
           if (hasParentKey && meta.parent) parentMap.set(newId, meta.parent);
           imported++;

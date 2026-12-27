@@ -1,0 +1,2 @@
+[after-large] cold / total=8.16MB api=7.14MB req=22 dom=35ms content=543ms heap=50.85MB nodes=53836
+[after-large] cold /notes total=6.92MB api=5.89MB req=24 dom=32ms content=579ms heap=70.49MB nodes=127502

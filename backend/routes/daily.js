@@ -1,6 +1,7 @@
 import { Router } from "express";
 import crypto from "crypto";
 import db from "../db/database.js";
+import { extractPreviewInfo } from "../search-text.js";
 
 const router = Router();
 
@@ -48,9 +49,10 @@ function getOrCreateDaily(dateStr) {
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   const content = defaultDailyContent(dateStr);
+  const preview = extractPreviewInfo(content);
   db.prepare(
-    `INSERT INTO entities (id, type, title, content, created_at, updated_at) VALUES (?, 'note', ?, ?, ?, ?)`,
-  ).run(id, dateStr, content, now, now);
+    `INSERT INTO entities (id, type, title, content, created_at, updated_at, excerpt, first_image) VALUES (?, 'note', ?, ?, ?, ?, ?, ?)`,
+  ).run(id, dateStr, content, now, now, preview.excerpt, preview.first_image);
   return {
     id,
     type: "note",

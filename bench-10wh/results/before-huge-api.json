@@ -1,0 +1,176 @@
+{
+ "envDir": "/private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/envs/fix-list-proj-before-huge",
+ "dataset": {
+  "totalEntities": 23900,
+  "totalBytes": 81904248,
+  "tag": "exam",
+  "ftSearchTerm": "long",
+  "longNote": {
+   "id": "45fca20a-ee4a-4f53-98a6-040d873f3349",
+   "title": "Long Note 1010 — ut proof",
+   "len": 25307
+  },
+  "smallNote": {
+   "id": "2691f481-3bf7-4ec4-828a-f72d26a47aba",
+   "title": "Page 0001 amet",
+   "len": 703
+  }
+ },
+ "startupMs": 2061.8,
+ "results": [
+  {
+   "name": "GET /api/entities",
+   "url": "/api/entities",
+   "status": 200,
+   "ttfbMedian": 2032.9,
+   "totalMedian": 2214,
+   "ttfbMin": 1268.8,
+   "ttfbMax": 2229.2,
+   "bytes": 160975374,
+   "gzipBytes": 14539079,
+   "healthDuringMs": 1613.4,
+   "runs": 5,
+   "shape": {
+    "rows": 23170,
+    "hasContent": true,
+    "hasSearchText": true,
+    "hasExcerpt": false,
+    "hasFirstImage": false
+   }
+  },
+  {
+   "name": "GET /api/entities?type=note",
+   "url": "/api/entities?type=note",
+   "status": 200,
+   "ttfbMedian": 1792.5,
+   "totalMedian": 1990.6,
+   "ttfbMin": 1430.7,
+   "ttfbMax": 6522,
+   "bytes": 150396216,
+   "gzipBytes": 13198983,
+   "healthDuringMs": 1469.6,
+   "runs": 5,
+   "shape": {
+    "rows": 14270,
+    "hasContent": true,
+    "hasSearchText": true,
+    "hasExcerpt": false,
+    "hasFirstImage": false
+   }
+  },
+  {
+   "name": "GET /api/entities?tag=exam",
+   "url": "/api/entities?tag=exam",
+   "status": 200,
+   "ttfbMedian": 103.6,
+   "totalMedian": 112.7,
+   "ttfbMin": 98.1,
+   "ttfbMax": 139.6,
+   "bytes": 12234471,
+   "gzipBytes": 921041,
+   "healthDuringMs": 72.4,
+   "runs": 5,
+   "shape": {
+    "rows": 1691,
+    "hasContent": true,
+    "hasSearchText": true,
+    "hasExcerpt": false,
+    "hasFirstImage": false
+   }
+  },
+  {
+   "name": "GET /api/entities?q=long",
+   "url": "/api/entities?q=long",
+   "status": 200,
+   "ttfbMedian": 29.2,
+   "totalMedian": 31.3,
+   "ttfbMin": 28.4,
+   "ttfbMax": 54.9,
+   "bytes": 3137845,
+   "gzipBytes": 264949,
+   "healthDuringMs": 1.4,
+   "runs": 5,
+   "shape": {
+    "rows": 100,
+    "hasContent": true,
+    "hasSearchText": true,
+    "hasExcerpt": false,
+    "hasFirstImage": false
+   }
+  },
+  {
+   "name": "GET /api/entities?q=type:note",
+   "url": "/api/entities?q=type%3Anote",
+   "status": 200,
+   "ttfbMedian": 3871.5,
+   "totalMedian": 4079.4,
+   "ttfbMin": 2166.9,
+   "ttfbMax": 9518.6,
+   "bytes": 150396216,
+   "gzipBytes": 13198983,
+   "healthDuringMs": -1,
+   "runs": 5,
+   "shape": {
+    "rows": 14270,
+    "hasContent": true,
+    "hasSearchText": true,
+    "hasExcerpt": false,
+    "hasFirstImage": false
+   }
+  },
+  {
+   "name": "GET /api/entities?include=content",
+   "url": "/api/entities?include=content",
+   "status": 200,
+   "ttfbMedian": 3084.6,
+   "totalMedian": 3356.3,
+   "ttfbMin": 2010.5,
+   "ttfbMax": 11338.8,
+   "bytes": 160975374,
+   "gzipBytes": 14539079,
+   "healthDuringMs": 2821,
+   "runs": 5,
+   "shape": {
+    "rows": 23170,
+    "hasContent": true,
+    "hasSearchText": true,
+    "hasExcerpt": false,
+    "hasFirstImage": false
+   }
+  },
+  {
+   "name": "GET /api/entities?limit=1",
+   "url": "/api/entities?limit=1",
+   "status": 200,
+   "ttfbMedian": 4719.5,
+   "totalMedian": 4915.3,
+   "ttfbMin": 3363.9,
+   "ttfbMax": 9509.2,
+   "bytes": 160975374,
+   "gzipBytes": 14539079,
+   "healthDuringMs": 2339,
+   "runs": 5,
+   "shape": {
+    "rows": 23170,
+    "hasContent": true,
+    "hasSearchText": true,
+    "hasExcerpt": false,
+    "hasFirstImage": false
+   }
+  },
+  {
+   "name": "GET /api/entities/<small note>",
+   "url": "/api/entities/2691f481-3bf7-4ec4-828a-f72d26a47aba",
+   "status": 200,
+   "ttfbMedian": 28.7,
+   "totalMedian": 28.8,
+   "ttfbMin": 27.6,
+   "ttfbMax": 31.7,
+   "bytes": 3389,
+   "gzipBytes": 818,
+   "healthDuringMs": 1.2,
+   "runs": 5,
+   "shape": null
+  }
+ ]
+}

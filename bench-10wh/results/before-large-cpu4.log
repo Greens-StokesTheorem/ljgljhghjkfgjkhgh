@@ -1,0 +1,2 @@
+[before-large] cpu4 / total=153.5MB api=152.48MB req=23 dom=65ms content=5085ms heap=172.31MB task=4.23s
+[before-large] cpu4 /notes total=100.17MB api=99.15MB req=24 dom=90ms content=7403ms heap=154.71MB task=10.2s

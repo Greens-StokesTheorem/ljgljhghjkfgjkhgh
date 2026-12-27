@@ -1,0 +1,21 @@
+default mode:
+  ok   startup log advertises summary mode + escape hatch
+  ok   default header summary
+  ok   default rows omit content/search_text
+  ok   default rows include excerpt/first_image
+  ok   default include=content header full
+  ok   default include=content rows have content
+SYNCEDSPACE_LIST_FULL=1 compat mode:
+  ok   startup log advertises legacy full mode + summary opt-out
+  ok   compat default header full
+  ok   compat default rows have content + search_text
+  ok   compat default rows still include excerpt/first_image
+  ok   compat type filter full
+  ok   compat FTS full
+  ok   compat include=summary opts back to projection
+  ok   compat FTS include=summary opts back to projection
+  ok   compat projection=summary opt-out
+  ok   compat full=1 stays full
+  ok   compat include=content stays full
+
+ALL COMPAT-MODE CHECKS PASSED

@@ -1,0 +1,2 @@
+[after-large] net(1250KB/s,150ms) / total=8.16MB api=7.14MB req=24 dom=682ms content=7292ms
+[after-large] net(1250KB/s,150ms) /notes total=6.92MB api=5.89MB req=25 dom=683ms content=5481ms

@@ -8,7 +8,7 @@ import {
   listBackups,
   BACKUP_DIR,
 } from "../backup.js";
-import { extractSearchText } from "../search-text.js";
+import { extractSearchText, extractPreviewInfo } from "../search-text.js";
 import {
   clearUploads,
   writeUpload,
@@ -167,12 +167,15 @@ router.post("/restore", (req, res) => {
         const insEnt = db.prepare(`
           INSERT INTO entities (
             id, type, title, content, status, position, completed,
-            due_date, category_id, created_at, updated_at, deleted_at, recurrence, tags, parent_id, favorited, icon, cover, color, remind_at, search_text
+            due_date, category_id, created_at, updated_at, deleted_at, recurrence, tags, parent_id, favorited, icon, cover, color, remind_at, search_text, excerpt, first_image
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
         for (const e of data.entities) {
           const contentVal = e.content ?? '{"type":"doc","content":[]}';
+          // Older backups have no excerpt/first_image columns — derive them
+          // from content so restored rows work with the list projection.
+          const preview = extractPreviewInfo(contentVal);
           insEnt.run(
             e.id,
             e.type,
@@ -195,6 +198,8 @@ router.post("/restore", (req, res) => {
             e.color ?? null,
             e.remind_at ?? null,
             extractSearchText(contentVal),
+            preview.excerpt,
+            preview.first_image,
           );
         }
 

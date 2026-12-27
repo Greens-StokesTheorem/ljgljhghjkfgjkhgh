@@ -1,7 +1,7 @@
 import { Router } from "express";
 import crypto from "crypto";
 import db from "../db/database.js";
-import { extractSearchText } from "../search-text.js";
+import { extractSearchText, extractPreviewInfo } from "../search-text.js";
 import { resolveVersionLimit } from "../version-limit.js";
 import {
   resolveDefaultPutResponse,
@@ -96,6 +96,99 @@ const LINK_FIELDS = "e.id, e.title, e.type, e.status";
 const SUMMARY_FIELDS =
   "e.id, e.type, e.title, e.status, e.completed, e.due_date, e.category_id, e.created_at, e.updated_at, e.parent_id, e.favorited, e.icon, e.cover, e.color, e.tags, e.position, e.recurrence, e.remind_at";
 
+// List projection: every entity metadata column except the heavy `content`
+// blob and internal `search_text`, with cached `excerpt` + `first_image` for
+// card previews. Callers that truly need content pass ?include=content (or
+// ?full=1) for the legacy full-row shape; external clients that cannot change
+// URLs can start the backend with SYNCEDSPACE_LIST_FULL=1 (legacy full rows by
+// default, ?include=summary opts back into the projection). Responses also
+// carry X-SyncedSpace-List-Projection: summary|full.
+const SUMMARY_COLUMNS = [
+  "e.id",
+  "e.type",
+  "e.title",
+  "e.status",
+  "e.position",
+  "e.completed",
+  "e.due_date",
+  "e.category_id",
+  "e.created_at",
+  "e.updated_at",
+  "e.deleted_at",
+  "e.recurrence",
+  "e.tags",
+  "e.parent_id",
+  "e.favorited",
+  "e.icon",
+  "e.cover",
+  "e.remind_at",
+  "e.color",
+  "e.excerpt",
+  "e.first_image",
+].join(", ");
+
+// External-API compatibility switch: SYNCEDSPACE_LIST_FULL=1 makes the list
+// endpoint default to legacy full rows (content + search_text) for scripts
+// that can't change URLs. Also printed at server startup (see server.js).
+export function legacyListFullEnabled() {
+  return /^(1|true|yes|on)$/i.test(
+    String(process.env.SYNCEDSPACE_LIST_FULL || "").trim(),
+  );
+}
+
+function previewFor(entity) {
+  if (entity && entity.excerpt != null) {
+    return { excerpt: entity.excerpt, first_image: entity.first_image ?? null };
+  }
+  return extractPreviewInfo(entity?.content);
+}
+
+// Self-heal rows whose cached preview columns are still NULL (e.g. written by
+// an external client or older tool that bypassed the routes): derive them from
+// content on read and persist, so list responses never lose previews.
+function hydrateMissingPreviews(entities) {
+  const missing = entities.filter(
+    (e) =>
+      e &&
+      (e.excerpt === null ||
+        e.excerpt === undefined ||
+        e.first_image === undefined),
+  );
+  if (missing.length === 0) return entities;
+  const getContent = db.prepare("SELECT content FROM entities WHERE id = ?");
+  const upd = db.prepare(
+    "UPDATE entities SET excerpt = ?, first_image = ? WHERE id = ?",
+  );
+  const derived = missing.map((row) => {
+    const raw =
+      row.content !== undefined ? row.content : getContent.get(row.id)?.content;
+    return { row, info: extractPreviewInfo(raw) };
+  });
+  try {
+    const txn = db.transaction(() => {
+      for (const { row, info } of derived) {
+        upd.run(info.excerpt, info.first_image, row.id);
+      }
+    });
+    txn();
+  } catch {
+    // Read-only or locked DB: still return the derived preview without persisting.
+  }
+  for (const { row, info } of derived) {
+    row.excerpt = info.excerpt;
+    row.first_image = info.first_image;
+  }
+  return entities;
+}
+
+function parseNonNegInt(value) {
+  if (Array.isArray(value)) value = value[0];
+  const s = String(value);
+  if (!/^\d+$/.test(s)) return NaN;
+  const n = Number(s);
+  return Number.isSafeInteger(n) ? n : NaN;
+}
+
 function parseProps(entity) {
   if (!entity) return entity;
   // search_text is an internal FTS mirror of content — never ship it.
@@ -109,11 +202,20 @@ function parseProps(entity) {
 }
 
 function selectEntity(id) {
-  return parseProps(
+  const entity = parseProps(
     db
       .prepare(`SELECT e.*, ${PROPS_SELECT} FROM entities e WHERE e.id = ?`)
       .get(id),
   );
+  if (
+    entity &&
+    (entity.excerpt === null ||
+      entity.excerpt === undefined ||
+      entity.first_image === undefined)
+  ) {
+    hydrateMissingPreviews([entity]);
+  }
+  return entity;
 }
 
 // Ancestors from root → immediate parent (for breadcrumbs).
@@ -250,6 +352,36 @@ router.get("/", (req, res) => {
     }
     freeText = tokens.join(" ");
 
+    const fullRequested =
+      req.query.include === "content" ||
+      req.query.full === "1" ||
+      req.query.full === "true";
+    const summaryRequested =
+      req.query.include === "summary" || req.query.projection === "summary";
+    const includeContent =
+      fullRequested || (legacyListFullEnabled() && !summaryRequested);
+    const selectCols = includeContent ? "e.*" : SUMMARY_COLUMNS;
+    res.set("X-SyncedSpace-List-Projection", includeContent ? "full" : "summary");
+
+    let limit;
+    if (req.query.limit !== undefined && req.query.limit !== "") {
+      limit = parseNonNegInt(req.query.limit);
+      if (Number.isNaN(limit)) {
+        return res
+          .status(400)
+          .json({ error: "limit must be a non-negative integer" });
+      }
+    }
+    let offset;
+    if (req.query.offset !== undefined && req.query.offset !== "") {
+      offset = parseNonNegInt(req.query.offset);
+      if (Number.isNaN(offset)) {
+        return res
+          .status(400)
+          .json({ error: "offset must be a non-negative integer" });
+      }
+    }
+
     let entities;
     if (freeText) {
       // FTS5 full-text search with prefix matching, ranked by bm25.
@@ -257,24 +389,43 @@ router.get("/", (req, res) => {
         .map((t) => `"${t.replace(/"/g, '""')}"*`)
         .join(" ");
       const where = conditions.length ? `AND ${conditions.join(" AND ")}` : "";
-      entities = db
-        .prepare(
-          `SELECT e.*, ${PROPS_SELECT} FROM entities_fts f
+      const ftsLimit = limit === undefined ? 100 : Math.min(limit, 100);
+      let sql = `SELECT ${selectCols}, ${PROPS_SELECT} FROM entities_fts f
            JOIN entities e ON e.rowid = f.rowid
            WHERE entities_fts MATCH ? ${where}
-           ORDER BY bm25(entities_fts) LIMIT 100`,
-        )
-        .all(ftsQuery, ...params)
-        .map(parseProps);
+           ORDER BY bm25(entities_fts) LIMIT ?`;
+      const ftsParams = [ftsQuery, ...params, ftsLimit];
+      if (offset !== undefined) {
+        sql += " OFFSET ?";
+        ftsParams.push(offset);
+      }
+      entities = hydrateMissingPreviews(
+        db
+          .prepare(sql)
+          .all(...ftsParams)
+          .map(parseProps),
+      );
     } else {
       const where =
         conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
-      entities = db
-        .prepare(
-          `SELECT e.*, ${PROPS_SELECT} FROM entities e ${where} ORDER BY e.position ASC, e.updated_at DESC`,
-        )
-        .all(...params)
-        .map(parseProps);
+      let sql = `SELECT ${selectCols}, ${PROPS_SELECT} FROM entities e ${where} ORDER BY e.position ASC, e.updated_at DESC`;
+      const listParams = [...params];
+      if (limit !== undefined && offset !== undefined) {
+        sql += " LIMIT ? OFFSET ?";
+        listParams.push(limit, offset);
+      } else if (limit !== undefined) {
+        sql += " LIMIT ?";
+        listParams.push(limit);
+      } else if (offset !== undefined) {
+        sql += " LIMIT -1 OFFSET ?";
+        listParams.push(offset);
+      }
+      entities = hydrateMissingPreviews(
+        db
+          .prepare(sql)
+          .all(...listParams)
+          .map(parseProps),
+      );
     }
     res.json(entities);
   } catch (err) {
@@ -408,6 +559,7 @@ router.post("/", (req, res) => {
     }
 
     contentValue = contentValue || '{"type":"doc","content":[]}';
+    const preview = extractPreviewInfo(contentValue);
     // POST must not silently drop settable fields — accept them at create
     // time (template values remain the fallback, as before).
     const iconValue = req.body.icon ?? template?.icon ?? null;
@@ -421,8 +573,8 @@ router.post("/", (req, res) => {
     }
     db.prepare(
       `
-      INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, parent_id, created_at, updated_at, search_text, icon, cover, color, remind_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, parent_id, created_at, updated_at, search_text, icon, cover, color, remind_at, excerpt, first_image)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
     ).run(
       id,
@@ -443,6 +595,8 @@ router.post("/", (req, res) => {
       coverValue,
       req.body.color ?? null,
       remindAtValue,
+      preview.excerpt,
+      preview.first_image,
     );
 
     const propsToUse =
@@ -582,9 +736,10 @@ router.post("/:id/duplicate", (req, res) => {
     if (!src) return res.status(404).json({ error: "Entity not found" });
     const now = new Date().toISOString();
     const newId = crypto.randomUUID();
+    const preview = previewFor(src);
     db.prepare(
-      `INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, parent_id, icon, cover, recurrence, remind_at, favorited, color, created_at, updated_at, search_text)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, parent_id, icon, cover, recurrence, remind_at, favorited, color, created_at, updated_at, search_text, excerpt, first_image)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).run(
       newId,
       src.type,
@@ -606,6 +761,8 @@ router.post("/:id/duplicate", (req, res) => {
       now,
       now,
       src.search_text ?? "",
+      preview.excerpt,
+      preview.first_image,
     );
     // Copy custom props.
     const props = db
@@ -638,12 +795,15 @@ router.post("/:id/restore-version", (req, res) => {
 
     saveVersion(existing.id, existing.content, existing.title);
 
+    const preview = extractPreviewInfo(version.content);
     db.prepare(
-      "UPDATE entities SET content = ?, title = ?, search_text = ?, updated_at = ? WHERE id = ?",
+      "UPDATE entities SET content = ?, title = ?, search_text = ?, excerpt = ?, first_image = ?, updated_at = ? WHERE id = ?",
     ).run(
       version.content,
       version.title,
       extractSearchText(version.content),
+      preview.excerpt,
+      preview.first_image,
       new Date().toISOString(),
       req.params.id,
     );
@@ -789,15 +949,22 @@ router.put("/:id", (req, res) => {
       }
     }
 
-    // Keep the search index fresh whenever content changes — but skip rewriting
-    // search_text when content (or its extracted text) is unchanged so
+    // Keep the search index + list-projection preview fresh whenever content changes.
+    // Skip rewriting search_text when content (or extracted text) is unchanged so
     // entities_au doesn't re-tokenize the whole note for no reason.
-    if (contentChanged) {
-      const nextSearchText = extractSearchText(req.body.content);
-      if (nextSearchText !== (loadFull().search_text ?? "")) {
-        setClauses.push("search_text = ?");
-        params.push(nextSearchText);
+    let putPreview = null;
+    if (contentProvided) {
+      putPreview = extractPreviewInfo(req.body.content);
+      if (contentChanged) {
+        const nextSearchText = extractSearchText(req.body.content);
+        if (nextSearchText !== (loadFull().search_text ?? "")) {
+          setClauses.push("search_text = ?");
+          params.push(nextSearchText);
+        }
       }
+      setClauses.push("excerpt = ?", "first_image = ?");
+      params.push(putPreview.excerpt, putPreview.first_image);
+    }
     }
 
     if (setClauses.length === 0 && req.body.props === undefined) {
@@ -812,6 +979,14 @@ router.put("/:id", (req, res) => {
     db.prepare(`UPDATE entities SET ${setClauses.join(", ")} WHERE id = ?`).run(
       ...params,
     );
+    // The preview sync trigger nulls cached previews when content changes but
+    // the derived values happen to be unchanged; re-stamp them (this UPDATE
+    // doesn't touch content, so the trigger doesn't fire).
+    if (putPreview) {
+      db.prepare(
+        "UPDATE entities SET excerpt = ?, first_image = ? WHERE id = ?",
+      ).run(putPreview.excerpt, putPreview.first_image, req.params.id);
+    }
 
     // Merged fields for recurrence cloning without re-selecting the whole row.
     const updated = {
@@ -849,10 +1024,11 @@ router.put("/:id", (req, res) => {
           req.body.content !== undefined
             ? req.body.content
             : loadFull().content;
+        const preview = extractPreviewInfo(content);
         db.prepare(
           `
-        INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, created_at, updated_at, search_text, color)
-        VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO entities (id, type, title, content, status, position, completed, due_date, category_id, tags, created_at, updated_at, search_text, color, excerpt, first_image)
+        VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
         ).run(
           nextId,
@@ -868,6 +1044,8 @@ router.put("/:id", (req, res) => {
           now2,
           extractSearchText(content),
           updated.color,
+          preview.excerpt,
+          preview.first_image,
         );
         // Copy custom properties to the next occurrence
         const props = db

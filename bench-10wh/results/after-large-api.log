@@ -1,0 +1,9 @@
+GET /api/entities                        ttfb=   83.4ms total=   88.2ms bytes=   3742039 gzip=   501103 healthDuring=84.7ms shape={"rows":5985,"hasContent":false,"hasSearchText":false,"hasExcerpt":true,"hasFirstImage":true}
+GET /api/entities?type=note              ttfb=   58.4ms total=   60.7ms bytes=   2365329 gzip=   285772 healthDuring=29.4ms shape={"rows":3635,"hasContent":false,"hasSearchText":false,"hasExcerpt":true,"hasFirstImage":true}
+GET /api/entities?tag=reference          ttfb=   23.1ms total=   23.3ms bytes=    162132 gzip=    16406 healthDuring=1.2ms shape={"rows":247,"hasContent":false,"hasSearchText":false,"hasExcerpt":true,"hasFirstImage":true}
+GET /api/entities?q=long                 ttfb=    4.7ms total=    4.8ms bytes=     66575 gzip=     6733 healthDuring=1ms shape={"rows":100,"hasContent":false,"hasSearchText":false,"hasExcerpt":true,"hasFirstImage":true}
+GET /api/entities?q=type:note            ttfb=   60.4ms total=   63.3ms bytes=   2365329 gzip=   285772 healthDuring=17.3ms shape={"rows":3635,"hasContent":false,"hasSearchText":false,"hasExcerpt":true,"hasFirstImage":true}
+GET /api/entities?include=content        ttfb=  422.9ms total=    467ms bytes=  54513360 gzip=  4832106 healthDuring=475.4ms shape={"rows":5985,"hasContent":true,"hasSearchText":true,"hasExcerpt":true,"hasFirstImage":true}
+GET /api/entities?limit=1                ttfb=     17ms total=   17.1ms bytes=       418 gzip=      261 healthDuring=0.9ms shape={"rows":1,"hasContent":false,"hasSearchText":false,"hasExcerpt":true,"hasFirstImage":true}
+GET /api/entities/<small note>           ttfb=    1.8ms total=    1.9ms bytes=      7842 gzip=     1269 healthDuring=0.8ms shape=null
+wrote /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/list-projection/bench-10wh/results/after-large-api.json

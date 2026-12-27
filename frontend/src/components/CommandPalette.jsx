@@ -17,6 +17,9 @@ const PAGES = [
 const HISTORY_KEY = 'ss-ex-history';
 
 function entityExcerpt(entity) {
+	if (typeof entity?.excerpt === 'string') {
+		return entity.excerpt.replace(/\s+/g, ' ').trim().slice(0, 150);
+	}
 	try {
 		const doc =
 			typeof entity?.content === 'string' ? JSON.parse(entity.content) : entity?.content;

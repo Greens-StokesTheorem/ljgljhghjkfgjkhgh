@@ -1,0 +1,68 @@
+server up in 95ms
+  ok   GET /api/entities 200 array
+  ok   list rows > 0
+  ok   list rows omit content
+  ok   list rows omit search_text
+  ok   list rows include excerpt
+  ok   list rows include first_image
+  ok   list rows keep props object
+  ok   list rows keep metadata
+  ok   FTS operator branch 200
+  ok   FTS rows omit content/search_text
+  ok   FTS rows include excerpt/first_image
+  ok   ?include=content returns content
+  ok   ?include=content keeps search_text (legacy shape)
+  ok   ?full=1 returns content
+  ok   ?limit=1 returns 1 row
+  ok   ?limit=1 same first row as default
+  ok   ?limit=2&offset=1 matches default slice
+  ok   offset works
+  ok   operator list ?limit=2 returns 2 rows in same order
+  ok   operator list offset works
+  ok   ?limit=-1 → 400
+  ok   ?limit=abc → 400
+  ok   ?limit=1.5 → 400
+  ok   ?offset=-2 → 400
+  ok   ?offset=xyz → 400
+  ok   ?limit=0 returns []
+  ok   POST 201
+  ok   POST excerpt = first 200 chars
+  ok   POST first_image populated
+  ok   POST returns full content
+  ok   GET /:id has content
+  ok   GET /:id has excerpt/first_image
+  ok   PUT 200
+  ok   PUT updates excerpt
+  ok   PUT updates first_image
+  ok   list reflects PUT excerpt/first_image
+  ok   PUT metadata-only keeps excerpt/first_image
+  ok   read-time fallback hydrates null excerpt in list
+  ok   read-time fallback hydrates first_image
+  ok   read-time fallback persists cached columns
+  ok   read-time fallback hydrates null excerpt in FTS branch
+  ok   raw INSERT starts with NULL cached previews
+  ok   raw INSERT row is self-healed on list read
+  ok   raw INSERT self-heal is persisted
+  ok   raw content UPDATE trigger nulls stale cached previews
+  ok   raw content UPDATE row is self-healed on list read
+  ok   raw content UPDATE row is self-healed on detail read
+  ok   detail self-heal persists cached columns
+  ok   duplicate 201
+  ok   duplicate excerpt/first_image
+  ok   versions exist after content edits
+  ok   restore-version 200
+  ok   restore-version recomputes excerpt
+  ok   restore-version content applied
+  ok   complete recurring task 200
+  ok   recurrence clone created
+  ok   recurrence clone excerpt/first_image
+  ok   FTS finds term beyond excerpt
+  ok   FTS hit row is summary-only
+  ok   FTS excerpt capped at 200
+  ok   FTS branch ?limit=1 works
+  ok   FTS branch ?offset=1 works
+  ok   export payload has excerpt on entities
+  ok   import old-shaped backup 200
+  ok   old-backup import recomputed excerpt
+
+ALL CORRECTNESS CHECKS PASSED

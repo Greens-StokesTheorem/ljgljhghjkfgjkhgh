@@ -75,6 +75,18 @@ function extractFirstImage(content) {
 	}
 }
 
+// List responses carry cached summary fields (excerpt / first_image) instead of
+// full content; fall back to parsing content for legacy/full entities.
+function notePreview(note) {
+	if (typeof note?.excerpt === 'string') return note.excerpt;
+	return extractPreview(note?.content);
+}
+
+function noteFirstImage(note) {
+	if (note?.first_image !== undefined) return note.first_image || '';
+	return extractFirstImage(note?.content);
+}
+
 function formatDate(dateStr) {
 	if (!dateStr) return '';
 	const d = new Date(dateStr);
@@ -105,6 +117,9 @@ export default function Notes() {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
 	const [search, setSearch] = useState('');
+	// Server FTS hits for the current search text: finds body matches beyond
+	// the 200-char cached excerpt. `{ q, ids: Set }` (undefined when idle).
+	const [searchHits, setSearchHits] = useState(null);
 	const [filterCat, setFilterCat] = useState('');
 	const [filterTag, setFilterTag] = useState('');
 	const [viewMode, setViewMode] = useState(() => {
@@ -387,6 +402,36 @@ export default function Notes() {
 	}, [fetchNotes]);
 	useEffect(() => onEntityChanged(fetchNotes), [fetchNotes]);
 
+	// Debounced server-side full-text search supplies ids for body matches that
+	// fall outside the cached excerpt; local title/tag/excerpt matching still
+	// filters instantly while this is in flight. Fail-safe offline: if the FTS
+	// call fails, keep any hits already fetched for this exact query and
+	// otherwise fall back to local matching only (search never crashes).
+	useEffect(() => {
+		const q = search.trim();
+		if (!q) {
+			setSearchHits(null);
+			return undefined;
+		}
+		let cancelled = false;
+		const timer = setTimeout(() => {
+			api.getEntities({ type: 'note', q })
+				.then((rows) => {
+					if (cancelled) return;
+					const list = Array.isArray(rows) ? rows : [];
+					setSearchHits({ q, ids: new Set(list.map((r) => r.id)) });
+				})
+				.catch(() => {
+					if (cancelled) return;
+					setSearchHits((prev) => (prev && prev.q === q ? prev : null));
+				});
+		}, 150);
+		return () => {
+			cancelled = true;
+			clearTimeout(timer);
+		};
+	}, [search]);
+
 	async function handleNewNote() {
 		try {
 			const newNote = await api.createEntity({
@@ -492,15 +537,16 @@ export default function Notes() {
 		if (search && !f.title.toLowerCase().includes(search.toLowerCase())) return false;
 		return true;
 	});
+	const searchHitIds =
+		searchHits && searchHits.q === search.trim() ? searchHits.ids : null;
 	const filtered = notesInCurrent.filter((n) => {
 		if (search) {
 			const q = search.toLowerCase();
-			if (
-				!n.title.toLowerCase().includes(q) &&
-				!extractPreview(n.content).toLowerCase().includes(q) &&
-				!parseTags(n.tags).some((t) => t.toLowerCase().includes(q))
-			)
-				return false;
+			const localMatch =
+				n.title.toLowerCase().includes(q) ||
+				notePreview(n).toLowerCase().includes(q) ||
+				parseTags(n.tags).some((t) => t.toLowerCase().includes(q));
+			if (!localMatch && !(searchHitIds && searchHitIds.has(n.id))) return false;
 		}
 		if (filterCat && n.category_id !== filterCat) return false;
 		if (filterTag && !parseTags(n.tags).includes(filterTag)) return false;
@@ -1124,7 +1170,7 @@ export default function Notes() {
 				<div className="notes-list animate-in-fast animate-in-4">
 					{sorted.map((note) => {
 						const cat = catMap[note.category_id];
-						const preview = extractPreview(note.content);
+						const preview = notePreview(note);
 						return (
 							<div
 								key={note.id}
@@ -1160,7 +1206,7 @@ export default function Notes() {
 													<span
 														className="cal-event-dot"
 														style={{
-															background: entityDotColor(ent, cat),
+															background: entityDotColor(note, cat),
 														}}
 													/>
 													{cat.name}
@@ -1203,7 +1249,7 @@ export default function Notes() {
 				<div className="notes-gallery animate-in-fast animate-in-4">
 					{sorted.map((note) => {
 						const cat = catMap[note.category_id];
-						const cover = note.cover || extractFirstImage(note.content);
+						const cover = note.cover || noteFirstImage(note);
 						return (
 							<div
 								key={note.id}
@@ -1262,7 +1308,7 @@ export default function Notes() {
 												<span
 													className="cal-event-dot"
 													style={{
-														background: entityDotColor(ent, cat),
+														background: entityDotColor(note, cat),
 													}}
 												/>
 												{cat.name}
@@ -1278,7 +1324,7 @@ export default function Notes() {
 				<div className="notes-grid animate-in-fast animate-in-4">
 					{sorted.map((note) => {
 						const cat = catMap[note.category_id];
-						const preview = extractPreview(note.content);
+						const preview = notePreview(note);
 						return (
 							<div
 								key={note.id}
