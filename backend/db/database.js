@@ -332,11 +332,14 @@ if (db.pragma("user_version", { simple: true }) < 17) {
 // that mention "/uploads/" instead of reading every entity body
 // (LIKE '%/uploads/%' alone can't use an index on content). The query in
 // candidateUploadRows() uses the exact same expression + `= 1` to hit it.
+// Created unconditionally (cheap no-op when present) so a parallel v18/v19+
+// migration that already advanced user_version can't skip it; only bump
+// user_version from below 18 (never downgrade a newer schema version).
+db.exec(`
+  CREATE INDEX IF NOT EXISTS idx_entities_upload_ref
+  ON entities((content LIKE '%/uploads/%' OR cover LIKE '%/uploads/%'))
+`);
 if (db.pragma("user_version", { simple: true }) < 18) {
-  db.exec(`
-    CREATE INDEX IF NOT EXISTS idx_entities_upload_ref
-    ON entities((content LIKE '%/uploads/%' OR cover LIKE '%/uploads/%'))
-  `);
   db.pragma("user_version = 18");
 }
 

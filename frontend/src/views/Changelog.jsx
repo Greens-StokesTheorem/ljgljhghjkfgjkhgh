@@ -7,7 +7,7 @@ const RELEASES = [
 			{
 				label: '🛡️ Reliability',
 				items: [
-					'GET /api/uploads/check no longer loads and regex-scans every entity\'s content and cover on each app boot. Schema v18 adds the expression index idx_entities_upload_ref over whether a row mentions /uploads/; a zero-ref workspace returns {missing:[]} without reading a single note body (huge dataset: ~88 ms → ~1 ms, event-loop stall ~88 ms → ~1.5 ms). Missing content/cover references, valid uploads, ignored external cover URLs, and trashed entities keep identical behavior, and the startup toast is unchanged. The backup upload-embedding scan uses the same candidateUploadRows prefilter.',
+					'GET /api/uploads/check no longer loads and regex-scans every entity\'s content and cover on each app boot. Schema v18 adds the expression index idx_entities_upload_ref over whether a row mentions /uploads/; a zero-ref workspace returns {missing:[]} without reading a single note body (huge dataset: ~88 ms → ~1 ms, event-loop stall ~88 ms → ~1.5 ms). Missing content/cover references, valid uploads, ignored external cover URLs, and trashed entities keep identical behavior, and the startup toast is unchanged. The backup upload-embedding scan uses the same candidateUploadRows prefilter. The index is created unconditionally at startup (IF NOT EXISTS) while user_version only advances to 18 when lower, so a parallel schema v18+/v19 migration can\'t skip it.',
 					'New e2e/10wh-uploads-check.spec.js covers the clean-workspace empty result, missing content and cover refs, valid uploaded files, external cover URLs, non-image paths, and trashed entities, cleaning up every entity and uploaded file it creates.',
 				],
 			},

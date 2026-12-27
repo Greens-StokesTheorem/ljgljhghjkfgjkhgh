@@ -235,7 +235,7 @@ syncedspace/
 - **Migration v15** — Adds `done` (INTEGER 0/1) to `daily_timeline` — plan items are checkable; stays struck in place
 - **Migration v16** — Adds `position` (REAL) + `kind` (TEXT) to `daily_timeline` with a backfill from `t`; carried by export/import and backup-restore
 - **Migration v17** — Adds `color` (TEXT) to entities — per-entity calendar color as a native `hsl(H S L)` string; whitelisted on PUT, carried by duplicate, recurrence clones and export/import
-- **Migration v18** — Adds the expression index `idx_entities_upload_ref` on entities `(content LIKE '%/uploads/%' OR cover LIKE '%/uploads/%')` so `GET /api/uploads/check` (via `candidateUploadRows`) is an index lookup instead of a full content scan
+- **Migration v18** — Adds the expression index `idx_entities_upload_ref` on entities `(content LIKE '%/uploads/%' OR cover LIKE '%/uploads/%')` so `GET /api/uploads/check` (via `candidateUploadRows`) is an index lookup instead of a full content scan; the index is created unconditionally at startup (`IF NOT EXISTS`) and `user_version` only advances to 18 when lower, so parallel v18+/v19 migrations can't skip it
 
 ## New API Endpoints
 
