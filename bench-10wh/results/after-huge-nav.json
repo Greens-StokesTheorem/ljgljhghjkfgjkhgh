@@ -1,0 +1,174 @@
+{
+  "label": "after-huge",
+  "base": "http://localhost:3975",
+  "throttle": "none",
+  "reps": 1,
+  "summary": {
+    "nav-notes": {
+      "reps": 1,
+      "readyMs": 19031,
+      "settleMs": 19031,
+      "apiCount": 5,
+      "apiBytes": 150589882,
+      "assetBytes": 24078,
+      "totalBytes": 150614241,
+      "longTasks": 5,
+      "longTaskMs": 1550,
+      "longestTaskMs": 622,
+      "api": {
+        "GET /api/views": 1,
+        "GET /api/settings": 1,
+        "GET /api/entities?type=note": 1,
+        "GET /api/entities?type=folder": 1,
+        "GET /api/categories": 1
+      },
+      "apiBytesBy": {
+        "GET /api/views": 267,
+        "GET /api/settings": 209,
+        "GET /api/entities?type=note": 150396495,
+        "GET /api/entities?type=folder": 192701,
+        "GET /api/categories": 210
+      },
+      "readyOk": true,
+      "finalPaths": [
+        "/notes"
+      ],
+      "errors": []
+    },
+    "nav-calendar": {
+      "reps": 1,
+      "readyMs": 5436,
+      "settleMs": 5590,
+      "apiCount": 2,
+      "apiBytes": 160975863,
+      "assetBytes": 18293,
+      "totalBytes": 160994437,
+      "longTasks": 6,
+      "longTaskMs": 1171,
+      "longestTaskMs": 319,
+      "api": {
+        "GET /api/entities": 1,
+        "GET /api/categories": 1
+      },
+      "apiBytesBy": {
+        "GET /api/entities": 160975653,
+        "GET /api/categories": 210
+      },
+      "readyOk": true,
+      "finalPaths": [
+        "/calendar"
+      ],
+      "errors": []
+    }
+  },
+  "results": [
+    {
+      "name": "nav-notes",
+      "rep": 1,
+      "throttle": "none",
+      "readyMs": 19031,
+      "settleMs": 19031,
+      "readyOk": true,
+      "finalPath": "/notes",
+      "requests": 9,
+      "healthPolls": 2,
+      "apiCount": 5,
+      "apiBytes": 150589882,
+      "assetBytes": 24078,
+      "totalBytes": 150614241,
+      "api": {
+        "GET /api/views": 1,
+        "GET /api/settings": 1,
+        "GET /api/entities?type=note": 1,
+        "GET /api/entities?type=folder": 1,
+        "GET /api/categories": 1
+      },
+      "apiBytesBy": {
+        "GET /api/views": 267,
+        "GET /api/settings": 209,
+        "GET /api/entities?type=note": 150396495,
+        "GET /api/entities?type=folder": 192701,
+        "GET /api/categories": 210
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 743,
+          "path": "/api/views",
+          "wire": 267,
+          "status": 200
+        },
+        {
+          "ms": 743,
+          "path": "/api/settings",
+          "wire": 209,
+          "status": 200
+        },
+        {
+          "ms": 743,
+          "path": "/api/entities?type=note",
+          "wire": 150396495,
+          "status": 200
+        },
+        {
+          "ms": 743,
+          "path": "/api/entities?type=folder",
+          "wire": 192701,
+          "status": 200
+        },
+        {
+          "ms": 743,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 5,
+      "longTaskMs": 1550,
+      "longestTaskMs": 622,
+      "errors": []
+    },
+    {
+      "name": "nav-calendar",
+      "rep": 1,
+      "throttle": "none",
+      "readyMs": 5436,
+      "settleMs": 5590,
+      "readyOk": true,
+      "finalPath": "/calendar",
+      "requests": 4,
+      "healthPolls": 1,
+      "apiCount": 2,
+      "apiBytes": 160975863,
+      "assetBytes": 18293,
+      "totalBytes": 160994437,
+      "api": {
+        "GET /api/entities": 1,
+        "GET /api/categories": 1
+      },
+      "apiBytesBy": {
+        "GET /api/entities": 160975653,
+        "GET /api/categories": 210
+      },
+      "failed": [],
+      "rawApi": [
+        {
+          "ms": 668,
+          "path": "/api/entities",
+          "wire": 160975653,
+          "status": 200
+        },
+        {
+          "ms": 668,
+          "path": "/api/categories",
+          "wire": 210,
+          "status": 200
+        }
+      ],
+      "longTasks": 6,
+      "longTaskMs": 1171,
+      "longestTaskMs": 319,
+      "errors": []
+    }
+  ]
+}

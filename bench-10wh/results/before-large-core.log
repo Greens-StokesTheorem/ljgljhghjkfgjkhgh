@@ -1,0 +1,15 @@
+[before-large] cold-root                rep1 ready=36246ms settle=36961ms api=10 apiKB=156148 totalKB=157195 long=1096ms/228ms
+[before-large] cold-root                rep2 ready=14249ms settle=14792ms api=10 apiKB=156148 totalKB=157194 long=973ms/206ms
+[before-large] cold-root                rep3 ready=6366ms settle=7092ms api=10 apiKB=156148 totalKB=157194 long=707ms/142ms
+[before-large] cold-notes               rep1 ready=13044ms settle=13740ms api=12 apiKB=153581 totalKB=154630 long=879ms/279ms
+[before-large] cold-notes               rep2 ready=8634ms settle=9358ms api=12 apiKB=153581 totalKB=154629 long=1080ms/257ms
+[before-large] cold-notes               rep3 ready=8250ms settle=8899ms api=12 apiKB=153581 totalKB=154629 long=859ms/227ms
+[before-large] cold-calendar            rep1 ready=18926ms settle=19655ms api=10 apiKB=208196 totalKB=209239 long=976ms/231ms
+[before-large] cold-calendar            rep2 ready=12141ms settle=12610ms api=10 apiKB=208196 totalKB=209239 long=863ms/160ms
+[before-large] cold-calendar            rep3 ready=21926ms settle=22233ms api=10 apiKB=208196 totalKB=209239 long=904ms/182ms
+[before-large] nav-notes                rep1 ready=24639ms settle=24639ms api=9 apiKB=98895 totalKB=98920 long=710ms/297ms
+[before-large] nav-notes                rep2 ready=14427ms settle=14427ms api=9 apiKB=98896 totalKB=98920 long=621ms/208ms
+[before-large] nav-notes                rep3 ready=25331ms settle=25331ms api=9 apiKB=98895 totalKB=98920 long=854ms/392ms
+[before-large] nav-calendar             rep1 ready=22408ms settle=22927ms api=5 apiKB=156146 totalKB=156165 long=740ms/249ms
+[before-large] nav-calendar             rep2 ready=6522ms settle=6754ms api=5 apiKB=156146 totalKB=156164 long=813ms/168ms
+[before-large] nav-calendar             rep3 ready=5294ms settle=5982ms api=5 apiKB=156146 totalKB=156164 long=524ms/117ms
