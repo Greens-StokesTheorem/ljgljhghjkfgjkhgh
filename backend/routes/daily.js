@@ -90,27 +90,23 @@ function isDailyEmptyContent(content, dateStr) {
   }
 }
 
-function hasDailyTimeline(entityId) {
-  try {
-    const row = db
-      .prepare("SELECT 1 FROM daily_timeline WHERE entity_id = ? LIMIT 1")
-      .get(entityId);
-    return !!row;
-  } catch {
-    return false;
-  }
-}
-
 router.get("/days", (_req, res) => {
   try {
+    // EXISTS is evaluated in SQL (index-backed by idx_daily_timeline_entity)
+    // instead of one daily_timeline scan per daily note.
     const rows = db
       .prepare(
-        "SELECT title as date, id, content, created_at, updated_at FROM entities WHERE type='note' AND deleted_at IS NULL AND title GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' ORDER BY title DESC",
+        `SELECT e.title as date, e.id, e.content, e.created_at, e.updated_at,
+                EXISTS(SELECT 1 FROM daily_timeline dt WHERE dt.entity_id = e.id) AS has_timeline
+         FROM entities e
+         WHERE e.type='note' AND e.deleted_at IS NULL
+           AND e.title GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+         ORDER BY e.title DESC`,
       )
       .all();
     // Only days where the user actually added something: non-default editor content OR any timeline entry
     const filtered = rows.filter((r) => {
-      if (hasDailyTimeline(r.id)) return true;
+      if (r.has_timeline) return true;
       if (isDailyEmptyContent(r.content, r.date)) return false;
       return true;
     });
@@ -132,11 +128,16 @@ router.get("/streak/current", (_req, res) => {
   try {
     const rows = db
       .prepare(
-        "SELECT title, id, content FROM entities WHERE type='note' AND deleted_at IS NULL AND title GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' ORDER BY title DESC",
+        `SELECT e.title, e.id, e.content,
+                EXISTS(SELECT 1 FROM daily_timeline dt WHERE dt.entity_id = e.id) AS has_timeline
+         FROM entities e
+         WHERE e.type='note' AND e.deleted_at IS NULL
+           AND e.title GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+         ORDER BY e.title DESC`,
       )
       .all();
     const nonEmpty = rows.filter((r) => {
-      if (hasDailyTimeline(r.id)) return true;
+      if (r.has_timeline) return true;
       if (isDailyEmptyContent(r.content, r.title)) return false;
       return true;
     });

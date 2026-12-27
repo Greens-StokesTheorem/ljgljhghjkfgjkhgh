@@ -457,6 +457,7 @@ router.get("/:id", (req, res) => {
       SELECT e.* FROM entities e
       JOIN entity_links el ON el.target_id = ? AND el.source_id = e.id
       WHERE e.deleted_at IS NULL
+      ORDER BY el.rowid
     `,
       )
       .all(req.params.id);

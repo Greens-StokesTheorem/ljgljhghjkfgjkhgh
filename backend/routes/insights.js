@@ -3,6 +3,13 @@ import db from "../db/database.js";
 
 const router = Router();
 
+// Schema v18 keeps these exact julianday() predicates index-backed: the
+// expression indexes on entities(julianday(updated_at)),
+// entities(julianday(created_at)) and reviews(julianday(reviewed_at), grade)
+// match the expressions below, so range scans stay fast while ISO-8601 'T'
+// and SQLite datetime() timestamps are compared identically (no boundary-day
+// drift).
+
 function dayKey(offsetDays) {
   const d = new Date();
   d.setDate(d.getDate() - offsetDays);

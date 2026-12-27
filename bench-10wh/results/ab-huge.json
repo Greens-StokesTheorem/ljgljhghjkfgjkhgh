@@ -1,0 +1,289 @@
+{
+ "label": "huge",
+ "beforeEnv": "fix-indexes-before-huge",
+ "afterEnv": "fix-indexes-after-huge",
+ "dataset": {
+  "entities": 23900,
+  "links": 7631,
+  "versions": 2500,
+  "timeline": 4312,
+  "cards": 5000,
+  "reviews": 40000,
+  "hubBacklinks": 1200,
+  "maxChildren": 7,
+  "maxVersions": 125,
+  "tag": "exam",
+  "dailyDate": "2026-12-26"
+ },
+ "startup": {
+  "beforeMs": 1965.2,
+  "afterMs": 1850.2
+ },
+ "runs": 5,
+ "results": [
+  {
+   "name": "daily/days",
+   "url": "/api/daily/days",
+   "beforeMs": 172.25,
+   "afterMs": 8.13,
+   "speedup": 21.19,
+   "beforeRuns": [
+    224.81,
+    164.88,
+    187.04,
+    147.89,
+    172.25
+   ],
+   "afterRuns": [
+    8.13,
+    4.41,
+    10.55,
+    10.66,
+    4.16
+   ],
+   "beforeHealthDuringMs": 115.9,
+   "afterHealthDuringMs": 2.4,
+   "bytes": 77965
+  },
+  {
+   "name": "daily/streak/current",
+   "url": "/api/daily/streak/current",
+   "beforeMs": 88.46,
+   "afterMs": 3.23,
+   "speedup": 27.39,
+   "beforeRuns": [
+    282.73,
+    141.88,
+    88.46,
+    82.25,
+    85.38
+   ],
+   "afterRuns": [
+    3.52,
+    3.23,
+    2.89,
+    3.31,
+    2.82
+   ],
+   "beforeHealthDuringMs": 76.3,
+   "afterHealthDuringMs": 0.5,
+   "bytes": 12
+  },
+  {
+   "name": "daily/2026-12-26?create=0",
+   "url": "/api/daily/2026-12-26?create=0",
+   "beforeMs": 13.55,
+   "afterMs": 0.75,
+   "speedup": 18.07,
+   "beforeRuns": [
+    13.72,
+    13.55,
+    12.56,
+    12.76,
+    13.81
+   ],
+   "afterRuns": [
+    0.8,
+    0.6,
+    1.53,
+    0.75,
+    0.65
+   ],
+   "beforeHealthDuringMs": 7.6,
+   "afterHealthDuringMs": 0.6,
+   "bytes": 6292
+  },
+  {
+   "name": "daily/1999-01-01?create=0 (virtual)",
+   "url": "/api/daily/1999-01-01?create=0",
+   "beforeMs": 16.84,
+   "afterMs": 0.55,
+   "speedup": 30.62,
+   "beforeRuns": [
+    16.61,
+    17.52,
+    17.43,
+    16.84,
+    16.71
+   ],
+   "afterRuns": [
+    0.55,
+    0.45,
+    0.69,
+    0.45,
+    0.58
+   ],
+   "beforeHealthDuringMs": 10.7,
+   "afterHealthDuringMs": 0.5,
+   "bytes": 331
+  },
+  {
+   "name": "insights",
+   "url": "/api/insights",
+   "beforeMs": 143.38,
+   "afterMs": 3.52,
+   "speedup": 40.73,
+   "beforeRuns": [
+    143.38,
+    165.4,
+    138.94,
+    141.81,
+    146.58
+   ],
+   "afterRuns": [
+    3.88,
+    3.25,
+    3.52,
+    2.98,
+    4.57
+   ],
+   "beforeHealthDuringMs": 131.4,
+   "afterHealthDuringMs": 0.5,
+   "bytes": 628
+  },
+  {
+   "name": "entities/<hub 1200 bl>",
+   "url": "/api/entities/bb76e37e-e137-44f3-a90d-ce5d2dc3ef4f",
+   "beforeMs": 337.03,
+   "afterMs": 387.51,
+   "speedup": 0.87,
+   "beforeRuns": [
+    1097.8,
+    560,
+    337.03,
+    300.58,
+    300.95
+   ],
+   "afterRuns": [
+    866.5,
+    917.74,
+    383.37,
+    338.7,
+    387.51
+   ],
+   "beforeHealthDuringMs": 352.9,
+   "afterHealthDuringMs": 334.6,
+   "bytes": 64976908
+  },
+  {
+   "name": "entities/<maxchildren 7>/children",
+   "url": "/api/entities/c9f210ed-bab1-4ae1-80b4-5d5c89df6a32/children",
+   "beforeMs": 18.65,
+   "afterMs": 0.66,
+   "speedup": 28.26,
+   "beforeRuns": [
+    18.7,
+    17.72,
+    19.27,
+    17.87,
+    18.65
+   ],
+   "afterRuns": [
+    0.92,
+    0.6,
+    0.66,
+    0.44,
+    0.69
+   ],
+   "beforeHealthDuringMs": 13.8,
+   "afterHealthDuringMs": 0.4,
+   "bytes": 3375
+  },
+  {
+   "name": "entities/<versions 125>/versions",
+   "url": "/api/entities/f878f5e4-5fdf-4965-90ca-62d82bfc117a/versions",
+   "beforeMs": 2.5,
+   "afterMs": 2.12,
+   "speedup": 1.18,
+   "beforeRuns": [
+    2.95,
+    2.33,
+    2.5,
+    2.79,
+    2.48
+   ],
+   "afterRuns": [
+    2.19,
+    1.81,
+    3.22,
+    2,
+    2.12
+   ],
+   "beforeHealthDuringMs": 0.7,
+   "afterHealthDuringMs": 0.4,
+   "bytes": 661012
+  },
+  {
+   "name": "entities/<max timeline 13>/timeline",
+   "url": "/api/entities/fe346e37-ef4b-4c6c-b4ff-5bda03554dc4/timeline",
+   "beforeMs": 0.54,
+   "afterMs": 0.33,
+   "speedup": 1.64,
+   "beforeRuns": [
+    0.72,
+    0.64,
+    0.54,
+    0.53,
+    0.44
+   ],
+   "afterRuns": [
+    0.45,
+    0.33,
+    0.38,
+    0.31,
+    0.3
+   ],
+   "beforeHealthDuringMs": 0.6,
+   "afterHealthDuringMs": 0.7,
+   "bytes": 2920
+  },
+  {
+   "name": "cards/due",
+   "url": "/api/cards/due",
+   "beforeMs": 7.67,
+   "afterMs": 8.13,
+   "speedup": 0.94,
+   "beforeRuns": [
+    8.51,
+    7.67,
+    5.99,
+    8.88,
+    6.42
+   ],
+   "afterRuns": [
+    8.35,
+    6.82,
+    8.13,
+    6.11,
+    8.39
+   ],
+   "beforeHealthDuringMs": 0.5,
+   "afterHealthDuringMs": 1.2,
+   "bytes": 33601
+  },
+  {
+   "name": "graph?tag=exam",
+   "url": "/api/graph?tag=exam",
+   "beforeMs": 91.7,
+   "afterMs": 98.15,
+   "speedup": 0.93,
+   "beforeRuns": [
+    100.82,
+    94.18,
+    89.9,
+    90.9,
+    91.7
+   ],
+   "afterRuns": [
+    98.44,
+    96.38,
+    99.69,
+    97.06,
+    98.15
+   ],
+   "beforeHealthDuringMs": 88.8,
+   "afterHealthDuringMs": 94.3,
+   "bytes": 12195622
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+### migration-test large
+== dataset: large
+before: user_version=17 existing idx_*=0 size=96.3MB
+one-time v18 index build: 35.2ms, user_version 17->18, indexes added=9/9, size 96.3MB -> 97.4MB (+1.1MB)
+idempotent re-run (indexes already present): 0.05ms, user_version=18, idx_*=9
+v19-without-indexes before: user_version=19 idx_*=0
+v19-without-indexes after: user_version=19 indexes restored=9/9 in 52.7ms
+OK   plan daily find-or-create         SEARCH entities USING INDEX idx_entities_note_title (title=?)
+OK   plan daily days + EXISTS          SCAN e USING INDEX idx_entities_note_title | CORRELATED SCALAR SUBQUERY 1 | SEARCH dt USING COVERING INDEX idx_daily_timeline_entity (entity_id=?)
+OK   plan page children                SEARCH e USING INDEX idx_entities_parent (parent_id=?) | USE TEMP B-TREE FOR ORDER BY
+OK   plan backlinks                    SEARCH el USING COVERING INDEX idx_entity_links_target (target_id=?) | SEARCH e USING INDEX sqlite_autoindex_entities_1 (id=?) | USE TEMP B-TREE FOR ORDER BY
+OK   plan versions                     SEARCH entity_versions USING INDEX idx_entity_versions_entity (entity_id=?)
+OK   plan timeline                     SEARCH daily_timeline USING INDEX idx_daily_timeline_entity (entity_id=?)
+OK   plan timeline max                 SEARCH daily_timeline USING COVERING INDEX idx_daily_timeline_entity (entity_id=?)
+OK   plan cards by entity              SEARCH cards USING INDEX idx_cards_entity (entity_id=?) | USE TEMP B-TREE FOR ORDER BY
+OK   plan insights completedPerDay     SEARCH entities USING INDEX idx_entities_completed_updated (<expr>>?) | USE TEMP B-TREE FOR GROUP BY
+OK   plan insights completedInRange    SEARCH entities USING INDEX idx_entities_completed_updated (<expr>>? AND <expr><?)
+OK   plan insights notesCreated        SEARCH entities USING INDEX idx_entities_note_created (<expr>>? AND <expr><?)
+OK   plan insights reviews30           SEARCH reviews USING COVERING INDEX idx_reviews_reviewed_at (<expr>>?)
+OK   plan insights correct30           SEARCH reviews USING COVERING INDEX idx_reviews_reviewed_at (<expr>>?)
+total idx_* indexes: 9
+
+### migration-test huge
+== dataset: huge
+before: user_version=17 existing idx_*=0 size=273.5MB
+one-time v18 index build: 149.0ms, user_version 17->18, indexes added=9/9, size 273.5MB -> 276.5MB (+3.0MB)
+idempotent re-run (indexes already present): 0.06ms, user_version=18, idx_*=9
+v19-without-indexes before: user_version=19 idx_*=0
+v19-without-indexes after: user_version=19 indexes restored=9/9 in 149.5ms
+OK   plan daily find-or-create         SEARCH entities USING INDEX idx_entities_note_title (title=?)
+OK   plan daily days + EXISTS          SCAN e USING INDEX idx_entities_note_title | CORRELATED SCALAR SUBQUERY 1 | SEARCH dt USING COVERING INDEX idx_daily_timeline_entity (entity_id=?)
+OK   plan page children                SEARCH e USING INDEX idx_entities_parent (parent_id=?) | USE TEMP B-TREE FOR ORDER BY
+OK   plan backlinks                    SEARCH el USING COVERING INDEX idx_entity_links_target (target_id=?) | SEARCH e USING INDEX sqlite_autoindex_entities_1 (id=?) | USE TEMP B-TREE FOR ORDER BY
+OK   plan versions                     SEARCH entity_versions USING INDEX idx_entity_versions_entity (entity_id=?)
+OK   plan timeline                     SEARCH daily_timeline USING INDEX idx_daily_timeline_entity (entity_id=?)
+OK   plan timeline max                 SEARCH daily_timeline USING COVERING INDEX idx_daily_timeline_entity (entity_id=?)
+OK   plan cards by entity              SEARCH cards USING INDEX idx_cards_entity (entity_id=?) | USE TEMP B-TREE FOR ORDER BY
+OK   plan insights completedPerDay     SEARCH entities USING INDEX idx_entities_completed_updated (<expr>>?) | USE TEMP B-TREE FOR GROUP BY
+OK   plan insights completedInRange    SEARCH entities USING INDEX idx_entities_completed_updated (<expr>>? AND <expr><?)
+OK   plan insights notesCreated        SEARCH entities USING INDEX idx_entities_note_created (<expr>>? AND <expr><?)
+OK   plan insights reviews30           SEARCH reviews USING COVERING INDEX idx_reviews_reviewed_at (<expr>>?)
+OK   plan insights correct30           SEARCH reviews USING COVERING INDEX idx_reviews_reviewed_at (<expr>>?)
+total idx_* indexes: 9
+
+### migration-test empty (fresh DB)
+== dataset: empty
+fresh DB init (full schema v1→v18): 10.2ms, user_version=18, indexes=9/9
+OK   plan daily find-or-create         SEARCH entities USING INDEX idx_entities_note_title (title=?)
+OK   plan daily days + EXISTS          SCAN e USING INDEX idx_entities_note_title | CORRELATED SCALAR SUBQUERY 1 | SEARCH dt USING COVERING INDEX idx_daily_timeline_entity (entity_id=?)
+OK   plan page children                SEARCH e USING INDEX idx_entities_parent (parent_id=?) | USE TEMP B-TREE FOR ORDER BY
+OK   plan backlinks                    SEARCH el USING COVERING INDEX idx_entity_links_target (target_id=?) | SEARCH e USING INDEX sqlite_autoindex_entities_1 (id=?) | USE TEMP B-TREE FOR ORDER BY
+OK   plan versions                     SEARCH entity_versions USING INDEX idx_entity_versions_entity (entity_id=?)
+OK   plan timeline                     SEARCH daily_timeline USING INDEX idx_daily_timeline_entity (entity_id=?)
+OK   plan timeline max                 SEARCH daily_timeline USING COVERING INDEX idx_daily_timeline_entity (entity_id=?)
+OK   plan cards by entity              SEARCH cards USING INDEX idx_cards_entity (entity_id=?) | USE TEMP B-TREE FOR ORDER BY
+OK   plan insights completedPerDay     SEARCH entities USING INDEX idx_entities_completed_updated (<expr>>?) | USE TEMP B-TREE FOR GROUP BY
+OK   plan insights completedInRange    SEARCH entities USING INDEX idx_entities_completed_updated (<expr>>? AND <expr><?)
+OK   plan insights notesCreated        SEARCH entities USING INDEX idx_entities_note_created (<expr>>? AND <expr><?)
+OK   plan insights reviews30           SEARCH reviews USING COVERING INDEX idx_reviews_reviewed_at (<expr>>?)
+OK   plan insights correct30           SEARCH reviews USING COVERING INDEX idx_reviews_reviewed_at (<expr>>?)
