@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "env": "fix-backup-fix-large",
+  "concurrency": {
+    "jobMs": 879.8,
+    "status": 201,
+    "backup": {
+      "file": "workspace-2026-12-26T21-08-17-564.db",
+      "mb": 100.8,
+      "entities": 6350,
+      "quick": "ok"
+    },
+    "txnHeldDuringSnapshotMs": 938.1,
+    "txnTotalHeldMs": 2363.3,
+    "probeBusyMessage": "database is locked",
+    "recoveredWrite": true,
+    "postRollbackBackup": true
+  }
+}

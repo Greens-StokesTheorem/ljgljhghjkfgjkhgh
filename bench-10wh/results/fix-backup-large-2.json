@@ -1,0 +1,39 @@
+{
+  "env": "fix-backup-fix-large",
+  "concurrent": false,
+  "baselineHealthMs": 8.5,
+  "jobMs": 3722.7,
+  "jobStatuses": [
+    201
+  ],
+  "jobResponses": [
+    {
+      "file": "workspace-2026-12-26T17-02-17-229.db"
+    }
+  ],
+  "jobFileNames": [
+    "workspace-2026-12-26T17-02-17-229.db"
+  ],
+  "probes": 82,
+  "maxHealthStallMs": 19,
+  "maxHealthAtMs": 1786,
+  "healthP50Ms": 1.7,
+  "healthOver100": 0,
+  "healthOver500": 0,
+  "newBackupFiles": [
+    "workspace-2026-12-26T17-02-17-229.db"
+  ],
+  "newBackupMB": 100.8,
+  "leftoverUnknownFiles": [],
+  "integrity": {
+    "file": "workspace-2026-12-26T17-02-17-229.db",
+    "mb": 100.8,
+    "entities": 6350,
+    "uploadFiles": null,
+    "uploadBytes": null,
+    "quick_check": "ok"
+  },
+  "logs": [
+    "SyncedSpace backend running on http://localhost:3964\n[backup] auto-backup enabled → /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/envs/fix-backup-fix-large/backend/backups\n[backup] auto snapshot skipped (newest backup is fresh)"
+  ]
+}

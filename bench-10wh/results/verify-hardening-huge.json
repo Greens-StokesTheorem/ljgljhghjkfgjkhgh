@@ -1,0 +1,76 @@
+{
+  "ok": true,
+  "env": "fix-backup-fix-huge",
+  "workerFallback": {
+    "status": 201,
+    "info": {
+      "file": "workspace-2026-12-26T17-48-15-151.db",
+      "mb": 286.3,
+      "entities": 23900,
+      "quick": "ok"
+    },
+    "fallbackLogged": true
+  },
+  "workerRecovered": {
+    "status": 201,
+    "info": {
+      "file": "workspace-2026-12-26T17-48-20-189.db",
+      "mb": 286.3,
+      "entities": 23900,
+      "quick": "ok"
+    },
+    "usedWorker": true
+  },
+  "failureRecovery": {
+    "failStatus": 500,
+    "failBody": {
+      "error": "Backup failed"
+    },
+    "recoveredStatus": 201,
+    "recoveredInfo": {
+      "file": "workspace-2026-12-26T17-48-24-186.db",
+      "mb": 286.3,
+      "entities": 23900,
+      "quick": "ok"
+    },
+    "health": 200,
+    "leftoverFiles": []
+  },
+  "midSnapshotKill": {
+    "prior": {
+      "file": "workspace-2026-12-26T17-48-30-998.db",
+      "size": 286302208,
+      "mb": 286.3,
+      "entities": 23900,
+      "quick": "ok"
+    },
+    "orphanArtifacts": [
+      ".workspace-2026-12-26T17-48-34-714.36058-1.tmp",
+      ".workspace-2026-12-26T17-48-34-714.36058-1.tmp-journal"
+    ],
+    "partialPublished": 0,
+    "priorIntactAfterKill": {
+      "size": 286302208,
+      "mtimeDeltaMs": 0,
+      "file": "workspace-2026-12-26T17-48-30-998.db",
+      "mb": 286.3,
+      "entities": 23900,
+      "quick": "ok"
+    },
+    "staleTempSwept": true,
+    "newAuto": {
+      "file": "workspace-2026-12-26T17-48-35-740.db",
+      "mb": 286.3,
+      "entities": 23900,
+      "quick": "ok"
+    },
+    "backupsListed": 2,
+    "explicitAfterRecovery": {
+      "file": "workspace-2026-12-26T17-48-37-735.db",
+      "mb": 286.3,
+      "entities": 23900,
+      "quick": "ok"
+    },
+    "leftoverFiles": []
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "importStatus": 200,
+  "importMs": 23.4,
+  "restoredFiles": 1,
+  "backupsBeforeImport": 1,
+  "newBackupFromSafetyNet": [
+    "workspace-2026-12-26T17-22-58-975.db"
+  ],
+  "leftoverTmp": []
+}

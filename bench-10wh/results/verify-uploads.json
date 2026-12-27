@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "backup": {
+    "file": "workspace-2026-12-26T17-06-34-393.db",
+    "mb": 179.8,
+    "entities": 6350,
+    "uploadFiles": 50,
+    "uploadBytes": 78643200,
+    "sampleBytesMatchDisk": true,
+    "quick_check": "ok"
+  },
+  "restore": {
+    "ms": 63686.8,
+    "restoredFiles": 50,
+    "victimsRestored": true,
+    "uploadDirFilesAfter": 50,
+    "missingFromOriginalUploads": [
+      "53ceaf4f-f929-4eaa-969f-70126fbf7007.jpeg"
+    ],
+    "apiEntityCountAfter": 5985
+  },
+  "logs": "SyncedSpace backend running on http://localhost:3964\n[backup] auto-backup enabled → /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/envs/fix-backup-fix-uploads/backend/backups\n[backup] snapshot → /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/envs/fix-backup-fix-uploads/backend/backups/workspace-2026-12-26T17-06-34-393.db"
+}

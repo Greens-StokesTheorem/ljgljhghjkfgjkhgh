@@ -75,8 +75,9 @@ if (fs.existsSync(distPath)) {
   });
 }
 
-initBackup();
-
 app.listen(PORT, () => {
   console.log(`SyncedSpace backend running on http://localhost:${PORT}`);
+  // Start automatic backups only after the server is accepting requests; the
+  // snapshot itself runs in a worker thread.
+  initBackup();
 });
