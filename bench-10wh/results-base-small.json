@@ -1,0 +1,177 @@
+{
+  "label": "base",
+  "dataset": "small",
+  "baseUrl": "http://localhost:3984",
+  "results": [
+    {
+      "mode": "cards",
+      "dataset": "small",
+      "label": "base",
+      "entityId": "00120929-bf3f-45f3-85da-358d34be76ce",
+      "runs": [
+        {
+          "requests": 5,
+          "respBytes": 23400,
+          "postBytes": 8784,
+          "put": {
+            "status": 200,
+            "respBytes": 6214,
+            "reqBytes": 5542,
+            "ms": 13
+          },
+          "cardSync": {
+            "status": 200,
+            "respBytes": 277,
+            "reqBytes": 3242,
+            "ms": 29
+          },
+          "byKey": {
+            "PUT /api/entities/:id": {
+              "n": 1,
+              "bytes": 6214,
+              "postBytes": 5542,
+              "maxMs": 13
+            },
+            "GET /api/categories": {
+              "n": 1,
+              "bytes": 211,
+              "postBytes": 0,
+              "maxMs": 23
+            },
+            "GET /api/entities": {
+              "n": 1,
+              "bytes": 10429,
+              "postBytes": 0,
+              "maxMs": 27
+            },
+            "GET /api/entities/:id": {
+              "n": 1,
+              "bytes": 6269,
+              "postBytes": 0,
+              "maxMs": 26
+            },
+            "POST /api/cards/sync": {
+              "n": 1,
+              "bytes": 277,
+              "postBytes": 3242,
+              "maxMs": 29
+            }
+          }
+        },
+        {
+          "requests": 5,
+          "respBytes": 23442,
+          "postBytes": 8791,
+          "put": {
+            "status": 200,
+            "respBytes": 6228,
+            "reqBytes": 5549,
+            "ms": 16
+          },
+          "cardSync": {
+            "status": 200,
+            "respBytes": 277,
+            "reqBytes": 3242,
+            "ms": 14
+          },
+          "byKey": {
+            "PUT /api/entities/:id": {
+              "n": 1,
+              "bytes": 6228,
+              "postBytes": 5549,
+              "maxMs": 16
+            },
+            "GET /api/categories": {
+              "n": 1,
+              "bytes": 211,
+              "postBytes": 0,
+              "maxMs": 3
+            },
+            "GET /api/entities": {
+              "n": 1,
+              "bytes": 10443,
+              "postBytes": 0,
+              "maxMs": 12
+            },
+            "GET /api/entities/:id": {
+              "n": 1,
+              "bytes": 6283,
+              "postBytes": 0,
+              "maxMs": 5
+            },
+            "POST /api/cards/sync": {
+              "n": 1,
+              "bytes": 277,
+              "postBytes": 3242,
+              "maxMs": 14
+            }
+          }
+        },
+        {
+          "requests": 5,
+          "respBytes": 23484,
+          "postBytes": 8798,
+          "put": {
+            "status": 200,
+            "respBytes": 6242,
+            "reqBytes": 5556,
+            "ms": 8
+          },
+          "cardSync": {
+            "status": 200,
+            "respBytes": 277,
+            "reqBytes": 3242,
+            "ms": 9
+          },
+          "byKey": {
+            "PUT /api/entities/:id": {
+              "n": 1,
+              "bytes": 6242,
+              "postBytes": 5556,
+              "maxMs": 8
+            },
+            "GET /api/categories": {
+              "n": 1,
+              "bytes": 211,
+              "postBytes": 0,
+              "maxMs": 4
+            },
+            "GET /api/entities": {
+              "n": 1,
+              "bytes": 10457,
+              "postBytes": 0,
+              "maxMs": 8
+            },
+            "GET /api/entities/:id": {
+              "n": 1,
+              "bytes": 6297,
+              "postBytes": 0,
+              "maxMs": 6
+            },
+            "POST /api/cards/sync": {
+              "n": 1,
+              "bytes": 277,
+              "postBytes": 3242,
+              "maxMs": 9
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "mode": "cards",
+      "dataset": "small",
+      "label": "base",
+      "samples": 3,
+      "medianRequests": 5,
+      "medianRespBytes": 23442,
+      "medianPostBytes": 8791,
+      "medianPutMs": 13,
+      "medianCardSyncMs": 14,
+      "cardSyncCalls": 3,
+      "putCalls": 3
+    }
+  ]
+}

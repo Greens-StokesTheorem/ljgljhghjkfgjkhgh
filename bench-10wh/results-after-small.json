@@ -1,0 +1,90 @@
+{
+  "label": "after",
+  "dataset": "small",
+  "baseUrl": "http://localhost:3984",
+  "results": [
+    {
+      "mode": "cards",
+      "dataset": "small",
+      "label": "after",
+      "entityId": "8c3b4443-bf32-4304-a4a8-d2ffe75af9a1",
+      "runs": [
+        {
+          "requests": 1,
+          "respBytes": 6214,
+          "postBytes": 5542,
+          "put": {
+            "status": 200,
+            "respBytes": 6214,
+            "reqBytes": 5542,
+            "ms": 3
+          },
+          "cardSync": null,
+          "byKey": {
+            "PUT /api/entities/:id": {
+              "n": 1,
+              "bytes": 6214,
+              "postBytes": 5542,
+              "maxMs": 3
+            }
+          }
+        },
+        {
+          "requests": 1,
+          "respBytes": 6228,
+          "postBytes": 5549,
+          "put": {
+            "status": 200,
+            "respBytes": 6228,
+            "reqBytes": 5549,
+            "ms": 3
+          },
+          "cardSync": null,
+          "byKey": {
+            "PUT /api/entities/:id": {
+              "n": 1,
+              "bytes": 6228,
+              "postBytes": 5549,
+              "maxMs": 3
+            }
+          }
+        },
+        {
+          "requests": 1,
+          "respBytes": 6242,
+          "postBytes": 5556,
+          "put": {
+            "status": 200,
+            "respBytes": 6242,
+            "reqBytes": 5556,
+            "ms": 6
+          },
+          "cardSync": null,
+          "byKey": {
+            "PUT /api/entities/:id": {
+              "n": 1,
+              "bytes": 6242,
+              "postBytes": 5556,
+              "maxMs": 6
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "mode": "cards",
+      "dataset": "small",
+      "label": "after",
+      "samples": 3,
+      "medianRequests": 1,
+      "medianRespBytes": 6228,
+      "medianPostBytes": 5549,
+      "medianPutMs": 3,
+      "medianCardSyncMs": null,
+      "cardSyncCalls": 0,
+      "putCalls": 3
+    }
+  ]
+}

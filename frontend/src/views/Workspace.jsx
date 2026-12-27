@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
-import { onEntityChanged } from '../events.js';
+import useEntityRefresh from '../hooks/useEntityRefresh.js';
+import useContentPatches from '../hooks/useContentPatches.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import { yearlyCountdowns } from '../holidays.js';
 import { parseTags } from '../tags.js';
@@ -87,7 +88,14 @@ function getIcon(type) {
 }
 
 export default function Workspace() {
-	const [entities, setEntities] = useState([]);
+	const [rawEntities, setEntities] = useState([]);
+	// Content-only saves patch `updated_at`/content locally via the saved
+	// summary (recent order refreshes immediately, no full-list refetch).
+	const {
+		merged: entities,
+		onContentOnly,
+		mergeFetched,
+	} = useContentPatches(rawEntities, { withContent: false });
 	const [categories, setCategories] = useState([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
@@ -149,25 +157,20 @@ export default function Workspace() {
 	const fetchAll = useCallback(() => {
 		Promise.all([api.getEntities(), api.getCategories()])
 			.then(([ents, cats]) => {
-				setEntities(ents);
+				setEntities(mergeFetched(ents));
 				setCategories(cats);
 			})
 			.catch((err) => setError(err.message))
 			.finally(() => setLoading(false));
-	}, []);
+	}, [mergeFetched]);
 
 	useEffect(() => {
 		fetchAll();
 	}, [fetchAll]);
 
-	useEffect(
-		() =>
-			onEntityChanged((e) => {
-				if (e?.detail?.timelineOnly) return;
-				fetchAll();
-			}),
-		[fetchAll],
-	);
+	// Recent list shows updated_at order + previews — content-only saves patch
+	// locally via the summary; metadata / deletes still refresh immediately.
+	useEntityRefresh(fetchAll, { onContentOnly });
 
 	const fetchInsights = useCallback(() => {
 		api.getInsights()
@@ -179,14 +182,8 @@ export default function Workspace() {
 		fetchInsights();
 	}, [fetchInsights]);
 
-	useEffect(
-		() =>
-			onEntityChanged((e) => {
-				if (e?.detail?.timelineOnly) return;
-				fetchInsights();
-			}),
-		[fetchInsights],
-	);
+	// Insights metrics don't depend on note body edits.
+	useEntityRefresh(fetchInsights, { ignoreContentOnly: true });
 
 	if (loading) return <div className="loading">Loading workspace...</div>;
 	if (error) return <div className="error-message">{error}</div>;

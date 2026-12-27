@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspense } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
-import { useTabs, TabProvider } from './contexts/TabContext.jsx';
+import { useTabs, TabProvider, TabActiveContext } from './contexts/TabContext.jsx';
 import { PAGE_ROUTES, pageFromPath, pageTitle } from './pages.js';
 import { onEntityChanged, dispatchEntityChanged, onSaveNow, dispatchSaveNow } from './events.js';
 import Sidebar from './components/Sidebar.jsx';
@@ -575,7 +575,9 @@ function AppInner() {
 								className="tab-content"
 								style={{ display: tab.id === activeTabId ? '' : 'none' }}
 							>
-								{renderTabContent(tab)}
+								<TabActiveContext.Provider value={tab.id === activeTabId}>
+									{renderTabContent(tab)}
+								</TabActiveContext.Provider>
 							</div>
 						))}
 				</main>

@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { api } from '../api.js';
-import { onEntityChanged } from '../events.js';
+import useEntityRefresh from '../hooks/useEntityRefresh.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 
 const MODE_KEY = 'ss-flash-mode';
@@ -56,14 +56,15 @@ export default function ReviewView() {
 	}
 
 	useEffect(load, [filterTag, showAll, mode]);
-	useEffect(
-		() =>
-			onEntityChanged((e) => {
-				if (e?.detail?.timelineOnly) return;
-				load();
-			}),
-		[],
-	);
+	// Cards/stats change only when a content save actually synced a different
+	// card set (detail.cardsChanged) — refresh immediately then, even while
+	// hidden. Plain content saves without card changes don't touch Review.
+	useEntityRefresh(load, {
+		onContentOnly: (detail) => {
+			if (detail.cardsChanged) load();
+			return true;
+		},
+	});
 
 	const card = cards[idx];
 

@@ -104,10 +104,10 @@ export default function Sidebar({
 		() =>
 			onEntityChanged((e) => {
 				// Timeline plan-row mutations never change entity rows (pages,
-				// categories, favorites) — skip the full workspace refetch.
-				if (e?.detail?.timelineOnly) return;
-				refresh();
-			}),
+				// categories, favorites), and content-only autosaves never change
+				// titles/categories/folders — skip the full workspace refetch.
+				if (e?.detail?.timelineOnly || e?.detail?.contentOnly) return;
+				refresh();			}),
 		[refresh],
 	);
 

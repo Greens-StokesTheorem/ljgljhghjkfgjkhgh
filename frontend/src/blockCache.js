@@ -56,8 +56,38 @@ function fetchDbNotes() {
 	return p;
 }
 
+function applyContentPatchToDbNotes(detail) {
+	const id = detail?.entityId;
+	const updatedAt = detail?.updatedAt;
+	if (!id || !updatedAt) return false;
+	const idx = dbNotes.entities.findIndex((e) => e.id === id);
+	if (idx === -1) return true; // row not in the cached window; skip refetch
+	const current = dbNotes.entities[idx];
+	if (current.updated_at && updatedAt <= current.updated_at) return true;
+	const next = dbNotes.entities.slice();
+	next[idx] = { ...current, updated_at: updatedAt };
+	next.sort((a, b) => {
+		const pa = a.position ?? -Infinity;
+		const pb = b.position ?? -Infinity;
+		if (pa !== pb) return pa - pb;
+		const au = a.updated_at || '';
+		const bu = b.updated_at || '';
+		return bu < au ? -1 : bu > au ? 1 : 0;
+	});
+	dbNotes.entities = next;
+	notifyDbNotes();
+	return true;
+}
+
 function onDbNotesEntityChanged(e) {
-	if (e?.detail?.timelineOnly) return;
+	const detail = e?.detail;
+	if (detail?.timelineOnly) return;
+	if (detail?.contentOnly) {
+		if (applyContentPatchToDbNotes(detail)) return;
+		if (dbNotes.subscribers.size === 0) return;
+		fetchDbNotes();
+		return;
+	}
 	if (dbNotes.subscribers.size === 0) return;
 	fetchDbNotes();
 }
@@ -125,7 +155,10 @@ function fetchSummary(id, entry) {
 }
 
 function onSummariesEntityChanged(e) {
-	if (e?.detail?.timelineOnly) return;
+	const detail = e?.detail;
+	// Summaries only show title/icon/type: plan rows and note body autosaves
+	// can't change them.
+	if (detail?.timelineOnly || detail?.contentOnly) return;
 	for (const [id, entry] of summaries) {
 		if (entry.subscribers.size > 0) fetchSummary(id, entry);
 	}

@@ -6,13 +6,17 @@ export function onEntityChanged(handler) {
 }
 
 // Broadcast that an entity changed. Optional `detail` lets listeners scope their
-// reaction: `{ entityId, source, origin, timelineOnly }` — `timelineOnly` marks
-// a daily-plan row change (daily_timeline): no entity row changed, so views that
-// only show entities/notes/calendar can ignore it. Missing/unknown detail and
-// plain events always mean "refresh". TimelinePanel also tags its broadcasts
-// with `source: 'timeline'` + a per-instance `origin`, so only the emitting
-// panel skips its own event (it already applied the API response locally); an
-// auto-entry toggle carries the changed entity id since completion DID change.
+// reaction: `{ entityId, source, origin, timelineOnly, contentOnly }`.
+// - `timelineOnly` marks a daily-plan row change (daily_timeline): no entity row
+//   changed, so views that only show entities/notes/calendar can ignore it.
+// - `contentOnly` marks an autosave of note body content (no title/fields
+//   changed); `updatedAt`, `content` and `cardsChanged` ride along so list
+//   views can patch previews/order locally instead of refetching.
+// - `source` is the originating tab id (so a detail view can ignore its own
+//   saves); `origin` is a TimelinePanel instance id so only the emitting panel
+//   skips its own event (it already applied the API response locally); an
+//   auto-entry toggle carries the changed entity id since completion DID change.
+// Missing/unknown detail and plain events always mean "refresh".
 export function dispatchEntityChanged(detail) {
 	window.dispatchEvent(
 		detail ? new CustomEvent(ENTITY_CHANGED, { detail }) : new CustomEvent(ENTITY_CHANGED),

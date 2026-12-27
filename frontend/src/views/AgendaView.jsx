@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { api } from '../api.js';
 import { entityDotColor } from '../color.js';
-import { onEntityChanged } from '../events.js';
+import useEntityRefresh from '../hooks/useEntityRefresh.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 
 function parseDueDate(str) {
@@ -49,14 +49,8 @@ export default function AgendaView() {
 		fetchEntities();
 	}, [fetchEntities]);
 
-	useEffect(
-		() =>
-			onEntityChanged((e) => {
-				if (e?.detail?.timelineOnly) return;
-				fetchEntities();
-			}),
-		[fetchEntities],
-	);
+	// Agenda shows due dates/titles — content-only saves can't affect it.
+	useEntityRefresh(fetchEntities, { ignoreContentOnly: true });
 
 	const today = useMemo(() => {
 		const n = new Date();

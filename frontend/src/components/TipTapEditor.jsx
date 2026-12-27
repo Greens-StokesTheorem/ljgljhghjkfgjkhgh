@@ -994,7 +994,6 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 			setViewMode('display');
 		}
 	}, [viewMode]);
-
 	const handleRawChange = useCallback((e) => {
 		const md = e.target.value;
 		setRawDraft(md);

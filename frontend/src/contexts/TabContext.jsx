@@ -4,6 +4,12 @@ import { pageFromPath, pageTitle } from '../pages.js';
 const STORAGE_KEY = 'syncedspace_tabs';
 
 const TabContext = createContext(null);
+// Whether the enclosing tab is the active (visible) one. Root page routes
+// (no tabs) and overlays default to true.
+export const TabActiveContext = createContext(true);
+export function useTabActive() {
+	return useContext(TabActiveContext);
+}
 
 function loadSaved() {
 	try {

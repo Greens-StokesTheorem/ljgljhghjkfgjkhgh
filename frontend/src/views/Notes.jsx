@@ -2,7 +2,9 @@ import { useState, useEffect, useCallback, useRef, useMemo, memo, lazy, Suspense
 import { useNavigate, useLocation } from 'react-router-dom';
 import { api } from '../api.js';
 import { entityDotColor, catColor } from '../color.js';
-import { onEntityChanged, dispatchEntityChanged } from '../events.js';
+import { dispatchEntityChanged } from '../events.js';
+import useEntityRefresh from '../hooks/useEntityRefresh.js';
+import useContentPatches from '../hooks/useContentPatches.js';
 import Skeleton from '../components/Skeleton.jsx';
 import { useTabs } from '../contexts/TabContext.jsx';
 import {
@@ -381,7 +383,14 @@ const GalleryCard = memo(function GalleryCard({
 });
 
 export default function Notes() {
-	const [notes, setNotes] = useState([]);
+	const [rawNotes, setNotes] = useState([]);
+	// Content-only saves patch previews/updated_at/order locally from the saved
+	// summary — no whole-list refetch while hidden or on return.
+	const {
+		merged: notes,
+		onContentOnly,
+		mergeFetched,
+	} = useContentPatches(rawNotes, { withContent: true });
 	const [folders, setFolders] = useState([]);
 	const [categories, setCategories] = useState([]);
 	const [loading, setLoading] = useState(true);
@@ -684,25 +693,21 @@ export default function Notes() {
 				const nextNotes = filterCat
 					? filteredDaily.filter((e) => e.category_id === filterCat)
 					: filteredDaily;
-				setNotes((prev) => reconcileById(prev, nextNotes));
+				setNotes((prev) => reconcileById(prev, mergeFetched(nextNotes)));
 				setFolders((prev) => reconcileById(prev, allFolders));
 				setCategories((prev) => reconcileById(prev, cats));
 			})
 			.catch((err) => setError(err.message))
 			.finally(() => setLoading(false));
-	}, [filterCat, currentFolderId]);
+	}, [filterCat, currentFolderId, mergeFetched]);
 
 	useEffect(() => {
 		fetchNotes();
 	}, [fetchNotes]);
-	useEffect(
-		() =>
-			onEntityChanged((e) => {
-				if (e?.detail?.timelineOnly) return;
-				fetchNotes();
-			}),
-		[fetchNotes],
-	);
+	// Cards show updated_at + content previews; content-only saves are merged
+	// locally via the saved summary (see useContentPatches); metadata / deletes
+	// still refresh immediately (timeline-only events are ignored by the hook).
+	useEntityRefresh(fetchNotes, { onContentOnly });
 
 	// Debounced server-side full-text search supplies ids for body matches that
 	// fall outside the cached excerpt; local matching filters instantly while
