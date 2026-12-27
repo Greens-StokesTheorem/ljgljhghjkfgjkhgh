@@ -1,0 +1,138 @@
+{
+  "label": "before",
+  "env": "/private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/envs/fix-graph-api-before-huge",
+  "dataset": "workspace.db",
+  "tag": "exam",
+  "startupMs": 1001,
+  "endpoints": [
+    {
+      "name": "GET /api/graph",
+      "url": "/api/graph",
+      "runs": 7,
+      "ttfbMedianMs": 889.3,
+      "ttfbMinMs": 833.8,
+      "ttfbMaxMs": 1084.3,
+      "totalMedianMs": 1011.6,
+      "bytes": 160341838,
+      "mb": 160.34,
+      "nodes": 20270,
+      "edges": 7631,
+      "nodeKeys": [
+        "id",
+        "type",
+        "title",
+        "content",
+        "status",
+        "position",
+        "completed",
+        "due_date",
+        "category_id",
+        "created_at",
+        "updated_at",
+        "deleted_at",
+        "recurrence",
+        "tags",
+        "parent_id",
+        "favorited",
+        "icon",
+        "cover",
+        "search_text",
+        "remind_at",
+        "color",
+        "props"
+      ],
+      "hasContent": true,
+      "hasSearchText": true,
+      "hasProps": true
+    },
+    {
+      "name": "GET /api/graph?tag=exam",
+      "url": "/api/graph?tag=exam",
+      "runs": 7,
+      "ttfbMedianMs": 100.8,
+      "ttfbMinMs": 99.8,
+      "ttfbMaxMs": 108.6,
+      "totalMedianMs": 108.7,
+      "bytes": 12195622,
+      "mb": 12.2,
+      "nodes": 1606,
+      "edges": 34,
+      "nodeKeys": [
+        "id",
+        "type",
+        "title",
+        "content",
+        "status",
+        "position",
+        "completed",
+        "due_date",
+        "category_id",
+        "created_at",
+        "updated_at",
+        "deleted_at",
+        "recurrence",
+        "tags",
+        "parent_id",
+        "favorited",
+        "icon",
+        "cover",
+        "search_text",
+        "remind_at",
+        "color",
+        "props"
+      ],
+      "hasContent": true,
+      "hasSearchText": true,
+      "hasProps": true
+    }
+  ],
+  "healthDuringGraph": {
+    "runs": 3,
+    "medianMaxMs": 817.3,
+    "worstMaxMs": 833.5,
+    "over100ms": [
+      1,
+      1,
+      1
+    ],
+    "over500ms": [
+      1,
+      1,
+      1
+    ]
+  },
+  "sqlSplit": [
+    {
+      "label": "old e.* + props (all)",
+      "nodes": 20270,
+      "sqlMedianMs": 265.96,
+      "jsonStringifyMedianMs": 440.48,
+      "bytes": 160341838,
+      "mb": 160.34
+    },
+    {
+      "label": "projected (all)",
+      "nodes": 20270,
+      "sqlMedianMs": 60.16,
+      "jsonStringifyMedianMs": 11.07,
+      "bytes": 3427261,
+      "mb": 3.43
+    },
+    {
+      "label": "old e.* + props (?tag)",
+      "nodes": 1606,
+      "sqlMedianMs": 55.36,
+      "jsonStringifyMedianMs": 23.38,
+      "bytes": 12195622,
+      "mb": 12.2
+    },
+    {
+      "label": "projected (?tag)",
+      "nodes": 1606,
+      "sqlMedianMs": 44.53,
+      "jsonStringifyMedianMs": 1.26,
+      "bytes": 222834,
+      "mb": 0.22
+    }
+  ]
+}

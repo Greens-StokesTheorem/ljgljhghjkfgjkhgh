@@ -1,0 +1,60 @@
+[WebServer] (node:24175) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:24192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 12 tests using 1 worker
+
+(node:24199) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/12] .e2e-tmp/e2e/10wh-perf.spec.js:22:5 › GET /api/graph projects node columns, keeps edges, tag filter, and exclusions
+[2/12] .e2e-tmp/e2e/10wh-perf.spec.js:149:5 › GraphView renders from projected nodes: filter, select, open
+[3/12] .e2e-tmp/e2e/calendar-scroll.spec.js:27:5 › calendar scrolls continuously without lurches or getting stuck
+[4/12] .e2e-tmp/e2e/calendar-scroll.spec.js:124:5 › calendar dims out-of-month days and header follows scroll
+[5/12] .e2e-tmp/e2e/calendar-scroll.spec.js:173:5 › calendar opens focused on the current month
+[6/12] .e2e-tmp/e2e/calendar-scroll.spec.js:199:5 › sidebar mini calendar swaps categories and jumps weeks
+[7/12] .e2e-tmp/e2e/calendar-scroll.spec.js:244:5 › day and week views render a 24h clock grid
+  1) .e2e-tmp/e2e/calendar-scroll.spec.js:244:5 › day and week views render a 24h clock grid ───────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('.cal-month-title-text')
+    Expected: "October 2026"
+    Received: "November 2026"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" with timeout 5000ms
+      - waiting for locator('.cal-month-title-text')
+        14 × locator resolved to <span class="cal-month-title-text">November 2026</span>
+           - unexpected value "November 2026"
+
+
+      339 | 		await page.waitForSelector(".cal-stream");
+      340 | 		await page.waitForTimeout(500);
+    > 341 | 		await expect(page.locator(".cal-month-title-text")).toHaveText(
+          | 		                                                    ^
+      342 | 			"October 2026",
+      343 | 		);
+      344 | 		await expect(page.locator(".mini-cal-day.sel")).toHaveAttribute(
+        at /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/graph-api/.e2e-tmp/e2e/calendar-scroll.spec.js:341:55
+
+    Error Context: test-results/calendar-scroll-day-and-week-views-render-a-24h-clock-grid/error-context.md
+
+
+(node:24477) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[8/12] .e2e-tmp/e2e/calendar-scroll.spec.js:359:5 › drag-create sketches an event on the clock grid
+[9/12] .e2e-tmp/e2e/calendar-scroll.spec.js:419:5 › clock grid events select on click, open on double click
+[10/12] .e2e-tmp/e2e/calendar-scroll.spec.js:459:5 › backspace arms delete on selected event, second backspace confirms
+[11/12] .e2e-tmp/e2e/calendar-scroll.spec.js:513:5 › event colors use theme-pinned HSL hues
+[12/12] .e2e-tmp/e2e/calendar-scroll.spec.js:597:5 › short event blocks show title inline
+  1 failed
+    .e2e-tmp/e2e/calendar-scroll.spec.js:244:5 › day and week views render a 24h clock grid ────────
+  11 passed (45.0s)

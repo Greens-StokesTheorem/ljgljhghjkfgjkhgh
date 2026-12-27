@@ -1,0 +1,20 @@
+[e2e-lock] waiting for pid 21562...
+[WebServer] (node:21802) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:21804) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:21850) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 2 tests using 1 worker
+
+(node:21857) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/2] e2e/10wh-perf.spec.js:22:5 › GET /api/graph projects node columns, keeps edges, tag filter, and exclusions
+[2/2] e2e/10wh-perf.spec.js:149:5 › GraphView renders from projected nodes: filter, select, open
+  2 passed (3.0s)

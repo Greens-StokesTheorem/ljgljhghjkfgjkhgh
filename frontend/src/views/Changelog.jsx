@@ -1,5 +1,24 @@
 const RELEASES = [
 	{
+		title: 'The Graph loads 47–54× lighter',
+		date: 'Dec 26, 2026',
+		desc: 'GET /api/graph now sends only the fields GraphView renders, so opening the Graph no longer ships every note body.',
+		sections: [
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'GET /api/graph projects node rows to id, title, type, status, tags instead of SELECT e.* plus the per-row props subquery, so content and search_text stay out of the payload (huge dataset: 160 MB → 3.4 MB and ~11× faster; large: 53 MB → 1.0 MB). Tag filtering, deleted/daily exclusion, edge pruning, and the {nodes, edges} shape are unchanged.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-perf.spec.js: asserts graph nodes omit content/search_text/props and keep the fields GraphView needs, that ?tag= filtering and deleted/daily exclusion still hold, and that GraphView still renders, filters, selects, and opens nodes — every entity it creates is permanently deleted.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

@@ -72,8 +72,27 @@
 <div class="wrap">
   <header>
     <h1>SyncedSpace · Changelog</h1>
-   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
+   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 26, 2026</strong>.</div>
   </header>
+
+  <!-- ============ RELEASE: DEC 26 (GRAPH PAYLOAD PROJECTION) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">The Graph loads 47–54× lighter</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">GET /api/graph now sends only the fields GraphView renders, so opening the Graph no longer ships every note body.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li><code>GET /api/graph</code> projects node rows to <code>id, title, type, status, tags</code> instead of <code>SELECT e.*</code> plus the per-row <code>props</code> subquery, so <code>content</code> and <code>search_text</code> stay out of the payload (huge dataset: 160 MB → 3.4 MB and ~11× faster; large: 53 MB → 1.0 MB). Tag filtering, deleted/daily exclusion, edge pruning, and the <code>{nodes, edges}</code> shape are unchanged.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-perf.spec.js</code>: asserts graph nodes omit <code>content</code>/<code>search_text</code>/<code>props</code> and keep the fields GraphView needs, that <code>?tag=</code> filtering and deleted/daily exclusion still hold, and that GraphView still renders, filters, selects, and opens nodes — every entity it creates is permanently deleted.</li>
+    </ul>
+  </section>
 
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">

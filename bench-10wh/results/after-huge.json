@@ -1,0 +1,104 @@
+{
+  "label": "after",
+  "env": "/private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/envs/fix-graph-api-huge",
+  "dataset": "workspace.db",
+  "tag": "exam",
+  "startupMs": 1337,
+  "endpoints": [
+    {
+      "name": "GET /api/graph",
+      "url": "/api/graph",
+      "runs": 7,
+      "ttfbMedianMs": 83,
+      "ttfbMinMs": 79.1,
+      "ttfbMaxMs": 84.2,
+      "totalMedianMs": 85.7,
+      "bytes": 3427261,
+      "mb": 3.43,
+      "nodes": 20270,
+      "edges": 7631,
+      "nodeKeys": [
+        "id",
+        "title",
+        "type",
+        "status",
+        "tags"
+      ],
+      "hasContent": false,
+      "hasSearchText": false,
+      "hasProps": false
+    },
+    {
+      "name": "GET /api/graph?tag=exam",
+      "url": "/api/graph?tag=exam",
+      "runs": 7,
+      "ttfbMedianMs": 51.6,
+      "ttfbMinMs": 51,
+      "ttfbMaxMs": 101.9,
+      "totalMedianMs": 52,
+      "bytes": 222834,
+      "mb": 0.22,
+      "nodes": 1606,
+      "edges": 34,
+      "nodeKeys": [
+        "id",
+        "title",
+        "type",
+        "status",
+        "tags"
+      ],
+      "hasContent": false,
+      "hasSearchText": false,
+      "hasProps": false
+    }
+  ],
+  "healthDuringGraph": {
+    "runs": 3,
+    "medianMaxMs": 59.7,
+    "worstMaxMs": 60.2,
+    "over100ms": [
+      0,
+      0,
+      0
+    ],
+    "over500ms": [
+      0,
+      0,
+      0
+    ]
+  },
+  "sqlSplit": [
+    {
+      "label": "old e.* + props (all)",
+      "nodes": 20270,
+      "sqlMedianMs": 284.96,
+      "jsonStringifyMedianMs": 410.37,
+      "bytes": 160341838,
+      "mb": 160.34
+    },
+    {
+      "label": "projected (all)",
+      "nodes": 20270,
+      "sqlMedianMs": 75.48,
+      "jsonStringifyMedianMs": 13.11,
+      "bytes": 3427261,
+      "mb": 3.43
+    },
+    {
+      "label": "old e.* + props (?tag)",
+      "nodes": 1606,
+      "sqlMedianMs": 67.48,
+      "jsonStringifyMedianMs": 25.42,
+      "bytes": 12195622,
+      "mb": 12.2
+    },
+    {
+      "label": "projected (?tag)",
+      "nodes": 1606,
+      "sqlMedianMs": 47.8,
+      "jsonStringifyMedianMs": 1.19,
+      "bytes": 222834,
+      "mb": 0.22
+    }
+  ]
+}

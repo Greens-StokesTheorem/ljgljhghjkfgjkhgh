@@ -1,0 +1,78 @@
+[WebServer] (node:26612) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:26614) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 5 tests using 1 worker
+
+(node:26633) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/5] .e2e-tmp/e2e/smoke.spec.js:1321:5 › Alt+; opens command mode and :notes navigates
+[2/5] .e2e-tmp/e2e/smoke.spec.js:1346:5 › :new note creates and opens a note
+  1) .e2e-tmp/e2e/smoke.spec.js:1346:5 › :new note creates and opens a note ────────────────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.entity-detail-title')
+    Expected: "ExCreated 1798306576188"
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" with timeout 10000ms
+      - waiting for locator('.entity-detail-title')
+
+
+      1353 | 	await page.keyboard.press("Enter");
+      1354 | 	await expect(page).toHaveURL(/\/entity\//, { timeout: 10000 });
+    > 1355 | 	await expect(page.locator(".entity-detail-title")).toHaveText(title, {
+           | 	                                                   ^
+      1356 | 		timeout: 10000,
+      1357 | 	});
+      1358 | 	// cleanup
+        at /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/graph-api/.e2e-tmp/e2e/smoke.spec.js:1355:53
+
+    Error Context: test-results/smoke--new-note-creates-and-opens-a-note/error-context.md
+
+
+(node:26808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[3/5] .e2e-tmp/e2e/smoke.spec.js:1439:5 › :tag filters Notes by tag
+[4/5] .e2e-tmp/e2e/smoke.spec.js:1487:5 › :e shows a live preview of the highlighted match
+[5/5] .e2e-tmp/e2e/smoke.spec.js:1561:5 › :search suggests content matches with preview and applies
+  2) .e2e-tmp/e2e/smoke.spec.js:1561:5 › :search suggests content matches with preview and applies ─
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: locator('.command-palette-input')
+    Expected: focused
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeFocused" with timeout 5000ms
+      - waiting for locator('.command-palette-input')
+
+
+      1582 | 	await page.goto("/");
+      1583 | 	await page.keyboard.press("Alt+;");
+    > 1584 | 	await expect(page.locator(".command-palette-input")).toBeFocused();
+           | 	                                                     ^
+      1585 | 	await expect(page.locator(".command-palette-input")).toHaveValue(":");
+      1586 | 	await page.keyboard.type("search geothermal");
+      1587 | 	const item = page.locator(".command-palette-item", { hasText: title });
+        at /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/graph-api/.e2e-tmp/e2e/smoke.spec.js:1584:55
+
+    Error Context: test-results/smoke--search-suggests-con-73cd7-es-with-preview-and-applies/error-context.md
+
+
+  2 failed
+    .e2e-tmp/e2e/smoke.spec.js:1346:5 › :new note creates and opens a note ─────────────────────────
+    .e2e-tmp/e2e/smoke.spec.js:1561:5 › :search suggests content matches with preview and applies ──
+  3 passed (25.1s)
