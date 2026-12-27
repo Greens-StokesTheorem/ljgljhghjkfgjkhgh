@@ -109,6 +109,55 @@ function deriveNote(note) {
 	return d;
 }
 
+// Shallow record equality (with a one-level props comparison) so a list
+// refetch can keep the previous object for every row that did not change.
+function sameRecord(a, b) {
+	if (a === b) return true;
+	if (!a || !b) return false;
+	const ak = Object.keys(a);
+	const bk = Object.keys(b);
+	if (ak.length !== bk.length) return false;
+	for (const k of ak) {
+		const av = a[k];
+		const bv = b[k];
+		if (av === bv) continue;
+		if (k === 'props' && av && bv && typeof av === 'object' && typeof bv === 'object') {
+			const ap = Object.keys(av);
+			const bp = Object.keys(bv);
+			if (ap.length !== bp.length) return false;
+			let sameProps = true;
+			for (const pk of ap) {
+				if (av[pk] !== bv[pk]) {
+					sameProps = false;
+					break;
+				}
+			}
+			if (sameProps) continue;
+		}
+		return false;
+	}
+	return true;
+}
+
+// Reconcile a freshly fetched list against the previous one by id: unchanged
+// rows keep their object identity (so WeakMap-cached previews/tags and
+// React.memo cards survive), and a fully unchanged list keeps its array
+// identity (so React bails out of the update altogether).
+function reconcileById(prev, next) {
+	if (!prev || prev.length === 0) return next;
+	const byId = new Map(prev.map((item) => [item.id, item]));
+	let same = prev.length === next.length;
+	const out = new Array(next.length);
+	for (let i = 0; i < next.length; i++) {
+		const item = next[i];
+		const old = byId.get(item.id);
+		const kept = old && sameRecord(old, item) ? old : item;
+		out[i] = kept;
+		if (same && kept !== prev[i]) same = false;
+	}
+	return same ? prev : out;
+}
+
 function formatDate(dateStr) {
 	if (!dateStr) return '';
 	const d = new Date(dateStr);
@@ -127,6 +176,13 @@ function formatDate(dateStr) {
 // Short debounce between the search box and the list filter so each keystroke
 // on a large account only re-renders the input until typing pauses.
 const SEARCH_DEBOUNCE_MS = 150;
+
+// Large accounts render note cards incrementally: only the first chunk mounts
+// up front and an IntersectionObserver sentinel appends the next chunk as the
+// user scrolls near the bottom. Small/medium accounts (<= threshold) keep
+// rendering every card exactly as before.
+const NOTES_VIRTUAL_THRESHOLD = 300;
+const NOTES_RENDER_CHUNK = 80;
 
 function loadViewConfig() {
 	try {
@@ -345,6 +401,8 @@ export default function Notes() {
 	const searchTerm = SEARCH_DEBOUNCE_MS > 0 ? activeSearch : search;
 	const [filterCat, setFilterCat] = useState('');
 	const [filterTag, setFilterTag] = useState('');
+	// Number of cards in the rendered window (only applied above the threshold).
+	const [visibleCount, setVisibleCount] = useState(NOTES_RENDER_CHUNK);
 	const [viewMode, setViewMode] = useState(() => {
 		const m = loadViewConfig().mode;
 		return m === 'table' ? 'grid' : m || 'grid';
@@ -376,6 +434,7 @@ export default function Notes() {
 	// live, so we hide it and render our own pill that follows the cursor and
 	// highlights while a folder drop target is under the pointer.
 	const ghostAnchorRef = useRef(null);
+	const loadMoreRef = useRef(null);
 	const [ghostPos, setGhostPos] = useState(null); // { x, y } cursor position
 	const [ghostInfo, setGhostInfo] = useState(null); // { title, kind }
 	const navigate = useNavigate();
@@ -608,13 +667,12 @@ export default function Notes() {
 					const exists = allFolders.some((f) => f.id === currentFolderId);
 					if (!exists) setCurrentFolderId(null);
 				}
-				if (filterCat) {
-					setNotes(filteredDaily.filter((e) => e.category_id === filterCat));
-				} else {
-					setNotes(filteredDaily);
-				}
-				setFolders(allFolders);
-				setCategories(cats);
+				const nextNotes = filterCat
+					? filteredDaily.filter((e) => e.category_id === filterCat)
+					: filteredDaily;
+				setNotes((prev) => reconcileById(prev, nextNotes));
+				setFolders((prev) => reconcileById(prev, allFolders));
+				setCategories((prev) => reconcileById(prev, cats));
 			})
 			.catch((err) => setError(err.message))
 			.finally(() => setLoading(false));
@@ -936,6 +994,45 @@ export default function Notes() {
 		return arr;
 	}, [filtered, sortKey, sortDir, colTypes]);
 
+	// Large result sets mount only a window of cards; scrolling near the bottom
+	// (or the Load more button) widens the window by one chunk at a time.
+	const virtualized = sorted.length > NOTES_VIRTUAL_THRESHOLD;
+	const shown = useMemo(
+		() => (virtualized ? sorted.slice(0, visibleCount) : sorted),
+		[virtualized, sorted, visibleCount],
+	);
+	const hasMore = virtualized && shown.length < sorted.length;
+
+	// A new search/filter/sort/view/folder starts from the first chunk again.
+	useEffect(() => {
+		setVisibleCount(NOTES_RENDER_CHUNK);
+	}, [
+		searchTerm,
+		filterCat,
+		filterTag,
+		propFilters,
+		sortKey,
+		sortDir,
+		viewMode,
+		currentFolderId,
+	]);
+
+	useEffect(() => {
+		if (!hasMore) return undefined;
+		const el = loadMoreRef.current;
+		if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) {
+					setVisibleCount((count) => Math.min(count + NOTES_RENDER_CHUNK, sorted.length));
+				}
+			},
+			{ rootMargin: '600px 0px' },
+		);
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, [hasMore, sorted.length, viewMode, visibleCount]);
+
 	// Folder card counts (notes + child folders) computed once per data change.
 	const folderCounts = useMemo(() => {
 		const counts = new Map();
@@ -957,7 +1054,7 @@ export default function Notes() {
 		if (viewMode === 'list')
 			return (
 				<div className="notes-list animate-in-fast animate-in-4">
-					{sorted.map((note) => (
+					{shown.map((note) => (
 						<NoteListRow
 							key={note.id}
 							note={note}
@@ -972,7 +1069,7 @@ export default function Notes() {
 		if (viewMode === 'gallery')
 			return (
 				<div className="notes-gallery animate-in-fast animate-in-4">
-					{sorted.map((note) => (
+					{shown.map((note) => (
 						<GalleryCard
 							key={note.id}
 							note={note}
@@ -986,7 +1083,7 @@ export default function Notes() {
 			);
 		return (
 			<div className="notes-grid animate-in-fast animate-in-4">
-				{sorted.map((note) => (
+				{shown.map((note) => (
 					<NoteGridCard
 						key={note.id}
 						note={note}
@@ -998,7 +1095,7 @@ export default function Notes() {
 				))}
 			</div>
 		);
-	}, [viewMode, sorted, catMap, draggedId, cardActions]);
+	}, [viewMode, shown, catMap, draggedId, cardActions]);
 
 	function updatePropFilter(key, next) {
 		setPropFilters((prev) => {
@@ -1480,6 +1577,23 @@ export default function Notes() {
 				</div>
 			) : (
 				notesList
+			)}
+			{virtualized && hasMore && (
+				<div className="notes-loadmore" ref={loadMoreRef}>
+					<span className="notes-loadmore-status">
+						Showing {shown.length} of {sorted.length} notes
+					</span>
+					<button
+						className="notes-load-more"
+						onClick={() =>
+							setVisibleCount((count) =>
+								Math.min(count + NOTES_RENDER_CHUNK, sorted.length),
+							)
+						}
+					>
+						Load {Math.min(NOTES_RENDER_CHUNK, sorted.length - shown.length)} more
+					</button>
+				</div>
 			)}
 			{templatesOpen && (
 				<Suspense fallback={null}>

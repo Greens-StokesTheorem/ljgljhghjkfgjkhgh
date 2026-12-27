@@ -6011,6 +6011,42 @@ line that fits, instead of two stacked lines clipping the title away */
 	gap: 0.35rem;
 }
 
+/* ===== NOTES INCREMENTAL RENDER (large accounts) ===== */
+.notes-loadmore {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+	padding: 1.1rem 0 0.4rem;
+	font-family: var(--font-mono);
+	font-size: 0.66rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--fg-muted);
+}
+.notes-load-more {
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
+	padding: 0.42rem 0.9rem;
+	border-radius: 999px;
+	border: 1px solid var(--border);
+	background: var(--card);
+	color: var(--fg);
+	cursor: pointer;
+	box-shadow: var(--shadow-sm);
+	transition:
+		border-color 0.15s ease,
+		background 0.15s ease,
+		color 0.15s ease;
+}
+.notes-load-more:hover {
+	border-color: var(--border-strong);
+	background: var(--accent-soft);
+	color: var(--accent);
+}
+
 /* ===== NOTES GALLERY VIEW ===== */
 .notes-gallery {
 	display: grid;

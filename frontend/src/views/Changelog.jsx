@@ -1,5 +1,34 @@
 const RELEASES = [
 	{
+		title: 'Notes scales to huge accounts with chunked rendering',
+		date: 'Dec 26, 2026',
+		desc: 'Notes no longer mounts thousands of cards at once: above 300 notes it renders the first 80 cards and appends more as you scroll, keeping huge accounts responsive with bounded DOM.',
+		sections: [
+			{
+				label: '🎨 Views',
+				items: [
+					'On result sets over 300 notes, the grid, list and gallery views (including folder views) mount only the first 80 cards. A sentinel at the end of the list appends the next 80 cards as you scroll near the bottom (IntersectionObserver, 600 px margin), with a "Showing N of M notes" status and a Load 80 more button fallback. The header count still shows the full filtered total; small/medium accounts (≤ 300 notes) render every card exactly as before with no sentinel.',
+					'Search, filters, sort direction/key, category/tag changes, view switches and folder navigation reset the rendered window to the first chunk; a search for a note far down the list renders the match immediately (e.g. 1 card for a single match) and clearing search returns to the first 80.',
+					'Refetches reconcile by id and reuse the previous object for every unchanged note, folder and category, so the WeakMap preview/tag cache, memoized derived lists and React.memo cards survive entity-changed; a fully unchanged response keeps its array identity and skips the update. Favorite/delete/drag-to-folder/prop editing still work on mounted cards.',
+					'Measured on huge (13,090 displayed root notes, 15,000 notes total): Notes DOM nodes 237,409 → 1,471 (161× fewer), rendered cards 13,090 → 80, /notes main-content DOM 237,610 → 1,675, list-ready 14.0 s → 6.7 s, search typing JS avg 218 → 6 ms (0 long tasks vs 631 ms), clear-search long tasks 923 → 0 ms, sort toggle 700 → 54 ms, favorite post-response render 573 → 225 ms, List/Gallery switches 3.3 s / 2.1 s wall (2.3 s / 0.9 s long tasks) → ~0.95 s wall (≤ 100 ms long tasks). At 4× CPU: search typing JS avg 2,204 → 14 ms, clear-search long tasks 4,135 → 54 ms, sort 3,369 → 273 ms, list-ready 25.1 s → 17.8 s. Stacked in a scratch env with list-projection + metadata-events (9.3 MB notes payload, 0.001 MB favorite PUT): load list-ready 1.7 s, heap 124 MB, favorite click→star toggle 10 ms (139 ms long task), same 10 ms under throttled slow 3G (150 ms RTT / 200 kbps).',
+					'On large (3,355 displayed notes): Notes DOM nodes 60,651 → 1,450 (42× fewer), rendered cards 3,355 → 80, search typing JS avg 30 → 8.7 ms, favorite post-response render ~150 → 50–60 ms, clear-search/sort/list/gallery long tasks all dropped to 0 ms (4× CPU: search 77 → 9.5 ms, clear 838 → 0 ms, sort 456 → 0 ms, list 1,126 → 52 ms, favorite post-response render 736/600 → 59/198 ms).',
+				],
+			},
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'No API, schema or payload-byte changes (network bytes are identical before/after; payload reductions stay in the list-projection/compression PRs). bench-10wh/notes-virtualization.mjs + raw results are committed for reproducibility.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-notes-virtualization.spec.js: creates 330 notes, asserts the window starts at 80 of 330+, scroll sentinel appends to 160, Load more appends to 240, search finds the oldest far note (1 card) and clearing resets to 80, favorite toggle stays bounded < 3 s and reverts, list/gallery stay at 80, and small accounts render all cards with no sentinel. Every fixture note is permanently deleted.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Notes stays responsive with thousands of notes',
 		date: 'Dec 26, 2026',
 		desc: 'The Notes page now keeps typing, sorting and scrolling smooth on a 4,000-note account, and List/Gallery no longer crash on categorized notes.',
