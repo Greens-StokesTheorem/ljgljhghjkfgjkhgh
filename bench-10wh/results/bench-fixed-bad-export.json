@@ -1,0 +1,46 @@
+{
+  "export": {
+    "label": "fixed-bad",
+    "mode": "export",
+    "status": 200,
+    "body": "{\"written\":7750}",
+    "medianMs": 579.4,
+    "minMs": 555.5,
+    "maxMs": 643.9,
+    "medianTtfb": 579.4,
+    "maxStallMs": 9.9,
+    "medianStallMs": 7.4,
+    "runs": [
+      {
+        "total": 579.4,
+        "stall": 9.9,
+        "probes": 44
+      },
+      {
+        "total": 643.9,
+        "stall": 7.4,
+        "probes": 48
+      },
+      {
+        "total": 577,
+        "stall": 5,
+        "probes": 45
+      },
+      {
+        "total": 588,
+        "stall": 5.5,
+        "probes": 43
+      },
+      {
+        "total": 555.5,
+        "stall": 9.8,
+        "probes": 43
+      }
+    ],
+    "files": 7750,
+    "bytes": 26937564,
+    "mb": 25.69,
+    "digest": "bf31bd294972cb8604666942b971c0b17c697d67388a81dd035836aa3161826c",
+    "manifest": "/private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/vault-export/bench-10wh/results/manifest-fixed-bad.txt"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "import": {
+    "label": "fixed-large",
+    "mode": "import",
+    "status": 200,
+    "body": "{\"imported\":0,\"updated\":6350}",
+    "medianMs": 1198.7,
+    "minMs": 1182,
+    "maxMs": 1487.4,
+    "maxStallMs": 1475.4,
+    "medianStallMs": 1187.1,
+    "runs": [
+      {
+        "total": 1487.4,
+        "stall": 1475.4,
+        "probes": 2
+      },
+      {
+        "total": 1182,
+        "stall": 1169.7,
+        "probes": 2
+      },
+      {
+        "total": 1198.7,
+        "stall": 1187.1,
+        "probes": 2
+      }
+    ]
+  }
+}

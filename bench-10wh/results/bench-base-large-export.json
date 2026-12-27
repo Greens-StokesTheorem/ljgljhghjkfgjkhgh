@@ -1,0 +1,36 @@
+{
+  "export": {
+    "label": "base-large",
+    "mode": "export",
+    "status": 200,
+    "body": "{\"written\":6350}",
+    "medianMs": 632,
+    "minMs": 628.4,
+    "maxMs": 644.2,
+    "medianTtfb": 631.8,
+    "maxStallMs": 632.1,
+    "medianStallMs": 619,
+    "runs": [
+      {
+        "total": 632,
+        "stall": 619,
+        "probes": 2
+      },
+      {
+        "total": 644.2,
+        "stall": 632.1,
+        "probes": 2
+      },
+      {
+        "total": 628.4,
+        "stall": 617.2,
+        "probes": 2
+      }
+    ],
+    "files": 6350,
+    "bytes": 23884154,
+    "mb": 22.78,
+    "digest": "88c130add864d32a67e0f94b6e6cce4b1958f1cc2ff67a1a15dce6f299669c91",
+    "manifest": "/private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/vault-export/bench-10wh/results/manifest-base-large.txt"
+  }
+}
