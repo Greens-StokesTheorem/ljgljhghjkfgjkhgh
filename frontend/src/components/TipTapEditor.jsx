@@ -508,6 +508,24 @@ function findLinkRange(doc, href) {
 	return found;
 }
 
+// Local filtering for the entity-link / mention / embed picker. The workspace
+// entity list is fetched once per picker open; query changes only re-filter
+// that cached list, so typing never refetches the workspace.
+function filterEntityLinkResults(list, query, isEmbed, mentionMode) {
+	if (isEmbed) list = list.filter((e) => e.type === 'note');
+	// Mentions (and /page embed): with an empty query, show a few recent pages.
+	if (!query.trim()) {
+		if (mentionMode || isEmbed) {
+			return [...list]
+				.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''))
+				.slice(0, 8);
+		}
+		return [];
+	}
+	const q = query.toLowerCase();
+	return list.filter((e) => e.title.toLowerCase().includes(q)).slice(0, 10);
+}
+
 // Guard against NaN coordinates (e.g. coordsAtPos on an edge position).
 function coord(v, fallback = 0) {
 	return Number.isFinite(v) ? v : fallback;
@@ -554,6 +572,11 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 	const [entityLinkIndex, setEntityLinkIndex] = useState(0);
 	const entityLinkIndexRef = useRef(0);
 	const entityLinkRef = useRef(null);
+	const entityLinkCacheRef = useRef(null); // entity list, fetched once per picker open
+	const entityLinkSessionRef = useRef(0);
+	const entityLinkFetchRef = useRef(null); // { session, promise } in-flight list fetch
+	const entityLinkQueryRef = useRef('');
+	entityLinkQueryRef.current = entityLinkQuery;
 	// Mentions: typing "@" or "[[" opens the same entity-link popup inline.
 	const [mentionMode, setMentionMode] = useState(false);
 	const mentionFromRef = useRef(null); // doc pos of the trigger's first char
@@ -1835,36 +1858,59 @@ const TipTapEditor = forwardRef(function TipTapEditor(
 		URL.revokeObjectURL(url);
 	}
 
+	function applyEntityLinkResults(list) {
+		const results = filterEntityLinkResults(
+			list,
+			entityLinkQueryRef.current,
+			pendingEmbedRef.current,
+			mentionModeRef.current,
+		);
+		setEntityLinkResults(results);
+		setEntityLinkIndex(0);
+		entityLinkIndexRef.current = 0;
+	}
+
+	// A new session starts on every open/close. Closing clears the cache and
+	// invalidates any in-flight fetch so a stale response can't set state;
+	// reopening fetches fresh so newly created/renamed entities show up.
+	useEffect(() => {
+		entityLinkSessionRef.current += 1;
+		if (!entityLinkOpen) {
+			entityLinkCacheRef.current = null;
+			entityLinkFetchRef.current = null;
+		}
+	}, [entityLinkOpen]);
+
+	// Debounced (200ms, same as before): fetch the workspace entity list ONCE
+	// per open session (mentions, /entity, /page), then re-filter that cached
+	// list locally on every query change. The first fetch is debounced against
+	// the query too, so typing "@Target" quickly never flashes the recent list.
 	useEffect(() => {
 		if (!entityLinkOpen) return;
 		const timer = setTimeout(async () => {
-			const isEmbed = pendingEmbedRef.current;
-			let list;
-			try {
-				list = await api.getPickerEntities();
-				if (isEmbed) list = list.filter((e) => e.type === 'note');
-			} catch {
+			const cached = entityLinkCacheRef.current;
+			if (cached) {
+				applyEntityLinkResults(cached);
 				return;
 			}
-			// Mentions (and /page embed): with an empty query, show a few recent pages.
-			if (!entityLinkQuery.trim()) {
-				if (mentionModeRef.current || isEmbed) {
-					const recent = [...list]
-						.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''))
-						.slice(0, 8);
-					setEntityLinkResults(recent);
-					setEntityLinkIndex(0);
-					entityLinkIndexRef.current = 0;
-				} else {
-					setEntityLinkResults([]);
+			const session = entityLinkSessionRef.current;
+			let inflight = entityLinkFetchRef.current;
+			if (!inflight || inflight.session !== session) {
+				inflight = { session, promise: api.getPickerEntities() };
+				entityLinkFetchRef.current = inflight;
+			}
+			try {
+				const list = await inflight.promise;
+				if (entityLinkSessionRef.current !== session) return;
+				if (entityLinkCacheRef.current == null) entityLinkCacheRef.current = list;
+			} catch {
+				if (entityLinkSessionRef.current === session && entityLinkFetchRef.current === inflight) {
+					entityLinkFetchRef.current = null;
 				}
 				return;
 			}
-			const q = entityLinkQuery.toLowerCase();
-			const results = list.filter((e) => e.title.toLowerCase().includes(q)).slice(0, 10);
-			setEntityLinkResults(results);
-			setEntityLinkIndex(0);
-			entityLinkIndexRef.current = 0;
+			const list = entityLinkCacheRef.current;
+			if (list) applyEntityLinkResults(list);
 		}, 200);
 		return () => clearTimeout(timer);
 	}, [entityLinkQuery, entityLinkOpen]);

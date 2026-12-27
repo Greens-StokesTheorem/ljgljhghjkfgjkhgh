@@ -1,0 +1,126 @@
+{
+  "label": "baseline",
+  "base": "http://localhost:3991",
+  "scenarios": [
+    {
+      "name": "mention-@",
+      "pickerRequests": 3,
+      "pickerBytes": 159890070,
+      "backgroundRequests": 0,
+      "backgroundBytes": 0,
+      "backgroundCallers": [],
+      "visible": true,
+      "visibleMs": 3635,
+      "afterLastKeyMs": 2653,
+      "longTasksMs": 431,
+      "longTasksMaxMs": 105,
+      "longTasks": [
+        105,
+        61,
+        96,
+        69,
+        100
+      ]
+    },
+    {
+      "name": "mention-insert",
+      "chip": 1,
+      "chipId": "bebe76ae-db9b-4a81-9983-08a081e985b2",
+      "targetId": "bebe76ae-db9b-4a81-9983-08a081e985b2",
+      "chipMatchesTarget": true,
+      "backlinked": true,
+      "savedChipInContent": true
+    },
+    {
+      "name": "mention-[[",
+      "pickerRequests": 3,
+      "pickerBytes": 159892287,
+      "backgroundRequests": 0,
+      "backgroundBytes": 0,
+      "backgroundCallers": [],
+      "visible": true,
+      "visibleMs": 1693,
+      "afterLastKeyMs": 716,
+      "longTasksMs": 412,
+      "longTasksMaxMs": 88,
+      "longTasks": [
+        60,
+        82,
+        61,
+        88,
+        52,
+        69
+      ]
+    },
+    {
+      "name": "/entity-slash",
+      "pickerRequests": 3,
+      "pickerBytes": 159893697,
+      "backgroundRequests": 0,
+      "backgroundBytes": 0,
+      "backgroundCallers": [],
+      "visible": true,
+      "visibleMs": 1924,
+      "afterLastKeyMs": 903,
+      "longTasksMs": 465,
+      "longTasksMaxMs": 96,
+      "longTasks": [
+        61,
+        75,
+        72,
+        96,
+        76,
+        85
+      ]
+    },
+    {
+      "name": "/page-embed",
+      "pickerRequests": 3,
+      "pickerBytes": 159895101,
+      "backgroundRequests": 1,
+      "backgroundBytes": 53298391,
+      "backgroundCallers": [
+        "/assets/EntityDetail-rGw0zisb.js:128:46348"
+      ],
+      "visible": false,
+      "visibleMs": null,
+      "afterLastKeyMs": null,
+      "longTasksMs": 415,
+      "longTasksMaxMs": 97,
+      "longTasks": [
+        89,
+        55,
+        95,
+        97,
+        79
+      ]
+    },
+    {
+      "name": "mention-@-throttle-50mbps",
+      "pickerRequests": 3,
+      "pickerBytes": 159896871,
+      "backgroundRequests": 1,
+      "backgroundBytes": 53298957,
+      "backgroundCallers": [
+        "/assets/EntityDetail-rGw0zisb.js:128:46348"
+      ],
+      "visible": true,
+      "visibleMs": 55204,
+      "afterLastKeyMs": 54286,
+      "longTasksMs": 1041,
+      "longTasksMaxMs": 162,
+      "longTasks": [
+        120,
+        93,
+        111,
+        106,
+        88,
+        162,
+        54,
+        99,
+        107,
+        101
+      ]
+    }
+  ]
+}
