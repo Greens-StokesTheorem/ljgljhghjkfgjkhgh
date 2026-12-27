@@ -29,6 +29,9 @@ import { useToast } from '../toast.jsx';
 import { getDraft, setDraft, setDraftPatch, clearDraft } from '../drafts.js';
 import { parseTags, normalizeTags } from '../tags.js';
 
+// Max link-picker rows rendered at once; the rest stay reachable via the search input.
+const LINK_PICKER_CAP = 50;
+
 // Expand a cloze passage into one card per {{cN::answer}} marker:
 // front hides the target blank (others revealed), back reveals everything.
 function expandCloze(text) {
@@ -509,15 +512,15 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 	if (error) return <div className="error-message">{error}</div>;
 	if (!entity) return <div className="error-message">Not found</div>;
 
-	const available = candidates.filter(
-		(e) =>
-			e.id !== entity.id &&
-			!entity.links.some((l) => l.id === e.id) &&
-			!(entity.backlinks || []).some((l) => l.id === e.id),
+	const linkedIds = new Set(
+		[...(entity.links || []), ...(entity.backlinks || [])].map((l) => l.id),
 	);
-	const filtered = linkSearch
-		? available.filter((e) => e.title.toLowerCase().includes(linkSearch.toLowerCase()))
+	const available = candidates.filter((e) => e.id !== entity.id && !linkedIds.has(e.id));
+	const linkQuery = linkSearch.trim().toLowerCase();
+	const filtered = linkQuery
+		? available.filter((e) => e.title.toLowerCase().includes(linkQuery))
 		: available;
+	const visibleLinks = filtered.slice(0, LINK_PICKER_CAP);
 
 	const dueLabel = (() => {
 		if (!entity?.due_date) return 'Due';
@@ -574,11 +577,20 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 								onChange={(e) => setLinkSearch(e.target.value)}
 								autoFocus
 							/>
+							{filtered.length > LINK_PICKER_CAP && (
+								<div className="link-dropdown-count">
+									{linkQuery
+										? `Showing first ${LINK_PICKER_CAP} of ${filtered.length} matches`
+										: `Showing first ${LINK_PICKER_CAP} of ${filtered.length} — type to filter`}
+								</div>
+							)}
 							<div className="link-dropdown-list">
-								{filtered.length === 0 ? (
-									<div className="link-dropdown-empty">No entities found</div>
+								{visibleLinks.length === 0 ? (
+									<div className="link-dropdown-empty">
+										{linkQuery ? 'No matches' : 'No entities found'}
+									</div>
 								) : (
-									filtered.map((e) => (
+									visibleLinks.map((e) => (
 										<div
 											key={e.id}
 											className="link-dropdown-item"
