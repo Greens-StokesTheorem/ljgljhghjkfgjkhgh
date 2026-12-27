@@ -236,9 +236,9 @@ test('auto due entry toggles the entity once and external event scopes still ref
 		await page.waitForTimeout(400);
 		const net = trackApi(page);
 
-		// Toggling the auto entry updates the entity (PUT) and refreshes the
-		// other views ONCE via a normal-scoped event — TimelinePanel itself does
-		// not re-fetch the entity list or the timeline.
+		// Toggling the auto entry updates the entity (PUT); scoped metadata events
+		// patch other views locally, so neither TimelinePanel nor Sidebar
+		// refetches lists or timeline.
 		net.clear();
 		await autoRow.locator('.timeline-check').click({ force: true });
 		await expect(
@@ -246,7 +246,7 @@ test('auto due entry toggles the entity once and external event scopes still ref
 		).toBeVisible();
 		await page.waitForTimeout(700);
 		expect(net.timelineGets(daily.id)).toHaveLength(0);
-		expect(net.entityLists()).toHaveLength(1); // Sidebar only
+		expect(net.entityLists()).toHaveLength(0);
 		expect((await (await request.get(`${API}/entities/${dueId}`)).json()).completed).toBe(1);
 
 		// Toggle back
@@ -260,7 +260,7 @@ test('auto due entry toggles the entity once and external event scopes still ref
 		).not.toHaveClass(/done/);
 		await page.waitForTimeout(700);
 		expect(net.timelineGets(daily.id)).toHaveLength(0);
-		expect(net.entityLists()).toHaveLength(1);
+		expect(net.entityLists()).toHaveLength(0);
 		expect((await (await request.get(`${API}/entities/${dueId}`)).json()).completed).toBe(0);
 
 		// External entity edit + plain (unscoped) event: TimelinePanel and the

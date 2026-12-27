@@ -471,7 +471,7 @@ router.get("/picker", (_req, res) => {
   try {
     const rows = db
       .prepare(
-        `SELECT e.id, e.type, e.title, e.status, e.icon, e.cover, e.due_date,
+        `SELECT e.id, e.type, e.title, e.status, e.icon,
                 e.tags, e.updated_at,
                 COALESCE(substr(e.search_text, 1, 160), '') AS excerpt
          FROM entities e
@@ -1135,11 +1135,18 @@ router.put("/:id", (req, res) => {
 
     // Compact default response: in-repo callers only read `updated_at` (plus
     // `id`). Full representation stays available via the compatibility opt-ins.
-    res.json(
-      wantsFull
-        ? selectEntity(req.params.id)
-        : { id: req.params.id, updated_at: now },
-    );
+    if (wantsFull) {
+      const full = selectEntity(req.params.id);
+      // Compatibility opt-in restores the legacy full row shape, including the
+      // derived search_text column (the default GET/detail endpoints omit it).
+      const st = db
+        .prepare("SELECT search_text FROM entities WHERE id = ?")
+        .get(req.params.id);
+      if (st && st.search_text != null) full.search_text = st.search_text;
+      res.json(full);
+    } else {
+      res.json({ id: req.params.id, updated_at: now });
+    }
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

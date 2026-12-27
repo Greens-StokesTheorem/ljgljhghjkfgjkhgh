@@ -339,6 +339,9 @@ router.get("/", async (_req, res) => {
     // loop stays free for other requests while a large workspace exports.
     const { buffer, etag } = await buildBackupExport();
     res.set("Content-Type", "application/json; charset=utf-8");
+    // Keep the export identity-encoded so Content-Length + ETag reflect the
+    // exact payload bytes (the compression middleware skips no-transform).
+    res.set("Cache-Control", "no-transform");
     if (etag) res.set("ETag", etag);
     res.send(buffer);
   } catch (err) {

@@ -206,8 +206,11 @@ export default function Workspace() {
 	useEntityChange(
 		(detail, kind) => {
 			if (kind === 'contentOnly') {
-				onContentOnly(detail);
-				return true;
+				if (detail?.updatedAt || detail?.updated_at) {
+					onContentOnly(detail);
+					return true;
+				}
+				return false;
 			}
 			if (kind === 'patch') {
 				setEntities((prev) =>

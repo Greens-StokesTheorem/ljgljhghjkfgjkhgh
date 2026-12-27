@@ -588,11 +588,16 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 				);
 			}
 			clearDraft(id);
+			// PUT returns compact {id, updated_at}; merge the known row + patch so
+			// scoped listeners can upsert (e.g. Calendar when a due date is set)
+			// and recurrence fallbacks see recurrence/due_date.
+			const base = entityRef.current || {};
+			const eventEntity = { ...base, ...(updated || {}), ...patch, id };
 			dispatchEntityUpdate({
-				entity: updated,
+				entity: eventEntity,
 				entityId: id,
 				patch,
-				entityType: updated?.type || entityRef.current?.type,
+				entityType: eventEntity.type || 'note',
 				source: tabId || originRef.current,
 				origin: originRef.current,
 			});

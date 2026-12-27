@@ -108,13 +108,13 @@ test("GET /api/entities?due=1 filters due entities in list and FTS branches", as
 		expect(due.some((e) => e.id === undatedNote.id)).toBeFalsy();
 		expect(due.some((e) => e.id === dailyDue.id)).toBeFalsy();
 
-		// Response shape is unchanged: full entity rows with parsed props.
+		// Default listing now uses the summary projection (no content blob) with
+		// parsed props; include=content still returns the full entity row.
 		const noteRow = due.find((e) => e.id === dueNote.id);
 		for (const key of [
 			"id",
 			"type",
 			"title",
-			"content",
 			"due_date",
 			"tags",
 			"props",
@@ -123,7 +123,14 @@ test("GET /api/entities?due=1 filters due entities in list and FTS branches", as
 		]) {
 			expect(noteRow).toHaveProperty(key);
 		}
+		expect(noteRow).not.toHaveProperty("content");
 		expect(typeof noteRow.props).toBe("object");
+		const fullNoteRow = (await listEntities(request, "due=1&include=content")).find(
+			(e) => e.id === dueNote.id,
+		);
+		expect(fullNoteRow).toHaveProperty("content");
+		expect(fullNoteRow.content).toContain(sharedTerm);
+		expect(typeof fullNoteRow.props).toBe("object");
 
 		// due=true is an alias for due=1.
 		const dueTrue = await listEntities(request, "due=true");

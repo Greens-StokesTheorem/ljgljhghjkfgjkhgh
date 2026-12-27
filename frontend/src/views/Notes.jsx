@@ -529,11 +529,13 @@ export default function Notes() {
 			.updateEntity(id, patch)
 			.then((updated) => {
 				clearDraft(id);
+				const base = notes.find((n) => n.id === id);
+				const eventEntity = { ...(base || {}), ...(updated || {}), ...patch, id };
 				dispatchEntityUpdate({
-					entity: updated,
+					entity: eventEntity,
 					entityId: id,
 					patch,
-					entityType: updated?.type || 'note',
+					entityType: eventEntity.type || 'note',
 					source: 'notes',
 					origin: originRef.current,
 				});
@@ -740,8 +742,14 @@ export default function Notes() {
 		(detail, kind) => {
 			const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 			if (kind === 'contentOnly') {
-				if (detail?.entityId) onContentOnly(detail);
-				return true;
+				// Real autosave events carry the saved summary (updatedAt/content)
+				// and patch locally; bare contentOnly events have nothing to merge,
+				// so fall back to a refresh.
+				if (detail?.updatedAt || detail?.updated_at || detail?.content !== undefined) {
+					if (detail?.entityId) onContentOnly(detail);
+					return true;
+				}
+				return false;
 			}
 			if (kind === 'patch') {
 				if (detail.origin && detail.origin === originRef.current) return true;
@@ -838,11 +846,13 @@ export default function Notes() {
 		const patch = { parent_id: targetFolderId || null };
 		try {
 			const updated = await api.updateEntity(entityId, patch);
+			const base = notes.find((n) => n.id === entityId);
+			const eventEntity = { ...(base || {}), ...(updated || {}), ...patch, id: entityId };
 			dispatchEntityUpdate({
-				entity: updated,
+				entity: eventEntity,
 				entityId,
 				patch,
-				entityType: updated?.type || 'note',
+				entityType: eventEntity.type || 'note',
 				source: 'notes',
 			});
 		} catch (err) {
@@ -857,8 +867,9 @@ export default function Notes() {
 		if (!t || t === folder.title) return;
 		try {
 			const updated = await api.updateEntity(folder.id, { title: t });
+			const base = folders.find((f) => f.id === folder.id) || folder;
 			dispatchEntityUpdate({
-				entity: updated,
+				entity: { ...base, ...(updated || {}), title: t, id: folder.id },
 				entityId: folder.id,
 				patch: { title: t },
 				entityType: 'folder',

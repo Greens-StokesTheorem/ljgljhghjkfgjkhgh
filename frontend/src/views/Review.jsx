@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { api } from '../api.js';
 
+import { onEntityChanged, classifyEntityChange } from '../events.js';
 import useEntityChange from '../hooks/useEntityChange.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 
@@ -65,12 +66,29 @@ export default function ReviewView() {
 	// (browse grouping) and props (Exam ordering). Scoped metadata edits that
 	// don't touch those are ignored; plain/unknown events refresh as before.
 	// Content autosaves refresh only when the synced card set actually changed.
+	// Card-set changes (a content save that synced flashcards) refresh Review
+	// immediately even while its tab is hidden — the saved cards are the view's
+	// entire data. useEntityChange would queue the contentOnly event until the
+	// tab activates, so handle cardsChanged via the raw listener and consume it
+	// in the hook's apply handler (no duplicate load).
+	const loadRef = useRef(load);
+	loadRef.current = load;
+	useEffect(
+		() =>
+			onEntityChanged((e) => {
+				const detail = e?.detail;
+				if (
+					classifyEntityChange(detail) === 'contentOnly' &&
+					detail.cardsChanged
+				) {
+					loadRef.current();
+				}
+			}),
+		[],
+	);
 	useEntityChange(
 		(detail, kind) => {
-			if (kind === 'contentOnly') {
-				if (detail.cardsChanged) load();
-				return true;
-			}
+			if (kind === 'contentOnly') return true;
 			if (kind === 'patch') {
 				const p = detail.patch;
 				if ('title' in p || 'tags' in p || 'props' in p) return false;

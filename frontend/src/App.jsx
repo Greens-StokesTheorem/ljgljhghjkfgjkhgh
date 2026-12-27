@@ -39,7 +39,7 @@ import { flushDrafts } from './drafts.js';
 import { useToast } from './toast.jsx';
 
 const HEALTH_POLL_MS = 5000;
-const HEALTH_OFFLINE_MIN_MS = 15000;
+const HEALTH_OFFLINE_MIN_MS = 10000;
 const HEALTH_OFFLINE_MAX_MS = 60000;
 const HEALTH_TIMEOUT_MS = 4000;
 

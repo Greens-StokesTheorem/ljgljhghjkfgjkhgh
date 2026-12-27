@@ -88,7 +88,9 @@ async function apiGet(request, id) {
 }
 
 async function apiPut(request, id, data) {
-	const res = await request.put(`${API}/entities/${id}`, { data });
+	// PUT defaults to the compact {id, updated_at} response; these fixtures
+	// assert against server fields, so request the full representation.
+	const res = await request.put(`${API}/entities/${id}?full=1`, { data });
 	expect(res.ok()).toBeTruthy();
 	return res.json();
 }
@@ -812,7 +814,9 @@ test("plain events refresh active views immediately and hidden tabs once on acti
 	await page.locator(".tab", { hasText: "Calendar" }).first().click();
 	await expect
 		.poll(() =>
-			listGets(tracker.peek()).some((r) => r.path === "/api/entities"),
+			listGets(tracker.peek()).some(
+				(r) => r.path === "/api/entities" || r.path === "/api/entities?due=1",
+			),
 		)
 		.toBe(true);
 	await page.waitForTimeout(250);

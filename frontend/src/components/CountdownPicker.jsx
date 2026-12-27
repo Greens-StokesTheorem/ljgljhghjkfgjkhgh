@@ -92,10 +92,10 @@ export default function CountdownPicker({ entities, onClose }) {
 				);
 			} catch {}
 			dispatchEntityUpdate({
-				entity: updated,
+				entity: { ...full, ...(updated || {}), props, id: selected.id },
 				entityId: selected.id,
 				patch: { props },
-				entityType: updated?.type,
+				entityType: full.type || 'note',
 				source: 'countdown-picker',
 			});
 			onClose();

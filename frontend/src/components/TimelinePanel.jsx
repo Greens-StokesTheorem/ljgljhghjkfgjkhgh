@@ -298,11 +298,13 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 							: x,
 					),
 				);
+				const row = dueEntities.find((x) => x.id === e.entity_id);
+				const eventEntity = { ...(row || {}), ...(updated || {}), ...patch, id: e.entity_id };
 				dispatchEntityUpdate({
-					entity: updated,
+					entity: eventEntity,
 					entityId: e.entity_id,
 					patch,
-					entityType: updated?.type,
+					entityType: eventEntity.type || 'task',
 					source: 'timeline',
 					origin: originRef.current,
 				});

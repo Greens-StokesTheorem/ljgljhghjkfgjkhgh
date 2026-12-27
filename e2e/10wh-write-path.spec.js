@@ -360,14 +360,16 @@ test("version history retains newest 100 snapshots and restore still works", asy
 	const versions = await (
 		await request.get(`${API}/entities/${note.id}/versions`)
 	).json();
+	// Version listing is metadata-only (no snapshot content): newest 100 kept.
 	expect(versions.length).toBe(100);
-	expect(versions[0].content).toContain('"v-104"');
-	expect(versions[99].content).toContain('"v-5"');
-	expect(versions.some((v) => v.content.includes('"v-4"'))).toBe(false);
+	expect(versions[0].size).toBe(Buffer.byteLength(doc('v-104')));
+	expect(versions[99].size).toBe(Buffer.byteLength(doc('v-5')));
 	for (const v of [versions[0], versions[99]]) {
 		expect(v.id).toBeTruthy();
 		expect(v.title).toBe(`WritePath Versions ${stamp}`);
 		expect(v.created_at).toBeTruthy();
+		expect(v.content).toBeUndefined();
+		expect(typeof v.size).toBe("number");
 	}
 
 	// Restore an older retained snapshot: current content is snapshotted first,
@@ -381,12 +383,13 @@ test("version history retains newest 100 snapshots and restore still works", asy
 	const fetched = await (
 		await request.get(`${API}/entities/${note.id}`)
 	).json();
-	expect(fetched.content).toBe(target.content);
+	expect(fetched.content).toBe(doc('v-94'));
 	const after = await (
 		await request.get(`${API}/entities/${note.id}/versions`)
 	).json();
 	expect(after.length).toBe(100);
-	expect(after[0].content).toContain('"v-105"');
+	expect(after[0].size).toBe(Buffer.byteLength(doc('v-105')));
+	expect(after[0].content).toBeUndefined();
 });
 
 test("completing a recurring task still clones the next occurrence", async ({

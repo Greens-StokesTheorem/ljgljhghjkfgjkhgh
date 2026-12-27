@@ -136,10 +136,11 @@ test("content-only autosave skips Sidebar/self refetches and Notes catches up on
 		await titleInput.press("Enter");
 		await metaPut;
 		await page.waitForTimeout(1000);
+		// Scoped metadata patches update the Sidebar tree locally — no list refetch.
 		expect(
 			reqs.filter((r) => r.method === "GET" && r.path === "/api/entities")
 				.length,
-		).toBeGreaterThanOrEqual(1);
+		).toBe(0);
 		await expect(detailTitle).toContainText(renamed);
 		await expect(
 			page.locator(".tree-row", { hasText: renamed }),
@@ -539,42 +540,43 @@ test("metadata save propagates immediately to hidden Notes/Dashboard while the e
 		await input.press("Enter");
 		await saved;
 
-		// Still on the entity tab: hidden Notes refetched note cards, hidden
-		// Dashboard + Sidebar refetched the entity list, and the editing tab did
-		// NOT self-GET /:id.
-		await expect
-			.poll(() => notesReads(reqs).length, { timeout: 8000 })
-			.toBeGreaterThanOrEqual(1);
-		await expect
-			.poll(() => allEntityReads(reqs).length, { timeout: 8000 })
-			.toBeGreaterThanOrEqual(2);
-		expect(selfReads(reqs, id)).toHaveLength(0);
-		expect(cardReads(reqs)).toHaveLength(0);
-
-		// Optimistic detail title + tab label + sidebar tree + hidden Notes DOM
-		// all reflect the rename immediately, without switching tabs.
+		// Still on the entity tab: scoped metadata patch updates the Sidebar tree
+		// immediately with no list refetch and no self-GET; hidden Notes/Dashboard
+		// defer the patch until their tabs activate.
 		await expect(detailTitle).toContainText(titleNew);
 		await expect(page.locator(".tab", { hasText: titleNew })).toBeVisible();
 		await expect(
 			page.locator(".tree-row", { hasText: titleNew }),
 		).toBeVisible();
-		await expect(
-			page.locator(".note-card", { hasText: titleNew }),
-		).toHaveCount(1);
-		await expect(
-			page.locator(".tab-content").getByText(titleOld, { exact: true }),
-		).toHaveCount(0);
+		await page.waitForTimeout(400);
+		expect(notesReads(reqs)).toHaveLength(0);
+		expect(allEntityReads(reqs)).toHaveLength(0);
+		expect(selfReads(reqs, id)).toHaveLength(0);
+		expect(cardReads(reqs)).toHaveLength(0);
 
-		// Switching to Notes needs no extra refetch — it was refreshed immediately.
-		const before = notesReads(reqs).length;
+		// Hidden Notes tab: activation replays the queued patch locally (no
+		// refetch) and shows the renamed card.
 		await page.locator(".tab", { hasText: "Notes" }).click();
 		await expect(
 			page.locator(".tab-content:visible .note-card", {
 				hasText: titleNew,
 			}),
-		).toBeVisible();
-		await page.waitForTimeout(500);
-		expect(notesReads(reqs).length).toBe(before);
+		).toBeVisible({ timeout: 8000 });
+		await expect(
+			page.locator(".tab-content:visible .note-card-title", {
+				hasText: new RegExp(`^${titleOld}$`),
+			}),
+		).toHaveCount(0);
+		await page.waitForTimeout(300);
+		expect(notesReads(reqs)).toHaveLength(0);
+
+		// Hidden Dashboard: activation replays the queued patch locally too.
+		await page.locator(".tab", { hasText: "Dashboard" }).click();
+		await expect(
+			page.locator(".tab-content:visible .feed-item", { hasText: titleNew }),
+		).toBeVisible({ timeout: 8000 });
+		await page.waitForTimeout(300);
+		expect(allEntityReads(reqs)).toHaveLength(0);
 		expect((await apiEntity(request, id)).title).toBe(titleNew);
 	} finally {
 		await cleanupNote(request, id);
@@ -768,18 +770,21 @@ test("deleting the open note propagates immediately to hidden Notes/Dashboard", 
 		await page.locator(".confirm-modal .btn-danger").click();
 		await del;
 
-		// Plain (non-content) deletion event refreshes hidden views immediately.
-		await expect
-			.poll(() => notesReads(reqs).length, { timeout: 8000 })
-			.toBeGreaterThanOrEqual(1);
+		// Plain deletion event refreshes only the view that becomes active (the
+		// hidden tab defers its refresh until activation).
 		await expect
 			.poll(() => allEntityReads(reqs).length, { timeout: 8000 })
 			.toBeGreaterThanOrEqual(1);
+		expect(notesReads(reqs)).toHaveLength(0);
 		await expect(
-			page.locator(".note-card", { hasText: title }),
+			page.locator(".tab-content:visible .feed-item", { hasText: title }),
 		).toHaveCount(0);
+		await page.locator(".tab", { hasText: "Notes" }).click();
+		await expect
+			.poll(() => notesReads(reqs).length, { timeout: 8000 })
+			.toBeGreaterThanOrEqual(1);
 		await expect(
-			page.locator(".feed-item", { hasText: title }),
+			page.locator(".tab-content:visible .note-card", { hasText: title }),
 		).toHaveCount(0);
 		const active = await (await request.get(`${API}/entities`)).json();
 		expect(active.some((e) => e.id === id)).toBe(false);

@@ -376,11 +376,12 @@ export default function Sidebar({
 								const updated = await api.updateEntity(sourceId, {
 									parent_id: node.id,
 								});
+								const base = entities.find((x) => x.id === sourceId) || {};
 								dispatchEntityUpdate({
-									entity: updated,
+									entity: { ...base, ...(updated || {}), parent_id: node.id, id: sourceId },
 									entityId: sourceId,
 									patch: { parent_id: node.id },
-									entityType: updated?.type || 'note',
+									entityType: base.type || 'note',
 									source: 'sidebar',
 								});
 							} catch {}

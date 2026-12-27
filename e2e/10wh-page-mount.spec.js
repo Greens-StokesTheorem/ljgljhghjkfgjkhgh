@@ -51,10 +51,13 @@ test('cold /calendar mounts once and the mini calendar reuses the sidebar list',
 	await expect(page.locator('.cal-stream')).toBeVisible();
 	await settle(page);
 
-	// Sidebar tree + App's empty-workspace onboarding probe + CalendarView.
-	// (The old MiniCalendar fetched its own full copy, and the Route→tab
-	// handoff could remount CalendarView for another copy.)
-	expect(count(reqs, 'GET', '/api/entities')).toBe(3);
+	// Sidebar tree fetches the full list once; CalendarView uses the due filter
+	// once; MiniCalendar reuses the Sidebar list (no own fetch), and the
+	// Route→tab handoff no longer remounts CalendarView. App's onboarding probe
+	// asks for at most one limit=1 row.
+	expect(count(reqs, 'GET', '/api/entities')).toBe(1);
+	expect(count(reqs, 'GET', '/api/entities?due=1')).toBe(1);
+	expect(count(reqs, 'GET', '/api/entities?limit=1')).toBeLessThanOrEqual(1);
 	await expect(page).toHaveURL(/\/calendar$/);
 	await expect(page.locator('.tab')).toHaveCount(1);
 	await expect(page.locator('.tab.active')).toContainText('Calendar');
@@ -89,7 +92,8 @@ test('tab-less dashboard → sidebar Calendar fetches the entity list once', asy
 	await settle(page);
 
 	const nav = reqs.slice(mark);
-	expect(count(nav, 'GET', '/api/entities')).toBe(1);
+	expect(count(nav, 'GET', '/api/entities')).toBe(0);
+	expect(count(nav, 'GET', '/api/entities?due=1')).toBe(1);
 	expect(count(nav, 'GET', '/api/categories')).toBe(1);
 	await expect(page.locator('.tab')).toHaveCount(1);
 	await expect(page.locator('.tab.active')).toContainText('Calendar');
@@ -115,7 +119,8 @@ test('keyboard Alt+N / Alt+C open page tabs with single entity-list fetches', as
 	await expect(page.locator('.cal-stream')).toBeVisible();
 	await settle(page);
 	nav = reqs.slice(mark);
-	expect(count(nav, 'GET', '/api/entities')).toBe(1);
+	expect(count(nav, 'GET', '/api/entities')).toBe(0);
+	expect(count(nav, 'GET', '/api/entities?due=1')).toBe(1);
 	await expect(page.locator('.tab')).toHaveCount(1);
 	await expect(page.locator('.tab.active')).toContainText('Calendar');
 });
@@ -125,7 +130,7 @@ test('command palette navigation fetches the page data once', async ({ page }) =
 	await gotoLanding(page);
 	const paletteFetch = page.waitForResponse((r) => {
 		const u = new URL(r.url());
-		return r.request().method() === 'GET' && u.pathname === '/api/entities';
+		return r.request().method() === 'GET' && u.pathname === '/api/entities/picker';
 	});
 	await page.keyboard.press('Alt+K');
 	await expect(page.locator('.command-palette-input')).toBeVisible();
@@ -140,7 +145,8 @@ test('command palette navigation fetches the page data once', async ({ page }) =
 	await settle(page);
 
 	const nav = reqs.slice(mark);
-	expect(count(nav, 'GET', '/api/entities')).toBe(1);
+	expect(count(nav, 'GET', '/api/entities')).toBe(0);
+	expect(count(nav, 'GET', '/api/entities?due=1')).toBe(1);
 	await expect(page.locator('.tab')).toHaveCount(1);
 	await expect(page.locator('.tab.active')).toContainText('Calendar');
 });

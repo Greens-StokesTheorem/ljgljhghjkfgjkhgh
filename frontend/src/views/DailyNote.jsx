@@ -143,6 +143,12 @@ export default function DailyNote() {
 	// scoped metadata edits are ignored. Hidden Daily tabs defer refreshes.
 	useEntityChange(
 		(detail, kind) => {
+			// Plan-row changes shift the daily calendar markers/streak — refresh
+			// only the tiny days/streak endpoints (not the entity lists).
+			if (kind === 'timelineOnly') {
+				fetchDays();
+				return true;
+			}
 			if (kind === 'patch') {
 				if ('title' in detail.patch) return false;
 			}

@@ -669,10 +669,12 @@ export default function KanbanBoard() {
 				),
 			);
 			dispatchEntityUpdate({
-				entity: updated,
+				// PUT returns compact {id, updated_at}; keep recurrence/due_date/type
+				// from the local row so recurrence fallback + upserts work.
+				entity: { ...task, ...(updated || {}), ...patch },
 				entityId: task.id,
 				patch,
-				entityType: 'task',
+				entityType: task.type || 'task',
 				source: 'kanban',
 				origin: originRef.current,
 			});
@@ -719,10 +721,10 @@ export default function KanbanBoard() {
 				),
 			);
 			dispatchEntityUpdate({
-				entity: updated,
+				entity: { ...child, ...(updated || {}), ...patch },
 				entityId: child.id,
 				patch,
-				entityType: 'task',
+				entityType: child.type || 'task',
 				source: 'kanban',
 				origin: originRef.current,
 			});
