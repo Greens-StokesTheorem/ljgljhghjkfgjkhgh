@@ -103,7 +103,7 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 - **Markdown vault + export** — `routes/vault.js` (config folder + export/import of `.md` files with frontmatter) and `GET /api/export/markdown/:id`; JSON→markdown in `backend/markdown.js`.
 - **Recurrence extension** — `advanceDueDate` now supports `weekdays` and `biweekly`.
 - **Polish** — toast supports an Undo action (delete → Undo), loading skeletons (`Skeleton.jsx`), sidebar tree drag-to-reparent. Notes drag-to-folder uses a **custom drag preview** (`.drag-ghost-preview`): the browser's native drag ghost is hidden via `setDragImage` on an invisible anchor, and a floating pill (icon + note/folder title) follows the cursor, turning teal (`drop-ready`) while a folder drop target is under it.
-- **Sidebar page tree + favorites** — Sidebar has a collapsible "Pages" tree (from `parent_id`) and a "Favorites" section. `favorited` column (schema v8); star toggle in the `EntityDetail` topbar. Expand state persists to `localStorage` (`ss-tree-expanded`).
+- **Sidebar page tree + favorites** — Sidebar has a collapsible "Pages" tree (from `parent_id`) and a "Favorites" section. `favorited` column (schema v8); star toggle in the `EntityDetail` topbar. Expand state persists to `localStorage` (`ss-tree-expanded`). The tree derivations (pages, favorites, hierarchy + alphabetical sort, folders, category counts, visible-root slice) are memoized on `entities` (plus `expanded`/Show all), so unrelated sidebar renders don't rebuild or re-sort thousands of nodes. Only the first 80 root pages render by default, followed by a `Show all N pages` button (toggles to `Show less`) that reveals the rest; the choice persists in `localStorage` (`ss-tree-show-all`). Favorites still list every starred page, expanded children of rendered nodes still show, a persisted expanded page past the cap pins its root row into the slice, and the currently selected page (active entity tab — newly created, deep-linked, or opened from search/Favorites) also pins its root into the slice when it sorts beyond the cap. `.tree-row` uses `content-visibility: auto` / `contain-intrinsic-size: auto 28px` to skip off-screen layout/paint in the show-all case.
 - **Database views + sort/filter** — Notes has Grid / List / Table views, a sort control (updated/created/title/any property, asc/desc), and per-property filters (checkbox tri-state, text contains). View + sort + filters persist to `localStorage` (`ss-notes-view`).
 - **Save retry** — `TipTapEditor` keeps unsaved content, toasts once, retries every 4s; entity top bar shows `Saving… / Saved / Unsaved` immediately to the left of Links.
 - **Offline banner** — App polls `/api/health` every 5s; shows a red banner when backend is down.
@@ -171,7 +171,7 @@ syncedspace/
 │   │   ├── contexts/TabContext.jsx  # Tab state (useReducer + localStorage)
 │   │   ├── hooks/useKeybinds.js     # Global keyboard shortcuts
 │   │   ├── components/
-│   │   │   ├── Sidebar.jsx           # Nav + categories + shortcuts + export/import/trash/backups
+│   │   │   ├── Sidebar.jsx           # Nav + memoized capped Pages tree (Show all) + categories + shortcuts + export/import/trash/backups
 │   │   │   ├── TabBar.jsx            # Tab strip with scroll
 │   │   │   ├── KeybindHelp.jsx       # Shortcut reference overlay
 │   │   │   ├── FocusTimer.jsx        # Floating pomodoro pill (start/stop logs focus_sessions)

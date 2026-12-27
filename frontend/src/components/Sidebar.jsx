@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
 	FileText,
@@ -36,6 +36,13 @@ const THEMES = [
 	{ name: 'dark', color: '#161f1d' },
 ];
 
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const isDaily = (e) => DATE_RE.test(e.title || '');
+// Default number of root pages rendered in the sidebar tree. Large accounts can
+// have thousands of roots; rendering them all on every load buries the main
+// thread. The rest stay one click away behind "Show all N pages".
+const ROOT_PAGE_CAP = 80;
+
 export default function Sidebar({
 	onToggleHelp,
 	onOpenCategoryManager,
@@ -48,12 +55,18 @@ export default function Sidebar({
 }) {
 	const [categories, setCategories] = useState([]);
 	const [entities, setEntities] = useState([]);
-	const [counts, setCounts] = useState({});
 	const [expanded, setExpanded] = useState(() => {
 		try {
 			return new Set(JSON.parse(localStorage.getItem('ss-tree-expanded') || '[]'));
 		} catch {
 			return new Set();
+		}
+	});
+	const [showAllPages, setShowAllPages] = useState(() => {
+		try {
+			return localStorage.getItem('ss-tree-show-all') === '1';
+		} catch {
+			return false;
 		}
 	});
 	const [showShortcuts, setShowShortcuts] = useState(false);
@@ -62,7 +75,8 @@ export default function Sidebar({
 		return saved === 'dark' ? 'dark' : 'light';
 	});
 	const [showAppearance, setShowAppearance] = useState(false);
-	const { sidebarNavigate, setCategoryFilter, openEntity, openPage } = useTabs();
+	const { sidebarNavigate, setCategoryFilter, openEntity, openPage, tabs, activeTabId } =
+		useTabs();
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
 	const toast = useToast();
@@ -75,36 +89,18 @@ export default function Sidebar({
 		localStorage.setItem('ss-theme', theme);
 	}, [theme]);
 
-	useEffect(() => {
+	const refresh = useCallback(() => {
 		Promise.all([api.getCategories(), api.getEntities()])
 			.then(([cats, ents]) => {
 				setCategories(cats);
 				setEntities(ents);
-				const c = {};
-				ents.forEach((e) => {
-					if (e.category_id) c[e.category_id] = (c[e.category_id] || 0) + 1;
-				});
-				setCounts(c);
 			})
 			.catch(() => {});
 	}, []);
-	useEffect(
-		() =>
-			onEntityChanged(() => {
-				Promise.all([api.getCategories(), api.getEntities()])
-					.then(([cats, ents]) => {
-						setCategories(cats);
-						setEntities(ents);
-						const c = {};
-						ents.forEach((e) => {
-							if (e.category_id) c[e.category_id] = (c[e.category_id] || 0) + 1;
-						});
-						setCounts(c);
-					})
-					.catch(() => {});
-			}),
-		[],
-	);
+	useEffect(() => {
+		refresh();
+	}, [refresh]);
+	useEffect(() => onEntityChanged(refresh), [refresh]);
 
 	function toggleExpanded(id) {
 		setExpanded((prev) => {
@@ -112,6 +108,16 @@ export default function Sidebar({
 			if (next.has(id)) next.delete(id);
 			else next.add(id);
 			localStorage.setItem('ss-tree-expanded', JSON.stringify([...next]));
+			return next;
+		});
+	}
+
+	function toggleShowAllPages() {
+		setShowAllPages((prev) => {
+			const next = !prev;
+			try {
+				localStorage.setItem('ss-tree-show-all', next ? '1' : '0');
+			} catch {}
 			return next;
 		});
 	}
@@ -154,46 +160,106 @@ export default function Sidebar({
 		if (onClose) onClose();
 	}
 
-	// Build the page hierarchy from note-type entities — daily notes are hidden from the tree
-	const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-	const isDaily = (e) => DATE_RE.test(e.title || '');
-	const pages = entities.filter((e) => e.type === 'note' && !isDaily(e));
-	const favorites = entities.filter((e) => e.favorited && !isDaily(e));
-	const pageMap = new Map(pages.map((p) => [p.id, { ...p, children: [] }]));
-	const pageRoots = [];
-	for (const p of pages) {
-		const node = pageMap.get(p.id);
-		if (p.parent_id && pageMap.has(p.parent_id)) {
-			pageMap.get(p.parent_id).children.push(node);
-		} else {
-			pageRoots.push(node);
+	const counts = useMemo(() => {
+		const c = {};
+		for (const e of entities) {
+			if (e.category_id) c[e.category_id] = (c[e.category_id] || 0) + 1;
 		}
-	}
-	function sortTree(nodes) {
-		nodes.sort((a, b) => a.title.localeCompare(b.title));
-		nodes.forEach((n) => sortTree(n.children));
-	}
-	sortTree(pageRoots);
+		return c;
+	}, [entities]);
+
+	// Build the page hierarchy from note-type entities — daily notes are hidden from the tree.
+	// Memoized on `entities` so unrelated sidebar renders (theme, popups, route changes)
+	// don't rebuild and re-sort thousands of nodes.
+	const tree = useMemo(() => {
+		const pages = entities.filter((e) => e.type === 'note' && !isDaily(e));
+		const favorites = entities.filter((e) => e.favorited && !isDaily(e));
+		const pageMap = new Map(pages.map((p) => [p.id, { ...p, children: [] }]));
+		const pageRoots = [];
+		for (const p of pages) {
+			const node = pageMap.get(p.id);
+			if (p.parent_id && pageMap.has(p.parent_id)) {
+				pageMap.get(p.parent_id).children.push(node);
+			} else {
+				pageRoots.push(node);
+			}
+		}
+		function sortTree(nodes) {
+			nodes.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+			nodes.forEach((n) => sortTree(n.children));
+		}
+		sortTree(pageRoots);
+		// Map each node to its root id so an expanded page beyond the cap can
+		// still pin its root row into the visible slice.
+		const rootOf = new Map();
+		function assignRoots(nodes, rootId) {
+			for (const n of nodes) {
+				rootOf.set(n.id, rootId);
+				if (n.children.length) assignRoots(n.children, rootId);
+			}
+		}
+		for (const r of pageRoots) {
+			rootOf.set(r.id, r.id);
+			assignRoots(r.children, r.id);
+		}
+		return { pages, favorites, pageRoots, rootOf };
+	}, [entities]);
+	const { pages, favorites, pageRoots, rootOf } = tree;
+
+	const activeEntityId = useMemo(() => {
+		const tab = tabs.find((t) => t.id === activeTabId);
+		return tab && tab.type === 'entity' ? tab.entityId : null;
+	}, [tabs, activeTabId]);
+	const visibleRoots = useMemo(() => {
+		if (showAllPages || pageRoots.length <= ROOT_PAGE_CAP) return pageRoots;
+		const pinned = new Set();
+		for (const id of expanded) {
+			const root = rootOf.get(id);
+			if (root) pinned.add(root);
+		}
+		// Keep the currently selected page's root visible even when it sorts
+		// past the cap (newly created pages, deep links, palette/Notes opens).
+		const selectedRoot = activeEntityId ? rootOf.get(activeEntityId) : null;
+		if (selectedRoot) pinned.add(selectedRoot);
+		const head = pageRoots.slice(0, ROOT_PAGE_CAP);
+		if (pinned.size === 0) return head;
+		const shown = new Set(head.map((n) => n.id));
+		const extra = pageRoots.filter(
+			(n) => pinned.has(n.id) && !shown.has(n.id),
+		);
+		if (extra.length === 0) return head;
+		return [...head, ...extra].sort((a, b) =>
+			(a.title || '').localeCompare(b.title || ''),
+		);
+	}, [pageRoots, rootOf, showAllPages, expanded, activeEntityId]);
 
 	// Recently-opened folders — the active folder is recorded by Notes on each
-	// open (ss-last-folder), so the sidebar can offer a quick way back in.
-	const folders = entities.filter((e) => e.type === 'folder');
-	const byId = new Map(folders.map((f) => [f.id, f]));
-	let recentFolderIds = [];
+	// open (ss-recent-folders), so the sidebar can offer a quick way back in.
+	let recentRaw = '[]';
 	try {
-		recentFolderIds = JSON.parse(localStorage.getItem('ss-recent-folders') || '[]');
+		recentRaw = localStorage.getItem('ss-recent-folders') || '[]';
 	} catch {}
-	const recentFolders = recentFolderIds
-		.map((id) => byId.get(id))
-		.filter(Boolean)
-		.slice(0, 4);
-	const remainingFolders = folders
-		.filter((f) => !recentFolderIds.includes(f.id))
-		.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
-	const folderList = [
-		...recentFolders,
-		...remainingFolders.slice(0, Math.max(0, 6 - recentFolders.length)),
-	];
+	const folderData = useMemo(() => {
+		let recentFolderIds = [];
+		try {
+			recentFolderIds = JSON.parse(recentRaw) || [];
+		} catch {}
+		const folders = entities.filter((e) => e.type === 'folder');
+		const byId = new Map(folders.map((f) => [f.id, f]));
+		const recentFolders = recentFolderIds
+			.map((id) => byId.get(id))
+			.filter(Boolean)
+			.slice(0, 4);
+		const remainingFolders = folders
+			.filter((f) => !recentFolderIds.includes(f.id))
+			.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
+		const folderList = [
+			...recentFolders,
+			...remainingFolders.slice(0, Math.max(0, 6 - recentFolders.length)),
+		];
+		return { byId, recentFolders, folderList };
+	}, [entities, recentRaw]);
+	const { byId, recentFolders, folderList } = folderData;
 
 	function openFolder(id) {
 		const folder = byId.get(id);
@@ -417,7 +483,22 @@ export default function Sidebar({
 			{pages.length > 0 && (
 				<div className="sidebar-section">
 					<div className="sidebar-section-title">Pages</div>
-					<div className="sidebar-tree">{renderTree(pageRoots)}</div>
+					<div className="sidebar-tree">{renderTree(visibleRoots)}</div>
+					{pageRoots.length > ROOT_PAGE_CAP && (
+						<button
+							className="tree-show-all"
+							onClick={toggleShowAllPages}
+							title={
+								showAllPages
+									? 'Show fewer pages'
+									: `Show all ${pageRoots.length} pages`
+							}
+						>
+							{showAllPages
+								? 'Show less'
+								: `Show all ${pageRoots.length} pages`}
+						</button>
+					)}
 				</div>
 			)}
 
