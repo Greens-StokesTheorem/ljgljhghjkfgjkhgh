@@ -1,6 +1,6 @@
 const RELEASES = [
 	{
-		title: '29 10WH performance & Reliability PRs land together',
+		title: '29 10WH performance PRs land together',
 		date: 'Dec 27, 2026',
 		desc: 'Every win-hunt PR is merged into 10wh/base: lighter payloads, scoped updates, async backups/exports, virtualized views and tighter offline behavior.',
 		sections: [
