@@ -3,6 +3,25 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
 	plugins: [react()],
+	// Keep the dev optimizer cache inside this checkout instead of the shared
+	// node_modules/.vite (worktrees symlink node_modules and would clobber it).
+	cacheDir: '.vite-cache',
+	optimizeDeps: {
+		// Pre-bundle the lowlight grammars TipTapEditor registers so Vite's dev
+		// optimizer doesn't discover them mid-session and reload the page.
+		include: [
+			'highlight.js/lib/languages/javascript',
+			'highlight.js/lib/languages/typescript',
+			'highlight.js/lib/languages/python',
+			'highlight.js/lib/languages/css',
+			'highlight.js/lib/languages/xml',
+			'highlight.js/lib/languages/json',
+			'highlight.js/lib/languages/bash',
+			'highlight.js/lib/languages/sql',
+			'highlight.js/lib/languages/markdown',
+			'highlight.js/lib/languages/plaintext',
+		],
+	},
 	server: {
 		port: 5173,
 		proxy: {

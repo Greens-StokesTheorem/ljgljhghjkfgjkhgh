@@ -3181,6 +3181,11 @@ line that fits, instead of two stacked lines clipping the title away */
 	font-size: 0.7rem;
 	color: var(--muted-fg);
 }
+.quick-note-loading {
+	padding: 0.9rem 1rem;
+	font-size: 0.8rem;
+	color: var(--muted-fg);
+}
 
 /* ===== OVERLAY ===== */
 .overlay {

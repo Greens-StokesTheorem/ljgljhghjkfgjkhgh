@@ -123,7 +123,8 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 - **Code block header cleanup** — The header uses a minimal language selector on the left and action buttons on the right, matching the code surface boundary without an extra `Lang:` label.
 - **Lightweight picker summaries (Dec 26)** — `GET /api/entities/picker` returns live, non-daily entities as `{id, type, title, status, icon, tags, updated_at, excerpt}` (`excerpt` = first 160 chars of `search_text`, computed server-side; no `content`/`search_text`/`props`). The command palette (jump plus `:e` miss refetch), EntityDetail's Links popover, and TipTapEditor's `@`/`[[`/`/entity`/`/page` picker all call `api.getPickerEntities()`; `cmd.js entityText` and the palette's `entityExcerpt` read the summary `excerpt` (falling back to content parsing for legacy payloads), so palette `:search` matches titles plus the first 160 chars of body text (Notes full-text search is unchanged). Palette tag collection, lowercased title lookup, and folder-first ordering are memoized per fetched list.
 - **Cleaner entity toolbar (Sep 2)** — `EntityDetail` top bar collapsed to `Back badge date` + `Links More⋯ Star Delete` (overflow holds History / Icon & Cover / Duplicate / Save as template); options row keeps category + tags pinned while due date/time/recurrence lives behind a `Due ▾` pill popover (notes without a due stay clean) — its date/time inputs save optimistically so they keep up with typing, the HH/MM number boxes are one native time picker, and a time typed before any date parks locally until a date is picked. `TipTapEditor` toolbar is grouped (`Highlight Callout Toggle Table Image | Tasks | Raw Link`) with muted labels.
-- **Code splitting** — views (Workspace/Notes/Board/Calendar/Preview/EntityDetail) are `React.lazy`; QuickNote mounts after 1.2s so the TipTap bundle isn't on the critical path; `manualChunks` split `react`/`editor`/`lucide` (build is chunk-warning-free).
+- **Code splitting** — views (Workspace/Notes/Board/Calendar/Preview/EntityDetail) are `React.lazy`; `QuickNote.jsx` is a tiny always-loaded launcher (button + open state, no TipTap) whose editor panel `QuickNotePanel.jsx` is `React.lazy`-loaded on first open, so the editor chunk is not fetched until an entity/Daily editor or QuickNote actually opens; `manualChunks` split `react`/`editor`/`lucide` (build is chunk-warning-free).
+- **Trimmed syntax highlighting + no-op raw toggle (Dec 26)** — `TipTapEditor.jsx` registers only the lowlight grammars `LANGUAGES` exposes (`javascript`, `typescript`, `python`, `css`, `xml` incl. its `html` alias, `json`, `bash`, `sql`, `markdown`) plus `plaintext`, instead of `common`'s 37 languages (editor chunk ~104 KB raw / ~30 KB gzip smaller). Toggling `Alt+P` into raw source and back with no edits no longer schedules a save (`rawOriginalRef` compares the draft on exit); raw edits still save via the normal debounced path. Regression coverage: `e2e/10wh-perf.spec.js`.
 
 ## Structure
 
@@ -182,7 +183,8 @@ syncedspace/
 │   │   │   ├── CalendarTimeGrid.jsx  # Day/week 24h clock columns (now-thread, event blocks)
 │   │   │   ├── AgendaView.jsx        # Standalone agenda: due items grouped by day (overdue + 14-day window)
 │   │   │   ├── CountdownPicker.jsx   # Add-countdown modal: search entity, pick/set date prop
-│   │   │   ├── QuickNote.jsx         # Floating mini editor capture
+│   │   │   ├── QuickNote.jsx         # Floating launcher button (light; lazy-loads panel on first open)
+│   │   │   ├── QuickNotePanel.jsx    # Lazy QuickNote TipTap editor panel (inbox category, Alt+Enter save)
 │   │   │   ├── CommandPalette.jsx    # Ctrl+K fuzzy jump (pages + entities + tags)
 │   │   │   ├── BackupManager.jsx     # Backup list / backup-now / restore / download
 │   │   │   ├── SyncManager.jsx       # GitHub Gist push/pull UI

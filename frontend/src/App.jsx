@@ -13,6 +13,7 @@ import SyncManager from './components/SyncManager.jsx';
 import Settings from './components/Settings.jsx';
 import Onboarding from './components/Onboarding.jsx';
 import TemplatesManager from './components/TemplatesManager.jsx';
+import QuickNote from './components/QuickNote.jsx';
 import useReminders from './hooks/useReminders.js';
 import useKeybinds from './hooks/useKeybinds.js';
 import ErrorBoundary from './ErrorBoundary.jsx';
@@ -32,8 +33,6 @@ const DailyNote = lazy(() => import('./views/DailyNote.jsx'));
 const GraphView = lazy(() => import('./views/GraphView.jsx'));
 const Review = lazy(() => import('./views/Review.jsx'));
 const Ask = lazy(() => import('./views/Ask.jsx'));
-// QuickNote pulls in the TipTap editor bundle, so defer it off the critical path
-const QuickNote = lazy(() => import('./components/QuickNote.jsx'));
 const FocusTimer = lazy(() => import('./components/FocusTimer.jsx'));
 import { flushDrafts } from './drafts.js';
 import { useToast } from './toast.jsx';
@@ -96,15 +95,8 @@ function AppInner() {
 	const [sidebarOpen, setSidebarOpen] = useState(false);
 	const [initialized, setInitialized] = useState(false);
 	const [backendOnline, setBackendOnline] = useState(true);
-	const [quickNoteReady, setQuickNoteReady] = useState(false);
 	const [focusOpen, setFocusOpen] = useState(false);
 	const toast = useToast();
-
-	// Defer mounting the QuickNote editor widget until after first paint
-	useEffect(() => {
-		const t = setTimeout(() => setQuickNoteReady(true), 1200);
-		return () => clearTimeout(t);
-	}, []);
 
 	// Close the mobile sidebar drawer with Escape
 	useEffect(() => {
@@ -521,11 +513,7 @@ function AppInner() {
 						))}
 				</main>
 			</div>
-			{quickNoteReady && (
-				<Suspense fallback={null}>
-					<QuickNote />
-				</Suspense>
-			)}
+			<QuickNote />
 			<Suspense fallback={null}>
 				<FocusTimer open={focusOpen} onToggle={toggleFocus} />
 			</Suspense>
