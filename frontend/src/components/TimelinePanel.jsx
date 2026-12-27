@@ -1,7 +1,12 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
 import { Check, Calendar, X } from 'lucide-react';
 import { api } from '../api.js';
-import { onEntityChanged, dispatchEntityChanged } from '../events.js';
+import {
+	dispatchEntityChanged,
+	dispatchEntityUpdate,
+	applyEntityPatch,
+} from '../events.js';
+import useEntityChange from '../hooks/useEntityChange.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 
 const PX_PER_HOUR = 28;
@@ -155,69 +160,93 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 	// Timeline rows (tiny) and due-date auto entries (workspace list) load
 	// independently: plan-row mutations only ever touch the timeline, so they
 	// must never drag a full `/api/entities` payload along with them.
+	const changeVersionRef = useRef(0);
 	const loadTimeline = useCallback(() => {
 		if (!entityId) {
 			setEntries([]);
 			return;
 		}
+		const version = changeVersionRef.current;
 		api.getTimeline(entityId)
-			.then(setEntries)
-			.catch(() => setEntries([]));
+			.then((rows) => {
+				if (changeVersionRef.current !== version) {
+					loadTimeline();
+					return;
+				}
+				setEntries(rows);
+			})
+			.catch(() => {
+				if (changeVersionRef.current === version) setEntries([]);
+			});
 	}, [entityId]);
+
+	const matchesDate = useCallback(
+		(e) => {
+			const due = e.due_date || '';
+			// Match the raw stored date OR the local calendar date — timezones can
+			// shift timed items across midnight between the two, and the item must
+			// show on the day you're viewing.
+			return (due.slice(0, 10) === date || localDateKey(due) === date) && e.id !== entityId;
+		},
+		[date, entityId],
+	);
 
 	const loadDueEntities = useCallback(() => {
 		if (!date) {
 			setDueEntities([]);
 			return;
 		}
+		const version = changeVersionRef.current;
 		// `due: 1` is a hint for backends that support the dedicated due filter;
 		// older servers ignore the unknown param and return everything, which
 		// the local filter below still narrows to this date.
 		api.getEntities({ due: 1 })
-			.then((all) =>
-				setDueEntities(
-					(Array.isArray(all) ? all : []).filter((e) => {
-						const due = e.due_date || '';
-						// Match the raw stored date OR the local calendar date —
-						// timezones can shift timed items across midnight between
-						// the two, and the item must show on the day you're viewing.
-						return (
-							(due.slice(0, 10) === date || localDateKey(due) === date) &&
-							e.id !== entityId
-						);
-					}),
-				),
-			)
-			.catch(() => setDueEntities([]));
-	}, [date, entityId]);
+			.then((all) => {
+				if (changeVersionRef.current !== version) {
+					loadDueEntities();
+					return;
+				}
+				setDueEntities((Array.isArray(all) ? all : []).filter(matchesDate));
+			})
+			.catch(() => {
+				if (changeVersionRef.current === version) setDueEntities([]);
+			});
+	}, [date, matchesDate]);
+
+	const load = () => {
+		loadTimeline();
+		loadDueEntities();
+	};
 
 	useEffect(() => {
 		loadTimeline();
 		loadDueEntities();
 	}, [loadTimeline, loadDueEntities]);
-
-	useEffect(
-		() =>
-			onEntityChanged((ev) => {
-				const d = ev?.detail;
-				// Our own actions already applied the API response locally —
-				// never reload on this instance's own broadcast. Match the
-				// per-instance origin (not `source`), so missing/unknown detail,
-				// plain events, and events from another TimelinePanel instance
-				// (even if it also tags source: 'timeline') all refresh below.
-				if (d?.origin && d.origin === originRef.current) return;
-				// Another component changed plan rows only (e.g. Daily Prep):
-				// refresh the timeline, leave due-date entities alone.
-				if (d?.timelineOnly) {
-					loadTimeline();
-					return;
-				}
-				// Content-only autosaves can't move due dates, titles or completion.
-				if (d?.contentOnly) return;
+	// Scoped metadata events patch the auto due rows locally (completion, title,
+	// due date moves, color, end prop…); content saves and timeline-only writes
+	// never refetch the workspace list. Plain events (create/delete/import…)
+	// still reload both collections; hidden Daily tabs defer the refresh.
+	useEntityChange(
+		(detail, kind) => {
+			if (detail.origin && detail.origin === originRef.current) return true;
+			if (kind === 'timelineOnly') {
 				loadTimeline();
-				loadDueEntities();
-			}),
-		[loadTimeline, loadDueEntities],
+				return true;
+			}
+			if (kind === 'patch') {
+				setDueEntities((prev) =>
+					applyEntityPatch(prev, detail, {
+						upsert: true,
+						accept: matchesDate,
+					}),
+				);
+				return true;
+			}
+			// contentOnly / links / reorder / columns can't move a due auto row.
+			return true;
+		},
+		load,
+		changeVersionRef
 	);
 	useEffect(() => {
 		if (draft) draftInputRef.current?.focus();
@@ -251,23 +280,32 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 	async function toggleEntry(e) {
 		if (e.auto) {
 			// Calendar-sourced entry: the checkbox toggles the entity itself.
-			// Apply the PUT response locally so this panel doesn't reload the
-			// workspace list; the scoped event refreshes the other views that
-			// actually render completion (Sidebar/Calendar/Agenda/...).
+			// Apply the PUT result locally and broadcast a scoped metadata patch
+			// so other views patch their copy instead of refetching everything.
+			const patch = { completed: e.done ? 0 : 1 };
 			try {
-				const updated = await api.updateEntity(e.entity_id, {
-					completed: e.done ? 0 : 1,
-				});
+				const updated = await api.updateEntity(e.entity_id, patch);
 				setDueEntities((prev) =>
 					prev.map((x) =>
 						x.id === e.entity_id
-							? updated?.id
-								? { ...x, ...updated }
-								: { ...x, completed: e.done ? 0 : 1 }
+							? {
+									...x,
+									...patch,
+									...(updated?.updated_at
+										? { updated_at: updated.updated_at }
+										: {}),
+								}
 							: x,
 					),
 				);
-				emitTimelineChange(e.entity_id, false);
+				dispatchEntityUpdate({
+					entity: updated,
+					entityId: e.entity_id,
+					patch,
+					entityType: updated?.type,
+					source: 'timeline',
+					origin: originRef.current,
+				});
 				onTimelineChange?.(entries);
 			} catch {}
 			return;

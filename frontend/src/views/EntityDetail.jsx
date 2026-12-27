@@ -21,6 +21,8 @@ import { catColor, HUES, toHsl, hueOf } from '../color.js';
 import {
 	onEntityChanged,
 	dispatchEntityChanged,
+	dispatchEntityUpdate,
+	classifyEntityChange,
 	onSaveNow,
 	onDraftFlushed,
 } from '../events.js';
@@ -36,6 +38,53 @@ import { parseTags, normalizeTags } from '../tags.js';
 
 // Max link-picker rows rendered at once; the rest stay reachable via the search input.
 const LINK_PICKER_CAP = 50;
+
+let detailOriginSeq = 0;
+
+const LINK_ROW_FIELDS = ['title', 'icon', 'type', 'status'];
+
+// Whether another entity's change can alter what this detail view renders:
+// the entity itself, or one of the titles shown in its links / backlinks /
+// breadcrumb ancestors. (The detail view doesn't render children.)
+function isLinkedToEntity(entity, otherId) {
+	if (!entity || !otherId) return false;
+	const has = (list) => Array.isArray(list) && list.some((x) => x && x.id === otherId);
+	return has(entity.links) || has(entity.backlinks) || has(entity.ancestors);
+}
+
+// Patch title/icon/type/status of a linked/backlinked/ancestor row so live
+// renames propagate without re-fetching this entity.
+function patchLinkedRefs(entity, detail) {
+	if (!entity) return entity;
+	const { entityId, patch } = detail;
+	const keys = LINK_ROW_FIELDS.filter((k) => k in patch);
+	if (keys.length === 0) return entity;
+	let changed = false;
+	const patchList = (list) => {
+		if (!Array.isArray(list)) return list;
+		let listChanged = false;
+		const out = list.map((item) => {
+			if (!item || item.id !== entityId) return item;
+			let next = item;
+			for (const k of keys) {
+				if (next[k] !== patch[k]) {
+					if (next === item) next = { ...item };
+					next[k] = patch[k];
+					listChanged = true;
+				}
+			}
+			return next;
+		});
+		if (!listChanged) return list;
+		changed = true;
+		return out;
+	};
+	const links = patchList(entity.links);
+	const backlinks = patchList(entity.backlinks);
+	const ancestors = patchList(entity.ancestors);
+	if (!changed) return entity;
+	return { ...entity, links, backlinks, ancestors };
+}
 
 // Expand a cloze passage into one card per {{cN::answer}} marker:
 // front hides the target blank (others revealed), back reveals everything.
@@ -136,17 +185,31 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 	// when the note's flashcard/cloze blocks actually changed.
 	const syncedCardsRef = useRef(null);
 	const syncedCardsEntityRef = useRef(null);
-	const staleOnActivateRef = useRef(false);
 	useEffect(() => {
 		syncedCardsRef.current = null;
 		syncedCardsEntityRef.current = null;
-		staleOnActivateRef.current = false;
 	}, [id]);
 
-	// Scoped broadcast: attach the source tab so this detail view can ignore its
-	// own saves (local state was already applied) while other listeners refresh.
+	// Per-instance origin tags our own broadcasts so this detail view skips
+	// its own echo (local state was already updated) while other views apply
+	// the scoped patch.
+	const originRef = useRef(null);
+	if (originRef.current === null) originRef.current = `entity-detail-${++detailOriginSeq}`;
+	const entityRef = useRef(entity);
+	entityRef.current = entity;
+	const staleOnActivateRef = useRef(false);
+	// Bumped whenever this view changes or applies a patch, so an in-flight
+	// GET /:id that started before the change can't overwrite it.
+	const entityEpochRef = useRef(0);
+
+	// Scoped broadcast: attach origin + source tab so this detail view can
+	// ignore its own saves while other listeners apply/refresh.
 	function notifyChanged(extra = {}) {
-		dispatchEntityChanged({ ...(tabId ? { source: tabId } : {}), ...extra });
+		dispatchEntityChanged({
+			origin: originRef.current,
+			...(tabId ? { source: tabId } : {}),
+			...extra,
+		});
 	}
 
 	async function syncCardsIfChanged(entityId, content) {
@@ -186,11 +249,18 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 
 	async function refreshEntity() {
 		const fetchId = id;
+		const epoch = entityEpochRef.current;
 		try {
 			const data = await api.getEntity(fetchId);
 			// Navigated to a different entity while this fetch was in flight
 			// (e.g. delete → jump to parent) — applying it would clobber the view.
 			if (idRef.current !== fetchId) return;
+			// An event/save landed while this GET was in flight — refetch so a
+			// stale response can never overwrite a newer local patch.
+			if (entityEpochRef.current !== epoch) {
+				refreshEntity();
+				return;
+			}
 			// Ignore responses that raced behind a newer local save (e.g. rapid
 			// typing in the due popover) — applying them would revert the inputs.
 			if (
@@ -230,26 +300,87 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 	}
 
 	useEffect(() => {
+		staleOnActivateRef.current = false;
 		loadEntity();
 	}, [id]);
+	// Scoped metadata events update local state (or ignore unrelated entities)
+	// instead of GET /:id. Own broadcasts are skipped entirely; other-entity
+	// saves only matter when that entity is shown here (our links, backlinks
+	// or breadcrumb ancestors). Plain events (create/delete/import/trash/link
+	// changes) still refresh; hidden tabs defer to activation.
 	useEffect(() => {
-		function handleChanged(e) {
-			const detail = e?.detail;
-			if (detail) {
-				// Plan-row changes never touch the entity being viewed.
-				if (detail.timelineOnly) return;
-				// Own save (state already applied locally) — no self GET /:id.
-				if (tabId && detail.source === tabId) return;
-				if (detail.entityId && detail.entityId !== id) {
-					// Another entity changed (e.g. a linked page renamed): don't
-					// refetch hidden tabs now; visible ones refresh, hidden ones
-					// catch up when they become active.
-					if (!detail.contentOnly) {
-						if (isActive) refreshEntity();
-						else staleOnActivateRef.current = true;
+		function handleChanged(ev) {
+			const detail = ev?.detail ?? null;
+			const kind = classifyEntityChange(detail);
+			// Own broadcasts (valid scoped details) already applied locally.
+			if (
+				kind !== 'plain' &&
+				(detail.origin === originRef.current ||
+					(tabId && detail.source === tabId))
+			)
+				return;
+			if (kind === 'timelineOnly' || kind === 'reorder' || kind === 'columns') return;
+			const current = entityRef.current;
+			let relevant = true;
+			if (kind === 'links') {
+				relevant = !!(
+					current &&
+					(detail.entityId === current.id || detail.targetId === current.id)
+				);
+			} else if (kind === 'contentOnly') {
+				relevant = detail.entityId === id;
+			} else if (kind === 'patch') {
+				if (!current || detail.entityId === current.id) relevant = true;
+				else if (isLinkedToEntity(current, detail.entityId)) relevant = true;
+				else
+					relevant =
+						'parent_id' in detail.patch &&
+						(current.ancestors || []).some((a) => a.id === detail.entityId);
+			}
+			// kind === 'plain' (plain event OR unknown/missing-field detail):
+			// relevant, so it is handled below with a full refresh.
+			if (!relevant) return;
+			entityEpochRef.current += 1;
+			if (!isActive) {
+				staleOnActivateRef.current = true;
+				return;
+			}
+			if (kind === 'plain' || kind === 'links' || kind === 'contentOnly') {
+				refreshEntity();
+				return;
+			}
+			if (kind === 'patch') {
+				if (detail.entityId === id) {
+					if (detail.patch.updated_at) {
+						const prevTs = expectedUpdatedAtRef.current;
+						if (!prevTs || detail.patch.updated_at > prevTs) {
+							expectedUpdatedAtRef.current = detail.patch.updated_at;
+						}
+					}
+					if ('parent_id' in detail.patch) {
+						setEntity((prev) =>
+							prev && prev.id === id ? { ...prev, ...detail.patch } : prev,
+						);
+						refreshEntity();
+						return;
+					}
+					setEntity((prev) =>
+						prev && prev.id === id ? { ...prev, ...detail.patch } : prev,
+					);
+					if ('title' in detail.patch && tabId && updateTab) {
+						updateTab(tabId, { title: detail.patch.title });
 					}
 					return;
 				}
+				if (
+					'parent_id' in detail.patch &&
+					(current?.ancestors || []).some((a) => a.id === detail.entityId)
+				) {
+					refreshEntity();
+					return;
+				}
+				setEntity((prev) => patchLinkedRefs(prev, detail));
+				return;
 			}
 			refreshEntity();
 		}
@@ -272,6 +403,7 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 			setLinkSearch('');
 			return;
 		}
+		// Lightweight options list — the picker only needs id/title/type/icon.
 		api.getPickerEntities()
 			.then(setCandidates)
 			.catch(() => {});
@@ -434,6 +566,7 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 	// time) keep up with typing instead of snapping back while the server round-trip
 	// completes. On failure, the change is kept locally as a draft patch and replayed.
 	async function updateEntitySafe(id, patch) {
+		entityEpochRef.current += 1;
 		setEntity((prev) => (prev && prev.id === id ? { ...prev, ...patch } : prev));
 		const baseUpdatedAt = expectedUpdatedAtRef.current || undefined;
 		if (tabId && updateTab && patch.title !== undefined) {
@@ -443,14 +576,31 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 			const updated = await api.updateEntity(id, patch);
 			if (updated?.updated_at) {
 				expectedUpdatedAtRef.current = updated.updated_at;
+			}
+			if (updated) {
+				// Re-merge canonical server fields (minus the heavy body) so an
+				// in-flight GET /:id can never leave the optimistic patch reverted.
+				const { content, search_text, ...serverFields } = updated;
 				setEntity((prev) =>
-					prev && prev.id === id ? { ...prev, updated_at: updated.updated_at } : prev,
+					prev && prev.id === id
+						? { ...prev, ...serverFields, ...patch }
+						: prev,
 				);
 			}
 			clearDraft(id);
-			notifyChanged({ entityId: id });
+			dispatchEntityUpdate({
+				entity: updated,
+				entityId: id,
+				patch,
+				entityType: updated?.type || entityRef.current?.type,
+				source: tabId || originRef.current,
+				origin: originRef.current,
+			});
 		} catch (err) {
 			setDraftPatch(id, patch, baseUpdatedAt);
+			// Keep the optimistic value on top of any fetch that raced the failure;
+			// refreshEntity also overlays draft patches on top of server data.
+			setEntity((prev) => (prev && prev.id === id ? { ...prev, ...patch } : prev));
 			toast('Offline — change kept locally and will sync', 'warning');
 		}
 	}
@@ -486,15 +636,52 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 	async function createLink(targetId) {
 		try {
 			await api.createLink(entity.id, targetId);
+			entityEpochRef.current += 1;
+			const target = candidates.find((c) => c.id === targetId);
+			setEntity((prev) => {
+				if (!prev || prev.id !== entity.id) return prev;
+				if ((prev.links || []).some((l) => l.id === targetId)) return prev;
+				const row = target
+					? {
+							id: target.id,
+							title: target.title,
+							type: target.type || 'note',
+							status: target.status || null,
+							icon: target.icon || null,
+						}
+					: { id: targetId, title: 'Untitled', type: 'note', status: null };
+				return { ...prev, links: [...(prev.links || []), row] };
+			});
 			setLinkOpen(false);
-			dispatchEntityChanged();
+			dispatchEntityChanged({
+				action: 'links',
+				entityId: entity.id,
+				targetId,
+				source: tabId || originRef.current,
+				origin: originRef.current,
+			});
 		} catch {}
 	}
 
 	async function deleteLink(targetId) {
 		try {
 			await api.deleteLink(entity.id, targetId);
-			dispatchEntityChanged();
+			entityEpochRef.current += 1;
+			setEntity((prev) => {
+				if (!prev || prev.id !== entity.id) return prev;
+				return {
+					...prev,
+					links: (prev.links || []).filter((l) => l.id !== targetId),
+					backlinks: (prev.backlinks || []).filter((l) => l.id !== targetId),
+				};
+			});
+			dispatchEntityChanged({
+				action: 'links',
+				entityId: entity.id,
+				targetId,
+				source: tabId || originRef.current,
+				origin: originRef.current,
+			});
 		} catch {}
 	}
 

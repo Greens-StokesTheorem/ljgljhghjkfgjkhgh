@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
 	FileText,
@@ -28,7 +28,12 @@ import { api } from '../api.js';
 import { catColor } from '../color.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import { useToast } from '../toast.jsx';
-import { onEntityChanged, dispatchEntityChanged } from '../events.js';
+import {
+	dispatchEntityChanged,
+	dispatchEntityUpdate,
+	applyEntityPatch,
+} from '../events.js';
+import useEntityChange from '../hooks/useEntityChange.js';
 import MiniCalendar from './MiniCalendar.jsx';
 
 const THEMES = [
@@ -42,6 +47,14 @@ const isDaily = (e) => DATE_RE.test(e.title || '');
 // have thousands of roots; rendering them all on every load buries the main
 // thread. The rest stay one click away behind "Show all N pages".
 const ROOT_PAGE_CAP = 80;
+
+// Mirror GET /api/entities ordering: position ASC, updated_at DESC.
+function sortEntityOrder(a, b) {
+	const pa = typeof a.position === 'number' ? a.position : 0;
+	const pb = typeof b.position === 'number' ? b.position : 0;
+	if (pa !== pb) return pa - pb;
+	return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
+}
 
 export default function Sidebar({
 	onToggleHelp,
@@ -89,26 +102,77 @@ export default function Sidebar({
 		localStorage.setItem('ss-theme', theme);
 	}, [theme]);
 
-	const refresh = useCallback(() => {
+	const changeVersionRef = useRef(0);
+	const loadAll = useCallback(() => {
+		const version = changeVersionRef.current;
 		Promise.all([api.getCategories(), api.getEntities()])
 			.then(([cats, ents]) => {
+				// An event arrived while this fetch was in flight — retry so a
+				// stale list can never overwrite a newer local patch.
+				if (changeVersionRef.current !== version) {
+					loadAll();
+					return;
+				}
 				setCategories(cats);
 				setEntities(ents);
 			})
 			.catch(() => {});
 	}, []);
+
 	useEffect(() => {
-		refresh();
-	}, [refresh]);
-	useEffect(
-		() =>
-			onEntityChanged((e) => {
-				// Timeline plan-row mutations never change entity rows (pages,
-				// categories, favorites), and content-only autosaves never change
-				// titles/categories/folders — skip the full workspace refetch.
-				if (e?.detail?.timelineOnly || e?.detail?.contentOnly) return;
-				refresh();			}),
-		[refresh],
+		loadAll();
+	}, [loadAll]);
+	// Scoped metadata events patch the one row locally (tree, favorites,
+	// folders and derived category counts all recompute from `entities`);
+	// plain/unknown events are classified by the hook and refresh fully.
+	useEntityChange(
+		(detail, kind) => {
+			if (kind === 'patch') {
+				setEntities((prev) =>
+					applyEntityPatch(prev, detail, {
+						upsert: true,
+						accept: (e) => !DATE_RE.test(e.title || ''),
+					}),
+				);
+			} else if (kind === 'reorder') {
+				// Kanban drags renumber positions + bump updated_at. Keep the
+				// server list ordering (position ASC, updated_at DESC) so the
+				// Favorites section reflects a reordered favorite immediately.
+				setEntities((prev) => {
+					const updates = Array.isArray(detail.updates) ? detail.updates : null;
+					let touched = false;
+					if (updates && updates.length) {
+						const byId = new Map(updates.map((u) => [u.id, u]));
+						const next = prev.map((e) => {
+							const u = byId.get(e.id);
+							if (!u) return e;
+							touched = true;
+							return {
+								...e,
+								position: u.position,
+								status: u.status ?? null,
+								updated_at: u.updated_at,
+							};
+						});
+						if (!touched) return prev;
+						return next.sort(sortEntityOrder);
+					}
+					const ids = new Set(Array.isArray(detail.ids) ? detail.ids : []);
+					if (!ids.size || !detail.updatedAt) return prev;
+					const next = prev.map((e) => {
+						if (!ids.has(e.id)) return e;
+						touched = true;
+						return { ...e, updated_at: detail.updatedAt };
+					});
+					return touched ? next.sort(sortEntityOrder) : prev;
+				});
+			}
+			// timelineOnly / contentOnly / links / columns don't change the
+			// sidebar tree, folders or counts.
+			return true;
+		},
+		loadAll,
+		changeVersionRef
 	);
 
 	function toggleExpanded(id) {
@@ -309,8 +373,16 @@ export default function Sidebar({
 							const sourceId = e.dataTransfer.getData('text/plain');
 							if (!sourceId || sourceId === node.id) return;
 							try {
-								await api.updateEntity(sourceId, { parent_id: node.id });
-								dispatchEntityChanged();
+								const updated = await api.updateEntity(sourceId, {
+									parent_id: node.id,
+								});
+								dispatchEntityUpdate({
+									entity: updated,
+									entityId: sourceId,
+									patch: { parent_id: node.id },
+									entityType: updated?.type || 'note',
+									source: 'sidebar',
+								});
 							} catch {}
 						}}
 						onClick={() => {

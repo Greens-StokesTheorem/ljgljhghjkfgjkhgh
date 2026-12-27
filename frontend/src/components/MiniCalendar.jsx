@@ -31,7 +31,6 @@ export default function MiniCalendar({ entities = [] }) {
 	const now = new Date();
 	const [view, setView] = useState({ y: now.getFullYear(), mo: now.getMonth() });
 	const [sel, setSel] = useState(toISO(now));
-
 	const dueDays = useMemo(() => {
 		const s = new Set();
 		for (const e of entities) {
@@ -41,7 +40,6 @@ export default function MiniCalendar({ entities = [] }) {
 		}
 		return s;
 	}, [entities]);
-
 	useEffect(
 		() =>
 			onCalendarJump((ev) => {

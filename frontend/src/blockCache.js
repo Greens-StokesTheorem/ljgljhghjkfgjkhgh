@@ -1,5 +1,11 @@
 import { api } from './api.js';
-import { ENTITY_CHANGED } from './events.js';
+import {
+	ENTITY_CHANGED,
+	classifyEntityChange,
+	applyEntityPatch,
+} from './events.js';
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 // Shared request caches for entity-backed editor blocks (databaseView and
 // embeddedPage). Every block on a page subscribes to one shared request
@@ -58,8 +64,12 @@ function fetchDbNotes() {
 
 function applyContentPatchToDbNotes(detail) {
 	const id = detail?.entityId;
-	const updatedAt = detail?.updatedAt;
-	if (!id || !updatedAt) return false;
+	const updatedAt =
+		detail?.updatedAt ||
+		detail?.updated_at ||
+		detail?.entity?.updated_at ||
+		new Date().toISOString();
+	if (!id) return false;
 	const idx = dbNotes.entities.findIndex((e) => e.id === id);
 	if (idx === -1) return true; // row not in the cached window; skip refetch
 	const current = dbNotes.entities[idx];
@@ -81,11 +91,33 @@ function applyContentPatchToDbNotes(detail) {
 
 function onDbNotesEntityChanged(e) {
 	const detail = e?.detail;
-	if (detail?.timelineOnly) return;
-	if (detail?.contentOnly) {
+	const kind = classifyEntityChange(detail);
+	if (
+		kind === 'timelineOnly' ||
+		kind === 'links' ||
+		kind === 'reorder' ||
+		kind === 'columns'
+	)
+		return;
+	if (kind === 'contentOnly') {
 		if (applyContentPatchToDbNotes(detail)) return;
 		if (dbNotes.subscribers.size === 0) return;
 		fetchDbNotes();
+		return;
+	}
+	if (kind === 'patch') {
+		const prevLen = dbNotes.entities.length;
+		const next = applyEntityPatch(dbNotes.entities, detail, {
+			upsert: true,
+			accept: (e) => e.type === 'note' && !DATE_RE.test(e.title || ''),
+		});
+		if (next !== dbNotes.entities) {
+			dbNotes.entities = next;
+			if (dbNotes.total != null) {
+				dbNotes.total = Math.max(0, dbNotes.total + (next.length - prevLen));
+			}
+			notifyDbNotes();
+		}
 		return;
 	}
 	if (dbNotes.subscribers.size === 0) return;
@@ -155,10 +187,33 @@ function fetchSummary(id, entry) {
 }
 
 function onSummariesEntityChanged(e) {
-	const detail = e?.detail;
-	// Summaries only show title/icon/type: plan rows and note body autosaves
-	// can't change them.
-	if (detail?.timelineOnly || detail?.contentOnly) return;
+	const detail = e?.detail ?? null;
+	const kind = classifyEntityChange(detail);
+	// Summaries only show title/icon/type: plan rows, autosaves and unrelated
+	// scopes can't change them.
+	if (
+		kind === 'timelineOnly' ||
+		kind === 'contentOnly' ||
+		kind === 'links' ||
+		kind === 'reorder' ||
+		kind === 'columns'
+	)
+		return;
+	if (kind === 'patch') {
+		const entry = summaries.get(detail.entityId);
+		if (!entry) return;
+		if (entry.entity) {
+			entry.entity = { ...entry.entity, ...detail.patch };
+		} else if (detail.entity) {
+			entry.entity = { ...detail.entity };
+		} else {
+			return;
+		}
+		entry.loaded = true;
+		entry.error = null;
+		notifySummary(entry);
+		return;
+	}
 	for (const [id, entry] of summaries) {
 		if (entry.subscribers.size > 0) fetchSummary(id, entry);
 	}

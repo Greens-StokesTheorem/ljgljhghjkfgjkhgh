@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback, Fragment } from 'react';
+import { useState, useEffect, useCallback, useRef, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
-import useEntityRefresh from '../hooks/useEntityRefresh.js';
+import { applyEntityPatch } from '../events.js';
 import useContentPatches from '../hooks/useContentPatches.js';
+import useEntityChange from '../hooks/useEntityChange.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import { yearlyCountdowns } from '../holidays.js';
 import { parseTags } from '../tags.js';
@@ -154,27 +155,41 @@ export default function Workspace() {
 		});
 	}, []);
 
+	const changeVersionRef = useRef(0);
 	const fetchAll = useCallback(() => {
+		const version = changeVersionRef.current;
 		Promise.all([api.getEntities(), api.getCategories()])
 			.then(([ents, cats]) => {
+				if (changeVersionRef.current !== version) {
+					fetchAll();
+					return;
+				}
 				setEntities(mergeFetched(ents));
 				setCategories(cats);
 			})
-			.catch((err) => setError(err.message))
-			.finally(() => setLoading(false));
+			.catch((err) => {
+				if (changeVersionRef.current !== version) return;
+				setError(err.message);
+			})
+			.finally(() => {
+				if (changeVersionRef.current === version) setLoading(false);
+			});
 	}, [mergeFetched]);
 
 	useEffect(() => {
 		fetchAll();
 	}, [fetchAll]);
 
-	// Recent list shows updated_at order + previews — content-only saves patch
-	// locally via the summary; metadata / deletes still refresh immediately.
-	useEntityRefresh(fetchAll, { onContentOnly });
-
 	const fetchInsights = useCallback(() => {
+		const version = changeVersionRef.current;
 		api.getInsights()
-			.then(setInsights)
+			.then((data) => {
+				if (changeVersionRef.current !== version) {
+					fetchInsights();
+					return;
+				}
+				setInsights(data);
+			})
 			.catch(() => {});
 	}, []);
 
@@ -182,8 +197,68 @@ export default function Workspace() {
 		fetchInsights();
 	}, [fetchInsights]);
 
-	// Insights metrics don't depend on note body edits.
-	useEntityRefresh(fetchInsights, { ignoreContentOnly: true });
+	const DATE_TITLE_RE = /^\d{4}-\d{2}-\d{2}$/;
+	// Scoped metadata events patch the one entity locally (cards, due lists,
+	// countdowns and recent order all derive from `entities`); insights only
+	// refetch when completion changed. Content-only autosaves patch the saved
+	// summary locally (previews/updated_at order) — no whole-list refetch.
+	// Plain/unknown events refresh both.
+	useEntityChange(
+		(detail, kind) => {
+			if (kind === 'contentOnly') {
+				onContentOnly(detail);
+				return true;
+			}
+			if (kind === 'patch') {
+				setEntities((prev) =>
+					applyEntityPatch(prev, detail, {
+						upsert: true,
+						accept: (e) => !DATE_TITLE_RE.test(e.title || ''),
+					}),
+				);
+				if ('completed' in detail.patch) fetchInsights();
+				return true;
+			}
+			if (kind === 'reorder') {
+				const ids = new Set(detail.ids);
+				const updatesById = new Map(
+					(detail.updates || []).map((u) => [u.id, u]),
+				);
+				const patchesById = new Map(
+					(detail.patches || []).map((p) => [p.entityId, p.patch]),
+				);
+				setEntities((prev) =>
+					prev.map((e) => {
+						const update = updatesById.get(e.id);
+						const extra = patchesById.get(e.id);
+						if (!update && !ids.has(e.id) && !extra) return e;
+						return {
+							...e,
+							...(update
+								? {
+										position: update.position,
+										status: update.status ?? null,
+										updated_at: update.updated_at,
+									}
+								: ids.has(e.id)
+									? { updated_at: detail.updatedAt }
+									: {}),
+							...(extra || {}),
+						};
+					}),
+				);
+				return true;
+			}
+			// timelineOnly / links / columns never change dashboard data.
+			return true;
+		},
+		(detail, kind) => {
+			fetchAll();
+			// Note body autosaves never move productivity metrics.
+			if (kind !== 'contentOnly') fetchInsights();
+		},
+		changeVersionRef,
+	);
 
 	if (loading) return <div className="loading">Loading workspace...</div>;
 	if (error) return <div className="error-message">{error}</div>;

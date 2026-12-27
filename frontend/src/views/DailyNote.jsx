@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api.js';
 import { dispatchEntityChanged, onSaveNow } from '../events.js';
-import useEntityRefresh from '../hooks/useEntityRefresh.js';
+import useEntityChange from '../hooks/useEntityChange.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import TipTapEditor from '../components/TipTapEditor.jsx';
 import TimelinePanel from '../components/TimelinePanel.jsx';
@@ -119,20 +119,38 @@ export default function DailyNote() {
 		}
 	}, [date]);
 
+	const changeVersionRef = useRef(0);
 	const fetchDays = useCallback(() => {
-		api.getDailyDays()
-			.then((rows) => setDailyDays(rows.map((r) => r.date || r.title || r)))
-			.catch(() => setDailyDays([]));
-		api.getDailyStreak()
-			.then((r) => setStreak(r.streak ?? 0))
-			.catch(() => {});
+		const version = changeVersionRef.current;
+		Promise.all([
+			api.getDailyDays().catch(() => []),
+			api.getDailyStreak().catch(() => ({ streak: 0 })),
+		]).then(([rows, streakRes]) => {
+			if (changeVersionRef.current !== version) {
+				fetchDays();
+				return;
+			}
+			setDailyDays((rows || []).map((r) => r.date || r.title || r));
+			setStreak(streakRes?.streak ?? 0);
+		});
 	}, []);
 
 	useEffect(() => {
 		fetchDays();
 	}, [fetchDays]);
-	// Daily-note list/streak don't depend on note body content.
-	useEntityRefresh(fetchDays, { ignoreContentOnly: true });
+	// Daily-note calendar days + streak only change when a daily note is
+	// created/deleted/renamed (plain events or title patches); all other
+	// scoped metadata edits are ignored. Hidden Daily tabs defer refreshes.
+	useEntityChange(
+		(detail, kind) => {
+			if (kind === 'patch') {
+				if ('title' in detail.patch) return false;
+			}
+			return true;
+		},
+		fetchDays,
+		changeVersionRef,
+	);
 
 	// `:daily YYYY-MM-DD` while already on the daily page
 	useEffect(() => {

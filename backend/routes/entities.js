@@ -194,14 +194,6 @@ function parseNonNegInt(value) {
 const ENTITY_SUMMARY_COLUMNS =
   "id, type, title, status, completed, due_date, favorited, icon, updated_at, deleted_at";
 
-function parseNonNegInt(value) {
-  if (Array.isArray(value)) value = value[0];
-  const s = String(value);
-  if (!/^\d+$/.test(s)) return NaN;
-  const n = Number(s);
-  return Number.isSafeInteger(n) ? n : NaN;
-}
-
 function parseProps(entity) {
   if (!entity) return entity;
   // search_text is an internal FTS mirror of content — never ship it.
@@ -471,22 +463,24 @@ router.get("/", (req, res) => {
   }
 });
 
-// Lightweight summaries for entity pickers (command palette, link popover,
-// mention/link/embed popup). No content/search_text/props — just enough to
-// search and select, plus a short plain-text excerpt for previews.
+// Lightweight summaries for pickers (link/mention/embed/command palette),
+// tag autocomplete and the sidebar mini calendar. No content/search_text/props
+// — just enough to search/select plus a short plain-text excerpt and due_date
+// for calendar dots. Converges with the picker endpoint contract.
 router.get("/picker", (_req, res) => {
   try {
-    const entities = db
+    const rows = db
       .prepare(
-        `SELECT id, type, title, status, icon, tags, updated_at,
-                COALESCE(substr(search_text, 1, 160), '') AS excerpt
-         FROM entities
-         WHERE deleted_at IS NULL
-           AND title NOT GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
-         ORDER BY position ASC, updated_at DESC`,
+        `SELECT e.id, e.type, e.title, e.status, e.icon, e.cover, e.due_date,
+                e.tags, e.updated_at,
+                COALESCE(substr(e.search_text, 1, 160), '') AS excerpt
+         FROM entities e
+         WHERE e.deleted_at IS NULL
+           AND e.title NOT GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+         ORDER BY e.position ASC, e.updated_at DESC`,
       )
       .all();
-    res.json(entities);
+    res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -700,7 +694,16 @@ router.post("/reorder", (req, res) => {
       });
     });
     txn();
-    res.json({ ok: true });
+    res.json({
+      ok: true,
+      updated_at: now,
+      updates: orderedIds.map((id, idx) => ({
+        id,
+        position: idx,
+        status: status || null,
+        updated_at: now,
+      })),
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1033,7 +1036,6 @@ router.put("/:id", (req, res) => {
       }
       setClauses.push("excerpt = ?", "first_image = ?");
       params.push(putPreview.excerpt, putPreview.first_image);
-    }
     }
 
     if (setClauses.length === 0 && req.body.props === undefined) {

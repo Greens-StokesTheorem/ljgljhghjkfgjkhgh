@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { api } from '../api.js';
 import { entityDotColor } from '../color.js';
-import useEntityRefresh from '../hooks/useEntityRefresh.js';
+import { applyEntityPatch } from '../events.js';
+import useEntityChange from '../hooks/useEntityChange.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 
 function parseDueDate(str) {
@@ -32,25 +33,52 @@ export default function AgendaView() {
 	const { openEntity } = useTabs();
 	const selfRef = useRef(null);
 
+	const changeVersionRef = useRef(0);
 	const fetchEntities = useCallback(() => {
+		const version = changeVersionRef.current;
 		Promise.all([
 			api.getEntities({ due: 1 }).then((all) => all.filter((e) => e.due_date)),
 			api.getCategories(),
 		])
 			.then(([ents, cats]) => {
+				if (changeVersionRef.current !== version) {
+					fetchEntities();
+					return;
+				}
 				setEntities(ents);
 				setCategories(cats);
 			})
 			.catch(() => {})
-			.finally(() => setLoading(false));
+			.finally(() => {
+				if (changeVersionRef.current === version) setLoading(false);
+			});
 	}, []);
 
 	useEffect(() => {
 		fetchEntities();
 	}, [fetchEntities]);
 
-	// Agenda shows due dates/titles — content-only saves can't affect it.
-	useEntityRefresh(fetchEntities, { ignoreContentOnly: true });
+	// Scoped metadata events patch the due-dated row locally (title, due date,
+	// completion, color/hue, category, end prop…); rows that gain/lose a due
+	// date enter/leave the list through the updated entity in the event detail.
+	// Plain events (create/delete/import…) and unknown payloads still refetch.
+	useEntityChange(
+		(detail, kind) => {
+			if (kind === 'patch') {
+				setEntities((prev) =>
+					applyEntityPatch(prev, detail, {
+						upsert: true,
+						accept: (e) => !!e.due_date,
+					}),
+				);
+			}
+			// timelineOnly / contentOnly / links / reorder / columns can't change
+			// due-dated items' dates, titles, colors or completion.
+			return true;
+		},
+		fetchEntities,
+		changeVersionRef,
+	);
 
 	const today = useMemo(() => {
 		const n = new Date();

@@ -207,6 +207,9 @@ function AppInner() {
 				flushDrafts(api)
 					.then((n) => {
 						if (!cancelled && n > 0) {
+							// Drafts (content OR metadata patches) landed on the server —
+							// let every view pick them up with a plain refresh.
+							dispatchEntityChanged();
 							toast(`Synced ${n} offline change${n === 1 ? '' : 's'}`, 'success');
 						}
 					})

@@ -10,7 +10,6 @@ export default function EmbeddedPageView({ node, deleteNode, onNavigate }) {
 	const toast = useToast();
 	const [summary, setSummary] = useState({ entity: null, deleted: false });
 	const [menuOpen, setMenuOpen] = useState(false);
-
 	// Lightweight summary fetch shared by every block pointing at the same
 	// entity; keeps the live title/icon in sync without downloading content.
 	useEffect(() => subscribeEntitySummary(node.attrs.id, setSummary), [node.attrs.id]);

@@ -14,7 +14,11 @@ export function applyContentPatches(list, patches, withContent = true) {
 		changed = true;
 		return {
 			...e,
-			...(withContent && p.content !== undefined ? { content: p.content } : {}),
+			...(withContent && p.content !== undefined
+				? // Server list rows carry cached excerpt/first_image; clear them so
+					// Notes derives the fresh preview from the patched content.
+					{ content: p.content, excerpt: undefined, first_image: undefined }
+				: {}),
 			...(p.updatedAt ? { updated_at: p.updatedAt } : {}),
 		};
 	});
