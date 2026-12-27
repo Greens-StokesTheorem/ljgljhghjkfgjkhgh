@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useTabs } from '../contexts/TabContext.jsx';
@@ -17,7 +17,7 @@ const PAGES = [
 const HISTORY_KEY = 'ss-ex-history';
 
 function entityExcerpt(entity) {
-	if (typeof entity?.excerpt === 'string') {
+	if (typeof entity?.excerpt === 'string' && entity.excerpt) {
 		return entity.excerpt.replace(/\s+/g, ' ').trim().slice(0, 150);
 	}
 	try {
@@ -90,7 +90,7 @@ export default function CommandPalette({ open, onClose, initialPrefix = '', cmdC
 		setIndex(0);
 		indexRef.current = 0;
 		requestAnimationFrame(() => inputRef.current && inputRef.current.focus());
-		api.getEntities()
+		api.getPickerEntities()
 			.then(setEntities)
 			.catch(() => setEntities([]));
 		api.getViews()
@@ -99,20 +99,29 @@ export default function CommandPalette({ open, onClose, initialPrefix = '', cmdC
 	}, [open, initialPrefix]);
 
 	const term = q.trim().toLowerCase();
+	// Entity lists can hold tens of thousands of rows — parse tags and
+	// lowercase titles once per fetched list instead of on every keystroke.
+	const allTags = useMemo(() => collectTags(entities), [entities]);
+	const foldersFirst = useMemo(() => {
+		const folders = [];
+		const rest = [];
+		for (const e of entities) {
+			if (e.type === 'folder') folders.push(e);
+			else rest.push(e);
+		}
+		return [...folders, ...rest];
+	}, [entities]);
+	const loweredTitles = useMemo(
+		() => entities.map((e) => ({ e, t: (e.title || '').toLowerCase() })),
+		[entities],
+	);
 	const resultList = cmdMode
 		? complete(line, { entities, views })
 		: (() => {
-				if (!term) {
-					const sorted = [...entities].sort((a, b) => {
-						if (a.type === 'folder' && b.type !== 'folder') return -1;
-						if (a.type !== 'folder' && b.type === 'folder') return 1;
-						return 0;
-					});
-					return [...PAGES, ...sorted].slice(0, 12);
-				}
+				if (!term) return [...PAGES, ...foldersFirst].slice(0, 12);
 				const pageHits = PAGES.filter((p) => p.label.toLowerCase().includes(term));
 				const tagTerm = term.startsWith('#') ? term.slice(1) : term;
-				const tagHits = collectTags(entities)
+				const tagHits = allTags
 					.filter(([name]) => name.toLowerCase().includes(tagTerm))
 					.sort(([a], [b]) => {
 						const aExact = a.toLowerCase() === tagTerm;
@@ -120,13 +129,9 @@ export default function CommandPalette({ open, onClose, initialPrefix = '', cmdC
 						return Number(bExact) - Number(aExact) || a.localeCompare(b);
 					})
 					.map(([name, count]) => ({ type: 'tag', name, count }));
-				const entityHits = entities
-					.filter(
-						(e) =>
-							!term.startsWith('#') &&
-							e.title &&
-							e.title.toLowerCase().includes(term),
-					)
+				const entityHits = loweredTitles
+					.filter(({ e, t }) => !term.startsWith('#') && e.title && t.includes(term))
+					.map(({ e }) => e)
 					.sort((a, b) => {
 						if (a.type === 'folder' && b.type !== 'folder') return -1;
 						if (a.type !== 'folder' && b.type === 'folder') return 1;
@@ -203,7 +208,7 @@ export default function CommandPalette({ open, onClose, initialPrefix = '', cmdC
 		// refetch once so :e right after Alt+; still resolves titles.
 		if (res.cmd.args === 'entity' && !matchEntity(res.args, entities)) {
 			try {
-				const fresh = await api.getEntities();
+				const fresh = await api.getPickerEntities();
 				setEntities(fresh);
 				const e = matchEntity(res.args, fresh);
 				if (e) {

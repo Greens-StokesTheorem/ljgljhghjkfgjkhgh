@@ -194,7 +194,7 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 			setLinkSearch('');
 			return;
 		}
-		api.getEntities()
+		api.getPickerEntities()
 			.then(setCandidates)
 			.catch(() => {});
 	}, [linkOpen]);

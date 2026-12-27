@@ -26,6 +26,7 @@ export const api = {
 		const qs = new URLSearchParams(params).toString();
 		return request(`/entities${qs ? '?' + qs : ''}`);
 	},
+	getPickerEntities: () => request('/entities/picker'),
 	getEntity: (id) => request(`/entities/${id}`),
 	getTags: () => request('/tags'),
 	getChildren: (id) => request(`/entities/${id}/children`),

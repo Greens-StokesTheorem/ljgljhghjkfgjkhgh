@@ -121,6 +121,7 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 - **Clear code block boundaries** — `TipTapEditor` code blocks use a visible four-sided border, padded code surface, and horizontal overflow handling in both themes and on mobile; inline code remains unchanged.
 - **Code block language control** — The language selector is hidden from the global editor toolbar and appears persistently in a header above every code block, alongside block-specific Copy and Download actions.
 - **Code block header cleanup** — The header uses a minimal language selector on the left and action buttons on the right, matching the code surface boundary without an extra `Lang:` label.
+- **Lightweight picker summaries (Dec 26)** — `GET /api/entities/picker` returns live, non-daily entities as `{id, type, title, status, icon, tags, updated_at, excerpt}` (`excerpt` = first 160 chars of `search_text`, computed server-side; no `content`/`search_text`/`props`). The command palette (jump plus `:e` miss refetch), EntityDetail's Links popover, and TipTapEditor's `@`/`[[`/`/entity`/`/page` picker all call `api.getPickerEntities()`; `cmd.js entityText` and the palette's `entityExcerpt` read the summary `excerpt` (falling back to content parsing for legacy payloads), so palette `:search` matches titles plus the first 160 chars of body text (Notes full-text search is unchanged). Palette tag collection, lowercased title lookup, and folder-first ordering are memoized per fetched list.
 - **Cleaner entity toolbar (Sep 2)** — `EntityDetail` top bar collapsed to `Back badge date` + `Links More⋯ Star Delete` (overflow holds History / Icon & Cover / Duplicate / Save as template); options row keeps category + tags pinned while due date/time/recurrence lives behind a `Due ▾` pill popover (notes without a due stay clean) — its date/time inputs save optimistically so they keep up with typing, the HH/MM number boxes are one native time picker, and a time typed before any date parks locally until a date is picked. `TipTapEditor` toolbar is grouped (`Highlight Callout Toggle Table Image | Tasks | Raw Link`) with muted labels.
 - **Code splitting** — views (Workspace/Notes/Board/Calendar/Preview/EntityDetail) are `React.lazy`; QuickNote mounts after 1.2s so the TipTap bundle isn't on the critical path; `manualChunks` split `react`/`editor`/`lucide` (build is chunk-warning-free).
 
@@ -138,7 +139,7 @@ syncedspace/
 │   ├── export-worker.js     # Worker thread: read-only SQLite → payload → transferred JSON buffer + ETag
 │   ├── uploads-store.js     # Upload dir helpers: scan refs, read/write/clear, safe-name check
 │   └── routes/
-│       ├── entities.js      # CRUD + links + soft-delete + backlinks + versions + recurrence + nesting
+│       ├── entities.js      # CRUD + links + soft-delete + backlinks + versions + recurrence + nesting + picker summaries
 │       ├── categories.js    # CRUD
 │       ├── columns.js       # Kanban columns CRUD
 │       ├── backups.js       # Backup list / backup-now / restore (+ uploads) / download
@@ -245,6 +246,7 @@ syncedspace/
 
 ```
 GET    /api/entities?q=term              # Full-text search (title + content + tags); palette derives tag choices from this list
+GET    /api/entities/picker              # Lightweight picker summaries: {id,type,title,status,icon,tags,updated_at,excerpt}; live, non-daily, no content/props
 GET  /api/entities?tag=foo             # Filter by tag
 GET  /api/entities?trashed=1           # List trashed entities
 PUT   /api/entities/:id                # Accepts `props` (replaces entity_props) + `parent_id` (cycle-guarded) + `color` (hsl string)
