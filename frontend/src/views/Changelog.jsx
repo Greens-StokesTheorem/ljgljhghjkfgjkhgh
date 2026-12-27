@@ -1,5 +1,42 @@
 const RELEASES = [
 	{
+		title: '29 10WH performance & reliability PRs land together',
+		date: 'Dec 27, 2026',
+		desc: 'Every win-hunt PR is merged into 10wh/base: lighter payloads, scoped updates, async backups/exports, virtualized views and tighter offline behavior.',
+		sections: [
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'Scoped entity-change bus (classifyEntityChange, dispatchEntityUpdate, applyEntityPatch) plus useEntityChange hidden-tab queue: metadata edits patch Sidebar, Notes, Calendar, Agenda, Kanban, Dashboard, TimelinePanel and shared Database/Embedded blocks locally with no whole-list refetch; plain or malformed events still refresh everything; content-only autosaves patch Notes/Dashboard previews and order via useContentPatches and blockCache.js.',
+					'Write path hardening: compact PUT /api/entities/:id response ({id, updated_at}) with ?full=1 / include=content / Prefer compatibility opt-ins; request timeouts and identical-PUT coalescing; exponential save retries (4s → 30s cap), health backoff (10s → 60s), baseUpdatedAt draft replay and self-conflict filtering.',
+					'Backups & export: async backup worker with sync fallback and coalesced concurrent POSTs; uploads integrity check; export worker single-flight build with ETag and exact Content-Length (Cache-Control: no-transform); zero-dependency streaming brotli/gzip compression (1KB threshold).',
+				],
+			},
+			{
+				label: '🗄️ Data',
+				items: [
+					'List/detail projections: default GET /api/entities summary rows (excerpt, first_image; no content/search_text) with include=content/full=1/SYNCEDSPACE_LIST_FULL=1 legacy escape hatches, limit/offset/count=1 + X-Total-Count; detail links/backlinks/children/versions projections; GET /api/entities/picker summaries and /api/tags shared cache; link picker capped at 50 rendered rows.',
+					'Query performance: server-side ?due=1 filter across list and FTS branches; schema v18 indexes for parent/children, daily titles, backlinks, versions metadata, timeline, cards, review date ranges and insights; daily days/streak SQL EXISTS; index-backed Insights date ranges.',
+					'Vault & symbols: faster vault export, markdown export, uploads embedded in backups/exports; GET /api/reminders polling.',
+				],
+			},
+			{
+				label: '🎨 Views',
+				items: [
+					'Notes: WeakMap-derived memoized card data, debounced search, 300-card chunked virtualization with reconcileById, excerpt/first-image previews.',
+					'Kanban: memoized TaskCard/KanbanCardList, per-column 50-card chunk windows with Show more / Show all and large-column confirmations, full-list drag reorder.',
+					'Shell & graphs: memoized Sidebar tree with 80-root cap/pin and content-visibility; Graph view worker/canvas layout for 400+ nodes; lazy QuickNote editor panel; compositor-only countdown animations with reduced-motion; MiniCalendar reuses Sidebar entities; route→tab page mounts once.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'All 29 PR regression suites preserved under e2e/10wh-*.spec.js (including extracted 10wh-indexes-daily, 10wh-entity-projections, 10wh-backup-startup, 10wh-list-projection, 10wh-compression); stale cross-PR assertions updated for the merged compact-PUT, summary-projection, scoped-metadata and due-filter contracts. Benchmarks and migration checks remain in bench-10wh/.',
+				],
+			},
+		],
+	},
+	{
 		title: 'The Graph loads 47–54× lighter',
 		date: 'Dec 26, 2026',
 		desc: 'GET /api/graph now sends only the fields GraphView renders, so opening the Graph no longer ships every note body.',

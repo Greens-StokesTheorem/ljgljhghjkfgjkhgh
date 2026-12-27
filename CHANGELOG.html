@@ -72,8 +72,43 @@
 <div class="wrap">
   <header>
     <h1>SyncedSpace · Changelog</h1>
-   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 26, 2026</strong>.</div>
+   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 27, 2026</strong>.</div>
   </header>
+
+  <!-- ============ RELEASE: DEC 27 (10WH WIN HUNT — 29 PRS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">29 10WH performance & reliability PRs land together</h2>
+      <span class="release-date">Dec 27, 2026</span>
+    </div>
+    <p class="release-desc">Every win-hunt PR is merged into 10wh/base: lighter payloads, scoped updates, async backups/exports, virtualized views and tighter offline behavior.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li><strong>Scoped entity-change bus</strong> (<code>classifyEntityChange</code>, <code>dispatchEntityUpdate</code>, <code>applyEntityPatch</code>) plus <code>useEntityChange</code>'s hidden-tab queue: metadata edits patch Sidebar, Notes, Calendar, Agenda, Kanban, Dashboard, TimelinePanel and shared Database/Embedded blocks locally with no whole-list refetch; plain or malformed events still refresh everything; content-only autosaves patch Notes/Dashboard previews and order via <code>useContentPatches</code> and <code>blockCache.js</code>.</li>
+      <li><strong>Write path hardening</strong>: compact <code>PUT /api/entities/:id</code> response (<code>{id, updated_at}</code>) with <code>?full=1</code> / <code>include=content</code> / <code>Prefer</code> compatibility opt-ins; request timeouts and identical-PUT coalescing; exponential save retries (4s → 30s cap), health backoff (10s → 60s), <code>baseUpdatedAt</code> draft replay and self-conflict filtering.</li>
+      <li><strong>Backups & export</strong>: async backup worker with sync fallback and coalesced concurrent POSTs; uploads integrity check; export worker single-flight build with ETag and exact Content-Length (<code>Cache-Control: no-transform</code>); zero-dependency streaming brotli/gzip compression (1KB threshold).</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li><strong>List/detail projections</strong>: default <code>GET /api/entities</code> summary rows (<code>excerpt</code>, <code>first_image</code>; no <code>content</code>/<code>search_text</code>) with <code>include=content</code>/<code>full=1</code>/<code>SYNCEDSPACE_LIST_FULL=1</code> legacy escape hatches, <code>limit</code>/<code>offset</code>/<code>count=1</code> + <code>X-Total-Count</code>; detail links/backlinks/children/versions projections; <code>GET /api/entities/picker</code> summaries and <code>/api/tags</code> shared cache; link picker capped at 50 rendered rows.</li>
+      <li><strong>Query performance</strong>: server-side <code>?due=1</code> filter across list and FTS branches; schema v18 indexes for parent/children, daily titles, backlinks, versions metadata, timeline, cards, review date ranges and insights; daily days/streak SQL EXISTS; index-backed Insights date ranges.</li>
+      <li><strong>Vault &amp; symbols</strong>: faster vault export, markdown export, uploads embedded in backups/exports; <code>GET /api/reminders</code> polling.</li>
+    </ul>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li><strong>Notes</strong>: WeakMap-derived memoized card data, debounced search, 300-card chunked virtualization with <code>reconcileById</code>, excerpt/first-image previews.</li>
+      <li><strong>Kanban</strong>: memoized <code>TaskCard</code>/<code>KanbanCardList</code>, per-column 50-card chunk windows with Show more / Show all and large-column confirmations, full-list drag reorder.</li>
+      <li><strong>Shell &amp; graphs</strong>: memoized Sidebar tree with 80-root cap/pin and <code>content-visibility</code>; Graph view worker/canvas layout for 400+ nodes; lazy QuickNote editor panel; compositor-only countdown animations with reduced-motion; MiniCalendar reuses Sidebar entities; route→tab page mounts once.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>All 29 PR regression suites preserved under <code>e2e/10wh-*.spec.js</code> (including extracted <code>10wh-indexes-daily</code>, <code>10wh-entity-projections</code>, <code>10wh-backup-startup</code>, <code>10wh-list-projection</code>, <code>10wh-compression</code>); stale cross-PR assertions updated for the merged compact-PUT, summary-projection, scoped-metadata and due-filter contracts. Benchmarks and migration checks remain in <code>bench-10wh/</code>.</li>
+    </ul>
+  </section>
 
   <!-- ============ RELEASE: DEC 26 (GRAPH PAYLOAD PROJECTION) ============ -->
   <section class="release">
