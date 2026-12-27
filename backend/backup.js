@@ -7,6 +7,7 @@ import {
   scanUploadRefs,
   scanCoverRef,
   readUpload,
+  candidateUploadRows,
 } from "./uploads-store.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -51,9 +52,7 @@ function snapshot() {
           "CREATE TABLE IF NOT EXISTS upload_files (name TEXT PRIMARY KEY, data BLOB)",
         );
         const refs = new Set();
-        for (const row of backupDb
-          .prepare("SELECT content, cover FROM entities")
-          .all()) {
+        for (const row of candidateUploadRows(backupDb)) {
           for (const f of scanUploadRefs(row.content)) refs.add(f);
           const coverRef = scanCoverRef(row.cover);
           if (coverRef) refs.add(coverRef);

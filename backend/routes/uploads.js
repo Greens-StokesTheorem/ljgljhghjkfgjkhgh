@@ -7,6 +7,7 @@ import {
   scanUploadRefs,
   scanCoverRef,
   readUpload,
+  candidateUploadRows,
 } from "../uploads-store.js";
 
 const ALLOWED_EXT = new Set([
@@ -25,10 +26,12 @@ const router = Router();
 // is missing.
 router.get("/check", (_req, res) => {
   try {
+    // Index-backed prefilter: zero-ref workspaces read no entity bodies and
+    // return immediately. Trashed rows are included, same as before.
+    const rows = candidateUploadRows(db);
+    if (rows.length === 0) return res.json({ missing: [] });
     const refs = new Set();
-    for (const row of db
-      .prepare("SELECT content, cover FROM entities")
-      .all()) {
+    for (const row of rows) {
       for (const f of scanUploadRefs(row.content)) refs.add(f);
       const coverRef = scanCoverRef(row.cover);
       if (coverRef) refs.add(coverRef);
