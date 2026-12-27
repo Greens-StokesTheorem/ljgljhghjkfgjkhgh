@@ -1,0 +1,820 @@
+{
+  "label": "fix-largek",
+  "port": 4391,
+  "cpuRate": 1,
+  "runs": 3,
+  "summary": {
+    "loadWallMs": 2330,
+    "domNodes": 41392,
+    "mainDomNodes": 2435,
+    "boardDomNodes": 2427,
+    "sidebarDomNodes": 38889,
+    "kanbanCards": 100,
+    "longtaskTotalMs": 289,
+    "longtaskMaxMs": 83,
+    "heapUsedMB": 171.5,
+    "totalBytes": 110006177,
+    "toggleWallMs": 2033,
+    "toggleDomUpdateMs": 521,
+    "toggleLongtaskTotalMs": 124,
+    "toggleLongtaskMaxMs": 74,
+    "toggleBytes": 55582281,
+    "toggleDomNodes": 41394,
+    "showDonePaintMs": 30.7,
+    "showDoneWallMs": 923,
+    "showDoneLongtaskTotalMs": null,
+    "showDoneCards": 150,
+    "loadMoreCards": 200,
+    "loadMorePaintMs": 17.4,
+    "columns": [
+      {
+        "name": "To Do",
+        "count": "674",
+        "rendered": 50,
+        "more": "Show 50 more"
+      },
+      {
+        "name": "In Progress",
+        "count": "399",
+        "rendered": 50,
+        "more": "Show 50 more"
+      },
+      {
+        "name": "Done",
+        "count": "0",
+        "rendered": 0,
+        "more": null
+      },
+      {
+        "name": "",
+        "count": "",
+        "rendered": 0,
+        "more": null
+      }
+    ]
+  },
+  "results": [
+    {
+      "run": 0,
+      "load": {
+        "loadWallMs": 2360,
+        "settled": true,
+        "waitSettledMs": 2352,
+        "domNodes": 41392,
+        "mainDomNodes": 2435,
+        "boardDomNodes": 2427,
+        "sidebarDomNodes": 38889,
+        "kanbanCards": 100,
+        "heapUsedMB": 172.6,
+        "heapTotalMB": 230.5,
+        "columns": [
+          {
+            "name": "To Do",
+            "count": "674",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "In Progress",
+            "count": "399",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "Done",
+            "count": "0",
+            "rendered": 0,
+            "more": null
+          },
+          {
+            "name": "",
+            "count": "",
+            "rendered": 0,
+            "more": null
+          }
+        ],
+        "longtasks": 4,
+        "longtaskTotalMs": 294,
+        "longtaskMaxMs": 83,
+        "errors": [],
+        "totalBytes": 110006177,
+        "apiReqs": [
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "bytes": 429,
+            "ms": 1
+          },
+          {
+            "url": "/api/entities",
+            "status": 200,
+            "bytes": 53295847,
+            "ms": 1071
+          },
+          {
+            "url": "/api/uploads/check",
+            "status": 200,
+            "bytes": 280,
+            "ms": 344
+          },
+          {
+            "url": "/api/settings",
+            "status": 200,
+            "bytes": 267,
+            "ms": 344
+          },
+          {
+            "url": "/api/health",
+            "status": 200,
+            "bytes": 281,
+            "ms": 399
+          },
+          {
+            "url": "/api/columns",
+            "status": 200,
+            "bytes": 407,
+            "ms": 345
+          },
+          {
+            "url": "/api/entities?type=task",
+            "status": 200,
+            "bytes": 2284083,
+            "ms": 661
+          },
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "bytes": 210,
+            "ms": 630
+          },
+          {
+            "url": "/api/focus/stats",
+            "status": 200,
+            "bytes": 322,
+            "ms": 344
+          },
+          {
+            "url": "/api/entities",
+            "status": 200,
+            "bytes": 53296062,
+            "ms": 875
+          },
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "bytes": 210,
+            "ms": 1
+          }
+        ]
+      },
+      "toggle": {
+        "wallMs": 2031,
+        "quietMs": 1511,
+        "domUpdateMs": 520,
+        "beforeCards": 100,
+        "bytesDuring": 55582281,
+        "requests": [
+          {
+            "url": "/api/entities/28aeda41-a0d0-4869-b544-3f2c7528bffb",
+            "bytes": 1721,
+            "status": 200
+          },
+          {
+            "url": "/api/categories",
+            "bytes": 210,
+            "status": 200
+          },
+          {
+            "url": "/api/entities",
+            "bytes": 53295847,
+            "status": 200
+          },
+          {
+            "url": "/api/columns",
+            "bytes": 210,
+            "status": 200
+          },
+          {
+            "url": "/api/entities?type=task",
+            "bytes": 2284083,
+            "status": 200
+          },
+          {
+            "url": "/api/categories",
+            "bytes": 210,
+            "status": 200
+          }
+        ],
+        "checkboxId": "28aeda41-a0d0-4869-b544-3f2c7528bffb",
+        "longtaskCount": 2,
+        "longtaskTotalMs": 123,
+        "longtaskMaxMs": 73,
+        "domNodes": 41394,
+        "kanbanCards": 100,
+        "heapUsedMB": 297.8
+      },
+      "showDone": {
+        "wallMs": 929,
+        "paintMs": 25.6,
+        "domNodes": 42483,
+        "kanbanCards": 150,
+        "longtaskCount": 0,
+        "beforeCards": 100,
+        "cols": [
+          {
+            "name": "To Do",
+            "count": "674",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "In Progress",
+            "count": "399",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "Done",
+            "count": "279",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "",
+            "count": "",
+            "rendered": 0,
+            "more": null
+          }
+        ]
+      },
+      "loadMore": {
+        "wallMs": 777,
+        "quietMs": 753,
+        "paintMs": 23.1,
+        "beforeCards": 150,
+        "afterCards": 200,
+        "beforeCols": [
+          {
+            "name": "To Do",
+            "count": "674",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "In Progress",
+            "count": "399",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "Done",
+            "count": "279",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "",
+            "count": "",
+            "rendered": 0,
+            "more": null
+          }
+        ],
+        "afterCols": [
+          {
+            "name": "To Do",
+            "count": "674",
+            "rendered": 100,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "In Progress",
+            "count": "399",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "Done",
+            "count": "279",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "",
+            "count": "",
+            "rendered": 0,
+            "more": null
+          }
+        ],
+        "requests": []
+      }
+    },
+    {
+      "run": 1,
+      "load": {
+        "loadWallMs": 2330,
+        "settled": true,
+        "waitSettledMs": 2325,
+        "domNodes": 41392,
+        "mainDomNodes": 2435,
+        "boardDomNodes": 2427,
+        "sidebarDomNodes": 38889,
+        "kanbanCards": 100,
+        "heapUsedMB": 171.1,
+        "heapTotalMB": 214.7,
+        "columns": [
+          {
+            "name": "To Do",
+            "count": "674",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "In Progress",
+            "count": "399",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "Done",
+            "count": "0",
+            "rendered": 0,
+            "more": null
+          },
+          {
+            "name": "",
+            "count": "",
+            "rendered": 0,
+            "more": null
+          }
+        ],
+        "longtasks": 4,
+        "longtaskTotalMs": 282,
+        "longtaskMaxMs": 84,
+        "errors": [],
+        "totalBytes": 110006177,
+        "apiReqs": [
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "bytes": 429,
+            "ms": 1
+          },
+          {
+            "url": "/api/entities",
+            "status": 200,
+            "bytes": 53295847,
+            "ms": 1046
+          },
+          {
+            "url": "/api/uploads/check",
+            "status": 200,
+            "bytes": 280,
+            "ms": 316
+          },
+          {
+            "url": "/api/settings",
+            "status": 200,
+            "bytes": 267,
+            "ms": 316
+          },
+          {
+            "url": "/api/health",
+            "status": 200,
+            "bytes": 281,
+            "ms": 374
+          },
+          {
+            "url": "/api/columns",
+            "status": 200,
+            "bytes": 407,
+            "ms": 316
+          },
+          {
+            "url": "/api/entities?type=task",
+            "status": 200,
+            "bytes": 2284083,
+            "ms": 637
+          },
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "bytes": 210,
+            "ms": 316
+          },
+          {
+            "url": "/api/focus/stats",
+            "status": 200,
+            "bytes": 322,
+            "ms": 315
+          },
+          {
+            "url": "/api/entities",
+            "status": 200,
+            "bytes": 53296062,
+            "ms": 876
+          },
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "bytes": 210,
+            "ms": 0
+          }
+        ]
+      },
+      "toggle": {
+        "wallMs": 2045,
+        "quietMs": 1509,
+        "domUpdateMs": 536,
+        "beforeCards": 100,
+        "bytesDuring": 55582281,
+        "requests": [
+          {
+            "url": "/api/entities/28aeda41-a0d0-4869-b544-3f2c7528bffb",
+            "bytes": 1721,
+            "status": 200
+          },
+          {
+            "url": "/api/categories",
+            "bytes": 210,
+            "status": 200
+          },
+          {
+            "url": "/api/entities",
+            "bytes": 53295847,
+            "status": 200
+          },
+          {
+            "url": "/api/columns",
+            "bytes": 210,
+            "status": 200
+          },
+          {
+            "url": "/api/entities?type=task",
+            "bytes": 2284083,
+            "status": 200
+          },
+          {
+            "url": "/api/categories",
+            "bytes": 210,
+            "status": 200
+          }
+        ],
+        "checkboxId": "28aeda41-a0d0-4869-b544-3f2c7528bffb",
+        "longtaskCount": 2,
+        "longtaskTotalMs": 133,
+        "longtaskMaxMs": 78,
+        "domNodes": 41394,
+        "kanbanCards": 100,
+        "heapUsedMB": 292.9
+      },
+      "showDone": {
+        "wallMs": 922,
+        "paintMs": 31,
+        "domNodes": 42483,
+        "kanbanCards": 150,
+        "longtaskCount": 0,
+        "beforeCards": 100,
+        "cols": [
+          {
+            "name": "To Do",
+            "count": "674",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "In Progress",
+            "count": "399",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "Done",
+            "count": "279",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "",
+            "count": "",
+            "rendered": 0,
+            "more": null
+          }
+        ]
+      },
+      "loadMore": {
+        "wallMs": 775,
+        "quietMs": 758,
+        "paintMs": 16.4,
+        "beforeCards": 150,
+        "afterCards": 200,
+        "beforeCols": [
+          {
+            "name": "To Do",
+            "count": "674",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "In Progress",
+            "count": "399",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "Done",
+            "count": "279",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "",
+            "count": "",
+            "rendered": 0,
+            "more": null
+          }
+        ],
+        "afterCols": [
+          {
+            "name": "To Do",
+            "count": "674",
+            "rendered": 100,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "In Progress",
+            "count": "399",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "Done",
+            "count": "279",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "",
+            "count": "",
+            "rendered": 0,
+            "more": null
+          }
+        ],
+        "requests": []
+      }
+    },
+    {
+      "run": 2,
+      "load": {
+        "loadWallMs": 2329,
+        "settled": true,
+        "waitSettledMs": 2324,
+        "domNodes": 41392,
+        "mainDomNodes": 2435,
+        "boardDomNodes": 2427,
+        "sidebarDomNodes": 38889,
+        "kanbanCards": 100,
+        "heapUsedMB": 171.5,
+        "heapTotalMB": 231.8,
+        "columns": [
+          {
+            "name": "To Do",
+            "count": "674",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "In Progress",
+            "count": "399",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "Done",
+            "count": "0",
+            "rendered": 0,
+            "more": null
+          },
+          {
+            "name": "",
+            "count": "",
+            "rendered": 0,
+            "more": null
+          }
+        ],
+        "longtasks": 4,
+        "longtaskTotalMs": 289,
+        "longtaskMaxMs": 83,
+        "errors": [],
+        "totalBytes": 110006177,
+        "apiReqs": [
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "bytes": 429,
+            "ms": 0
+          },
+          {
+            "url": "/api/entities",
+            "status": 200,
+            "bytes": 53295847,
+            "ms": 1046
+          },
+          {
+            "url": "/api/uploads/check",
+            "status": 200,
+            "bytes": 280,
+            "ms": 320
+          },
+          {
+            "url": "/api/settings",
+            "status": 200,
+            "bytes": 267,
+            "ms": 336
+          },
+          {
+            "url": "/api/health",
+            "status": 200,
+            "bytes": 281,
+            "ms": 379
+          },
+          {
+            "url": "/api/columns",
+            "status": 200,
+            "bytes": 407,
+            "ms": 320
+          },
+          {
+            "url": "/api/entities?type=task",
+            "status": 200,
+            "bytes": 2284083,
+            "ms": 345
+          },
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "bytes": 210,
+            "ms": 341
+          },
+          {
+            "url": "/api/focus/stats",
+            "status": 200,
+            "bytes": 322,
+            "ms": 340
+          },
+          {
+            "url": "/api/entities",
+            "status": 200,
+            "bytes": 53296062,
+            "ms": 855
+          },
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "bytes": 210,
+            "ms": 1
+          }
+        ]
+      },
+      "toggle": {
+        "wallMs": 2033,
+        "quietMs": 1512,
+        "domUpdateMs": 521,
+        "beforeCards": 100,
+        "bytesDuring": 55582281,
+        "requests": [
+          {
+            "url": "/api/entities/28aeda41-a0d0-4869-b544-3f2c7528bffb",
+            "bytes": 1721,
+            "status": 200
+          },
+          {
+            "url": "/api/categories",
+            "bytes": 210,
+            "status": 200
+          },
+          {
+            "url": "/api/entities",
+            "bytes": 53295847,
+            "status": 200
+          },
+          {
+            "url": "/api/columns",
+            "bytes": 210,
+            "status": 200
+          },
+          {
+            "url": "/api/entities?type=task",
+            "bytes": 2284083,
+            "status": 200
+          },
+          {
+            "url": "/api/categories",
+            "bytes": 210,
+            "status": 200
+          }
+        ],
+        "checkboxId": "28aeda41-a0d0-4869-b544-3f2c7528bffb",
+        "longtaskCount": 2,
+        "longtaskTotalMs": 124,
+        "longtaskMaxMs": 74,
+        "domNodes": 41394,
+        "kanbanCards": 100,
+        "heapUsedMB": 296.9
+      },
+      "showDone": {
+        "wallMs": 923,
+        "paintMs": 30.7,
+        "domNodes": 42483,
+        "kanbanCards": 150,
+        "longtaskCount": 0,
+        "beforeCards": 100,
+        "cols": [
+          {
+            "name": "To Do",
+            "count": "674",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "In Progress",
+            "count": "399",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "Done",
+            "count": "279",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "",
+            "count": "",
+            "rendered": 0,
+            "more": null
+          }
+        ]
+      },
+      "loadMore": {
+        "wallMs": 774,
+        "quietMs": 756,
+        "paintMs": 17.4,
+        "beforeCards": 150,
+        "afterCards": 200,
+        "beforeCols": [
+          {
+            "name": "To Do",
+            "count": "674",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "In Progress",
+            "count": "399",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "Done",
+            "count": "279",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "",
+            "count": "",
+            "rendered": 0,
+            "more": null
+          }
+        ],
+        "afterCols": [
+          {
+            "name": "To Do",
+            "count": "674",
+            "rendered": 100,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "In Progress",
+            "count": "399",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "Done",
+            "count": "279",
+            "rendered": 50,
+            "more": "Show 50 more"
+          },
+          {
+            "name": "",
+            "count": "",
+            "rendered": 0,
+            "more": null
+          }
+        ],
+        "requests": []
+      }
+    }
+  ]
+}

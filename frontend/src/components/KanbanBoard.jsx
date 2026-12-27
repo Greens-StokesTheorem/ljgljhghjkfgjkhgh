@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo, memo } from 'react';
 import { Plus, X, ArrowLeft, ArrowRight, ChevronUp, ChevronDown } from 'lucide-react';
 import { api } from '../api.js';
 import { entityDotColor } from '../color.js';
@@ -18,6 +18,20 @@ import { parseTags } from '../tags.js';
 const RAILS = ['var(--accent)', 'var(--accent-3)', 'var(--accent-2)'];
 
 let kanbanOriginSeq = 0;
+
+// Cards rendered per column before the "Show more" chunk footer appears.
+// Keeps huge boards (thousands of tasks) from mounting every card at once.
+const CHUNK = 50;
+// Columns larger than this confirm before "Show all" renders every card (and
+// inline add in such a column offers a toast action instead of force-rendering).
+const SHOW_ALL_CONFIRM = 250;
+
+const EMPTY_LIST = [];
+const NO_CHILDREN = [];
+
+function byPosition(a, b) {
+	return (a.position ?? 0) - (b.position ?? 0);
+}
 
 function formatDate(dateStr) {
 	if (!dateStr) return '';
@@ -51,6 +65,336 @@ function dueClass(dateStr, completed) {
 	return '';
 }
 
+// One task card. Memoized so checkbox/subtask/drag state changes only re-render
+// the affected card. Expand + draft state live in KanbanBoard (keyed by task
+// id) so a card that unmounts (Show done hidden, column changes) keeps them.
+const TaskCard = memo(function TaskCard({
+	task,
+	subtasks,
+	category,
+	prevStatus,
+	nextStatus,
+	isDragging,
+	isDropTarget,
+	isOpen,
+	subDraft,
+	onOpen,
+	onToggleDone,
+	onMove,
+	onDelete,
+	onDragStart,
+	onDragEnd,
+	onToggleSubtask,
+	onCreateSubtask,
+	onDeleteSubtask,
+	onToggleExpand,
+	onOpenSubtasks,
+	onSetSubDraft,
+}) {
+	const open = isOpen;
+	const draft = subDraft;
+	const hasSubtasks = subtasks.length > 0;
+	const doneCount = subtasks.reduce((n, c) => n + (c.completed ? 1 : 0), 0);
+
+	async function submitSubtask() {
+		const title = draft.trim();
+		if (!title) return;
+		try {
+			await onCreateSubtask(task, title);
+		} catch {
+			// keep the draft so the user can retry
+		}
+	}
+
+	return (
+		<div
+			className={`kanban-card${isDragging ? ' dragging' : ''}${isDropTarget ? ' drop-before' : ''}${task.completed ? ' done' : ''}`}
+			data-id={task.id}
+			draggable
+			onDragStart={(e) => onDragStart(task, e)}
+			onDragOver={(e) => {
+				// targeting is computed by the column handler from
+				// the cursor position — cards just allow the drop
+				e.preventDefault();
+			}}
+			onDragEnd={onDragEnd}
+			onClick={(e) => onOpen(task, e)}
+		>
+			<div className="kanban-card-actions" onClick={(e) => e.stopPropagation()}>
+				{hasSubtasks ? (
+					<button
+						type="button"
+						className="kanban-card-btn"
+						onClick={(e) => {
+							e.stopPropagation();
+							onToggleExpand(task.id);
+						}}
+						title={open ? 'Hide subtasks' : 'Show subtasks'}
+						aria-label={open ? 'Hide subtasks' : 'Show subtasks'}
+						aria-expanded={open}
+					>
+						{open ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+					</button>
+				) : (
+					<button
+						type="button"
+						className="kanban-card-btn"
+						onClick={(e) => {
+							e.stopPropagation();
+							onOpenSubtasks(task.id);
+						}}
+						title="Add subtask"
+						aria-label="Add subtask"
+					>
+						<Plus size={13} />
+					</button>
+				)}
+				{prevStatus && (
+					<button
+						type="button"
+						className="kanban-card-btn"
+						onClick={(e) => {
+							e.stopPropagation();
+							onMove(task.id, prevStatus);
+						}}
+						title="Move left"
+						aria-label="Move left"
+					>
+						<ArrowLeft size={13} />
+					</button>
+				)}
+				{nextStatus && (
+					<button
+						type="button"
+						className="kanban-card-btn"
+						onClick={(e) => {
+							e.stopPropagation();
+							onMove(task.id, nextStatus);
+						}}
+						title="Move right"
+						aria-label="Move right"
+					>
+						<ArrowRight size={13} />
+					</button>
+				)}
+				<button
+					type="button"
+					className="kanban-card-btn kanban-card-delete"
+					onClick={(e) => {
+						e.stopPropagation();
+						onDelete(task);
+					}}
+					title="Delete"
+					aria-label="Delete task"
+				>
+					<X size={13} />
+				</button>
+			</div>
+			<div className="kanban-card-title-row">
+				<label className="kanban-checkbox" onClick={(e) => e.stopPropagation()}>
+					<input
+						type="checkbox"
+						checked={!!task.completed}
+						onChange={(e) => {
+							e.stopPropagation();
+							onToggleDone(task, e.target.checked ? 1 : 0);
+						}}
+					/>
+					<span className="kanban-checkbox-visual" />
+				</label>
+				<div className={`kanban-card-title${task.completed ? ' done' : ''}`}>
+					{task.title}
+				</div>
+			</div>
+			<div className="kanban-card-meta">
+				{task.due_date && (
+					<span className={`kanban-due${dueClass(task.due_date, task.completed)}`}>
+						{formatDate(task.due_date)}
+					</span>
+				)}
+				{category && (
+					<span
+						className="cal-event-dot"
+						title={category.name}
+						style={{
+							background: entityDotColor(task, category),
+						}}
+					/>
+				)}
+				{parseTags(task.tags).map((tag) => (
+					<span key={tag} className="note-tag note-tag-hash kanban-card-tag">
+						#{tag}
+					</span>
+				))}
+				{hasSubtasks && (
+					<span
+						className={`kanban-sub-progress${doneCount === subtasks.length ? ' all' : ''}`}
+						role="button"
+						tabIndex={0}
+						aria-expanded={open}
+						aria-label={`${doneCount} of ${subtasks.length} subtasks done`}
+						onClick={(e) => {
+							e.stopPropagation();
+							onToggleExpand(task.id);
+						}}
+						onKeyDown={(e) => {
+							if (e.key === 'Enter' || e.key === ' ') {
+								e.preventDefault();
+								e.stopPropagation();
+								onToggleExpand(task.id);
+							}
+						}}
+						title={`${doneCount} of ${subtasks.length} subtasks done`}
+					>
+						{doneCount}/{subtasks.length}
+					</span>
+				)}
+			</div>
+			{open && (
+				<div className="kanban-subtasks" onClick={(e) => e.stopPropagation()}>
+					{subtasks.map((c) => (
+						<div key={c.id} className="kanban-subtask-row">
+							<label className="kanban-checkbox">
+								<input
+									type="checkbox"
+									checked={!!c.completed}
+									onChange={(e) => onToggleSubtask(c, e.target.checked ? 1 : 0)}
+								/>
+								<span className="kanban-checkbox-visual" />
+							</label>
+							<span
+								className={`kanban-subtask-title${c.completed ? ' done' : ''}`}
+								onClick={(e) => onOpen(c, e)}
+							>
+								{c.title}
+							</span>
+							<button
+								type="button"
+								className="kanban-card-btn kanban-card-delete"
+								title="Delete subtask"
+								aria-label={`Delete subtask ${c.title}`}
+								onClick={() => onDeleteSubtask(c)}
+							>
+								<X size={12} strokeWidth={1.75} />
+							</button>
+						</div>
+					))}
+					<input
+						className="kanban-subtask-add-input"
+						placeholder="+ Add subtask"
+						value={draft}
+						autoFocus={!hasSubtasks}
+						aria-label="Add subtask"
+						onChange={(e) => onSetSubDraft(task.id, e.target.value)}
+						onKeyDown={(e) => {
+							if (e.key === 'Enter') submitSubtask();
+							if (e.key === 'Escape') onSetSubDraft(task.id, '');
+						}}
+					/>
+				</div>
+			)}
+		</div>
+	);
+});
+
+// Windowed card list for one column: renders the first CHUNK cards plus a
+// footer with "Showing N of M" / Show more (next chunk) / Show all. Columns
+// with <= CHUNK visible tasks render with no footer at all. Limit + showAll
+// live in KanbanBoard keyed by column id so they survive remounts/renames.
+const KanbanCardList = memo(function KanbanCardList({
+	tasks,
+	columnId,
+	columnName,
+	limit,
+	showAll,
+	expanded,
+	subDrafts,
+	childrenByParent,
+	categoryById,
+	draggedId,
+	dragOverTaskId,
+	prevStatus,
+	nextStatus,
+	onOpen,
+	onToggleDone,
+	onMove,
+	onDelete,
+	onDragStart,
+	onDragEnd,
+	onToggleSubtask,
+	onCreateSubtask,
+	onDeleteSubtask,
+	onToggleExpand,
+	onOpenSubtasks,
+	onSetSubDraft,
+	onShowMore,
+	onShowAll,
+}) {
+	const total = tasks.length;
+	const shown = showAll || limit >= total ? total : limit;
+	const nextCount = Math.min(CHUNK, total - shown);
+
+	return (
+		<>
+			{tasks.slice(0, shown).map((task) => (
+				<TaskCard
+					key={task.id}
+					task={task}
+					subtasks={childrenByParent.get(task.id) || NO_CHILDREN}
+					category={task.category_id ? categoryById.get(task.category_id) || null : null}
+					prevStatus={prevStatus}
+					nextStatus={nextStatus}
+					isDragging={draggedId === task.id}
+					isDropTarget={dragOverTaskId === task.id && draggedId !== task.id}
+					isOpen={!!expanded[task.id]}
+					subDraft={subDrafts[task.id] || ''}
+					onOpen={onOpen}
+					onToggleDone={onToggleDone}
+					onMove={onMove}
+					onDelete={onDelete}
+					onDragStart={onDragStart}
+					onDragEnd={onDragEnd}
+					onToggleSubtask={onToggleSubtask}
+					onCreateSubtask={onCreateSubtask}
+					onDeleteSubtask={onDeleteSubtask}
+					onToggleExpand={onToggleExpand}
+					onOpenSubtasks={onOpenSubtasks}
+					onSetSubDraft={onSetSubDraft}
+				/>
+			))}
+			{total > shown && (
+				<div
+					className="kanban-more"
+					role="group"
+					aria-label={`More cards in ${columnName}`}
+				>
+					<span className="kanban-more-count" aria-live="polite">
+						Showing {shown} of {total}
+					</span>
+					<div className="kanban-more-actions">
+						<button
+							type="button"
+							className="kanban-show-more"
+							aria-label={`Show ${nextCount} more cards in ${columnName}`}
+							onClick={() => onShowMore(columnId)}
+						>
+							Show {nextCount} more
+						</button>
+						<button
+							type="button"
+							className="kanban-show-all"
+							aria-label={`Show all ${total} cards in ${columnName}`}
+							onClick={() => onShowAll(columnId, columnName, total)}
+						>
+							Show all
+						</button>
+					</div>
+				</div>
+			)}
+		</>
+	);
+});
+
 export default function KanbanBoard() {
 	const [tasks, setTasks] = useState([]);
 	const [columns, setColumns] = useState([]);
@@ -70,6 +414,12 @@ export default function KanbanBoard() {
 	const [draggedId, setDraggedId] = useState(null);
 	const [dragOverCol, setDragOverCol] = useState(null);
 	const [dragOverTaskId, setDragOverTaskId] = useState(null);
+	// Per-column chunk window keyed by column id (persists across re-renders,
+	// renames and remounts; intentionally not persisted across reloads so huge
+	// boards always start chunked).
+	const [columnView, setColumnView] = useState({});
+	// Subtask expand + draft state live here, keyed by task id, so a card that
+	// unmounts (Show done hides it, column switch) keeps its expanded subtasks.
 	const [expanded, setExpanded] = useState({});
 	const [subDrafts, setSubDrafts] = useState({});
 	const { openEntity } = useTabs();
@@ -79,8 +429,23 @@ export default function KanbanBoard() {
 	const editInputRef = useRef(null);
 	const originRef = useRef(null);
 	if (originRef.current === null) originRef.current = `kanban-${++kanbanOriginSeq}`;
-
 	const changeVersionRef = useRef(0);
+
+	// Refs give the memoized cards stable callbacks that still read the
+	// latest board state without changing identity on every render.
+	const tasksRef = useRef(tasks);
+	tasksRef.current = tasks;
+	const columnsRef = useRef(columns);
+	columnsRef.current = columns;
+	const draggedIdRef = useRef(null);
+	const visibleCountsRef = useRef(new Map());
+	const openEntityRef = useRef(openEntity);
+	openEntityRef.current = openEntity;
+	const confirmRef = useRef(confirm);
+	confirmRef.current = confirm;
+	const toastRef = useRef(toast);
+	toastRef.current = toast;
+
 	const fetchAll = useCallback(async () => {
 		const version = changeVersionRef.current;
 		try {
@@ -140,112 +505,307 @@ export default function KanbanBoard() {
 		if (editingCol && editInputRef.current) editInputRef.current.focus();
 	}, [editingCol]);
 
-	async function moveTask(e, taskId, newStatus) {
-		e.stopPropagation();
-		await handleReorder(taskId, newStatus, null);
-	}
+	const handleReorder = useCallback(
+		async (draggedTaskId, targetStatus, targetTaskId) => {
+			// Always compute ordering from the FULL task list (not the rendered
+			// chunk), so reordering visible cards keeps hidden cards in place.
+			const tasks = tasksRef.current;
+			const columns = columnsRef.current;
+			const dragged = tasks.find((t) => t.id === draggedTaskId);
+			if (!dragged) return;
+			const sourceStatus = dragged.status || columns[0]?.name;
+			if (sourceStatus === targetStatus && draggedTaskId === targetTaskId) return;
 
-	async function handleReorder(draggedTaskId, targetStatus, targetTaskId) {
-		const dragged = tasks.find((t) => t.id === draggedTaskId);
-		if (!dragged) return;
-		const sourceStatus = dragged.status || columns[0]?.name;
-		if (sourceStatus === targetStatus && draggedTaskId === targetTaskId) return;
+			const getOrderedIds = (status) =>
+				tasks
+					.filter((t) => (t.status || columns[0]?.name) === status)
+					.sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+					.map((t) => t.id);
 
-		const getOrderedIds = (status) =>
-			tasks
-				.filter((t) => (t.status || columns[0]?.name) === status)
-				.sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
-				.map((t) => t.id);
-
-		if (sourceStatus === targetStatus) {
-			const ids = getOrderedIds(sourceStatus);
-			const fromIdx = ids.indexOf(draggedTaskId);
-			let toIdx = targetTaskId ? ids.indexOf(targetTaskId) : ids.length;
-			if (fromIdx === -1 || toIdx === -1) return;
-			if (fromIdx < toIdx) toIdx -= 1;
-			// no-op if same position
-			if (fromIdx === toIdx) return;
-			ids.splice(fromIdx, 1);
-			ids.splice(toIdx, 0, draggedTaskId);
-			// optimistic: update positions locally
-			setTasks((prev) =>
-				prev.map((t) => {
-					const idx = ids.indexOf(t.id);
-					if (idx !== -1) return { ...t, position: idx };
-					return t;
-				}),
-			);
-			try {
-				const res = await api.reorderEntities(targetStatus, ids);
-				if (res?.updated_at && Array.isArray(res.updates)) {
-					dispatchEntityChanged({
-						action: 'reorder',
-						source: 'kanban',
-						origin: originRef.current,
-						entityType: 'task',
-						ids,
-						updatedAt: res.updated_at,
-						updates: res.updates,
-					});
-				} else {
-					// Older backend without updated_at: fall back to a plain refresh
-					// so timestamp-sorted views can't go stale.
-					dispatchEntityChanged();
+			if (sourceStatus === targetStatus) {
+				const ids = getOrderedIds(sourceStatus);
+				const fromIdx = ids.indexOf(draggedTaskId);
+				let toIdx = targetTaskId ? ids.indexOf(targetTaskId) : ids.length;
+				if (fromIdx === -1 || toIdx === -1) return;
+				if (fromIdx < toIdx) toIdx -= 1;
+				// no-op if same position
+				if (fromIdx === toIdx) return;
+				ids.splice(fromIdx, 1);
+				ids.splice(toIdx, 0, draggedTaskId);
+				// optimistic: update positions locally
+				setTasks((prev) =>
+					prev.map((t) => {
+						const idx = ids.indexOf(t.id);
+						if (idx !== -1) return { ...t, position: idx };
+						return t;
+					}),
+				);
+				try {
+					const res = await api.reorderEntities(targetStatus, ids);
+					if (res?.updated_at && Array.isArray(res.updates)) {
+						dispatchEntityChanged({
+							action: 'reorder',
+							source: 'kanban',
+							origin: originRef.current,
+							entityType: 'task',
+							ids,
+							updatedAt: res.updated_at,
+							updates: res.updates,
+						});
+					} else {
+						// Older backend without updated_at: fall back to a plain refresh
+						// so timestamp-sorted views can't go stale.
+						dispatchEntityChanged();
+					}
+				} catch {
+					fetchAll();
 				}
-			} catch {
-				fetchAll();
-			}
-		} else {
-			const sourceIds = getOrderedIds(sourceStatus).filter((id) => id !== draggedTaskId);
-			const targetIds = getOrderedIds(targetStatus);
-			let toIdx = targetTaskId ? targetIds.indexOf(targetTaskId) : targetIds.length;
-			if (toIdx === -1) toIdx = targetIds.length;
-			targetIds.splice(toIdx, 0, draggedTaskId);
-			// optimistic
-			setTasks((prev) =>
-				prev.map((t) => {
-					if (t.id === draggedTaskId)
-						return { ...t, status: targetStatus, position: toIdx };
-					const sIdx = sourceIds.indexOf(t.id);
-					if (sIdx !== -1) return { ...t, position: sIdx };
-					const tIdx = targetIds.indexOf(t.id);
-					if (tIdx !== -1 && t.id !== draggedTaskId) return { ...t, position: tIdx };
-					return t;
-				}),
-			);
-			try {
-				const [resSource, resTarget] = await Promise.all([
-					api.reorderEntities(sourceStatus, sourceIds),
-					api.reorderEntities(targetStatus, targetIds),
-				]);
-				const updatedAt = resTarget?.updated_at || resSource?.updated_at || null;
-				if (
-					updatedAt &&
-					Array.isArray(resSource?.updates) &&
-					Array.isArray(resTarget?.updates)
-				) {
-					dispatchEntityChanged({
-						action: 'reorder',
-						source: 'kanban',
-						origin: originRef.current,
-						entityType: 'task',
-						ids: [...sourceIds, ...targetIds],
-						updatedAt,
-						updates: [...resSource.updates, ...resTarget.updates],
-						patches: [{ entityId: draggedTaskId, patch: { status: targetStatus } }],
-					});
-				} else {
-					dispatchEntityChanged();
+			} else {
+				const sourceIds = getOrderedIds(sourceStatus).filter((id) => id !== draggedTaskId);
+				const targetIds = getOrderedIds(targetStatus);
+				let toIdx = targetTaskId ? targetIds.indexOf(targetTaskId) : targetIds.length;
+				if (toIdx === -1) toIdx = targetIds.length;
+				targetIds.splice(toIdx, 0, draggedTaskId);
+				// optimistic
+				setTasks((prev) =>
+					prev.map((t) => {
+						if (t.id === draggedTaskId)
+							return { ...t, status: targetStatus, position: toIdx };
+						const sIdx = sourceIds.indexOf(t.id);
+						if (sIdx !== -1) return { ...t, position: sIdx };
+						const tIdx = targetIds.indexOf(t.id);
+						if (tIdx !== -1 && t.id !== draggedTaskId) return { ...t, position: tIdx };
+						return t;
+					}),
+				);
+				try {
+					const [resSource, resTarget] = await Promise.all([
+						api.reorderEntities(sourceStatus, sourceIds),
+						api.reorderEntities(targetStatus, targetIds),
+					]);
+					const updatedAt = resTarget?.updated_at || resSource?.updated_at || null;
+					if (
+						updatedAt &&
+						Array.isArray(resSource?.updates) &&
+						Array.isArray(resTarget?.updates)
+					) {
+						dispatchEntityChanged({
+							action: 'reorder',
+							source: 'kanban',
+							origin: originRef.current,
+							entityType: 'task',
+							ids: [...sourceIds, ...targetIds],
+							updatedAt,
+							updates: [...resSource.updates, ...resTarget.updates],
+							patches: [
+								{ entityId: draggedTaskId, patch: { status: targetStatus } },
+							],
+						});
+					} else {
+						dispatchEntityChanged();
+					}
+				} catch {
+					fetchAll();
 				}
-			} catch {
-				fetchAll();
 			}
+		},
+		[fetchAll],
+	);
+
+	const handleMove = useCallback(
+		(taskId, status) => {
+			handleReorder(taskId, status, null);
+		},
+		[handleReorder],
+	);
+
+	const handleOpen = useCallback((entity, e) => {
+		if (draggedIdRef.current) return;
+		openEntityRef.current(
+			entity.id,
+			entity.title,
+			entity.type || 'task',
+			entity.status,
+			e.shiftKey,
+		);
+	}, []);
+
+	const handleCardDragStart = useCallback((task, e) => {
+		draggedIdRef.current = task.id;
+		setDraggedId(task.id);
+		e.dataTransfer.setData('text/plain', task.id);
+		e.dataTransfer.effectAllowed = 'move';
+	}, []);
+
+	const handleCardDragEnd = useCallback(() => {
+		draggedIdRef.current = null;
+		setDraggedId(null);
+		setDragOverCol(null);
+		setDragOverTaskId(null);
+	}, []);
+
+	// Shared completion path for the card checkbox and subtask checkbox:
+	// optimistic local completion + a scoped metadata event so other views
+	// patch their copy instead of refetching the whole workspace.
+	const handleToggleDone = useCallback(async (task, completed) => {
+		const patch = { completed };
+		setTasks((prev) =>
+			prev.map((t) => (t.id === task.id ? { ...t, ...patch } : t)),
+		);
+		try {
+			const updated = await api.updateEntity(task.id, patch);
+			clearDraft(task.id);
+			setTasks((prev) =>
+				prev.map((t) =>
+					t.id === task.id
+						? {
+								...t,
+								...patch,
+								...(updated?.updated_at
+									? { updated_at: updated.updated_at }
+									: {}),
+							}
+						: t,
+				),
+			);
+			dispatchEntityUpdate({
+				entity: updated,
+				entityId: task.id,
+				patch,
+				entityType: 'task',
+				source: 'kanban',
+				origin: originRef.current,
+			});
+		} catch {
+			setDraftPatch(task.id, patch);
+			toastRef.current('Offline — change kept locally and will sync', 'warning');
 		}
-	}
+	}, []);
 
-	async function handleDropTask(taskId, newStatus) {
-		return handleReorder(taskId, newStatus, null);
-	}
+	const handleDeleteTask = useCallback(async (task) => {
+		const ok = await confirmRef.current(`Delete "${task.title}"?`, {
+			title: 'Delete task',
+			confirmLabel: 'Delete',
+		});
+		if (!ok) return;
+		try {
+			await api.deleteEntity(task.id);
+			toastRef.current('Task deleted', 'success');
+		} catch (err) {
+			toastRef.current(`Delete failed: ${err.message}`, 'error');
+		}
+		dispatchEntityChanged();
+	}, []);
+
+	const handleToggleSubtask = useCallback(async (child, completed) => {
+		const patch = { completed };
+		setTasks((prev) =>
+			prev.map((t) => (t.id === child.id ? { ...t, ...patch } : t)),
+		);
+		try {
+			const updated = await api.updateEntity(child.id, patch);
+			clearDraft(child.id);
+			setTasks((prev) =>
+				prev.map((t) =>
+					t.id === child.id
+						? {
+								...t,
+								...patch,
+								...(updated?.updated_at
+									? { updated_at: updated.updated_at }
+									: {}),
+							}
+						: t,
+				),
+			);
+			dispatchEntityUpdate({
+				entity: updated,
+				entityId: child.id,
+				patch,
+				entityType: 'task',
+				source: 'kanban',
+				origin: originRef.current,
+			});
+		} catch {
+			setDraftPatch(child.id, patch);
+			toastRef.current('Offline — change kept locally and will sync', 'warning');
+		}
+	}, []);
+
+	const handleCreateSubtask = useCallback(async (parent, title) => {
+		const trimmed = String(title || '').trim();
+		if (!trimmed) return false;
+		await api.createEntity({
+			type: 'task',
+			title: trimmed,
+			status: parent.status,
+			parent_id: parent.id,
+		});
+		setSubDrafts((prev) => (prev[parent.id] ? { ...prev, [parent.id]: '' } : prev));
+		dispatchEntityChanged();
+		return true;
+	}, []);
+
+	const handleDeleteSubtask = useCallback(async (child) => {
+		const ok = await confirmRef.current(`Delete "${child.title}"?`, {
+			title: 'Delete subtask',
+			confirmLabel: 'Delete',
+		});
+		if (!ok) return;
+		try {
+			await api.deleteEntity(child.id);
+			toastRef.current('Subtask deleted', 'success');
+		} catch (err) {
+			toastRef.current(`Delete failed: ${err.message}`, 'error');
+		}
+		dispatchEntityChanged();
+	}, []);
+
+	const handleToggleExpand = useCallback((taskId) => {
+		setExpanded((prev) => ({ ...prev, [taskId]: !prev[taskId] }));
+	}, []);
+
+	const handleOpenSubtasks = useCallback((taskId) => {
+		setExpanded((prev) => (prev[taskId] ? prev : { ...prev, [taskId]: true }));
+	}, []);
+
+	const handleSetSubDraft = useCallback((taskId, value) => {
+		setSubDrafts((prev) => (prev[taskId] === value ? prev : { ...prev, [taskId]: value }));
+	}, []);
+
+	const handleShowMore = useCallback((colId) => {
+		setColumnView((prev) => {
+			const cur = prev[colId] || { limit: CHUNK, showAll: false };
+			if (cur.showAll) return prev;
+			return { ...prev, [colId]: { ...cur, limit: cur.limit + CHUNK } };
+		});
+	}, []);
+
+	const applyShowAll = useCallback((colId) => {
+		setColumnView((prev) => {
+			const cur = prev[colId] || { limit: CHUNK, showAll: false };
+			if (cur.showAll) return prev;
+			return { ...prev, [colId]: { ...cur, showAll: true } };
+		});
+	}, []);
+
+	const handleShowAll = useCallback(
+		(colId, colName, total) => {
+			if (total > SHOW_ALL_CONFIRM) {
+				confirmRef
+					.current(
+						`Show all ${total} cards in "${colName}"? Rendering every card in a very large column can be slow.`,
+						{ title: 'Show all cards', confirmLabel: 'Show all', danger: false },
+					)
+					.then((ok) => {
+						if (ok) applyShowAll(colId);
+					});
+			} else {
+				applyShowAll(colId);
+			}
+		},
+		[applyShowAll],
+	);
 
 	async function createTask(status) {
 		if (!newTaskTitle.trim()) return;
@@ -253,12 +813,26 @@ export default function KanbanBoard() {
 		const m = String(Math.max(0, Math.min(59, parseInt(newTaskMinute) || 0))).padStart(2, '0');
 		const time = h !== '00' || m !== '00' || newTaskHour || newTaskMinute ? `${h}:${m}` : '';
 		const due_date = newTaskDate ? (time ? `${newTaskDate}T${time}` : newTaskDate) : null;
+		const col = columnsRef.current.find((c) => c.name === status);
+		const visibleBefore = visibleCountsRef.current.get(status) || 0;
+		const visibleAfter = visibleBefore + 1;
 		await api.createEntity({ type: 'task', title: newTaskTitle.trim(), status, due_date });
 		setAddingTask(null);
 		setNewTaskTitle('');
 		setNewTaskDate('');
 		setNewTaskHour('');
 		setNewTaskMinute('');
+		if (col && visibleAfter > CHUNK && visibleAfter <= SHOW_ALL_CONFIRM) {
+			// Small/medium chunked column: reveal all (cheap) so the appended card shows.
+			applyShowAll(col.id);
+		} else if (col && visibleAfter > SHOW_ALL_CONFIRM) {
+			// Huge column: don't mount thousands of cards on add. Tell the user
+			// where the task went and offer an explicit (confirmed) reveal.
+			toastRef.current(`Task added at the end of "${status}"`, 'success', {
+				label: 'Show it',
+				onClick: () => handleShowAll(col.id, status, visibleAfter),
+			});
+		}
 		dispatchEntityChanged();
 	}
 
@@ -303,98 +877,57 @@ export default function KanbanBoard() {
 		});
 	}
 
-	function childrenOf(parentId) {
-		return tasks
-			.filter((t) => t.parent_id === parentId)
-			.sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
-	}
+	const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
 
-	function toggleExpanded(id) {
-		setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
-	}
-
-	function setSubDraft(id, value) {
-		setSubDrafts((prev) => ({ ...prev, [id]: value }));
-	}
-
-	function applyLocalTaskPatch(id, patch, updated) {
-		setTasks((prev) =>
-			prev.map((t) =>
-				t.id === id
-					? {
-							...t,
-							...patch,
-							...(updated?.updated_at
-								? { updated_at: updated.updated_at }
-								: {}),
-						}
-					: t,
-			),
-		);
-	}
-
-	// Shared by the card checkbox and subtask checkbox: optimistic local
-	// completion + a scoped metadata event so other views patch their copy
-	// instead of refetching the whole workspace.
-	async function setTaskCompleted(task, completed) {
-		applyLocalTaskPatch(task.id, { completed }, null);
-		try {
-			const updated = await api.updateEntity(task.id, { completed });
-			clearDraft(task.id);
-			applyLocalTaskPatch(task.id, { completed }, updated);
-			dispatchEntityUpdate({
-				entity: updated,
-				entityId: task.id,
-				patch: { completed },
-				entityType: 'task',
-				source: 'kanban',
-				origin: originRef.current,
-			});
-		} catch {
-			setDraftPatch(task.id, { completed });
-			applyLocalTaskPatch(task.id, { completed }, null);
-			toast('Offline — change kept locally and will sync', 'warning');
+	// Group + sort the board once per data change: top-level tasks per column
+	// (full list for counts/progress, visible list with the done filter) and a
+	// subtask map keyed by parent id so cards never re-scan the whole task list.
+	const { allByStatus, visibleByStatus, childrenByParent } = useMemo(() => {
+		const ids = new Set();
+		for (const t of tasks) ids.add(t.id);
+		const topLevel = [];
+		const childMap = new Map();
+		for (const t of tasks) {
+			if (t.parent_id && ids.has(t.parent_id)) {
+				let list = childMap.get(t.parent_id);
+				if (!list) {
+					list = [];
+					childMap.set(t.parent_id, list);
+				}
+				list.push(t);
+			} else {
+				topLevel.push(t);
+			}
 		}
-	}
-
-	async function toggleSubtask(child, completed) {
-		await setTaskCompleted(child, completed);
-	}
-
-	async function createSubtask(parent) {
-		const title = (subDrafts[parent.id] || '').trim();
-		if (!title) return;
-		await api.createEntity({
-			type: 'task',
-			title,
-			status: parent.status,
-			parent_id: parent.id,
-		});
-		setSubDrafts((prev) => ({ ...prev, [parent.id]: '' }));
-		dispatchEntityChanged();
-	}
-
-	async function deleteSubtask(child) {
-		const ok = await confirm(`Delete "${child.title}"?`, {
-			title: 'Delete subtask',
-			confirmLabel: 'Delete',
-		});
-		if (!ok) return;
-		try {
-			await api.deleteEntity(child.id);
-			toast('Subtask deleted', 'success');
-		} catch (err) {
-			toast(`Delete failed: ${err.message}`, 'error');
+		for (const list of childMap.values()) list.sort(byPosition);
+		const defaultStatus = columns[0]?.name;
+		const all = new Map();
+		for (const t of topLevel) {
+			const status = t.status || defaultStatus;
+			let list = all.get(status);
+			if (!list) {
+				list = [];
+				all.set(status, list);
+			}
+			list.push(t);
 		}
-		dispatchEntityChanged();
-	}
+		const visible = new Map();
+		for (const [status, list] of all) {
+			list.sort(byPosition);
+			visible.set(status, showDone ? list : list.filter((t) => !t.completed));
+		}
+		return { allByStatus: all, visibleByStatus: visible, childrenByParent: childMap };
+	}, [tasks, columns, showDone]);
+
+	const visibleCounts = useMemo(() => {
+		const counts = new Map();
+		for (const [status, list] of visibleByStatus) counts.set(status, list.length);
+		return counts;
+	}, [visibleByStatus]);
+	visibleCountsRef.current = visibleCounts;
 
 	if (loading) return <div className="loading">Loading board...</div>;
 	if (error) return <div className="error-message">{error}</div>;
-
-	const topLevelTasks = tasks.filter(
-		(t) => !t.parent_id || !tasks.some((p) => p.id === t.parent_id),
-	);
 
 	return (
 		<div>
@@ -421,23 +954,18 @@ export default function KanbanBoard() {
 			) : (
 				<div className="kanban-board">
 					{columns.map((col, colIdx) => {
-						const colTasks = topLevelTasks
-							.filter(
-								(t) =>
-									(t.status || columns[0]?.name) === col.name &&
-									(showDone || !t.completed),
-							)
-							.sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+						const colTasks = visibleByStatus.get(col.name) || EMPTY_LIST;
 						const isOver = dragOverCol === col.name;
-						const colAll = topLevelTasks.filter(
-							(t) => (t.status || columns[0]?.name) === col.name,
-						);
+						const colAll = allByStatus.get(col.name) || EMPTY_LIST;
 						const railPct = colAll.length
 							? Math.round(
 									(colAll.filter((t) => t.completed).length / colAll.length) *
 										100,
 								)
 							: 0;
+						const prevStatus = colIdx > 0 ? columns[colIdx - 1].name : null;
+						const nextStatus =
+							colIdx < columns.length - 1 ? columns[colIdx + 1].name : null;
 						return (
 							<div
 								key={col.id}
@@ -474,7 +1002,9 @@ export default function KanbanBoard() {
 								onDrop={(e) => {
 									e.preventDefault();
 									setDragOverCol(null);
-									const id = e.dataTransfer.getData('text/plain') || draggedId;
+									const id =
+										e.dataTransfer.getData('text/plain') ||
+										draggedIdRef.current;
 									if (id) {
 										// same position-based targeting as dragover, so the
 										// task always lands exactly where the line showed
@@ -493,6 +1023,7 @@ export default function KanbanBoard() {
 										handleReorder(id, col.name, targetId);
 									}
 									setDragOverTaskId(null);
+									draggedIdRef.current = null;
 									setDraggedId(null);
 								}}
 							>
@@ -518,9 +1049,19 @@ export default function KanbanBoard() {
 									) : (
 										<span
 											className="col-name"
+											role="button"
+											tabIndex={0}
+											aria-label={`Rename column ${col.name}`}
 											onClick={() => {
 												setEditingCol(col.id);
 												setEditColName(col.name);
+											}}
+											onKeyDown={(e) => {
+												if (e.key === 'Enter' || e.key === 'F2') {
+													e.preventDefault();
+													setEditingCol(col.id);
+													setEditColName(col.name);
+												}
 											}}
 										>
 											{col.name}
@@ -535,7 +1076,9 @@ export default function KanbanBoard() {
 										}}
 									>
 										<button
+											type="button"
 											className="kanban-add-btn"
+											aria-label={`Add task to ${col.name}`}
 											onClick={() => {
 												setAddingTask(col.name);
 												setNewTaskTitle('');
@@ -548,9 +1091,11 @@ export default function KanbanBoard() {
 											<Plus size={14} />
 										</button>
 										<button
+											type="button"
 											className="kanban-col-delete"
 											onClick={() => deleteColumn(col)}
 											title="Delete column"
+											aria-label={`Delete column ${col.name}`}
 										>
 											<X size={14} />
 										</button>
@@ -625,289 +1170,35 @@ export default function KanbanBoard() {
 									</div>
 								)}
 								<div className="kanban-cards">
-									{colTasks.map((task) => {
-										const idx = columns.findIndex(
-											(c) => c.name === (task.status || columns[0]?.name),
-										);
-										const isDragging = draggedId === task.id;
-										const isDropTarget =
-											dragOverTaskId === task.id && draggedId !== task.id;
-										const children = childrenOf(task.id);
-										const doneCount = children.filter(
-											(c) => c.completed,
-										).length;
-										const isOpen = !!expanded[task.id];
-										return (
-											<div
-												key={task.id}
-												className={`kanban-card${isDragging ? ' dragging' : ''}${isDropTarget ? ' drop-before' : ''}${task.completed ? ' done' : ''}`}
-												data-id={task.id}
-												draggable
-												onDragStart={(e) => {
-													setDraggedId(task.id);
-													e.dataTransfer.setData('text/plain', task.id);
-													e.dataTransfer.effectAllowed = 'move';
-												}}
-												onDragOver={(e) => {
-													// targeting is computed by the column handler from
-													// the cursor position — cards just allow the drop
-													e.preventDefault();
-												}}
-												onDragEnd={() => {
-													setDraggedId(null);
-													setDragOverCol(null);
-													setDragOverTaskId(null);
-												}}
-												onClick={(e) => {
-													// don't open if this was a drag
-													if (draggedId) return;
-													openEntity(
-														task.id,
-														task.title,
-														task.type || 'task',
-														task.status,
-														e.shiftKey,
-													);
-												}}
-											>
-												<div
-													className="kanban-card-actions"
-													onClick={(e) => e.stopPropagation()}
-												>
-													{children.length > 0 ? (
-														<button
-															className="kanban-card-btn"
-															onClick={(e) => {
-																e.stopPropagation();
-																toggleExpanded(task.id);
-															}}
-															title={
-																isOpen
-																	? 'Hide subtasks'
-																	: 'Show subtasks'
-															}
-														>
-															{isOpen ? (
-																<ChevronUp size={13} />
-															) : (
-																<ChevronDown size={13} />
-															)}
-														</button>
-													) : (
-														<button
-															className="kanban-card-btn"
-															onClick={(e) => {
-																e.stopPropagation();
-																setExpanded((prev) => ({
-																	...prev,
-																	[task.id]: true,
-																}));
-															}}
-															title="Add subtask"
-														>
-															<Plus size={13} />
-														</button>
-													)}
-													{idx > 0 && (
-														<button
-															className="kanban-card-btn"
-															onClick={(e) =>
-																moveTask(
-																	e,
-																	task.id,
-																	columns[idx - 1].name,
-																)
-															}
-															title="Move left"
-														>
-															<ArrowLeft size={13} />
-														</button>
-													)}
-													{idx < columns.length - 1 && (
-														<button
-															className="kanban-card-btn"
-															onClick={(e) =>
-																moveTask(
-																	e,
-																	task.id,
-																	columns[idx + 1].name,
-																)
-															}
-															title="Move right"
-														>
-															<ArrowRight size={13} />
-														</button>
-													)}
-													<button
-														className="kanban-card-btn kanban-card-delete"
-														onClick={async (e) => {
-															e.stopPropagation();
-															const ok = await confirm(
-																`Delete "${task.title}"?`,
-																{
-																	title: 'Delete task',
-																	confirmLabel: 'Delete',
-																},
-															);
-															if (!ok) return;
-															try {
-																await api.deleteEntity(task.id);
-																toast('Task deleted', 'success');
-															} catch (err) {
-																toast(
-																	`Delete failed: ${err.message}`,
-																	'error',
-																);
-															}
-															dispatchEntityChanged();
-														}}
-														title="Delete"
-													>
-														<X size={13} />
-													</button>
-												</div>
-												<div className="kanban-card-title-row">
-													<label
-														className="kanban-checkbox"
-														onClick={(e) => e.stopPropagation()}
-													>
-														<input
-															type="checkbox"
-															checked={!!task.completed}
-															onChange={(e) => {
-																e.stopPropagation();
-																setTaskCompleted(
-																	task,
-																	e.target.checked ? 1 : 0,
-																);
-															}}
-														/>
-														<span className="kanban-checkbox-visual" />
-													</label>
-													<div
-														className={`kanban-card-title${task.completed ? ' done' : ''}`}
-													>
-														{task.title}
-													</div>
-												</div>
-												<div className="kanban-card-meta">
-													{task.due_date && (
-														<span
-															className={`kanban-due${dueClass(task.due_date, task.completed)}`}
-														>
-															{formatDate(task.due_date)}
-														</span>
-													)}
-													{task.category_id &&
-														(() => {
-															const catKan = categories.find(
-																(c) => c.id === task.category_id,
-															);
-															return catKan ? (
-																<span
-																	className="cal-event-dot"
-																	title={catKan.name}
-																	style={{
-																		background: entityDotColor(
-																			task,
-																			catKan,
-																		),
-																	}}
-																/>
-															) : null;
-														})()}
-													{parseTags(task.tags).map((tag) => (
-														<span
-															key={tag}
-															className="note-tag note-tag-hash kanban-card-tag"
-														>
-															#{tag}
-														</span>
-													))}
-													{children.length > 0 && (
-														<span
-															className={`kanban-sub-progress${doneCount === children.length ? ' all' : ''}`}
-															onClick={(e) => {
-																e.stopPropagation();
-																toggleExpanded(task.id);
-															}}
-															title={`${doneCount} of ${children.length} subtasks done`}
-														>
-															{doneCount}/{children.length}
-														</span>
-													)}
-												</div>
-												{isOpen && (
-													<div
-														className="kanban-subtasks"
-														onClick={(e) => e.stopPropagation()}
-													>
-														{children.map((c) => (
-															<div
-																key={c.id}
-																className="kanban-subtask-row"
-															>
-																<label className="kanban-checkbox">
-																	<input
-																		type="checkbox"
-																		checked={!!c.completed}
-																		onChange={(e) =>
-																			toggleSubtask(
-																				c,
-																				e.target.checked
-																					? 1
-																					: 0,
-																			)
-																		}
-																	/>
-																	<span className="kanban-checkbox-visual" />
-																</label>
-																<span
-																	className={`kanban-subtask-title${c.completed ? ' done' : ''}`}
-																	onClick={(e) =>
-																		openEntity(
-																			c.id,
-																			c.title,
-																			c.type || 'task',
-																			c.status,
-																			e.shiftKey,
-																		)
-																	}
-																>
-																	{c.title}
-																</span>
-																<button
-																	className="kanban-card-btn kanban-card-delete"
-																	title="Delete subtask"
-																	onClick={() => deleteSubtask(c)}
-																>
-																	<X
-																		size={12}
-																		strokeWidth={1.75}
-																	/>
-																</button>
-															</div>
-														))}
-														<input
-															className="kanban-subtask-add-input"
-															placeholder="+ Add subtask"
-															value={subDrafts[task.id] || ''}
-															autoFocus={children.length === 0}
-															onChange={(e) =>
-																setSubDraft(task.id, e.target.value)
-															}
-															onKeyDown={(e) => {
-																if (e.key === 'Enter')
-																	createSubtask(task);
-																if (e.key === 'Escape')
-																	setSubDraft(task.id, '');
-															}}
-														/>
-													</div>
-												)}
-											</div>
-										);
-									})}
+									<KanbanCardList
+										tasks={colTasks}
+										columnId={col.id}
+										columnName={col.name}
+										limit={columnView[col.id]?.limit ?? CHUNK}
+										showAll={!!columnView[col.id]?.showAll}
+										expanded={expanded}
+										subDrafts={subDrafts}
+										childrenByParent={childrenByParent}
+										categoryById={categoryById}
+										draggedId={draggedId}
+										dragOverTaskId={dragOverTaskId}
+										prevStatus={prevStatus}
+										nextStatus={nextStatus}
+										onOpen={handleOpen}
+										onToggleDone={handleToggleDone}
+										onMove={handleMove}
+										onDelete={handleDeleteTask}
+										onDragStart={handleCardDragStart}
+										onDragEnd={handleCardDragEnd}
+										onToggleSubtask={handleToggleSubtask}
+										onCreateSubtask={handleCreateSubtask}
+										onDeleteSubtask={handleDeleteSubtask}
+										onToggleExpand={handleToggleExpand}
+										onOpenSubtasks={handleOpenSubtasks}
+										onSetSubDraft={handleSetSubDraft}
+										onShowMore={handleShowMore}
+										onShowAll={handleShowAll}
+									/>
 									{colTasks.length === 0 && (
 										<div className="kanban-empty-drop">Drop a task here</div>
 									)}
