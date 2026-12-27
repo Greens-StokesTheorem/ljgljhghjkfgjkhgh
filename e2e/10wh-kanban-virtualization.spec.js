@@ -65,7 +65,19 @@ test("kanban chunks large columns: 50-card window, Show more, Show all, checkbox
 		await expect(column.locator(".kanban-more-count")).toHaveText(
 			"Showing 50 of 120",
 		);
+		await expect(column.locator(".kanban-more-count")).toHaveAttribute(
+			"aria-live",
+			"polite",
+		);
 		await expect(column.locator(".kanban-show-more")).toHaveText("Show 50 more");
+		await expect(column.locator(".kanban-show-more")).toHaveAttribute(
+			"aria-label",
+			`Show 50 more cards in ${colName}`,
+		);
+		await expect(column.locator(".kanban-show-all")).toHaveAttribute(
+			"aria-label",
+			`Show all 120 cards in ${colName}`,
+		);
 
 		await column.locator(".kanban-show-more").click();
 		await expect(column.locator(".kanban-card")).toHaveCount(100);
@@ -156,6 +168,65 @@ test("kanban chunked column keeps drag reorder, add task, subtask, and rename wo
 		const afterDrag = (await orderedColumnTasks()).map((t) => t.id);
 		expect(afterDrag.slice(3)).toEqual(before.slice(3).map((t) => t.id));
 
+		// Dropping below the rendered chunk (cursor below every rendered card,
+		// at the New task row) appends to the end of the FULL column, preserving
+		// the order of hidden cards. Synthetic DragEvents make the drop point
+		// deterministic (Playwright dragTo scrolls the tall column mid-drag).
+		await page.evaluate(
+			({ colName: name, id }) => {
+				const col = [...document.querySelectorAll(".kanban-column")].find((c) =>
+					c.textContent.includes(name),
+				);
+				const src = col.querySelector(`.kanban-card[data-id="${id}"]`);
+				const addBtn = col.querySelector(".kanban-card-add");
+				const rect = addBtn.getBoundingClientRect();
+				const clientY = rect.top + rect.height / 2;
+				const dt = new DataTransfer();
+				src.dispatchEvent(
+					new DragEvent("dragstart", {
+						bubbles: true,
+						cancelable: true,
+						dataTransfer: dt,
+					}),
+				);
+				col.dispatchEvent(
+					new DragEvent("dragover", {
+						bubbles: true,
+						cancelable: true,
+						dataTransfer: dt,
+						clientY,
+					}),
+				);
+				col.dispatchEvent(
+					new DragEvent("drop", {
+						bubbles: true,
+						cancelable: true,
+						dataTransfer: dt,
+						clientY,
+					}),
+				);
+				src.dispatchEvent(
+					new DragEvent("dragend", {
+						bubbles: true,
+						cancelable: true,
+						dataTransfer: dt,
+					}),
+				);
+			},
+			{ colName, id: before[0].id },
+		);
+		const expectedFull = [
+			before[1].id,
+			...before.slice(2).map((t) => t.id),
+			before[0].id,
+		].join(",");
+		await expect
+			.poll(async () => {
+				const ids = (await orderedColumnTasks()).map((t) => t.id);
+				return ids.join(",");
+			})
+			.toBe(expectedFull);
+
 		// Add a task inline from the column footer; it is appended at the end
 		// and the column reveals it.
 		const addedTitle = `KV Added ${stamp}`;
@@ -199,7 +270,7 @@ test("kanban chunked column keeps drag reorder, add task, subtask, and rename wo
 			})
 			.toBe(1);
 
-		// Column rename still works on a chunked column
+		// Column rename still works on a chunked column and keeps its window
 		const renamed = `${colName} R`;
 		await column.locator(".col-name").click();
 		const editInput = page.locator(".col-edit-input");
@@ -218,6 +289,235 @@ test("kanban chunked column keeps drag reorder, add task, subtask, and rename wo
 			await cleanupEntity(request, subtaskId);
 			await cleanupColumn(request, colId);
 		} catch {}
+	}
+});
+
+test("expanded subtasks survive Show done hiding the card; column delete still works", async ({
+	page,
+	request,
+}) => {
+	test.setTimeout(90000);
+	const colName = `KVExp ${stamp}`;
+	let colId = null;
+	let parentId = null;
+	let childId = null;
+	try {
+		const col = await createColumn(request, colName);
+		colId = col.id;
+		const parent = await createTask(request, {
+			title: `KV Exp ${stamp}`,
+			status: colName,
+		});
+		parentId = parent.id;
+		const child = await createTask(request, {
+			title: `KV Exp Sub ${stamp}`,
+			status: colName,
+			parent_id: parent.id,
+		});
+		childId = child.id;
+
+		await page.goto("/board");
+		const column = page.locator(".kanban-column", { hasText: colName });
+		const card = column.locator(`.kanban-card[data-id="${parent.id}"]`);
+		await expect(card).toBeVisible();
+		await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
+		await card.hover();
+		await page.waitForTimeout(400);
+		await card.locator('button[title="Show subtasks"]').click();
+		const subRow = card.locator(".kanban-subtask-row", {
+			hasText: `KV Exp Sub ${stamp}`,
+		});
+		await expect(subRow).toBeVisible();
+
+		// Complete the parent -> showDone off hides + unmounts the card
+		await card.locator(".kanban-card-title-row .kanban-checkbox-visual").click();
+		await expect(column.locator(".kanban-card")).toHaveCount(0);
+
+		// Show done remounts it; expanded subtask state is still there
+		await page.locator(".show-done-toggle .show-done-visual").click();
+		const cardAgain = column.locator(`.kanban-card[data-id="${parent.id}"]`);
+		await expect(cardAgain).toBeVisible();
+		await expect(
+			cardAgain.locator(".kanban-subtask-row", { hasText: `KV Exp Sub ${stamp}` }),
+		).toBeVisible();
+
+		// Delete the column from the UI (confirm modal) -> tasks move to no column
+		await column.evaluate((el) => el.scrollIntoView({ block: "center" }));
+		await page.waitForTimeout(200);
+		await column.locator('button[title="Delete column"]').click();
+		await page.locator(".confirm-modal .btn-danger").click();
+		await expect(page.locator(".kanban-column", { hasText: colName })).toHaveCount(0);
+		await expect
+			.poll(async () => {
+				const r = await request.get(`${API}/api/entities/${parent.id}`);
+				return (await r.json()).status;
+			})
+			.toBe(null);
+		const childRes = await (await request.get(`${API}/api/entities/${child.id}`)).json();
+		expect(childRes.parent_id).toBe(parent.id);
+	} finally {
+		await cleanupEntity(request, parentId);
+		await cleanupEntity(request, childId);
+		await cleanupColumn(request, colId);
+	}
+});
+
+test("big columns confirm Show all and inline add keeps the chunk", async ({
+	page,
+	request,
+}) => {
+	test.setTimeout(120000);
+	const colName = `KVBig ${stamp}`;
+	let colId = null;
+	const taskIds = [];
+	let addedId = null;
+	try {
+		const col = await createColumn(request, colName);
+		colId = col.id;
+		const created = await Promise.all(
+			Array.from({ length: 260 }, (_, i) =>
+				createTask(request, {
+					title: `KV Big ${stamp} ${i}`,
+					status: colName,
+				}),
+			),
+		);
+		for (const t of created) taskIds.push(t.id);
+
+		await page.goto("/board");
+		const column = page.locator(".kanban-column", { hasText: colName });
+		await expect(column.locator(".kanban-card")).toHaveCount(50);
+		await expect(column.locator(".kanban-more-count")).toHaveText(
+			"Showing 50 of 260",
+		);
+
+		// Inline add in a >250 column stays chunked and offers a reveal action
+		const addedTitle = `KV Big Added ${stamp}`;
+		await column.locator(".kanban-card-add").click();
+		const titleInput = column.locator(
+			'.task-add-input[placeholder="Task title..."]',
+		);
+		await titleInput.fill(addedTitle);
+		await titleInput.press("Enter");
+		await expect(column.locator(".kanban-column-count")).toHaveText("261");
+		await expect(column.locator(".kanban-card")).toHaveCount(50);
+		await expect(column.locator(".kanban-more-count")).toHaveText(
+			"Showing 50 of 261",
+		);
+		const toast = page.locator(".toast", {
+			hasText: `Task added at the end of "${colName}"`,
+		});
+		await expect(toast).toBeVisible();
+		const added = await findTaskByTitle(request, addedTitle);
+		expect(added).toBeTruthy();
+		addedId = added.id;
+
+		// Toast action asks for confirmation before revealing 261 cards
+		await toast.locator(".toast-action").click();
+		const modal = page.locator(".confirm-modal");
+		await expect(modal).toBeVisible();
+		await expect(modal).toContainText("Show all 261 cards");
+		await modal.locator(".btn-ghost").click();
+		await expect(modal).toHaveCount(0);
+		await expect(column.locator(".kanban-card")).toHaveCount(50);
+
+		// Show all confirms on >250 columns, then renders every card
+		await column.locator(".kanban-show-all").click();
+		await expect(modal).toBeVisible();
+		await modal.locator(".btn-primary").click();
+		await expect(column.locator(".kanban-card")).toHaveCount(261);
+		await expect(column.locator(".kanban-more")).toHaveCount(0);
+	} finally {
+		for (const id of taskIds) await cleanupEntity(request, id);
+		await cleanupEntity(request, addedId);
+		await cleanupColumn(request, colId);
+	}
+});
+
+test("Done column stays chunked with Show done and loads more", async ({
+	page,
+	request,
+}) => {
+	test.setTimeout(90000);
+	const taskIds = [];
+	try {
+		const created = await Promise.all(
+			Array.from({ length: 60 }, (_, i) =>
+				createTask(request, {
+					title: `KV Done ${stamp} ${i}`,
+					status: "Done",
+					completed: 1,
+				}),
+			),
+		);
+		for (const t of created) taskIds.push(t.id);
+
+		await page.goto("/board");
+		const doneCol = page.locator(".kanban-column", {
+			has: page.locator(".col-name", { hasText: /^Done$/ }),
+		});
+		await expect(doneCol.locator(".kanban-card")).toHaveCount(0);
+		await page.locator(".show-done-toggle .show-done-visual").click();
+		await expect(doneCol.locator(".kanban-card")).toHaveCount(50);
+		await expect(doneCol.locator(".kanban-more-count")).toHaveText(
+			"Showing 50 of 60",
+		);
+		await doneCol.locator(".kanban-show-more").click();
+		await expect(doneCol.locator(".kanban-card")).toHaveCount(60);
+		await expect(doneCol.locator(".kanban-more")).toHaveCount(0);
+	} finally {
+		for (const id of taskIds) await cleanupEntity(request, id);
+	}
+});
+
+test("chunk footer works on mobile and column name is keyboard editable", async ({
+	page,
+	request,
+}) => {
+	test.setTimeout(90000);
+	const colName = `KVMob ${stamp}`;
+	let colId = null;
+	const taskIds = [];
+	try {
+		const col = await createColumn(request, colName);
+		colId = col.id;
+		const created = await Promise.all(
+			Array.from({ length: 55 }, (_, i) =>
+				createTask(request, {
+					title: `KV Mob ${stamp} ${i}`,
+					status: colName,
+				}),
+			),
+		);
+		for (const t of created) taskIds.push(t.id);
+
+		await page.setViewportSize({ width: 390, height: 780 });
+		await page.goto("/board");
+		const column = page.locator(".kanban-column", { hasText: colName });
+		await expect(column.locator(".kanban-card")).toHaveCount(50);
+		const showMore = column.locator(".kanban-show-more");
+		await expect(showMore).toBeVisible();
+		await expect(showMore).toHaveAttribute(
+			"aria-label",
+			`Show 5 more cards in ${colName}`,
+		);
+		// Keyboard activation of Show more loads the remaining cards
+		await showMore.focus();
+		await page.keyboard.press("Enter");
+		await expect(column.locator(".kanban-card")).toHaveCount(55);
+		await expect(column.locator(".kanban-more")).toHaveCount(0);
+
+		// Column name is a keyboard-focusable rename control
+		const colNameEl = column.locator(".col-name");
+		await expect(colNameEl).toHaveAttribute("role", "button");
+		await colNameEl.focus();
+		await page.keyboard.press("Enter");
+		await expect(page.locator(".col-edit-input")).toBeVisible();
+		await page.keyboard.press("Escape");
+		await expect(page.locator(".col-edit-input")).toHaveCount(0);
+	} finally {
+		for (const id of taskIds) await cleanupEntity(request, id);
+		await cleanupColumn(request, colId);
 	}
 });
 

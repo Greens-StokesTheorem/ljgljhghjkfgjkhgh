@@ -8,27 +8,22 @@ const RELEASES = [
 				label: '🎨 Views',
 				items: [
 					'Each Kanban column now renders its first 50 visible cards with a footer showing Showing 50 of N, a Show more button that appends the next 50, and a sticky Show all. Columns with 50 or fewer visible cards render exactly as before, with no footer.',
-					'Header counts and the done-progress rail are still computed over the full column list, independent of how many cards are rendered. Adding a task inline reveals the column so the newly appended card is visible; Show done reveals the Done column in chunks too (50 of 340, etc.).',
-					'TaskCard is memoized and subtask expand/draft state lives inside the card, so toggling a checkbox or opening subtasks no longer re-renders every card. Column grouping, sorting, done filtering and the subtask map are computed once per data change; rendering a column no longer rescans the whole task list per card.',
-					'Drag-and-drop, move-left/right, inline add, subtask add/toggle/delete, and column add/rename/delete are unchanged. Reorder still computes positions from the full task array, so dragging a visible card keeps hidden cards in their relative order; dropping below the loaded chunk appends to the end of the full column.',
+					'Header counts and the done-progress rail are still computed over the full column list, independent of how many cards are rendered. Show done reveals the Done column in chunks too (50 of 340, etc.). Columns larger than 250 cards confirm before Show all ("Show all 260 cards in …? Rendering every card in a very large column can be slow."); Cancel leaves the chunk intact. Inline add in a >250 column keeps the chunk and shows a toast "Task added at the end of …" with a Show it action that goes through the same confirmation; columns up to 250 still reveal the added card immediately.',
+					'TaskCard is memoized and the chunk window (limit + Show all) lives in KanbanBoard keyed by column id, so it survives renames, refetches and remounts (not persisted across reloads, so huge boards always start chunked). Subtask expand and draft state also live in KanbanBoard keyed by task id: a card hidden by Show done (unmounted) comes back with its expanded subtasks. Column grouping, sorting, done filtering and the subtask map are computed once per data change; rendering a column no longer rescans the whole task list per card.',
+					'Drag-and-drop, move-left/right, inline add, subtask add/toggle/delete, and column add/rename/delete are unchanged. Reorder still computes positions from the full task array, so dragging a visible card keeps hidden cards in their relative order; dropping below the loaded chunk appends to the end of the full column. Show more / Show all carry descriptive aria-labels, "Showing N of M" is aria-live=polite, the column name is a keyboard-focusable rename control (Enter/F2), icon buttons are type=button with aria-labels, and the footer wraps with larger touch targets at ≤900px.',
 				],
 			},
 			{
 				label: '🛡️ Reliability',
 				items: [
 					'Removed the per-card tasks.filter/tasks.some scans (O(cards × tasks) on every render) in favour of one set/map build per fetch.',
-				],
-			},
-			{
-				label: '🛡️ Reliability',
-				items: [
-					'Removed the per-card tasks.filter/tasks.some scans (O(cards × tasks) on every render) in favour of one set/map build per fetch.',
+					'Guarded accidental full-column mounts: Show all on >250-card columns asks for confirmation, and inline add in a >250 column no longer force-renders thousands of cards (toast + explicit confirmed reveal instead).',
 				],
 			},
 			{
 				label: '🧪 Tests',
 				items: [
-					'New e2e/10wh-kanban-virtualization.spec.js: creates 120 tasks in a fresh column and asserts the 50-card window, count text, Show more, Show all, checkbox toggle and Show done; creates 60 tasks in a second column and asserts drag reorder preserves the hidden tail, inline add reveals the new card, subtask add/toggle and column rename still work; verifies small columns render no footer. Every task, subtask and column is permanently deleted in cleanup.',
+					'e2e/10wh-kanban-virtualization.spec.js (7 tests): 120-task column asserts the 50-card window, aria labels/count text, Show more, Show all, checkbox toggle and Show done; 60-task column asserts drag reorder, drop-below-chunk appends to the full column end while preserving the hidden tail, inline add reveal, subtask add/toggle and column rename; expanded subtasks survive Show done hiding/remounting the card and column delete via confirm moves tasks to no column; a 260-task column asserts Show all confirmation (cancel/confirm) and inline add keeping the chunk with toast Show it → confirm; Done column stays chunked with Show done and loads more; mobile footer keyboard activation + keyboard column rename; small columns render no footer. Every task, subtask and column is permanently deleted in cleanup.',
 				],
 			},
 		],

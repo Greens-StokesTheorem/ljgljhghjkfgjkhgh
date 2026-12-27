@@ -15,6 +15,9 @@ const RAILS = ['var(--accent)', 'var(--accent-3)', 'var(--accent-2)'];
 // Cards rendered per column before the "Show more" chunk footer appears.
 // Keeps huge boards (thousands of tasks) from mounting every card at once.
 const CHUNK = 50;
+// Columns larger than this confirm before "Show all" renders every card (and
+// inline add in such a column offers a toast action instead of force-rendering).
+const SHOW_ALL_CONFIRM = 250;
 
 const EMPTY_LIST = [];
 const NO_CHILDREN = [];
@@ -56,7 +59,8 @@ function dueClass(dateStr, completed) {
 }
 
 // One task card. Memoized so checkbox/subtask/drag state changes only re-render
-// the affected card; subtask expand + draft state stay local to the card.
+// the affected card. Expand + draft state live in KanbanBoard (keyed by task
+// id) so a card that unmounts (Show done hidden, column changes) keeps them.
 const TaskCard = memo(function TaskCard({
 	task,
 	subtasks,
@@ -65,6 +69,8 @@ const TaskCard = memo(function TaskCard({
 	nextStatus,
 	isDragging,
 	isDropTarget,
+	isOpen,
+	subDraft,
 	onOpen,
 	onToggleDone,
 	onMove,
@@ -74,22 +80,23 @@ const TaskCard = memo(function TaskCard({
 	onToggleSubtask,
 	onCreateSubtask,
 	onDeleteSubtask,
+	onToggleExpand,
+	onOpenSubtasks,
+	onSetSubDraft,
 }) {
-	const [open, setOpen] = useState(false);
-	const [draft, setDraft] = useState('');
+	const open = isOpen;
+	const draft = subDraft;
 	const hasSubtasks = subtasks.length > 0;
 	const doneCount = subtasks.reduce((n, c) => n + (c.completed ? 1 : 0), 0);
 
 	async function submitSubtask() {
 		const title = draft.trim();
 		if (!title) return;
-		let ok = false;
 		try {
-			ok = await onCreateSubtask(task, title);
+			await onCreateSubtask(task, title);
 		} catch {
-			ok = false;
+			// keep the draft so the user can retry
 		}
-		if (ok) setDraft('');
 	}
 
 	return (
@@ -109,58 +116,69 @@ const TaskCard = memo(function TaskCard({
 			<div className="kanban-card-actions" onClick={(e) => e.stopPropagation()}>
 				{hasSubtasks ? (
 					<button
+						type="button"
 						className="kanban-card-btn"
 						onClick={(e) => {
 							e.stopPropagation();
-							setOpen((v) => !v);
+							onToggleExpand(task.id);
 						}}
 						title={open ? 'Hide subtasks' : 'Show subtasks'}
+						aria-label={open ? 'Hide subtasks' : 'Show subtasks'}
+						aria-expanded={open}
 					>
 						{open ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
 					</button>
 				) : (
 					<button
+						type="button"
 						className="kanban-card-btn"
 						onClick={(e) => {
 							e.stopPropagation();
-							setOpen(true);
+							onOpenSubtasks(task.id);
 						}}
 						title="Add subtask"
+						aria-label="Add subtask"
 					>
 						<Plus size={13} />
 					</button>
 				)}
 				{prevStatus && (
 					<button
+						type="button"
 						className="kanban-card-btn"
 						onClick={(e) => {
 							e.stopPropagation();
 							onMove(task.id, prevStatus);
 						}}
 						title="Move left"
+						aria-label="Move left"
 					>
 						<ArrowLeft size={13} />
 					</button>
 				)}
 				{nextStatus && (
 					<button
+						type="button"
 						className="kanban-card-btn"
 						onClick={(e) => {
 							e.stopPropagation();
 							onMove(task.id, nextStatus);
 						}}
 						title="Move right"
+						aria-label="Move right"
 					>
 						<ArrowRight size={13} />
 					</button>
 				)}
 				<button
+					type="button"
 					className="kanban-card-btn kanban-card-delete"
 					onClick={(e) => {
 						e.stopPropagation();
 						onDelete(task);
 					}}
 					title="Delete"
+					aria-label="Delete task"
 				>
 					<X size={13} />
 				</button>
@@ -204,9 +222,20 @@ const TaskCard = memo(function TaskCard({
 				{hasSubtasks && (
 					<span
 						className={`kanban-sub-progress${doneCount === subtasks.length ? ' all' : ''}`}
+						role="button"
+						tabIndex={0}
+						aria-expanded={open}
+						aria-label={`${doneCount} of ${subtasks.length} subtasks done`}
 						onClick={(e) => {
 							e.stopPropagation();
-							setOpen((v) => !v);
+							onToggleExpand(task.id);
+						}}
+						onKeyDown={(e) => {
+							if (e.key === 'Enter' || e.key === ' ') {
+								e.preventDefault();
+								e.stopPropagation();
+								onToggleExpand(task.id);
+							}
 						}}
 						title={`${doneCount} of ${subtasks.length} subtasks done`}
 					>
@@ -233,8 +262,10 @@ const TaskCard = memo(function TaskCard({
 								{c.title}
 							</span>
 							<button
+								type="button"
 								className="kanban-card-btn kanban-card-delete"
 								title="Delete subtask"
+								aria-label={`Delete subtask ${c.title}`}
 								onClick={() => onDeleteSubtask(c)}
 							>
 								<X size={12} strokeWidth={1.75} />
@@ -246,10 +277,11 @@ const TaskCard = memo(function TaskCard({
 						placeholder="+ Add subtask"
 						value={draft}
 						autoFocus={!hasSubtasks}
-						onChange={(e) => setDraft(e.target.value)}
+						aria-label="Add subtask"
+						onChange={(e) => onSetSubDraft(task.id, e.target.value)}
 						onKeyDown={(e) => {
 							if (e.key === 'Enter') submitSubtask();
-							if (e.key === 'Escape') setDraft('');
+							if (e.key === 'Escape') onSetSubDraft(task.id, '');
 						}}
 					/>
 				</div>
@@ -260,9 +292,16 @@ const TaskCard = memo(function TaskCard({
 
 // Windowed card list for one column: renders the first CHUNK cards plus a
 // footer with "Showing N of M" / Show more (next chunk) / Show all. Columns
-// with <= CHUNK visible tasks render with no footer at all.
+// with <= CHUNK visible tasks render with no footer at all. Limit + showAll
+// live in KanbanBoard keyed by column id so they survive remounts/renames.
 const KanbanCardList = memo(function KanbanCardList({
 	tasks,
+	columnId,
+	columnName,
+	limit,
+	showAll,
+	expanded,
+	subDrafts,
 	childrenByParent,
 	categoryById,
 	draggedId,
@@ -278,16 +317,15 @@ const KanbanCardList = memo(function KanbanCardList({
 	onToggleSubtask,
 	onCreateSubtask,
 	onDeleteSubtask,
-	revealKey,
+	onToggleExpand,
+	onOpenSubtasks,
+	onSetSubDraft,
+	onShowMore,
+	onShowAll,
 }) {
-	const [limit, setLimit] = useState(CHUNK);
-	// Sticky "Show all": new cards appended later (inline add) stay visible.
-	const [showAll, setShowAll] = useState(false);
-	useEffect(() => {
-		if (revealKey) setShowAll(true);
-	}, [revealKey]);
 	const total = tasks.length;
 	const shown = showAll || limit >= total ? total : limit;
+	const nextCount = Math.min(CHUNK, total - shown);
 
 	return (
 		<>
@@ -301,6 +339,8 @@ const KanbanCardList = memo(function KanbanCardList({
 					nextStatus={nextStatus}
 					isDragging={draggedId === task.id}
 					isDropTarget={dragOverTaskId === task.id && draggedId !== task.id}
+					isOpen={!!expanded[task.id]}
+					subDraft={subDrafts[task.id] || ''}
 					onOpen={onOpen}
 					onToggleDone={onToggleDone}
 					onMove={onMove}
@@ -310,25 +350,34 @@ const KanbanCardList = memo(function KanbanCardList({
 					onToggleSubtask={onToggleSubtask}
 					onCreateSubtask={onCreateSubtask}
 					onDeleteSubtask={onDeleteSubtask}
+					onToggleExpand={onToggleExpand}
+					onOpenSubtasks={onOpenSubtasks}
+					onSetSubDraft={onSetSubDraft}
 				/>
 			))}
 			{total > shown && (
-				<div className="kanban-more">
-					<span className="kanban-more-count">
+				<div
+					className="kanban-more"
+					role="group"
+					aria-label={`More cards in ${columnName}`}
+				>
+					<span className="kanban-more-count" aria-live="polite">
 						Showing {shown} of {total}
 					</span>
 					<div className="kanban-more-actions">
 						<button
 							type="button"
 							className="kanban-show-more"
-							onClick={() => setLimit((v) => v + CHUNK)}
+							aria-label={`Show ${nextCount} more cards in ${columnName}`}
+							onClick={() => onShowMore(columnId)}
 						>
-							Show {Math.min(CHUNK, total - shown)} more
+							Show {nextCount} more
 						</button>
 						<button
 							type="button"
 							className="kanban-show-all"
-							onClick={() => setShowAll(true)}
+							aria-label={`Show all ${total} cards in ${columnName}`}
+							onClick={() => onShowAll(columnId, columnName, total)}
 						>
 							Show all
 						</button>
@@ -358,8 +407,14 @@ export default function KanbanBoard() {
 	const [draggedId, setDraggedId] = useState(null);
 	const [dragOverCol, setDragOverCol] = useState(null);
 	const [dragOverTaskId, setDragOverTaskId] = useState(null);
-	// Bumped after an inline add so that column reveals its (end-appended) card.
-	const [revealCol, setRevealCol] = useState({ name: null, n: 0 });
+	// Per-column chunk window keyed by column id (persists across re-renders,
+	// renames and remounts; intentionally not persisted across reloads so huge
+	// boards always start chunked).
+	const [columnView, setColumnView] = useState({});
+	// Subtask expand + draft state live here, keyed by task id, so a card that
+	// unmounts (Show done hides it, column switch) keeps its expanded subtasks.
+	const [expanded, setExpanded] = useState({});
+	const [subDrafts, setSubDrafts] = useState({});
 	const { openEntity } = useTabs();
 	const confirm = useConfirm();
 	const toast = useToast();
@@ -373,6 +428,7 @@ export default function KanbanBoard() {
 	const columnsRef = useRef(columns);
 	columnsRef.current = columns;
 	const draggedIdRef = useRef(null);
+	const visibleCountsRef = useRef(new Map());
 	const openEntityRef = useRef(openEntity);
 	openEntityRef.current = openEntity;
 	const confirmRef = useRef(confirm);
@@ -563,6 +619,7 @@ export default function KanbanBoard() {
 			status: parent.status,
 			parent_id: parent.id,
 		});
+		setSubDrafts((prev) => (prev[parent.id] ? { ...prev, [parent.id]: '' } : prev));
 		dispatchEntityChanged();
 		return true;
 	}, []);
@@ -582,19 +639,78 @@ export default function KanbanBoard() {
 		dispatchEntityChanged();
 	}, []);
 
+	const handleToggleExpand = useCallback((taskId) => {
+		setExpanded((prev) => ({ ...prev, [taskId]: !prev[taskId] }));
+	}, []);
+
+	const handleOpenSubtasks = useCallback((taskId) => {
+		setExpanded((prev) => (prev[taskId] ? prev : { ...prev, [taskId]: true }));
+	}, []);
+
+	const handleSetSubDraft = useCallback((taskId, value) => {
+		setSubDrafts((prev) => (prev[taskId] === value ? prev : { ...prev, [taskId]: value }));
+	}, []);
+
+	const handleShowMore = useCallback((colId) => {
+		setColumnView((prev) => {
+			const cur = prev[colId] || { limit: CHUNK, showAll: false };
+			if (cur.showAll) return prev;
+			return { ...prev, [colId]: { ...cur, limit: cur.limit + CHUNK } };
+		});
+	}, []);
+
+	const applyShowAll = useCallback((colId) => {
+		setColumnView((prev) => {
+			const cur = prev[colId] || { limit: CHUNK, showAll: false };
+			if (cur.showAll) return prev;
+			return { ...prev, [colId]: { ...cur, showAll: true } };
+		});
+	}, []);
+
+	const handleShowAll = useCallback(
+		(colId, colName, total) => {
+			if (total > SHOW_ALL_CONFIRM) {
+				confirmRef
+					.current(
+						`Show all ${total} cards in "${colName}"? Rendering every card in a very large column can be slow.`,
+						{ title: 'Show all cards', confirmLabel: 'Show all', danger: false },
+					)
+					.then((ok) => {
+						if (ok) applyShowAll(colId);
+					});
+			} else {
+				applyShowAll(colId);
+			}
+		},
+		[applyShowAll],
+	);
+
 	async function createTask(status) {
 		if (!newTaskTitle.trim()) return;
 		const h = String(Math.max(0, Math.min(23, parseInt(newTaskHour) || 0))).padStart(2, '0');
 		const m = String(Math.max(0, Math.min(59, parseInt(newTaskMinute) || 0))).padStart(2, '0');
 		const time = h !== '00' || m !== '00' || newTaskHour || newTaskMinute ? `${h}:${m}` : '';
 		const due_date = newTaskDate ? (time ? `${newTaskDate}T${time}` : newTaskDate) : null;
+		const col = columnsRef.current.find((c) => c.name === status);
+		const visibleBefore = visibleCountsRef.current.get(status) || 0;
+		const visibleAfter = visibleBefore + 1;
 		await api.createEntity({ type: 'task', title: newTaskTitle.trim(), status, due_date });
 		setAddingTask(null);
 		setNewTaskTitle('');
 		setNewTaskDate('');
 		setNewTaskHour('');
 		setNewTaskMinute('');
-		setRevealCol((prev) => ({ name: status, n: prev.n + 1 }));
+		if (col && visibleAfter > CHUNK && visibleAfter <= SHOW_ALL_CONFIRM) {
+			// Small/medium chunked column: reveal all (cheap) so the appended card shows.
+			applyShowAll(col.id);
+		} else if (col && visibleAfter > SHOW_ALL_CONFIRM) {
+			// Huge column: don't mount thousands of cards on add. Tell the user
+			// where the task went and offer an explicit (confirmed) reveal.
+			toastRef.current(`Task added at the end of "${status}"`, 'success', {
+				label: 'Show it',
+				onClick: () => handleShowAll(col.id, status, visibleAfter),
+			});
+		}
 		dispatchEntityChanged();
 	}
 
@@ -668,6 +784,13 @@ export default function KanbanBoard() {
 		}
 		return { allByStatus: all, visibleByStatus: visible, childrenByParent: childMap };
 	}, [tasks, columns, showDone]);
+
+	const visibleCounts = useMemo(() => {
+		const counts = new Map();
+		for (const [status, list] of visibleByStatus) counts.set(status, list.length);
+		return counts;
+	}, [visibleByStatus]);
+	visibleCountsRef.current = visibleCounts;
 
 	if (loading) return <div className="loading">Loading board...</div>;
 	if (error) return <div className="error-message">{error}</div>;
@@ -792,9 +915,19 @@ export default function KanbanBoard() {
 									) : (
 										<span
 											className="col-name"
+											role="button"
+											tabIndex={0}
+											aria-label={`Rename column ${col.name}`}
 											onClick={() => {
 												setEditingCol(col.id);
 												setEditColName(col.name);
+											}}
+											onKeyDown={(e) => {
+												if (e.key === 'Enter' || e.key === 'F2') {
+													e.preventDefault();
+													setEditingCol(col.id);
+													setEditColName(col.name);
+												}
 											}}
 										>
 											{col.name}
@@ -809,7 +942,9 @@ export default function KanbanBoard() {
 										}}
 									>
 										<button
+											type="button"
 											className="kanban-add-btn"
+											aria-label={`Add task to ${col.name}`}
 											onClick={() => {
 												setAddingTask(col.name);
 												setNewTaskTitle('');
@@ -822,9 +957,11 @@ export default function KanbanBoard() {
 											<Plus size={14} />
 										</button>
 										<button
+											type="button"
 											className="kanban-col-delete"
 											onClick={() => deleteColumn(col)}
 											title="Delete column"
+											aria-label={`Delete column ${col.name}`}
 										>
 											<X size={14} />
 										</button>
@@ -901,6 +1038,12 @@ export default function KanbanBoard() {
 								<div className="kanban-cards">
 									<KanbanCardList
 										tasks={colTasks}
+										columnId={col.id}
+										columnName={col.name}
+										limit={columnView[col.id]?.limit ?? CHUNK}
+										showAll={!!columnView[col.id]?.showAll}
+										expanded={expanded}
+										subDrafts={subDrafts}
 										childrenByParent={childrenByParent}
 										categoryById={categoryById}
 										draggedId={draggedId}
@@ -916,7 +1059,11 @@ export default function KanbanBoard() {
 										onToggleSubtask={handleToggleSubtask}
 										onCreateSubtask={handleCreateSubtask}
 										onDeleteSubtask={handleDeleteSubtask}
-										revealKey={revealCol.name === col.name ? revealCol.n : 0}
+										onToggleExpand={handleToggleExpand}
+										onOpenSubtasks={handleOpenSubtasks}
+										onSetSubDraft={handleSetSubDraft}
+										onShowMore={handleShowMore}
+										onShowAll={handleShowAll}
 									/>
 									{colTasks.length === 0 && (
 										<div className="kanban-empty-drop">Drop a task here</div>
