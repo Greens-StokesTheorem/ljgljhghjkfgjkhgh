@@ -1,0 +1,1040 @@
+{
+  "label": "base-bignote",
+  "base": "http://localhost:3978",
+  "kind": "bignote",
+  "scenarios": {
+    "cold": {
+      "loadMs": 25,
+      "rendered": true,
+      "contentMs": 242,
+      "paints": {
+        "first-paint": 32,
+        "first-contentful-paint": 60,
+        "domContentLoadedMs": 21,
+        "loadMs": 21,
+        "responseStartMs": 4,
+        "responseEndMs": 4
+      },
+      "network": {
+        "total": 21,
+        "done": 20,
+        "failed": 1,
+        "failedUrls": [
+          "/css2?family=Elms+Sans:wght@400;500;600;700;800&family=Calistoga&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,400&display=swap → failed"
+        ],
+        "wireBytes": 11206470,
+        "byKind": {
+          "html": {
+            "count": 1,
+            "wireBytes": 2604
+          },
+          "js": {
+            "count": 7,
+            "wireBytes": 900274
+          },
+          "css": {
+            "count": 1,
+            "wireBytes": 167425
+          },
+          "api": {
+            "count": 11,
+            "wireBytes": 10136167
+          },
+          "sw": {
+            "count": 0,
+            "wireBytes": 0
+          }
+        },
+        "serverHits": 20,
+        "notModified": 0,
+        "diskCache": 0,
+        "serviceWorker": 0,
+        "swServedAssets": 0,
+        "assetRequests": 8,
+        "assetWireBytes": 1067699,
+        "apiWireBytes": 10136167,
+        "apiRequests": 11
+      },
+      "requests": [
+        {
+          "path": "/",
+          "status": 200,
+          "wire": 2604,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "mime": "text/html"
+        },
+        {
+          "path": "/assets/index-DkbcyF2i.js",
+          "status": 200,
+          "wire": 89223,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "mime": "application/javascript"
+        },
+        {
+          "path": "/assets/react-DFFRzl1D.js",
+          "status": 200,
+          "wire": 166864,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "mime": "application/javascript"
+        },
+        {
+          "path": "/assets/lucide-BRHsrgFt.js",
+          "status": 200,
+          "wire": 28360,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "mime": "application/javascript"
+        },
+        {
+          "path": "/assets/index-DaSszKtL.css",
+          "status": 200,
+          "wire": 167425,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "mime": "text/css"
+        },
+        {
+          "path": "/css2?family=Elms+Sans:wght@400;500;600;700;800&family=Calistoga&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,400&display=swap",
+          "status": null,
+          "wire": 0,
+          "ce": "",
+          "cc": "",
+          "mime": ""
+        },
+        {
+          "path": "/assets/Workspace-ptrcdu5w.js",
+          "status": 200,
+          "wire": 21798,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "mime": "application/javascript"
+        },
+        {
+          "path": "/assets/FocusTimer-D2hckOkV.js",
+          "status": 200,
+          "wire": 3152,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "mime": "application/javascript"
+        },
+        {
+          "path": "/api/categories",
+          "status": 200,
+          "wire": 429,
+          "ce": "",
+          "cc": "",
+          "mime": "application/json"
+        },
+        {
+          "path": "/api/entities",
+          "status": 200,
+          "wire": 3377622,
+          "ce": "",
+          "cc": "",
+          "mime": "application/json"
+        },
+        {
+          "path": "/api/uploads/check",
+          "status": 200,
+          "wire": 280,
+          "ce": "",
+          "cc": "",
+          "mime": "application/json"
+        },
+        {
+          "path": "/api/settings",
+          "status": 200,
+          "wire": 267,
+          "ce": "",
+          "cc": "",
+          "mime": "application/json"
+        },
+        {
+          "path": "/api/health",
+          "status": 200,
+          "wire": 281,
+          "ce": "",
+          "cc": "",
+          "mime": "application/json"
+        },
+        {
+          "path": "/api/entities",
+          "status": 200,
+          "wire": 3377622,
+          "ce": "",
+          "cc": "",
+          "mime": "application/json"
+        },
+        {
+          "path": "/api/categories",
+          "status": 200,
+          "wire": 429,
+          "ce": "",
+          "cc": "",
+          "mime": "application/json"
+        },
+        {
+          "path": "/api/insights",
+          "status": 200,
+          "wire": 867,
+          "ce": "",
+          "cc": "",
+          "mime": "application/json"
+        },
+        {
+          "path": "/api/focus/stats",
+          "status": 200,
+          "wire": 319,
+          "ce": "",
+          "cc": "",
+          "mime": "application/json"
+        },
+        {
+          "path": "/api/entities",
+          "status": 200,
+          "wire": 3377622,
+          "ce": "",
+          "cc": "",
+          "mime": "application/json"
+        },
+        {
+          "path": "/assets/QuickNote-BWrKSgFS.js",
+          "status": 200,
+          "wire": 2051,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "mime": "application/javascript"
+        },
+        {
+          "path": "/assets/editor-DU3islHy.js",
+          "status": 200,
+          "wire": 588826,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "mime": "application/javascript"
+        },
+        {
+          "path": "/api/categories",
+          "status": 200,
+          "wire": 429,
+          "ce": "",
+          "cc": "",
+          "mime": "application/json"
+        }
+      ]
+    },
+    "warm-nosw": {
+      "firstContentMs": 250,
+      "loadMs": 34,
+      "rendered": true,
+      "contentMs": 226,
+      "paints": {
+        "first-paint": 32,
+        "first-contentful-paint": 48,
+        "domContentLoadedMs": 19,
+        "loadMs": 19,
+        "responseStartMs": 2,
+        "responseEndMs": 3
+      },
+      "network": {
+        "total": 19,
+        "done": 17,
+        "failed": 1,
+        "failedUrls": [
+          "/css2?family=Elms+Sans:wght@400;500;600;700;800&family=Calistoga&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,400&display=swap → failed"
+        ],
+        "wireBytes": 4269,
+        "byKind": {
+          "html": {
+            "count": 1,
+            "wireBytes": 297
+          },
+          "js": {
+            "count": 5,
+            "wireBytes": 1491
+          },
+          "css": {
+            "count": 1,
+            "wireBytes": 299
+          },
+          "api": {
+            "count": 11,
+            "wireBytes": 2182
+          },
+          "sw": {
+            "count": 0,
+            "wireBytes": 0
+          }
+        },
+        "serverHits": 18,
+        "notModified": 6,
+        "diskCache": 0,
+        "serviceWorker": 0,
+        "swServedAssets": 0,
+        "assetRequests": 6,
+        "assetWireBytes": 1790,
+        "apiWireBytes": 2182,
+        "apiRequests": 11
+      },
+      "requests": [
+        {
+          "path": "/",
+          "status": 200,
+          "wire": 297,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/categories",
+          "status": 200,
+          "wire": 0,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/assets/index-DkbcyF2i.js",
+          "status": 304,
+          "wire": 299,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/assets/react-DFFRzl1D.js",
+          "status": 304,
+          "wire": 299,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/assets/lucide-BRHsrgFt.js",
+          "status": 304,
+          "wire": 298,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/assets/index-DaSszKtL.css",
+          "status": 304,
+          "wire": 299,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/css2?family=Elms+Sans:wght@400;500;600;700;800&family=Calistoga&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,400&display=swap",
+          "status": null,
+          "wire": 0,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/assets/Workspace-ptrcdu5w.js",
+          "status": 304,
+          "wire": 298,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/assets/FocusTimer-D2hckOkV.js",
+          "status": 304,
+          "wire": 297,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/categories",
+          "status": 200,
+          "wire": 210,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/entities",
+          "status": 200,
+          "wire": 214,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/uploads/check",
+          "status": 200,
+          "wire": 209,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/settings",
+          "status": 200,
+          "wire": 209,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/health",
+          "status": 200,
+          "wire": 281,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/entities",
+          "status": 200,
+          "wire": 214,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/entities",
+          "status": 200,
+          "wire": 214,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/categories",
+          "status": 200,
+          "wire": 210,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/insights",
+          "status": 200,
+          "wire": 211,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/focus/stats",
+          "status": 200,
+          "wire": 210,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        }
+      ]
+    },
+    "warm-sw": {
+      "firstContentMs": 261,
+      "sw": {
+        "active": true,
+        "controller": true
+      },
+      "caches": {
+        "syncedspace-v1": [
+          "/",
+          "/manifest.webmanifest"
+        ]
+      },
+      "loadMs": 24,
+      "rendered": true,
+      "contentMs": 137,
+      "paints": {
+        "first-paint": 32,
+        "first-contentful-paint": 44,
+        "domContentLoadedMs": 21,
+        "loadMs": 21,
+        "responseStartMs": 2,
+        "responseEndMs": 3
+      },
+      "network": {
+        "total": 18,
+        "done": 17,
+        "failed": 1,
+        "failedUrls": [
+          "/css2?family=Elms+Sans:wght@400;500;600;700;800&family=Calistoga&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,400&display=swap → failed"
+        ],
+        "wireBytes": 3972,
+        "byKind": {
+          "html": {
+            "count": 1,
+            "wireBytes": 0
+          },
+          "js": {
+            "count": 5,
+            "wireBytes": 1491
+          },
+          "css": {
+            "count": 1,
+            "wireBytes": 299
+          },
+          "api": {
+            "count": 10,
+            "wireBytes": 2182
+          },
+          "sw": {
+            "count": 0,
+            "wireBytes": 0
+          }
+        },
+        "serverHits": 16,
+        "notModified": 0,
+        "diskCache": 0,
+        "serviceWorker": 1,
+        "swServedAssets": 0,
+        "assetRequests": 6,
+        "assetWireBytes": 1790,
+        "apiWireBytes": 2182,
+        "apiRequests": 10
+      },
+      "requests": [
+        {
+          "path": "/",
+          "status": 200,
+          "wire": 0,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": true
+        },
+        {
+          "path": "/assets/index-DkbcyF2i.js",
+          "status": 200,
+          "wire": 299,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/assets/react-DFFRzl1D.js",
+          "status": 200,
+          "wire": 299,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/assets/lucide-BRHsrgFt.js",
+          "status": 200,
+          "wire": 298,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/assets/index-DaSszKtL.css",
+          "status": 200,
+          "wire": 299,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/css2?family=Elms+Sans:wght@400;500;600;700;800&family=Calistoga&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,400&display=swap",
+          "status": null,
+          "wire": 0,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/assets/Workspace-ptrcdu5w.js",
+          "status": 200,
+          "wire": 298,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/assets/FocusTimer-D2hckOkV.js",
+          "status": 200,
+          "wire": 297,
+          "ce": "",
+          "cc": "public, max-age=0",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/categories",
+          "status": 200,
+          "wire": 210,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/entities",
+          "status": 200,
+          "wire": 214,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/uploads/check",
+          "status": 200,
+          "wire": 209,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/settings",
+          "status": 200,
+          "wire": 209,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/health",
+          "status": 200,
+          "wire": 281,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/entities",
+          "status": 200,
+          "wire": 214,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/categories",
+          "status": 200,
+          "wire": 210,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/insights",
+          "status": 200,
+          "wire": 211,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/focus/stats",
+          "status": 200,
+          "wire": 210,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/api/entities",
+          "status": 200,
+          "wire": 214,
+          "ce": "",
+          "cc": "",
+          "fromDiskCache": false,
+          "servedFromCache": false,
+          "fromServiceWorker": false
+        }
+      ]
+    },
+    "offline": {
+      "firstContentMs": 207,
+      "sw": {
+        "active": true,
+        "controller": true
+      },
+      "offlineMs": 2515,
+      "navError": "",
+      "state": {
+        "rootChildren": 0,
+        "rootHtmlLen": 0,
+        "bodyText": "",
+        "scripts": [
+          "/assets/index-DkbcyF2i.js"
+        ],
+        "stylesheets": 2
+      },
+      "offlineRequests": [
+        {
+          "path": "/",
+          "status": 200,
+          "wire": 0,
+          "failed": null,
+          "fromServiceWorker": true
+        },
+        {
+          "path": "/assets/index-DkbcyF2i.js",
+          "status": null,
+          "wire": 0,
+          "failed": "net::ERR_INTERNET_DISCONNECTED",
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/assets/react-DFFRzl1D.js",
+          "status": null,
+          "wire": 0,
+          "failed": "net::ERR_INTERNET_DISCONNECTED",
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/assets/lucide-BRHsrgFt.js",
+          "status": null,
+          "wire": 0,
+          "failed": "net::ERR_INTERNET_DISCONNECTED",
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/assets/index-DaSszKtL.css",
+          "status": null,
+          "wire": 0,
+          "failed": "net::ERR_INTERNET_DISCONNECTED",
+          "fromServiceWorker": false
+        },
+        {
+          "path": "/css2?family=Elms+Sans:wght@400;500;600;700;800&family=Calistoga&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,400&display=swap",
+          "status": null,
+          "wire": 0,
+          "failed": "failed",
+          "fromServiceWorker": false
+        }
+      ],
+      "failedAssets": 4,
+      "failedApi": 0
+    },
+    "slow3g": {
+      "capMs": 75000,
+      "loaded": true,
+      "navErr": "",
+      "loadMs": 18116,
+      "fcpMs": 18144,
+      "rendered": false,
+      "contentMs": null,
+      "bodyText": "Loading workspace...",
+      "paints": {
+        "first-paint": 18084,
+        "first-contentful-paint": 18144,
+        "domContentLoadedMs": 18114,
+        "loadMs": 18114,
+        "responseStartMs": 2,
+        "responseEndMs": 239
+      },
+      "network": {
+        "total": 32,
+        "done": 28,
+        "failed": 1,
+        "failedUrls": [
+          "/css2?family=Elms+Sans:wght@400;500;600;700;800&family=Calistoga&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,400&display=swap → failed"
+        ],
+        "wireBytes": 1076257,
+        "byKind": {
+          "html": {
+            "count": 1,
+            "wireBytes": 2604
+          },
+          "js": {
+            "count": 7,
+            "wireBytes": 900274
+          },
+          "css": {
+            "count": 1,
+            "wireBytes": 167425
+          },
+          "api": {
+            "count": 22,
+            "wireBytes": 5954
+          },
+          "sw": {
+            "count": 0,
+            "wireBytes": 0
+          }
+        },
+        "serverHits": 31,
+        "notModified": 0,
+        "diskCache": 0,
+        "serviceWorker": 0,
+        "swServedAssets": 0,
+        "assetRequests": 8,
+        "assetWireBytes": 1067699,
+        "apiWireBytes": 5954,
+        "apiRequests": 22
+      },
+      "api": [
+        {
+          "path": "/api/categories",
+          "status": 200,
+          "wireKB": 0.4,
+          "done": true
+        },
+        {
+          "path": "/api/entities",
+          "status": 200,
+          "wireKB": 0,
+          "done": false
+        },
+        {
+          "path": "/api/uploads/check",
+          "status": 200,
+          "wireKB": 0.3,
+          "done": true
+        },
+        {
+          "path": "/api/settings",
+          "status": 200,
+          "wireKB": 0.3,
+          "done": true
+        },
+        {
+          "path": "/api/health",
+          "status": 200,
+          "wireKB": 0.3,
+          "done": true
+        },
+        {
+          "path": "/api/entities",
+          "status": 200,
+          "wireKB": 0,
+          "done": false
+        },
+        {
+          "path": "/api/focus/stats",
+          "status": 200,
+          "wireKB": 0.3,
+          "done": true
+        },
+        {
+          "path": "/api/entities",
+          "status": 200,
+          "wireKB": 0,
+          "done": false
+        },
+        {
+          "path": "/api/categories",
+          "status": 200,
+          "wireKB": 0.2,
+          "done": true
+        },
+        {
+          "path": "/api/insights",
+          "status": 200,
+          "wireKB": 0.8,
+          "done": true
+        },
+        {
+          "path": "/api/health",
+          "status": 200,
+          "wireKB": 0.3,
+          "done": true
+        },
+        {
+          "path": "/api/health",
+          "status": 200,
+          "wireKB": 0.3,
+          "done": true
+        },
+        {
+          "path": "/api/health",
+          "status": 200,
+          "wireKB": 0.3,
+          "done": true
+        },
+        {
+          "path": "/api/health",
+          "status": 200,
+          "wireKB": 0.3,
+          "done": true
+        },
+        {
+          "path": "/api/health",
+          "status": 200,
+          "wireKB": 0.3,
+          "done": true
+        },
+        {
+          "path": "/api/health",
+          "status": 200,
+          "wireKB": 0.3,
+          "done": true
+        },
+        {
+          "path": "/api/health",
+          "status": 200,
+          "wireKB": 0.3,
+          "done": true
+        },
+        {
+          "path": "/api/health",
+          "status": 200,
+          "wireKB": 0.3,
+          "done": true
+        },
+        {
+          "path": "/api/health",
+          "status": 200,
+          "wireKB": 0.3,
+          "done": true
+        },
+        {
+          "path": "/api/categories",
+          "status": 200,
+          "wireKB": 0.2,
+          "done": true
+        },
+        {
+          "path": "/api/health",
+          "status": 200,
+          "wireKB": 0.3,
+          "done": true
+        },
+        {
+          "path": "/api/health",
+          "status": 200,
+          "wireKB": 0.3,
+          "done": true
+        }
+      ]
+    },
+    "api": {
+      "steps": [
+        {
+          "method": "POST",
+          "url": "/api/entities",
+          "status": 201,
+          "bytes": 10133
+        },
+        {
+          "method": "GET",
+          "url": "/api/entities/587a67c3-115e-4536-ba8c-532552e91ebe",
+          "status": 200,
+          "bytes": 10188
+        },
+        {
+          "method": "PUT",
+          "url": "/api/entities/587a67c3-115e-4536-ba8c-532552e91ebe",
+          "status": 200,
+          "bytes": 10140
+        },
+        {
+          "method": "GET",
+          "url": "/api/entities/587a67c3-115e-4536-ba8c-532552e91ebe",
+          "status": 200,
+          "bytes": 10195
+        },
+        {
+          "method": "GET",
+          "url": "/api/entities?q=10wh-compress",
+          "status": 200,
+          "bytes": 10142
+        }
+      ],
+      "created": {
+        "status": 201,
+        "id": "587a67c3-115e-4536-ba8c-532552e91ebe",
+        "ok": true
+      },
+      "read": {
+        "status": 200,
+        "title": "10wh-compress-1798305793641",
+        "contentLen": 4885,
+        "ok": true
+      },
+      "update": {
+        "status": 200,
+        "ok": true
+      },
+      "reread": {
+        "title": "10wh-compress-1798305793641-edited",
+        "ok": true
+      },
+      "search": {
+        "count": 1,
+        "found": true
+      },
+      "cleanup": {
+        "status": 200,
+        "id": "587a67c3-115e-4536-ba8c-532552e91ebe",
+        "goneStatus": 404
+      }
+    }
+  }
+}

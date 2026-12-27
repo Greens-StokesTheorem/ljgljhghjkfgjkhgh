@@ -1,0 +1,767 @@
+{
+  "label": "fixed-bignote",
+  "base": "http://localhost:3977",
+  "kind": "bignote",
+  "rows": [
+    {
+      "name": "GET / (index.html)",
+      "path": "/",
+      "status": 200,
+      "raw": 2255,
+      "sha": "c9a7a9d41a87d8da",
+      "contentType": "text/html; charset=UTF-8",
+      "cacheControl": "no-cache",
+      "etag": "W/\"8cf-1a2b35aeb80\"",
+      "enc": {
+        "identity": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "no-cache",
+          "contentLength": "2255",
+          "transferEncoding": "",
+          "wire": 2255,
+          "msMedian": 1,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "gzip": {
+          "status": 200,
+          "ce": "gzip",
+          "vary": "Accept-Encoding",
+          "cacheControl": "no-cache",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 846,
+          "msMedian": 2.5,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "br": {
+          "status": 200,
+          "ce": "br",
+          "vary": "Accept-Encoding",
+          "cacheControl": "no-cache",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 715,
+          "msMedian": 3.7,
+          "decodeOk": true,
+          "decodeError": null
+        }
+      }
+    },
+    {
+      "name": "GET /assets/index-*.js",
+      "path": "/assets/index-dUzi7Qvi.js",
+      "status": 200,
+      "raw": 88858,
+      "sha": "1e136621866673ea",
+      "contentType": "application/javascript; charset=UTF-8",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "etag": "W/\"15b1a-1a2b35aeb88\"",
+      "enc": {
+        "identity": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "public, max-age=31536000, immutable",
+          "contentLength": "88858",
+          "transferEncoding": "",
+          "wire": 88858,
+          "msMedian": 0.9,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "gzip": {
+          "status": 200,
+          "ce": "gzip",
+          "vary": "Accept-Encoding",
+          "cacheControl": "public, max-age=31536000, immutable",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 24930,
+          "msMedian": 4.7,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "br": {
+          "status": 200,
+          "ce": "br",
+          "vary": "Accept-Encoding",
+          "cacheControl": "public, max-age=31536000, immutable",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 23139,
+          "msMedian": 11.8,
+          "decodeOk": true,
+          "decodeError": null
+        }
+      }
+    },
+    {
+      "name": "GET /assets/react-*.js",
+      "path": "/assets/react-DFFRzl1D.js",
+      "status": 200,
+      "raw": 166498,
+      "sha": "e323d923a039a127",
+      "contentType": "application/javascript; charset=UTF-8",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "etag": "W/\"28a62-1a2b35aeb89\"",
+      "enc": {
+        "identity": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "public, max-age=31536000, immutable",
+          "contentLength": "166498",
+          "transferEncoding": "",
+          "wire": 166498,
+          "msMedian": 2.9,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "gzip": {
+          "status": 200,
+          "ce": "gzip",
+          "vary": "Accept-Encoding",
+          "cacheControl": "public, max-age=31536000, immutable",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 54389,
+          "msMedian": 17.6,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "br": {
+          "status": 200,
+          "ce": "br",
+          "vary": "Accept-Encoding",
+          "cacheControl": "public, max-age=31536000, immutable",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 51245,
+          "msMedian": 13.7,
+          "decodeOk": true,
+          "decodeError": null
+        }
+      }
+    },
+    {
+      "name": "GET /assets/lucide-*.js",
+      "path": "/assets/lucide-BRHsrgFt.js",
+      "status": 200,
+      "raw": 27996,
+      "sha": "1055875c2470e10b",
+      "contentType": "application/javascript; charset=UTF-8",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "etag": "W/\"6d5c-1a2b35aeb88\"",
+      "enc": {
+        "identity": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "public, max-age=31536000, immutable",
+          "contentLength": "27996",
+          "transferEncoding": "",
+          "wire": 27996,
+          "msMedian": 0.6,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "gzip": {
+          "status": 200,
+          "ce": "gzip",
+          "vary": "Accept-Encoding",
+          "cacheControl": "public, max-age=31536000, immutable",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 5818,
+          "msMedian": 1,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "br": {
+          "status": 200,
+          "ce": "br",
+          "vary": "Accept-Encoding",
+          "cacheControl": "public, max-age=31536000, immutable",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 5419,
+          "msMedian": 3.7,
+          "decodeOk": true,
+          "decodeError": null
+        }
+      }
+    },
+    {
+      "name": "GET /assets/editor-*.js",
+      "path": "/assets/editor-DU3islHy.js",
+      "status": 200,
+      "raw": 588460,
+      "sha": "cb5110b6f1cb2ce1",
+      "contentType": "application/javascript; charset=UTF-8",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "etag": "W/\"8faac-1a2b35aeb86\"",
+      "enc": {
+        "identity": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "public, max-age=31536000, immutable",
+          "contentLength": "588460",
+          "transferEncoding": "",
+          "wire": 588460,
+          "msMedian": 1.5,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "gzip": {
+          "status": 200,
+          "ce": "gzip",
+          "vary": "Accept-Encoding",
+          "cacheControl": "public, max-age=31536000, immutable",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 184917,
+          "msMedian": 19.6,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "br": {
+          "status": 200,
+          "ce": "br",
+          "vary": "Accept-Encoding",
+          "cacheControl": "public, max-age=31536000, immutable",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 161120,
+          "msMedian": 45.5,
+          "decodeOk": true,
+          "decodeError": null
+        }
+      }
+    },
+    {
+      "name": "GET /assets/index-*.css",
+      "path": "/assets/index-DaSszKtL.css",
+      "status": 200,
+      "raw": 167073,
+      "sha": "95673711baba6f29",
+      "contentType": "text/css; charset=UTF-8",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "etag": "W/\"28ca1-1a2b35aeb87\"",
+      "enc": {
+        "identity": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "public, max-age=31536000, immutable",
+          "contentLength": "167073",
+          "transferEncoding": "",
+          "wire": 167073,
+          "msMedian": 0.9,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "gzip": {
+          "status": 200,
+          "ce": "gzip",
+          "vary": "Accept-Encoding",
+          "cacheControl": "public, max-age=31536000, immutable",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 26168,
+          "msMedian": 5.5,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "br": {
+          "status": 200,
+          "ce": "br",
+          "vary": "Accept-Encoding",
+          "cacheControl": "public, max-age=31536000, immutable",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 23402,
+          "msMedian": 6.4,
+          "decodeOk": true,
+          "decodeError": null
+        }
+      }
+    },
+    {
+      "name": "GET /sw.js",
+      "path": "/sw.js",
+      "status": 200,
+      "raw": 3379,
+      "sha": "6b388eaccf9ff980",
+      "contentType": "application/javascript; charset=UTF-8",
+      "cacheControl": "no-cache",
+      "etag": "W/\"d33-1a2b35aeb80\"",
+      "enc": {
+        "identity": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "no-cache",
+          "contentLength": "3379",
+          "transferEncoding": "",
+          "wire": 3379,
+          "msMedian": 0.7,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "gzip": {
+          "status": 200,
+          "ce": "gzip",
+          "vary": "Accept-Encoding",
+          "cacheControl": "no-cache",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 1456,
+          "msMedian": 2,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "br": {
+          "status": 200,
+          "ce": "br",
+          "vary": "Accept-Encoding",
+          "cacheControl": "no-cache",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 1362,
+          "msMedian": 2,
+          "decodeOk": true,
+          "decodeError": null
+        }
+      }
+    },
+    {
+      "name": "GET /manifest.webmanifest",
+      "path": "/manifest.webmanifest",
+      "status": 200,
+      "raw": 657,
+      "sha": "58636efa19abbdda",
+      "contentType": "application/manifest+json",
+      "cacheControl": "no-cache",
+      "etag": "W/\"291-1a2b35aeb80\"",
+      "enc": {
+        "identity": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "no-cache",
+          "contentLength": "657",
+          "transferEncoding": "",
+          "wire": 657,
+          "msMedian": 2.9,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "gzip": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "no-cache",
+          "contentLength": "657",
+          "transferEncoding": "",
+          "wire": 657,
+          "msMedian": 0.7,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "br": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "no-cache",
+          "contentLength": "657",
+          "transferEncoding": "",
+          "wire": 657,
+          "msMedian": 0.8,
+          "decodeOk": true,
+          "decodeError": null
+        }
+      }
+    },
+    {
+      "name": "GET /api/entities",
+      "path": "/api/entities",
+      "status": 200,
+      "raw": 3377346,
+      "sha": "215a4ef6a022a368",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "",
+      "etag": "W/\"3388c2-irN1yLmg/FSjU5/xk3O4XSOlXbQ\"",
+      "enc": {
+        "identity": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "3377346",
+          "transferEncoding": "",
+          "wire": 3377346,
+          "msMedian": 29.5,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "gzip": {
+          "status": 200,
+          "ce": "gzip",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 348419,
+          "msMedian": 118.4,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "br": {
+          "status": 200,
+          "ce": "br",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 135434,
+          "msMedian": 71.7,
+          "decodeOk": true,
+          "decodeError": null
+        }
+      },
+      "jsonValid": true
+    },
+    {
+      "name": "GET /api/entities/:huge-master-note",
+      "path": "/api/entities/e43ee556-52ed-4b40-8874-4903a5a09fcf",
+      "status": 200,
+      "raw": 2099594,
+      "sha": "ddccd529bcb9391b",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "",
+      "etag": "W/\"20098a-/Wwu/wi14gOMLMi2ZsMhEiJHVKY\"",
+      "enc": {
+        "identity": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "2099594",
+          "transferEncoding": "",
+          "wire": 2099594,
+          "msMedian": 12.7,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "gzip": {
+          "status": 200,
+          "ce": "gzip",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 210748,
+          "msMedian": 60.1,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "br": {
+          "status": 200,
+          "ce": "br",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 82340,
+          "msMedian": 62.4,
+          "decodeOk": true,
+          "decodeError": null
+        }
+      },
+      "jsonValid": true
+    },
+    {
+      "name": "GET /api/entities/:id/versions",
+      "path": "/api/entities/e43ee556-52ed-4b40-8874-4903a5a09fcf/versions",
+      "status": 200,
+      "raw": 41820552,
+      "sha": "04b53f2865be84f8",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "",
+      "etag": "W/\"27e2188-Fwo0gogLk+8k4GFHLsbUrIJXcXk\"",
+      "enc": {
+        "identity": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "41820552",
+          "transferEncoding": "",
+          "wire": 41820552,
+          "msMedian": 309,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "gzip": {
+          "status": 200,
+          "ce": "gzip",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 6171880,
+          "msMedian": 1441,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "br": {
+          "status": 200,
+          "ce": "br",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 26559,
+          "msMedian": 254.5,
+          "decodeOk": true,
+          "decodeError": null
+        }
+      },
+      "jsonValid": true
+    },
+    {
+      "name": "GET /api/export",
+      "path": "/api/export",
+      "status": 200,
+      "raw": 45773720,
+      "sha": "f0652b098a81ec15",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "",
+      "etag": "W/\"2ba7398-+at5CBhlWV2bJko6LfRlrodnMoY\"",
+      "enc": {
+        "identity": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "45773720",
+          "transferEncoding": "",
+          "wire": 45773720,
+          "msMedian": 226.9,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "gzip": {
+          "status": 200,
+          "ce": "gzip",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 6610357,
+          "msMedian": 1381.4,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "br": {
+          "status": 200,
+          "ce": "br",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 189381,
+          "msMedian": 307,
+          "decodeOk": true,
+          "decodeError": null
+        }
+      },
+      "jsonValid": true
+    },
+    {
+      "name": "GET /api/health",
+      "path": "/api/health",
+      "status": 200,
+      "raw": 15,
+      "sha": "a29ee2b15c494311",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "",
+      "etag": "W/\"f-VaSQ4oDUiZblZNAEkkN+sX+q3Sg\"",
+      "enc": {
+        "identity": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "15",
+          "transferEncoding": "",
+          "wire": 15,
+          "msMedian": 0.7,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "gzip": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "15",
+          "transferEncoding": "",
+          "wire": 15,
+          "msMedian": 0.6,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "br": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "15",
+          "transferEncoding": "",
+          "wire": 15,
+          "msMedian": 0.6,
+          "decodeOk": true,
+          "decodeError": null
+        }
+      },
+      "jsonValid": true
+    },
+    {
+      "name": "GET /api/entities?q=lattice",
+      "path": "/api/entities?q=lattice",
+      "status": 200,
+      "raw": 918572,
+      "sha": "a2fb5f96a794c4ab",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "",
+      "etag": "W/\"e042c-AYo+Kkd4+ZqdJXWXhclLPxksTK0\"",
+      "enc": {
+        "identity": {
+          "status": 200,
+          "ce": "",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "918572",
+          "transferEncoding": "",
+          "wire": 918572,
+          "msMedian": 7.2,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "gzip": {
+          "status": 200,
+          "ce": "gzip",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 102338,
+          "msMedian": 25,
+          "decodeOk": true,
+          "decodeError": null
+        },
+        "br": {
+          "status": 200,
+          "ce": "br",
+          "vary": "Accept-Encoding",
+          "cacheControl": "",
+          "contentLength": "",
+          "transferEncoding": "chunked",
+          "wire": 42418,
+          "msMedian": 21.8,
+          "decodeOk": true,
+          "decodeError": null
+        }
+      },
+      "jsonValid": true
+    }
+  ],
+  "probes": [
+    {
+      "encoding": "identity",
+      "bigMs": 20.9,
+      "bigWire": 3377346,
+      "probes": 1,
+      "healthMaxMs": 19.2,
+      "healthP95Ms": 19.2
+    },
+    {
+      "encoding": "br",
+      "bigMs": 57.3,
+      "bigWire": 135434,
+      "probes": 2,
+      "healthMaxMs": 1.5,
+      "healthP95Ms": 1.5
+    },
+    {
+      "encoding": "gzip",
+      "bigMs": 67.9,
+      "bigWire": 348419,
+      "probes": 2,
+      "healthMaxMs": 18,
+      "healthP95Ms": 18
+    }
+  ],
+  "checks": {
+    "asset": {
+      "path": "/assets/index-dUzi7Qvi.js",
+      "cc": "public, max-age=31536000, immutable",
+      "ce": "br",
+      "vary": "Accept-Encoding",
+      "website304": 304,
+      "notModWire": 0,
+      "notModCe": "",
+      "notModCc": "public, max-age=31536000, immutable"
+    },
+    "head": {
+      "status": 200,
+      "wire": 0,
+      "ce": ""
+    },
+    "range": {
+      "status": 206,
+      "wire": 100,
+      "ce": "",
+      "contentRange": "bytes 0-99/88858"
+    },
+    "index": {
+      "cc": "no-cache",
+      "website304": 304,
+      "notModWire": 0,
+      "notModCe": ""
+    },
+    "publicFiles": {
+      "sw": {
+        "cc": "no-cache",
+        "ce": "gzip",
+        "status": 200
+      },
+      "manifest": {
+        "cc": "no-cache",
+        "ce": "",
+        "status": 200
+      }
+    },
+    "spaFallback": {
+      "status": 200,
+      "cc": "no-cache",
+      "ce": "br",
+      "isHtml": true
+    },
+    "uploads": {
+      "53ceaf4f-f929-4eaa-969f-70126fbf7007.jpeg": {
+        "status": 200,
+        "type": "image/jpeg",
+        "ce": "",
+        "vary": "",
+        "wire": 57495
+      }
+    }
+  }
+}

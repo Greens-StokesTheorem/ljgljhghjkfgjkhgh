@@ -1,0 +1,3 @@
+{"label":"base-bignote-identity","target":"/api/entities","encoding":"identity","status":200,"wire":3377346,"decodedLen":3377346,"ce":"","bigMs":32.7,"probes":2,"probeP50":24.8,"probeP95":24.8,"probeMax":24.8,"slowestProbes":[{"at":30,"ms":24.8},{"at":33,"ms":1.8}]}
+{"label":"base-bignote-br","target":"/api/entities","encoding":"br","status":200,"wire":3377346,"decodedLen":3377346,"ce":"","bigMs":31.6,"probes":2,"probeP50":5.3,"probeP95":5.3,"probeMax":5.3,"slowestProbes":[{"at":11,"ms":5.3},{"at":32,"ms":1.8}]}
+{"label":"base-bignote-gzip","target":"/api/entities","encoding":"gzip","status":200,"wire":3377346,"decodedLen":3377346,"ce":"","bigMs":28.2,"probes":1,"probeP50":3.2,"probeP95":3.2,"probeMax":3.2,"slowestProbes":[{"at":8,"ms":3.2}]}

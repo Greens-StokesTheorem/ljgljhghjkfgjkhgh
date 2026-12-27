@@ -1,0 +1,4 @@
+body=12746671 bytes
+{"accept":"identity","status":200,"ce":"","wire":12746671,"ttfb":13.9,"total":24.9,"rawBytes":12746671,"ratio":1,"lagMaxMs":2.5,"ticks":4}
+{"accept":"gzip","status":200,"ce":"gzip","wire":546138,"ttfb":4.7,"total":53.9,"rawBytes":12746671,"ratio":23.3,"lagMaxMs":0.9,"ticks":10}
+{"accept":"br","status":200,"ce":"br","wire":157097,"ttfb":82.9,"total":121.5,"rawBytes":12746671,"ratio":81.1,"lagMaxMs":1.7,"ticks":21}

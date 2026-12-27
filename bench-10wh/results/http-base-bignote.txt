@@ -1,0 +1,18 @@
+# base-bignote @ http://localhost:3978 (bignote)
+GET / (index.html)                         raw=     2.2KB gz=    2.2KB(1x,0.8ms) br=    2.2KB(1x,0.9ms) id=1.1ms ce=-/- vary=false ok=true cc=public, max-age=0
+GET /assets/index-*.js                     raw=    86.8KB gz=   86.8KB(1x,0.7ms) br=   86.8KB(1x,0.7ms) id=1.4ms ce=-/- vary=false ok=true cc=public, max-age=0
+GET /assets/react-*.js                     raw=   162.6KB gz=  162.6KB(1x,0.7ms) br=  162.6KB(1x,0.8ms) id=0.6ms ce=-/- vary=false ok=true cc=public, max-age=0
+GET /assets/lucide-*.js                    raw=    27.3KB gz=   27.3KB(1x,0.6ms) br=   27.3KB(1x,0.6ms) id=0.6ms ce=-/- vary=false ok=true cc=public, max-age=0
+GET /assets/editor-*.js                    raw=   574.7KB gz=  574.7KB(1x,1ms) br=  574.7KB(1x,1.3ms) id=0.9ms ce=-/- vary=false ok=true cc=public, max-age=0
+GET /assets/index-*.css                    raw=   163.2KB gz=  163.2KB(1x,0.6ms) br=  163.2KB(1x,0.6ms) id=0.7ms ce=-/- vary=false ok=true cc=public, max-age=0
+GET /sw.js                                 raw=     1.3KB gz=    1.3KB(1x,0.5ms) br=    1.3KB(1x,0.5ms) id=0.5ms ce=-/- vary=false ok=true cc=public, max-age=0
+GET /manifest.webmanifest                  raw=     0.6KB gz=    0.6KB(1x,0.6ms) br=    0.6KB(1x,0.6ms) id=0.6ms ce=-/- vary=false ok=true cc=public, max-age=0
+GET /api/entities                          raw=  3298.2KB gz= 3298.2KB(1x,23.7ms) br= 3298.2KB(1x,21.2ms) id=38.5ms ce=-/- vary=false ok=true cc=-
+GET /api/entities/:huge-master-note        raw=  2050.4KB gz= 2050.4KB(1x,13.5ms) br= 2050.4KB(1x,13.2ms) id=13.9ms ce=-/- vary=false ok=true cc=-
+GET /api/entities/:id/versions             raw= 40840.4KB gz=40840.4KB(1x,221.3ms) br=40840.4KB(1x,273.8ms) id=222.1ms ce=-/- vary=false ok=true cc=-
+GET /api/export                            raw= 44700.9KB gz=44700.9KB(1x,365.2ms) br=44700.9KB(1x,254.3ms) id=485.3ms ce=-/- vary=false ok=true cc=-
+GET /api/health                            raw=     0.0KB gz=    0.0KB(1x,0.5ms) br=    0.0KB(1x,0.5ms) id=0.6ms ce=-/- vary=false ok=true cc=-
+GET /api/entities?q=lattice                raw=   897.0KB gz=  897.0KB(1x,7.6ms) br=  897.0KB(1x,7.6ms) id=8.3ms ce=-/- vary=false ok=true cc=-
+probes: [{"encoding":"identity","bigMs":22.1,"bigWire":3377346,"probes":1,"healthMaxMs":1,"healthP95Ms":1},{"encoding":"br","bigMs":20.8,"bigWire":3377346,"probes":1,"healthMaxMs":18.8,"healthP95Ms":18.8},{"encoding":"gzip","bigMs":22.9,"bigWire":3377346,"probes":1,"healthMaxMs":21.7,"healthP95Ms":21.7}]
+checks: {"asset":{"path":"/assets/index-DkbcyF2i.js","cc":"public, max-age=0","ce":"","vary":"","website304":304,"notModWire":0,"notModCe":"","notModCc":"public, max-age=0"},"head":{"status":200,"wire":0,"ce":""},"range":{"status":206,"wire":100,"ce":"","contentRange":"bytes 0-99/88858"},"index":{"cc":"public, max-age=0","website304":304,"notModWire":0,"notModCe":""},"publicFiles":{"sw":{"cc":"public, max-age=0","ce":"","status":200},"manifest":{"cc":"public, max-age=0","ce":"","status":200}},"spaFallback":{"status":200,"cc":"public, max-age=0","ce":"","isHtml":true},"uploads":{"53ceaf4f-f929-4eaa-969f-70126fbf7007.jpeg":{"status":200,"type":"image/jpeg","ce":"","vary":"","wire":57495}}}
+wrote /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/compression/bench-10wh/results/http-base-bignote.json
