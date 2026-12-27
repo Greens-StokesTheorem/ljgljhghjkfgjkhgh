@@ -201,7 +201,15 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 	useEffect(() => {
 		loadEntity();
 	}, [id]);
-	useEffect(() => onEntityChanged(refreshEntity), [id]);
+	useEffect(
+		() =>
+			onEntityChanged((e) => {
+				// Plan-row changes never touch the entity being viewed.
+				if (e?.detail?.timelineOnly) return;
+				refreshEntity();
+			}),
+		[id],
+	);
 
 	// If the due date changed externally (reload, other device), drop any locally
 	// parked pending time so it can't resurrect onto the new date.

@@ -49,7 +49,11 @@ export default function DailyPrep({ date, entityId, ensureDaily }) {
 				t,
 				kind: t ? 'timed' : 'ordered',
 			});
-			dispatchEntityChanged();
+			dispatchEntityChanged({
+				entityId: targetId,
+				source: 'daily-prep',
+				timelineOnly: true,
+			});
 			setAdded(true);
 			toast('Added to your plan', 'success');
 		} catch (err) {

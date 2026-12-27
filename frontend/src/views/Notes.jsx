@@ -695,7 +695,14 @@ export default function Notes() {
 	useEffect(() => {
 		fetchNotes();
 	}, [fetchNotes]);
-	useEffect(() => onEntityChanged(fetchNotes), [fetchNotes]);
+	useEffect(
+		() =>
+			onEntityChanged((e) => {
+				if (e?.detail?.timelineOnly) return;
+				fetchNotes();
+			}),
+		[fetchNotes],
+	);
 
 	// Debounced server-side full-text search supplies ids for body matches that
 	// fall outside the cached excerpt; local matching filters instantly while

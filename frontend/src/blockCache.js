@@ -56,7 +56,8 @@ function fetchDbNotes() {
 	return p;
 }
 
-function onDbNotesEntityChanged() {
+function onDbNotesEntityChanged(e) {
+	if (e?.detail?.timelineOnly) return;
 	if (dbNotes.subscribers.size === 0) return;
 	fetchDbNotes();
 }
@@ -123,7 +124,8 @@ function fetchSummary(id, entry) {
 	return p;
 }
 
-function onSummariesEntityChanged() {
+function onSummariesEntityChanged(e) {
+	if (e?.detail?.timelineOnly) return;
 	for (const [id, entry] of summaries) {
 		if (entry.subscribers.size > 0) fetchSummary(id, entry);
 	}

@@ -100,7 +100,16 @@ export default function Sidebar({
 	useEffect(() => {
 		refresh();
 	}, [refresh]);
-	useEffect(() => onEntityChanged(refresh), [refresh]);
+	useEffect(
+		() =>
+			onEntityChanged((e) => {
+				// Timeline plan-row mutations never change entity rows (pages,
+				// categories, favorites) — skip the full workspace refetch.
+				if (e?.detail?.timelineOnly) return;
+				refresh();
+			}),
+		[refresh],
+	);
 
 	function toggleExpanded(id) {
 		setExpanded((prev) => {

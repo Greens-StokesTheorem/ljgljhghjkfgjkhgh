@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
 import { Check, Calendar, X } from 'lucide-react';
 import { api } from '../api.js';
 import { onEntityChanged, dispatchEntityChanged } from '../events.js';
@@ -8,6 +8,8 @@ const PX_PER_HOUR = 28;
 const PX_PER_MIN = PX_PER_HOUR / 60;
 const START_HOUR = 0;
 const END_HOUR = 24;
+
+let timelineOriginSeq = 0;
 
 function nowTime() {
 	return new Date().toTimeString().slice(0, 5);
@@ -132,21 +134,49 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 	const hoverRafRef = useRef(null);
 	const hoverLatestRef = useRef(null);
 	const hoverDelayRef = useRef(null);
+	const originRef = useRef(null);
+	if (originRef.current === null) originRef.current = `timeline-${++timelineOriginSeq}`;
 	const HOVER_DELAY = 80;
 
-	const load = () => {
+	// Tag this panel's own broadcasts so only this instance skips its own
+	// event after applying the API response locally. `source` describes what
+	// kind of change it was; `origin` identifies which panel emitted it, so
+	// another TimelinePanel instance (or any other component) tagging
+	// source: 'timeline' still refreshes us.
+	function emitTimelineChange(targetId, timelineOnly) {
+		dispatchEntityChanged({
+			entityId: targetId,
+			source: 'timeline',
+			origin: originRef.current,
+			...(timelineOnly ? { timelineOnly: true } : {}),
+		});
+	}
+
+	// Timeline rows (tiny) and due-date auto entries (workspace list) load
+	// independently: plan-row mutations only ever touch the timeline, so they
+	// must never drag a full `/api/entities` payload along with them.
+	const loadTimeline = useCallback(() => {
 		if (!entityId) {
 			setEntries([]);
-		} else {
-			api.getTimeline(entityId)
-				.then(setEntries)
-				.catch(() => setEntries([]));
+			return;
 		}
-		// Everything due this date shows up automatically as a read-only entry
+		api.getTimeline(entityId)
+			.then(setEntries)
+			.catch(() => setEntries([]));
+	}, [entityId]);
+
+	const loadDueEntities = useCallback(() => {
+		if (!date) {
+			setDueEntities([]);
+			return;
+		}
+		// `due: 1` is a hint for backends that support the dedicated due filter;
+		// older servers ignore the unknown param and return everything, which
+		// the local filter below still narrows to this date.
 		api.getEntities({ due: 1 })
 			.then((all) =>
 				setDueEntities(
-					all.filter((e) => {
+					(Array.isArray(all) ? all : []).filter((e) => {
 						const due = e.due_date || '';
 						// Match the raw stored date OR the local calendar date —
 						// timezones can shift timed items across midnight between
@@ -159,10 +189,36 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 				),
 			)
 			.catch(() => setDueEntities([]));
-	};
+	}, [date, entityId]);
 
-	useEffect(load, [entityId, date]);
-	useEffect(() => onEntityChanged(load), [entityId, date]);
+	useEffect(() => {
+		loadTimeline();
+		loadDueEntities();
+	}, [loadTimeline, loadDueEntities]);
+
+	useEffect(
+		() =>
+			onEntityChanged((ev) => {
+				const d = ev?.detail;
+				// Our own actions already applied the API response locally —
+				// never reload on this instance's own broadcast. Match the
+				// per-instance origin (not `source`), so missing/unknown detail,
+				// plain events, and events from another TimelinePanel instance
+				// (even if it also tags source: 'timeline') all refresh below.
+				if (d?.origin && d.origin === originRef.current) return;
+				// Another component changed plan rows only (e.g. Daily Prep):
+				// refresh the timeline, leave due-date entities alone.
+				if (d?.timelineOnly) {
+					loadTimeline();
+					return;
+				}
+				// Content-only autosaves can't move due dates, titles or completion.
+				if (d?.contentOnly) return;
+				loadTimeline();
+				loadDueEntities();
+			}),
+		[loadTimeline, loadDueEntities],
+	);
 	useEffect(() => {
 		if (draft) draftInputRef.current?.focus();
 	}, [draft]);
@@ -194,40 +250,68 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 
 	async function toggleEntry(e) {
 		if (e.auto) {
-			// Calendar-sourced entry: the checkbox toggles the entity itself
+			// Calendar-sourced entry: the checkbox toggles the entity itself.
+			// Apply the PUT response locally so this panel doesn't reload the
+			// workspace list; the scoped event refreshes the other views that
+			// actually render completion (Sidebar/Calendar/Agenda/...).
 			try {
-				await api.updateEntity(e.entity_id, { completed: e.done ? 0 : 1 });
-				load();
-				dispatchEntityChanged();
-				onTimelineChange?.();
+				const updated = await api.updateEntity(e.entity_id, {
+					completed: e.done ? 0 : 1,
+				});
+				setDueEntities((prev) =>
+					prev.map((x) =>
+						x.id === e.entity_id
+							? updated?.id
+								? { ...x, ...updated }
+								: { ...x, completed: e.done ? 0 : 1 }
+							: x,
+					),
+				);
+				emitTimelineChange(e.entity_id, false);
+				onTimelineChange?.(entries);
 			} catch {}
 			return;
 		}
 		try {
-			await api.updateTimelineEntry(entityId, e.id, {
+			const updated = await api.updateTimelineEntry(entityId, e.id, {
 				done: e.done ? 0 : 1,
 			});
-			load();
-			dispatchEntityChanged();
-			onTimelineChange?.();
+			const next = entries.map((x) =>
+				x.id === e.id
+					? updated?.id
+						? { ...x, ...updated }
+						: { ...x, done: e.done ? 0 : 1 }
+					: x,
+			);
+			setEntries(next);
+			emitTimelineChange(entityId, true);
+			onTimelineChange?.(next);
 		} catch {}
 	}
 
 	async function removeEntry(id) {
 		try {
 			await api.deleteTimelineEntry(entityId, id);
-			load();
-			dispatchEntityChanged();
-			onTimelineChange?.();
+			const next = entries.filter((x) => x.id !== id);
+			setEntries(next);
+			emitTimelineChange(entityId, true);
+			onTimelineChange?.(next);
 		} catch {}
 	}
 
 	async function saveInline(e, patch) {
 		try {
-			await api.updateTimelineEntry(entityId, e.id, patch);
-			load();
-			dispatchEntityChanged();
-			onTimelineChange?.();
+			const updated = await api.updateTimelineEntry(entityId, e.id, patch);
+			if (updated?.id) {
+				const next = entries.map((x) => (x.id === e.id ? { ...x, ...updated } : x));
+				setEntries(next);
+				emitTimelineChange(entityId, true);
+				onTimelineChange?.(next);
+			} else {
+				loadTimeline();
+				emitTimelineChange(entityId, true);
+				onTimelineChange?.();
+			}
 		} catch {}
 	}
 
@@ -349,32 +433,37 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 		}
 		if (!targetId) return;
 		try {
-			if (draft.kind === 'ordered') {
-				await api.addTimelineEntry(targetId, {
-					t: '',
-					text: draft.text.trim(),
-					kind: 'ordered',
-					position: draft.position,
-				});
-			} else {
-				await api.addTimelineEntry(targetId, {
-					t: draft.t,
-					text: draft.text.trim(),
-					kind: 'timed',
-					position: draft.position,
-				});
-			}
+			const payload =
+				draft.kind === 'ordered'
+					? {
+							t: '',
+							text: draft.text.trim(),
+							kind: 'ordered',
+							position: draft.position,
+						}
+					: {
+							t: draft.t,
+							text: draft.text.trim(),
+							kind: 'timed',
+							position: draft.position,
+						};
+			const created = await api.addTimelineEntry(targetId, payload);
 			setDraft(null);
-			// if we just created the daily, timeline will now have the new id
 			if (targetId !== entityId) {
+				// Just created the daily note: load its timeline (DailyNote's
+				// entity state update also re-runs this panel's prop effect).
 				api.getTimeline(targetId)
 					.then(setEntries)
 					.catch(() => {});
+			} else if (created?.id) {
+				const next = [...entries, created];
+				setEntries(next);
+				onTimelineChange?.(next);
 			} else {
-				load();
+				loadTimeline();
+				onTimelineChange?.();
 			}
-			dispatchEntityChanged();
-			onTimelineChange?.();
+			emitTimelineChange(targetId, true);
 		} catch {}
 	}
 

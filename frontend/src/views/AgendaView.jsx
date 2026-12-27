@@ -49,7 +49,14 @@ export default function AgendaView() {
 		fetchEntities();
 	}, [fetchEntities]);
 
-	useEffect(() => onEntityChanged(fetchEntities), [fetchEntities]);
+	useEffect(
+		() =>
+			onEntityChanged((e) => {
+				if (e?.detail?.timelineOnly) return;
+				fetchEntities();
+			}),
+		[fetchEntities],
+	);
 
 	const today = useMemo(() => {
 		const n = new Date();

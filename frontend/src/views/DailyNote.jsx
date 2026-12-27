@@ -180,34 +180,42 @@ export default function DailyNote() {
 		}
 	}, [entity, date, fetchDays]);
 
-	const cleanupIfEmpty = useCallback(async () => {
-		if (!entity?.id || entity.exists === false) return;
-		if (!isDailyEmptyContent(entity.content, date)) return;
-		try {
-			const tl = await api.getTimeline(entity.id).catch(() => []);
-			if (!tl || tl.length === 0) {
-				try {
-					await api.permanentDelete(entity.id);
-				} catch {
+	const cleanupIfEmpty = useCallback(
+		async (entries) => {
+			if (!entity?.id || entity.exists === false) return;
+			if (!isDailyEmptyContent(entity.content, date)) return;
+			try {
+				// TimelinePanel passes its just-updated rows so a plan action
+				// doesn't trigger an extra timeline fetch; callers without rows
+				// (e.g. a content save) still ask the server.
+				const tl = Array.isArray(entries)
+					? entries
+					: await api.getTimeline(entity.id).catch(() => []);
+				if (!tl || tl.length === 0) {
 					try {
-						await api.deleteEntity(entity.id);
-					} catch {}
+						await api.permanentDelete(entity.id);
+					} catch {
+						try {
+							await api.deleteEntity(entity.id);
+						} catch {}
+					}
+					setEntity({
+						id: null,
+						title: date,
+						type: 'note',
+						content: entity.content,
+						props: {},
+						created_at: null,
+						updated_at: null,
+						exists: false,
+					});
+					dispatchEntityChanged();
+					fetchDays();
 				}
-				setEntity({
-					id: null,
-					title: date,
-					type: 'note',
-					content: entity.content,
-					props: {},
-					created_at: null,
-					updated_at: null,
-					exists: false,
-				});
-				dispatchEntityChanged();
-				fetchDays();
-			}
-		} catch {}
-	}, [entity, date, fetchDays]);
+			} catch {}
+		},
+		[entity, date, fetchDays],
+	);
 
 	async function handleDailySave(content) {
 		if (!entity) return;
