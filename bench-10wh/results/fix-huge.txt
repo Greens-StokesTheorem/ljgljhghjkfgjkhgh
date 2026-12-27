@@ -1,0 +1,37 @@
+entities (full list)                   status=200 n= 23170 bytes= 153.52MB ttfb= 2156.9ms total= 2423.5ms healthDuring=1670.2ms
+entities?includeDaily=1                status=200 n= 23900 bytes= 156.06MB ttfb=   2203ms total= 2392.7ms healthDuring=2279.7ms
+due=1                                  status=200 n=  7126 bytes=  20.95MB ttfb=  264.8ms total=  292.5ms healthDuring=289.6ms
+  correctness PASS due=1 got=7126 expected=7126 same=true ordered=true
+due=true                               status=200 n=  7126 bytes=  20.95MB ttfb=  369.3ms total=  392.6ms healthDuring=234.7ms
+  correctness PASS due=true got=7126 expected=7126 same=true ordered=true
+due=1&type=event                       status=200 n=  2500 bytes=   1.18MB ttfb=   58.5ms total=   60.2ms healthDuring=22.2ms
+  correctness PASS due=1&type=event got=2500 expected=2500 same=true ordered=true
+due=1&type=task                        status=200 n=  2894 bytes=   4.22MB ttfb=   78.7ms total=   82.8ms healthDuring=35.8ms
+  correctness PASS due=1&type=task got=2894 expected=2894 same=true ordered=true
+due=1&type=note                        status=200 n=  1732 bytes=  15.56MB ttfb=  133.7ms total=    149ms healthDuring=122.3ms
+  correctness PASS due=1&type=note got=1732 expected=1732 same=true ordered=true
+due=1&q=type:task                      status=200 n=  2894 bytes=   4.22MB ttfb=   87.3ms total=   92.4ms healthDuring=291.5ms
+  correctness PASS due=1&q=type:task got=2894 expected=2894 same=true ordered=true
+due=1&tag=todo                         status=200 n=   131 bytes=   0.19MB ttfb=    119ms total=  119.5ms healthDuring=97.5ms
+  correctness PASS due=1&tag=todo got=131 expected=131 same=true ordered=true
+due=1&q=keyword19 (FTS)                status=200 n=     3 bytes=   0.13MB ttfb=    9.4ms total=    9.8ms healthDuring=4ms
+  correctness FAIL due=1&q=keyword19 (FTS) got=3 expected=3 same=true ordered=false
+due=1&q=type:note+keyword19 (FTS)      status=200 n=     3 bytes=   0.13MB ttfb=    4.9ms total=    5.2ms healthDuring=3ms
+  correctness FAIL due=1&q=type:note+keyword19 (FTS) got=3 expected=3 same=true ordered=false
+due=1&q=type:task (operator)           status=200 n=  2894 bytes=   4.22MB ttfb=   77.3ms total=   86.1ms healthDuring=67.2ms
+  correctness PASS due=1&q=type:task (operator) got=2894 expected=2894 same=true ordered=true
+entities?due=0 (ignored)               status=200 n= 23170 bytes= 153.52MB ttfb= 3276.8ms total= 3783.4ms healthDuring=2118.1ms
+  correctness PASS due=0 ignored (23170 vs 23170)
+entities?due=garbage (ignored)         status=200 n= 23170 bytes= 153.52MB ttfb=   1604ms total= 1821.1ms healthDuring=1982.8ms
+  correctness PASS due=garbage ignored (23170 vs 23170)
+due=1&includeDaily=1                   status=200 n=  7126 bytes=  20.95MB ttfb=  331.5ms total=  366.2ms healthDuring=274.5ms
+  correctness PASS due=1&includeDaily=1 got=7126 expected=7126 same=true ordered=true
+--- endpoint comparison ---
+entities?due=1                         status=200 n=  7126 bytes=  20.95MB ttfb=  297.3ms total=  321.4ms healthDuring=303.5ms
+entities?type=note                     status=200 n= 14270 bytes= 143.43MB ttfb= 2682.8ms total= 2992.4ms healthDuring=1241.1ms
+entities?type=task                     status=200 n=  6000 bytes=   8.73MB ttfb=  145.9ms total=  164.5ms healthDuring=144.1ms
+entities?type=event                    status=200 n=  2500 bytes=   1.18MB ttfb=   68.7ms total=   70.5ms healthDuring=32.9ms
+entities?due=1&type=event              status=200 n=  2500 bytes=   1.18MB ttfb=     58ms total=   59.3ms healthDuring=19.8ms
+entities?due=1&type=task               status=200 n=  2894 bytes=   4.22MB ttfb=   70.7ms total=   75.7ms healthDuring=38.1ms
+entities?due=1&type=note               status=200 n=  1732 bytes=  15.56MB ttfb=  159.3ms total=  172.7ms healthDuring=114.5ms
+wrote /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/due-filter/bench-10wh/results/fix-huge.json

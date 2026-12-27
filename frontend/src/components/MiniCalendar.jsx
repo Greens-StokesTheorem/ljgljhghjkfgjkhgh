@@ -33,7 +33,7 @@ export default function MiniCalendar() {
 	const [sel, setSel] = useState(toISO(now));
 
 	const loadDots = useCallback(() => {
-		api.getEntities()
+		api.getEntities({ due: 1 })
 			.then((all) => {
 				const s = new Set();
 				for (const e of all) {

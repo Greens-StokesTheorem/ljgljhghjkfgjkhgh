@@ -1,0 +1,33 @@
+
+### ui-fix-large-cpu4 /calendar ready=true readyMs=3303 settledMs=4928 apiReqs=11 apiBytes=107.16MB totalMB=108.2 heap=134.4MB task=2.9s script=0.7s
+    GET /api/entities                                                                n=2 bytes=101.65MB maxMs=900 status=200
+    GET /api/entities?due=1                                                          n=2 bytes=5.51MB maxMs=554 status=200
+    GET /api/categories                                                              n=3 bytes=0MB maxMs=463 status=200
+    GET /api/focus/stats                                                             n=1 bytes=0MB maxMs=467 status=200
+    GET /api/health                                                                  n=1 bytes=0MB maxMs=526 status=200
+    GET /api/uploads/check                                                           n=1 bytes=0MB maxMs=476 status=200
+    GET /api/settings                                                                n=1 bytes=0MB maxMs=521 status=200
+
+### ui-fix-large-cpu4 /agenda ready=true readyMs=3630 settledMs=6752 apiReqs=11 apiBytes=107.16MB totalMB=108.2 heap=125.5MB task=2.6s script=0.5s
+    GET /api/entities                                                                n=2 bytes=101.65MB maxMs=1718 status=200
+    GET /api/entities?due=1                                                          n=1 bytes=5.51MB maxMs=1682 status=200
+    GET /api/categories                                                              n=3 bytes=0MB maxMs=307 status=200
+    GET /api/health                                                                  n=2 bytes=0MB maxMs=400 status=200
+    GET /api/focus/stats                                                             n=1 bytes=0MB maxMs=308 status=200
+    GET /api/uploads/check                                                           n=1 bytes=0MB maxMs=399 status=200
+    GET /api/settings                                                                n=1 bytes=0MB maxMs=400 status=200
+
+### ui-fix-large-cpu4 /daily ready=true readyMs=711 settledMs=4562 apiReqs=13 apiBytes=107.21MB totalMB=108.4 heap=68.7MB task=2.8s script=0.6s
+    GET /api/entities                                                                n=2 bytes=101.65MB maxMs=2178 status=200
+    GET /api/entities?due=1                                                          n=1 bytes=5.51MB maxMs=1095 status=200
+    GET /api/daily/days                                                              n=1 bytes=0.04MB maxMs=245 status=200
+    GET /api/daily/2026-12-26?create=0                                               n=1 bytes=0.01MB maxMs=220 status=200
+    GET /api/entities/ace094cb-a091-49b3-aa0d-f79dff422003/timeline                  n=1 bytes=0MB maxMs=526 status=200
+    GET /api/categories                                                              n=2 bytes=0MB maxMs=2 status=200
+    GET /api/health                                                                  n=2 bytes=0MB maxMs=422 status=200
+    GET /api/focus/stats                                                             n=1 bytes=0MB maxMs=313 status=200
+    GET /api/uploads/check                                                           n=1 bytes=0MB maxMs=423 status=200
+    GET /api/daily/streak/current                                                    n=1 bytes=0MB maxMs=268 status=200
+    GET /api/settings                                                                n=1 bytes=0MB maxMs=422 status=200
+
+wrote /private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/due-filter/bench-10wh/results/ui-fix-large-cpu4.json
