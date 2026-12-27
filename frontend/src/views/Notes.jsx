@@ -403,6 +403,15 @@ export default function Notes() {
 	const [filterTag, setFilterTag] = useState('');
 	// Number of cards in the rendered window (only applied above the threshold).
 	const [visibleCount, setVisibleCount] = useState(NOTES_RENDER_CHUNK);
+	// Remembered "Show all" escape hatch: render every card at once (like the
+	// Sidebar's Show all pages) instead of the chunked window.
+	const [showAllNotes, setShowAllNotes] = useState(() => {
+		try {
+			return localStorage.getItem('ss-notes-show-all') === '1';
+		} catch {
+			return false;
+		}
+	});
 	const [viewMode, setViewMode] = useState(() => {
 		const m = loadViewConfig().mode;
 		return m === 'table' ? 'grid' : m || 'grid';
@@ -435,6 +444,8 @@ export default function Notes() {
 	// highlights while a folder drop target is under the pointer.
 	const ghostAnchorRef = useRef(null);
 	const loadMoreRef = useRef(null);
+	const showAllBtnRef = useRef(null);
+	const focusShowAllRef = useRef(false);
 	const [ghostPos, setGhostPos] = useState(null); // { x, y } cursor position
 	const [ghostInfo, setGhostInfo] = useState(null); // { title, kind }
 	const navigate = useNavigate();
@@ -995,13 +1006,40 @@ export default function Notes() {
 	}, [filtered, sortKey, sortDir, colTypes]);
 
 	// Large result sets mount only a window of cards; scrolling near the bottom
-	// (or the Load more button) widens the window by one chunk at a time.
-	const virtualized = sorted.length > NOTES_VIRTUAL_THRESHOLD;
+	// (or the Load more button) widens the window by one chunk at a time. The
+	// remembered Show all toggle (or Load all in the sentinel) renders every
+	// card at once on demand, matching the Sidebar's Show all escape hatch.
+	const overThreshold = sorted.length > NOTES_VIRTUAL_THRESHOLD;
+	const chunked = overThreshold && !showAllNotes;
 	const shown = useMemo(
-		() => (virtualized ? sorted.slice(0, visibleCount) : sorted),
-		[virtualized, sorted, visibleCount],
+		() => (chunked ? sorted.slice(0, visibleCount) : sorted),
+		[chunked, sorted, visibleCount],
 	);
-	const hasMore = virtualized && shown.length < sorted.length;
+	const hasMore = chunked && shown.length < sorted.length;
+
+	function applyShowAll(next) {
+		setShowAllNotes(next);
+		try {
+			if (next) localStorage.setItem('ss-notes-show-all', '1');
+			else localStorage.removeItem('ss-notes-show-all');
+		} catch {}
+		if (!next) setVisibleCount(NOTES_RENDER_CHUNK);
+	}
+
+	function handleLoadAll() {
+		focusShowAllRef.current = true;
+		applyShowAll(true);
+	}
+
+	// When Load all unmounts the sentinel, move focus to the remembered Show all
+	// toggle (which stays visible while over the threshold) instead of dropping
+	// keyboard focus on <body>.
+	useEffect(() => {
+		if (showAllNotes && focusShowAllRef.current) {
+			focusShowAllRef.current = false;
+			showAllBtnRef.current?.focus();
+		}
+	}, [showAllNotes]);
 
 	// A new search/filter/sort/view/folder starts from the first chunk again.
 	useEffect(() => {
@@ -1020,17 +1058,38 @@ export default function Notes() {
 	useEffect(() => {
 		if (!hasMore) return undefined;
 		const el = loadMoreRef.current;
-		if (!el || typeof IntersectionObserver === 'undefined') return undefined;
-		const observer = new IntersectionObserver(
-			(entries) => {
-				if (entries.some((entry) => entry.isIntersecting)) {
-					setVisibleCount((count) => Math.min(count + NOTES_RENDER_CHUNK, sorted.length));
-				}
-			},
-			{ rootMargin: '600px 0px' },
-		);
-		observer.observe(el);
-		return () => observer.disconnect();
+		if (!el) return undefined;
+		let bumped = false;
+		const bump = () => {
+			if (bumped) return;
+			bumped = true;
+			setVisibleCount((count) => Math.min(count + NOTES_RENDER_CHUNK, sorted.length));
+		};
+		let observer = null;
+		if (typeof IntersectionObserver !== 'undefined') {
+			observer = new IntersectionObserver(
+				(entries) => {
+					if (entries.some((entry) => entry.isIntersecting)) bump();
+				},
+				{ rootMargin: '600px 0px' },
+			);
+			observer.observe(el);
+		}
+		// Catch a sentinel that is already near the viewport when this effect
+		// runs (e.g. scrollIntoView before mount, or no IntersectionObserver).
+		let raf = null;
+		if (typeof requestAnimationFrame === 'function') {
+			raf = requestAnimationFrame(() => {
+				if (loadMoreRef.current !== el) return;
+				const rect = el.getBoundingClientRect();
+				if (rect.top <= (window.innerHeight || 0) + 600) bump();
+			});
+		}
+		return () => {
+			if (raf != null && typeof cancelAnimationFrame === 'function')
+				cancelAnimationFrame(raf);
+			if (observer) observer.disconnect();
+		};
 	}, [hasMore, sorted.length, viewMode, visibleCount]);
 
 	// Folder card counts (notes + child folders) computed once per data change.
@@ -1372,6 +1431,23 @@ export default function Notes() {
 				>
 					Templates
 				</button>
+				{overThreshold && (
+					<button
+						ref={showAllBtnRef}
+						type="button"
+						className={`notes-show-all-btn${showAllNotes ? ' active' : ''}`}
+						aria-pressed={showAllNotes}
+						onClick={() => applyShowAll(!showAllNotes)}
+						title={
+							showAllNotes
+								? 'Return to paged notes'
+								: `Show all ${sorted.length} notes at once`
+						}
+					>
+						{showAllNotes && <Check size={13} />}
+						{showAllNotes ? 'Show fewer notes' : `Show all ${sorted.length} notes`}
+					</button>
+				)}
 			</div>
 
 			{categories.length > 0 && (
@@ -1578,12 +1654,13 @@ export default function Notes() {
 			) : (
 				notesList
 			)}
-			{virtualized && hasMore && (
+			{chunked && hasMore && (
 				<div className="notes-loadmore" ref={loadMoreRef}>
-					<span className="notes-loadmore-status">
+					<span className="notes-loadmore-status" role="status" aria-live="polite">
 						Showing {shown.length} of {sorted.length} notes
 					</span>
 					<button
+						type="button"
 						className="notes-load-more"
 						onClick={() =>
 							setVisibleCount((count) =>
@@ -1592,6 +1669,14 @@ export default function Notes() {
 						}
 					>
 						Load {Math.min(NOTES_RENDER_CHUNK, sorted.length - shown.length)} more
+					</button>
+					<button
+						type="button"
+						className="notes-load-all"
+						onClick={handleLoadAll}
+						title={`Load all ${sorted.length} notes now (remembered)`}
+					>
+						Load all
 					</button>
 				</div>
 			)}

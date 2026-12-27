@@ -108,6 +108,30 @@ Post-response render on the notes-render-only stack (huge 1×) is 573 → 225 ms
 the residual ~225 ms is the 150 MB list JSON parse/response handling plus
 derived-list recompute on the refetch, not card mounting.
 
+## Hardening follow-up (risk reduction)
+
+- Remembered **Show all** toggle (`Show all N notes` / `Show fewer notes`,
+  `aria-pressed`, localStorage `ss-notes-show-all` like the Sidebar's
+  `ss-tree-show-all`) renders every card at once; the sentinel's **Load all**
+  button does the same and moves focus to the toolbar toggle. Toggling off
+  returns to the first 80. Both controls only render above 300 notes, so
+  small/medium accounts are byte-for-byte unchanged.
+- The sentinel observer re-checks the sentinel's viewport position once after
+  attaching (covers a scroll that happened before mount and environments
+  without IntersectionObserver; the Load more / Load all buttons remain).
+- Load-more status is `role="status" aria-live="polite"`; buttons are
+  `type="button"` with focus-visible outlines and no transition under
+  `prefers-reduced-motion: reduce`.
+- `e2e/10wh-notes-virtualization.spec.js` now has 3 tests covering chunking,
+  search reset, Show all/Load all, reload persistence, keyboard activation,
+  focus handoff, reduced motion, favorite, delete, drag-to-folder, deep link
+  into a >300-note folder, entity-changed refetch, grid/list/gallery switches
+  and the ≤300 unchanged path. 6 passed with the existing notes-render spec
+  (10.2 s); 4 related smoke tests passed (4.9 s).
+- Residual risk is **Low–Medium**: behavior is unchanged for ≤300 notes and
+  the full-render escape hatch is visible, remembered and tested, but >300-note
+  accounts still default to a chunked list until scroll/Show all/Load all.
+
 ## Known pre-existing E2E failures (not from this change)
 
 `calendar-scroll: day and week views render a 24h clock grid` (date-based),
