@@ -18,7 +18,12 @@ import {
 } from 'lucide-react';
 import { api } from '../api.js';
 import { catColor, HUES, toHsl, hueOf } from '../color.js';
-import { onEntityChanged, dispatchEntityChanged, onSaveNow } from '../events.js';
+import {
+	onEntityChanged,
+	dispatchEntityChanged,
+	onSaveNow,
+	onDraftFlushed,
+} from '../events.js';
 import TipTapEditor from '../components/TipTapEditor.jsx';
 import TagEditor from '../components/TagEditor.jsx';
 import PropertyEditor from '../components/PropertyEditor.jsx';
@@ -127,6 +132,18 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 	useEffect(() => {
 		idRef.current = id;
 	}, [id]);
+
+	// A draft flushed on reconnect was already written with our ifUpdatedAt —
+	// adopt its new revision so the editor's retry can't 409 against our own draft.
+	useEffect(
+		() =>
+			onDraftFlushed((e) => {
+				const detail = e.detail;
+				if (!detail || detail.entityId !== idRef.current) return;
+				if (detail.updated_at) expectedUpdatedAtRef.current = detail.updated_at;
+			}),
+		[],
+	);
 
 	useEffect(() => {
 		if (!isActive) return;
@@ -267,10 +284,11 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 
 	async function handleSave(content) {
 		if (!entity) return;
+		const baseUpdatedAt = expectedUpdatedAtRef.current || undefined;
 		try {
 			const updated = await api.updateEntity(entity.id, {
 				content,
-				ifUpdatedAt: expectedUpdatedAtRef.current || undefined,
+				ifUpdatedAt: baseUpdatedAt,
 			});
 			if (updated?.updated_at) expectedUpdatedAtRef.current = updated.updated_at;
 			clearDraft(entity.id);
@@ -283,6 +301,27 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 		} catch (err) {
 			// Another tab changed this note since we loaded it — ask before overwriting.
 			if (err.status === 409) {
+				const current = err.data?.current;
+				// Our own reconnect flush (or a timed-out request that actually landed)
+				// already saved exactly this content — adopt its revision, no prompt.
+				if (current && current.content === content) {
+					if (current.updated_at) expectedUpdatedAtRef.current = current.updated_at;
+					clearDraft(entity.id);
+					dispatchEntityChanged();
+					try {
+						await api.syncCards(entity.id, extractCards(content));
+					} catch {}
+					return;
+				}
+				// The expected revision moved while this request was in flight (a
+				// draft flush finished first) — retry instead of prompting ourselves.
+				if (
+					baseUpdatedAt &&
+					expectedUpdatedAtRef.current &&
+					expectedUpdatedAtRef.current !== baseUpdatedAt
+				) {
+					throw err;
+				}
 				const ok = await confirm(
 					'This note was changed elsewhere while you were editing. Overwrite those changes?',
 					{ title: 'Save conflict', confirmLabel: 'Overwrite' },
@@ -303,7 +342,7 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 				return;
 			}
 			// Offline-first: persist the draft locally so a browser close doesn't lose it
-			setDraft(entity.id, content);
+			setDraft(entity.id, content, baseUpdatedAt);
 			// Reject so TipTapEditor's retry loop keeps the draft safe
 			throw err;
 		}
@@ -315,13 +354,14 @@ export default function EntityDetail({ entityId: propId, tabId, isActive }) {
 	// completes. On failure, the change is kept locally as a draft patch and replayed.
 	async function updateEntitySafe(id, patch) {
 		setEntity((prev) => (prev && prev.id === id ? { ...prev, ...patch } : prev));
+		const baseUpdatedAt = expectedUpdatedAtRef.current || undefined;
 		try {
 			const updated = await api.updateEntity(id, patch);
 			if (updated?.updated_at) expectedUpdatedAtRef.current = updated.updated_at;
 			clearDraft(id);
 			dispatchEntityChanged();
 		} catch (err) {
-			setDraftPatch(id, patch);
+			setDraftPatch(id, patch, baseUpdatedAt);
 			toast('Offline — change kept locally and will sync', 'warning');
 		}
 	}

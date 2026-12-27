@@ -33,3 +33,16 @@ export function onCalendarJump(handler) {
 export function dispatchCalendarJump(dateISO) {
 	window.dispatchEvent(new CustomEvent(CALENDAR_JUMP, { detail: { date: dateISO } }));
 }
+
+// Reconnect flush wrote an offline draft to the backend (drafts.js → listeners).
+// detail: { entityId, updated_at, content } (content is null for patch drafts).
+export const DRAFT_FLUSHED = 'ss:draft-flushed';
+
+export function onDraftFlushed(handler) {
+	window.addEventListener(DRAFT_FLUSHED, handler);
+	return () => window.removeEventListener(DRAFT_FLUSHED, handler);
+}
+
+export function dispatchDraftFlushed(detail) {
+	window.dispatchEvent(new CustomEvent(DRAFT_FLUSHED, { detail }));
+}

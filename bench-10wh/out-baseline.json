@@ -1,0 +1,169 @@
+{
+ "label": "baseline",
+ "baseUrl": "http://localhost:3982",
+ "entityId": "e43ee556-52ed-4b40-8874-4903a5a09fcf",
+ "at": "2026-12-26T18:52:07.111Z",
+ "results": {
+  "offline-race": {
+   "failedPutsOffline": 4,
+   "conflictDialogShown": true,
+   "dialogAtMs": 3988,
+   "overwriteClicks": 1,
+   "reconnectToSavedMs": 4339,
+   "putResponses": [
+    "200@17069ms",
+    "409@19104ms",
+    "200@19350ms"
+   ],
+   "putCountAfterReconnect": 3,
+   "refetchGetsAfterReconnect": 3,
+   "finalSaveState": "Saved",
+   "finalDraftBytes": 2,
+   "contentPersisted": true,
+   "events": [
+    {
+     "t": 3,
+     "name": "offline"
+    },
+    {
+     "t": 3073,
+     "name": "put-failed",
+     "n": 1
+    },
+    {
+     "t": 7089,
+     "name": "put-failed",
+     "n": 2
+    },
+    {
+     "t": 11087,
+     "name": "put-failed",
+     "n": 3
+    },
+    {
+     "t": 15098,
+     "name": "put-failed",
+     "n": 4
+    },
+    {
+     "t": 15195,
+     "name": "reconnecting",
+     "failedPuts": 4
+    },
+    {
+     "t": 17069,
+     "name": "put-response",
+     "status": 200
+    },
+    {
+     "t": 19104,
+     "name": "put-response",
+     "status": 409
+    },
+    {
+     "t": 19183,
+     "name": "conflict-dialog",
+     "text": "Save conflict This note was changed elsewhere while you were editing. Overwrite those changes? Cancel Overwrite"
+    },
+    {
+     "t": 19350,
+     "name": "put-response",
+     "status": 200
+    },
+    {
+     "t": 19534,
+     "name": "saved-after-overwrite",
+     "ms": 4339
+    }
+   ]
+  },
+  "offline-35s": {
+   "offlineMs": 35000,
+   "failedPut": 8,
+   "putAttempts": 8,
+   "failedHealth": 7,
+   "healthAttempts": 7,
+   "reconnectToSavedMs": 312,
+   "saw409": false,
+   "conflictDialog": false,
+   "finalSaveState": "Saved",
+   "finalDraftBytes": 2,
+   "contentPersisted": true
+  },
+  "hung-60s": {
+   "timedOutBeforeRelease": false,
+   "savingObserved": true,
+   "secondEditAcceptedMs": 79,
+   "secondEditAccepted": true,
+   "releasedReason": "after-60s-hang",
+   "timeToUnsavedMs": null,
+   "draftBytesAtUnsaved": 0,
+   "releaseToSavedMs": 1023,
+   "editToSavedMs": 64198,
+   "conflictDialog": false,
+   "finalSaveState": "Saved",
+   "finalDraftBytes": 0,
+   "contentPersisted": true,
+   "events": [
+    {
+     "t": 3088,
+     "name": "put-held",
+     "n": 1
+    },
+    {
+     "t": 3117,
+     "name": "put-start"
+    },
+    {
+     "t": 3203,
+     "name": "second-edit",
+     "ms": 79,
+     "accepted": true
+    },
+    {
+     "t": 63177,
+     "name": "released",
+     "reason": "after-60s-hang",
+     "sincePut": 60058
+    },
+    {
+     "t": 64198,
+     "name": "saved",
+     "sinceRelease": 1023,
+     "sinceEdit": 64198
+    }
+   ]
+  },
+  "slow-10s": {
+   "serverDelayMs": 10000,
+   "putArrivedMs": 3071,
+   "timeToSavedMs": 13242,
+   "sawSaving": true,
+   "sawUnsaved": false,
+   "finalSaveState": "Saved",
+   "finalDraftBytes": 0,
+   "contentPersisted": true
+  },
+  "idle-health": {
+   "windowMs": 60000,
+   "visibleHealthRequests": 13,
+   "hiddenHealthRequests": 12,
+   "hiddenResumeHealthLatencyMs": 105,
+   "hiddenResumeHealthRequests": 1
+  },
+  "real-conflict": {
+   "externalStatus": 200,
+   "conflictDialogShown": true,
+   "dialogText": "Save conflict This note was changed elsewhere while you were editing. Overwrite those changes? Cancel Overwrite",
+   "overwriteSaved": true,
+   "putStatuses": [
+    409,
+    200
+   ],
+   "finalSaveState": "Saved",
+   "finalDraftBytes": 0,
+   "titleKept": true,
+   "contentPersisted": true
+  }
+ }
+}
