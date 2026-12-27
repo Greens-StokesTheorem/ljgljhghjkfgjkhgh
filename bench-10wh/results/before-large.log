@@ -1,0 +1,26 @@
+[http] /api/entities?type=note                                          status=200 bytes=50594926 median=429.8ms
+[http] /api/entities?type=note&limit=30&count=1                         status=200 bytes=50594926 median=422.1ms
+[http] full Page 0004 consectetur (645B content)                        status=200 bytes=6809 median=2.7ms
+[http] summary Page 0004 consectetur                                    status=200 bytes=6809 median=1.2ms
+[http] full Long Note 397 — elit vector (16946B content)                status=200 bytes=82956 median=2.1ms
+[http] summary Long Note 397 — elit vector                              status=200 bytes=82956 median=1.6ms
+[http] full Long Note 968 — lattice sit (25215B content)                status=200 bytes=47846 median=1.4ms
+[http] summary Long Note 968 — lattice sit                              status=200 bytes=47846 median=1.8ms
+
+[browser large] mount: 20 api reqs, 393.879 MB (6077ms)
+  GET /api/categories                                      n=3 0.001 MB
+  GET /api/entities                                        n=3 152.482 MB
+  GET /api/uploads/check                                   n=1 0 MB
+  GET /api/settings                                        n=1 0 MB
+  GET /api/health                                          n=2 0.001 MB
+  GET /api/focus/stats                                     n=1 0 MB
+  GET /api/entities/:id                                    n=4 0.133 MB
+  GET /api/entities?type=note                              n=5 241.262 MB
+[browser large] one entity-changed: 12 api reqs, 292.223 MB (3728ms, health during 2073.3ms)
+  GET /api/categories                                      n=1 0 MB
+  GET /api/entities                                        n=1 50.827 MB
+  GET /api/entities/:id                                    n=4 0.133 MB
+  GET /api/entities?type=note                              n=5 241.262 MB
+  GET /api/health                                          n=1 0 MB
+[browser large] ui: dbBlocks=5 rows=150 emb=3 titles=["Page 0004 consectetur","Long Note 397 — elit vector","Long Note 968 — lattice sit"] icons=["","📘",""]
+wrote bench-10wh/results/before-large.json

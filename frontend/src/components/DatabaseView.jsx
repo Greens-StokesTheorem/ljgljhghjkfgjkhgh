@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { NodeViewWrapper } from '@tiptap/react';
 import { X } from 'lucide-react';
-import { api } from '../api.js';
-import { onEntityChanged } from '../events.js';
+import { subscribeDatabaseNotes } from '../blockCache.js';
 
 function fmtDate(str) {
 	if (!str) return '';
@@ -13,35 +12,19 @@ function fmtDate(str) {
 }
 
 export default function DatabaseViewComponent({ node, deleteNode, onNavigate }) {
-	const [entities, setEntities] = useState([]);
+	const [snapshot, setSnapshot] = useState({ entities: [], total: null });
 
-	useEffect(() => {
-		let cancelled = false;
-		api.getEntities({ type: 'note' })
-			.then((data) => !cancelled && setEntities(data))
-			.catch(() => {});
-		return () => {
-			cancelled = true;
-		};
-	}, []);
+	useEffect(() => subscribeDatabaseNotes(setSnapshot), []);
 
-	useEffect(
-		() =>
-			onEntityChanged(() => {
-				api.getEntities({ type: 'note' })
-					.then(setEntities)
-					.catch(() => {});
-			}),
-		[],
-	);
-
+	const entities = snapshot.entities || [];
 	const shown = entities.slice(0, 30);
+	const total = snapshot.total ?? entities.length;
 
 	return (
 		<NodeViewWrapper className="database-block" data-database-view="">
 			<div className="database-block-header">
 				<span className="database-block-title">
-					Database · {entities.length} note{entities.length === 1 ? '' : 's'}
+					Database · {total} note{total === 1 ? '' : 's'}
 				</span>
 				<button
 					className="database-block-delete"

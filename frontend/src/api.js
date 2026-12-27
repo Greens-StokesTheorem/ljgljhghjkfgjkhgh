@@ -1,7 +1,7 @@
 const API_BASE = '/api';
 const URL_BASE = import.meta.env?.VITE_API_BASE || '';
 
-async function request(path, options = {}) {
+async function send(path, options = {}) {
 	let res;
 	try {
 		res = await fetch(`${URL_BASE}${API_BASE}${path}`, {
@@ -18,7 +18,11 @@ async function request(path, options = {}) {
 		e.data = err;
 		throw e;
 	}
-	return res.json();
+	return res;
+}
+
+async function request(path, options = {}) {
+	return (await send(path, options)).json();
 }
 
 export const api = {
@@ -27,7 +31,20 @@ export const api = {
 		return request(`/entities${qs ? '?' + qs : ''}`);
 	},
 	getPickerEntities: () => request('/entities/picker'),
+	// List + total matching count (X-Total-Count header set when count=1).
+	getEntitiesPage: async (params = {}) => {
+		const qs = new URLSearchParams(params).toString();
+		const res = await send(`/entities${qs ? '?' + qs : ''}`);
+		const entities = await res.json();
+		const header = res.headers.get('X-Total-Count');
+		const total =
+			header !== null && header !== '' && Number.isFinite(Number(header))
+				? Number(header)
+				: null;
+		return { entities, total };
+	},
 	getEntity: (id) => request(`/entities/${id}`),
+	getEntitySummary: (id) => request(`/entities/${id}?summary=1`),
 	getTags: () => request('/tags'),
 	getChildren: (id) => request(`/entities/${id}/children`),
 	createEntity: (data) => request('/entities', { method: 'POST', body: JSON.stringify(data) }),

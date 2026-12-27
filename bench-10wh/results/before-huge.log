@@ -1,0 +1,26 @@
+[http] /api/entities?type=note                                          status=200 bytes=150396216 median=1401.6ms
+[http] /api/entities?type=note&limit=30&count=1                         status=200 bytes=150396216 median=1564.1ms
+[http] full Page 0643 labore (643B content)                             status=200 bytes=6888 median=61.9ms
+[http] summary Page 0643 labore                                         status=200 bytes=6888 median=20.9ms
+[http] full Note 6728 elit ut (3473B content)                           status=200 bytes=17435 median=21.5ms
+[http] summary Note 6728 elit ut                                        status=200 bytes=17435 median=20.9ms
+[http] full Long Note 2345 — ut proof (25307B content)                  status=200 bytes=48037 median=44ms
+[http] summary Long Note 2345 — ut proof                                status=200 bytes=48037 median=31.7ms
+
+[browser huge] mount: 24 api reqs, 1177.784 MB (27818ms)
+  GET /api/categories                                      n=3 0.001 MB
+  GET /api/entities                                        n=3 460.558 MB
+  GET /api/uploads/check                                   n=1 0 MB
+  GET /api/settings                                        n=1 0 MB
+  GET /api/health                                          n=6 0.002 MB
+  GET /api/focus/stats                                     n=1 0 MB
+  GET /api/entities/:id                                    n=4 0.071 MB
+  GET /api/entities?type=note                              n=5 717.151 MB
+[browser huge] one entity-changed: 14 api reqs, 870.743 MB (15057ms, health during 5415ms)
+  GET /api/categories                                      n=1 0 MB
+  GET /api/entities                                        n=1 153.519 MB
+  GET /api/entities/:id                                    n=4 0.071 MB
+  GET /api/entities?type=note                              n=5 717.151 MB
+  GET /api/health                                          n=3 0.001 MB
+[browser huge] ui: dbBlocks=5 rows=150 emb=3 titles=["Page 0643 labore","Note 6728 elit ut","Long Note 2345 — ut proof"] icons=["","",""]
+wrote bench-10wh/results/before-huge.json

@@ -189,6 +189,19 @@ function parseNonNegInt(value) {
   return Number.isSafeInteger(n) ? n : NaN;
 }
 
+// Lightweight projection for `GET /entities/:id?summary=1`: metadata only,
+// no content/search_text, props, links, backlinks, ancestors, or children.
+const ENTITY_SUMMARY_COLUMNS =
+  "id, type, title, status, completed, due_date, favorited, icon, updated_at, deleted_at";
+
+function parseNonNegInt(value) {
+  if (Array.isArray(value)) value = value[0];
+  const s = String(value);
+  if (!/^\d+$/.test(s)) return NaN;
+  const n = Number(s);
+  return Number.isSafeInteger(n) ? n : NaN;
+}
+
 function parseProps(entity) {
   if (!entity) return entity;
   // search_text is an internal FTS mirror of content — never ship it.
@@ -386,8 +399,10 @@ router.get("/", (req, res) => {
           .json({ error: "offset must be a non-negative integer" });
       }
     }
+    const withCount = req.query.count === "1" || req.query.count === "true";
 
     let entities;
+    let total;
     if (freeText) {
       // FTS5 full-text search with prefix matching, ranked by bm25.
       const ftsQuery = tokens
@@ -410,6 +425,15 @@ router.get("/", (req, res) => {
           .all(...ftsParams)
           .map(parseProps),
       );
+      if (withCount) {
+        total = db
+          .prepare(
+            `SELECT COUNT(*) AS c FROM entities_fts f
+             JOIN entities e ON e.rowid = f.rowid
+             WHERE entities_fts MATCH ? ${where}`,
+          )
+          .get(ftsQuery, ...params).c;
+      }
     } else {
       const where =
         conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
@@ -431,6 +455,15 @@ router.get("/", (req, res) => {
           .all(...listParams)
           .map(parseProps),
       );
+      if (withCount) {
+        total = db
+          .prepare(`SELECT COUNT(*) AS c FROM entities e ${where}`)
+          .get(...params).c;
+      }
+    }
+    if (withCount) {
+      res.set("X-Total-Count", String(total));
+      res.set("Access-Control-Expose-Headers", "X-Total-Count");
     }
     res.json(entities);
   } catch (err) {
@@ -675,6 +708,16 @@ router.post("/reorder", (req, res) => {
 
 router.get("/:id", (req, res) => {
   try {
+    if (req.query.summary === "1" || req.query.summary === "true") {
+      const summary = db
+        .prepare(
+          `SELECT ${ENTITY_SUMMARY_COLUMNS} FROM entities WHERE id = ?`,
+        )
+        .get(req.params.id);
+      if (!summary) return res.status(404).json({ error: "Entity not found" });
+      return res.json(summary);
+    }
+
     const entity = selectEntity(req.params.id);
     if (!entity) return res.status(404).json({ error: "Entity not found" });
 

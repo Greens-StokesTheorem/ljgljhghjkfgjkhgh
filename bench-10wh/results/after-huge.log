@@ -1,0 +1,28 @@
+[http] /api/entities?type=note                                          status=200 bytes=150396216 median=1452.3ms
+[http] /api/entities?type=note&limit=30&count=1                         status=200 bytes=429441 median=103.5ms total=14270
+[http] full Page 0643 labore (643B content)                             status=200 bytes=6888 median=22.6ms
+[http] summary Page 0643 labore                                         status=200 bytes=214 median=1.1ms
+[http] full Note 6728 elit ut (3473B content)                           status=200 bytes=17435 median=24.6ms
+[http] summary Note 6728 elit ut                                        status=200 bytes=215 median=0.9ms
+[http] full Long Note 2345 — ut proof (25307B content)                  status=200 bytes=48037 median=22.7ms
+[http] summary Long Note 2345 — ut proof                                status=200 bytes=225 median=0.8ms
+
+[browser huge] mount: 16 api reqs, 460.973 MB (9347ms)
+  GET /api/categories                                      n=3 0.001 MB
+  GET /api/entities                                        n=3 460.558 MB
+  GET /api/uploads/check                                   n=1 0 MB
+  GET /api/settings                                        n=1 0 MB
+  GET /api/health                                          n=2 0.001 MB
+  GET /api/focus/stats                                     n=1 0 MB
+  GET /api/entities/:id                                    n=1 0.001 MB
+  GET /api/entities?type=note&limit=30&count=1             n=1 0.409 MB
+  GET /api/entities/:id?summary=1                          n=3 0.001 MB
+[browser huge] one entity-changed: 8 api reqs, 153.932 MB (5055ms, health during 3822.5ms)
+  GET /api/categories                                      n=1 0 MB
+  GET /api/entities                                        n=1 153.519 MB
+  GET /api/entities/:id                                    n=1 0.001 MB
+  GET /api/entities?type=note&limit=30&count=1             n=1 0.409 MB
+  GET /api/entities/:id?summary=1                          n=3 0.001 MB
+  GET /api/health                                          n=1 0 MB
+[browser huge] ui: dbBlocks=5 rows=150 emb=3 titles=["Page 0643 labore","Note 6728 elit ut","Long Note 2345 — ut proof"] icons=["","",""]
+wrote bench-10wh/results/after-huge.json
