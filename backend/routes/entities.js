@@ -225,6 +225,29 @@ router.get("/", (req, res) => {
   }
 });
 
+// Lightweight summaries for pickers (link/mention/embed/command palette),
+// tag autocomplete and the sidebar mini calendar. No content/search_text/props
+// — just enough to search/select plus a short plain-text excerpt and due_date
+// for calendar dots. Converges with the picker endpoint contract.
+router.get("/picker", (_req, res) => {
+  try {
+    const rows = db
+      .prepare(
+        `SELECT e.id, e.type, e.title, e.status, e.icon, e.cover, e.due_date,
+                e.tags, e.updated_at,
+                COALESCE(substr(e.search_text, 1, 160), '') AS excerpt
+         FROM entities e
+         WHERE e.deleted_at IS NULL
+           AND e.title NOT GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+         ORDER BY e.position ASC, e.updated_at DESC`,
+      )
+      .all();
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 router.post("/links", (req, res) => {
   try {
     const { sourceId, targetId } = req.body;
@@ -431,27 +454,6 @@ router.post("/reorder", (req, res) => {
     });
     txn();
     res.json({ ok: true, updated_at: now });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Lightweight picker list: id/title/type/icon/status/cover/due_date only —
-// no note bodies or search text. Powers the entity link picker and the
-// sidebar mini-calendar dots so opening either never downloads the workspace.
-router.get("/options", (_req, res) => {
-  try {
-    const rows = db
-      .prepare(
-        `SELECT e.id, e.type, e.title, e.status, e.icon, e.cover, e.due_date,
-                e.tags, e.updated_at
-         FROM entities e
-         WHERE e.deleted_at IS NULL
-           AND e.title NOT GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
-         ORDER BY e.position ASC, e.updated_at DESC`,
-      )
-      .all();
-    res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

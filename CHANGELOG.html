@@ -72,8 +72,34 @@
 <div class="wrap">
   <header>
     <h1>SyncedSpace · Changelog</h1>
-   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 26, 2026</strong>.</div>
+   <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Dec 27, 2026</strong>.</div>
   </header>
+
+  <!-- ============ RELEASE: DEC 27 (METADATA EVENTS HARDENING) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Metadata events hardened: strict fallback, ordered queue, fresh fetches</h2>
+      <span class="release-date">Dec 27, 2026</span>
+    </div>
+    <p class="release-desc">Tightens the scoped entity-changed contract so malformed events always refresh, hidden-tab patches replay in order, and racing fetches can never overwrite a newer patch.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li><code>classifyEntityChange()</code> is now the single source of truth for every listener: only complete, well-formed metadata patches (entityId + non-empty patch limited to metadata keys + matching updated entity row), valid link/reorder/columns actions, and literal <code>timelineOnly</code>/<code>contentOnly</code> scopes are accepted. Unknown actions, missing/empty fields, conflicting scope flags or non-metadata keys classify as plain and force a full refresh.</li>
+      <li><code>useEntityChange</code> increments a shared change-version ref on every event; list fetches capture it and retry when an event raced the response, so a stale in-flight GET can never overwrite a newer local patch. Events arriving while a hidden queue is replaying append behind it (order preserved), queue overflow (&gt;200) falls back to one activation refresh, and EntityDetail guards <code>GET /:id</code> with the same epoch + <code>updated_at</code> checks.</li>
+      <li>Offline draft flush now broadcasts a plain entity-changed refresh after replaying saved content/metadata patches, so other views reflect recovered changes; <code>updateEntitySafe</code> re-merges canonical server fields after PUT and keeps optimistic values on failure.</li>
+    </ul>
+
+    <h3>🗄️ Data</h3>
+    <ul>
+      <li>Consolidated picker endpoint naming/schema with the picker PR: <code>GET /api/entities/picker</code> returns id/type/title/status/icon/cover/due_date/tags/updated_at plus a short <code>search_text</code> excerpt (no bodies), powering the EntityDetail link picker, TagEditor suggestions, editor @/[[/page picker, MiniCalendar dots and CommandPalette-compatible previews.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li><code>e2e/10wh-metadata-events.spec.js</code> expanded to 16 tests: malformed/missing-field fallback matrix, hidden queue ordering + 400-event overflow refresh, plain-event deferral across Notes/Calendar/Tasks/Dashboard/EntityDetail, UI create/delete, Notes-folder and Sidebar-tree reparent drag, recurring-task fallback producing the next occurrence, content-save 409 conflict + overwrite, offline metadata draft flush on reconnect, Review cards refresh rules, TimelinePanel auto due rows, CountdownPicker props save, TagEditor tag suggestions and the editor mention picker endpoint.</li>
+    </ul>
+  </section>
 
   <!-- ============ RELEASE: DEC 26 (SCOPED METADATA EVENTS) ============ -->
   <section class="release">
@@ -92,7 +118,7 @@
 
     <h3>🗄️ Data</h3>
     <ul>
-      <li>New lightweight <code>GET /api/entities/options</code> returns only id/type/title/status/icon/cover/due_date/tags/updated_at (no note bodies or search text). It powers the EntityDetail link picker, tag autocomplete, editor @/[[/page entity picker and sidebar MiniCalendar due dots, removing the 53 MB / 161 MB full-list download when those open on large/huge workspaces.</li>
+      <li>New lightweight <code>GET /api/entities/picker</code> returns only id/type/title/status/icon/cover/due_date/tags/updated_at plus a short excerpt (no note bodies). It powers the EntityDetail link picker, tag autocomplete, editor @/[[/page entity picker and sidebar MiniCalendar due dots, removing the 53 MB / 161 MB full-list download when those open on large/huge workspaces.</li>
     </ul>
 
     <h3>🎨 Views</h3>

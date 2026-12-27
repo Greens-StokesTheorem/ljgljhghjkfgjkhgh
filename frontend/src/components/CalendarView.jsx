@@ -2,7 +2,7 @@ import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } fr
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { entityDotColor, entityHue } from '../color.js';
 import { api } from '../api.js';
-import { onCalendarJump, dispatchCalendarJump, isScopedPatchDetail, applyEntityPatch } from '../events.js';
+import { onCalendarJump, dispatchCalendarJump, applyEntityPatch } from '../events.js';
 import useEntityChange from '../hooks/useEntityChange.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import CalendarTimeGrid from './CalendarTimeGrid.jsx';
@@ -123,17 +123,25 @@ export default function CalendarView() {
 		return new Date(n.getFullYear(), n.getMonth(), n.getDate() - n.getDay());
 	});
 
+	const changeVersionRef = useRef(0);
 	const fetchEntities = useCallback(() => {
+		const version = changeVersionRef.current;
 		Promise.all([
 			api.getEntities().then((all) => all.filter((e) => e.due_date)),
 			api.getCategories(),
 		])
 			.then(([ents, cats]) => {
+				if (changeVersionRef.current !== version) {
+					fetchEntities();
+					return;
+				}
 				setEntities(ents);
 				setCategories(cats);
 			})
 			.catch(() => {})
-			.finally(() => setLoading(false));
+			.finally(() => {
+				if (changeVersionRef.current === version) setLoading(false);
+			});
 	}, []);
 
 	useEffect(() => {
@@ -144,20 +152,23 @@ export default function CalendarView() {
 	// completion, color/hue, category, end prop…); rows that gain/lose a due
 	// date enter/leave the list through the updated entity in the event detail.
 	// Plain events (create/delete/import…) and unknown payloads still refetch.
-	useEntityChange((detail) => {
-		if (detail.timelineOnly || detail.contentOnly) return true;
-		if (detail.action) return true;
-		if (isScopedPatchDetail(detail)) {
-			setEntities((prev) =>
-				applyEntityPatch(prev, detail, {
-					upsert: true,
-					accept: (e) => !!e.due_date,
-				}),
-			);
+	useEntityChange(
+		(detail, kind) => {
+			if (kind === 'patch') {
+				setEntities((prev) =>
+					applyEntityPatch(prev, detail, {
+						upsert: true,
+						accept: (e) => !!e.due_date,
+					}),
+				);
+			}
+			// timelineOnly / contentOnly / links / reorder / columns can't change
+			// due-dated items' dates, titles, colors or completion.
 			return true;
-		}
-		return false;
-	}, fetchEntities);
+		},
+		fetchEntities,
+		changeVersionRef,
+	);
 
 	// dayKey → entities (built once per entity change; cells just look up)
 	const byDay = useMemo(() => {

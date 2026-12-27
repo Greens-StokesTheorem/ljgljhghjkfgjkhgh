@@ -24,3 +24,9 @@ Results in `bench-10wh/results/`:
 - `base-huge-a.json` / `fix-huge-a.json` — huge.db, 3 trials, notes+detail
 - `base-huge-b.json` / `fix-huge-b.json` — huge.db, 3 trials, board+multitab
 - `base-huge-c.json` — huge.db, 2 trials, multitab baseline (fix side is in fix-huge-b)
+
+Note: `fix-large.json`, `fix-huge-a.json` and `fix-huge-b.json` were recorded in
+the initial commit while the lightweight picker endpoint was named
+`GET /api/entities/options`; the hardening commit consolidated it with the
+picker PR as `GET /api/entities/picker` (same columns + 160-char excerpt), so
+those recorded request URLs are otherwise equivalent.

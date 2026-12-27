@@ -4,7 +4,6 @@ import { api } from '../api.js';
 import {
 	dispatchEntityChanged,
 	dispatchEntityUpdate,
-	isScopedPatchDetail,
 	applyEntityPatch,
 } from '../events.js';
 import useEntityChange from '../hooks/useEntityChange.js';
@@ -144,14 +143,24 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 	if (originRef.current === null) originRef.current = `timeline-${++timelineOriginSeq}`;
 	const HOVER_DELAY = 80;
 
+	const changeVersionRef = useRef(0);
 	const loadTimeline = useCallback(() => {
 		if (!entityId) {
 			setEntries([]);
 			return;
 		}
+		const version = changeVersionRef.current;
 		api.getTimeline(entityId)
-			.then(setEntries)
-			.catch(() => setEntries([]));
+			.then((rows) => {
+				if (changeVersionRef.current !== version) {
+					loadTimeline();
+					return;
+				}
+				setEntries(rows);
+			})
+			.catch(() => {
+				if (changeVersionRef.current === version) setEntries([]);
+			});
 	}, [entityId]);
 
 	const matchesDate = useCallback(
@@ -166,10 +175,19 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 	);
 
 	const loadDueEntities = useCallback(() => {
+		const version = changeVersionRef.current;
 		// Everything due this date shows up automatically as a read-only entry
 		api.getEntities()
-			.then((all) => setDueEntities(all.filter(matchesDate)))
-			.catch(() => setDueEntities([]));
+			.then((all) => {
+				if (changeVersionRef.current !== version) {
+					loadDueEntities();
+					return;
+				}
+				setDueEntities(all.filter(matchesDate));
+			})
+			.catch(() => {
+				if (changeVersionRef.current === version) setDueEntities([]);
+			});
 	}, [matchesDate]);
 
 	const load = () => {
@@ -185,25 +203,27 @@ export default function TimelinePanel({ entityId, date, ensureDaily, onTimelineC
 	// due date moves, color, end prop…); content saves and timeline-only writes
 	// never refetch the workspace list. Plain events (create/delete/import…)
 	// still reload both collections; hidden Daily tabs defer the refresh.
-	useEntityChange((detail) => {
-		if (detail.origin && detail.origin === originRef.current) return true;
-		if (detail.timelineOnly) {
-			loadTimeline();
+	useEntityChange(
+		(detail, kind) => {
+			if (detail.origin && detail.origin === originRef.current) return true;
+			if (kind === 'timelineOnly') {
+				loadTimeline();
+				return true;
+			}
+			if (kind === 'patch') {
+				setDueEntities((prev) =>
+					applyEntityPatch(prev, detail, {
+						upsert: true,
+						accept: matchesDate,
+					}),
+				);
+			}
+			// contentOnly / links / reorder / columns can't move a due auto row.
 			return true;
-		}
-		if (detail.contentOnly) return true;
-		if (detail.action) return true;
-		if (isScopedPatchDetail(detail)) {
-			setDueEntities((prev) =>
-				applyEntityPatch(prev, detail, {
-					upsert: true,
-					accept: matchesDate,
-				}),
-			);
-			return true;
-		}
-		return false;
-	}, load);
+		},
+		load,
+		changeVersionRef,
+	);
 	useEffect(() => {
 		if (draft) draftInputRef.current?.focus();
 	}, [draft]);

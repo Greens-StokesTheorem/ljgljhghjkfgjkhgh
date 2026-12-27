@@ -31,7 +31,6 @@ import { useToast } from '../toast.jsx';
 import {
 	dispatchEntityChanged,
 	dispatchEntityUpdate,
-	isScopedPatchDetail,
 	applyEntityPatch,
 } from '../events.js';
 import useEntityChange from '../hooks/useEntityChange.js';
@@ -82,9 +81,17 @@ export default function Sidebar({
 		localStorage.setItem('ss-theme', theme);
 	}, [theme]);
 
+	const changeVersionRef = useRef(0);
 	const loadAll = useCallback(() => {
+		const version = changeVersionRef.current;
 		Promise.all([api.getCategories(), api.getEntities()])
 			.then(([cats, ents]) => {
+				// An event arrived while this fetch was in flight — retry so a
+				// stale list can never overwrite a newer local patch.
+				if (changeVersionRef.current !== version) {
+					loadAll();
+					return;
+				}
 				setCategories(cats);
 				setEntities(ents);
 			})
@@ -96,21 +103,24 @@ export default function Sidebar({
 	}, [loadAll]);
 	// Scoped metadata events patch the one row locally (tree, favorites,
 	// folders and derived category counts all recompute from `entities`);
-	// plain events (create/delete/import…) and unknown payloads still refetch.
-	useEntityChange((detail) => {
-		if (detail.timelineOnly || detail.contentOnly) return true;
-		if (detail.action) return true;
-		if (isScopedPatchDetail(detail)) {
-			setEntities((prev) =>
-				applyEntityPatch(prev, detail, {
-					upsert: true,
-					accept: (e) => !DATE_RE.test(e.title || ''),
-				}),
-			);
+	// plain/unknown events are classified by the hook and refresh fully.
+	useEntityChange(
+		(detail, kind) => {
+			if (kind === 'patch') {
+				setEntities((prev) =>
+					applyEntityPatch(prev, detail, {
+						upsert: true,
+						accept: (e) => !DATE_RE.test(e.title || ''),
+					}),
+				);
+			}
+			// timelineOnly / contentOnly / links / reorder / columns don't change
+			// the sidebar tree, favorites, folders or counts.
 			return true;
-		}
-		return false;
-	}, loadAll);
+		},
+		loadAll,
+		changeVersionRef,
+	);
 
 	function toggleExpanded(id) {
 		setExpanded((prev) => {

@@ -17,7 +17,9 @@ export function onEntityChanged(handler) {
 //       category_id, favorited, icon, cover, color, due_date, completed, props,
 //       parent_id, position, status, updated_at…).
 //     - `entity` is the updated row returned by the API (content stripped here
-//       so listeners never hold a second copy of a big note body).
+//       so listeners never hold a second copy of a big note body) and its id
+//       must match `entityId`; listeners treat missing/malformed fields as a
+//       plain event and refresh fully.
 //     - `source` / `origin` identify the emitter so its own view can skip its
 //       echo while other views and instances still apply the patch.
 //
@@ -29,11 +31,14 @@ export function onEntityChanged(handler) {
 //     { contentOnly: true, ... } — note body autosave (metadata unchanged)
 export function dispatchEntityChanged(detail) {
 	let payload = detail;
-	if (detail && typeof detail === 'object' && detail.entity) {
-		const ent = detail.entity;
+	if (detail !== undefined && detail !== null && !isPlainObject(detail)) {
+		payload = undefined;
+	}
+	if (payload && payload.entity) {
+		const ent = payload.entity;
 		if (ent && typeof ent === 'object' && ('content' in ent || 'search_text' in ent)) {
 			const { content, search_text, ...rest } = ent;
-			payload = { ...detail, entity: rest };
+			payload = { ...payload, entity: rest };
 		}
 	}
 	window.dispatchEvent(
@@ -86,19 +91,115 @@ export function dispatchEntityUpdate({
 	return true;
 }
 
+// Every field a scoped metadata patch may carry. Anything else (notably
+// `content` / `search_text`, or an unknown future field) makes the event
+// non-scoped so listeners fall back to a full refresh instead of silently
+// dropping the change.
+export const METADATA_PATCH_KEYS = new Set([
+	'title',
+	'status',
+	'position',
+	'completed',
+	'due_date',
+	'category_id',
+	'recurrence',
+	'tags',
+	'parent_id',
+	'favorited',
+	'icon',
+	'cover',
+	'remind_at',
+	'color',
+	'props',
+	'updated_at',
+]);
+
+function isNonEmptyString(v) {
+	return typeof v === 'string' && v.length > 0;
+}
+
+function isPlainObject(v) {
+	return !!v && typeof v === 'object' && !Array.isArray(v);
+}
+
+function isValidPatchObject(patch) {
+	if (!isPlainObject(patch)) return false;
+	const keys = Object.keys(patch);
+	if (keys.length === 0) return false;
+	for (const key of keys) {
+		if (!METADATA_PATCH_KEYS.has(key)) return false;
+	}
+	return true;
+}
+
 // True when the event detail is a complete scoped metadata patch that can be
-// merged into local rows without a refetch.
+// merged into local rows without a refetch. Strict on purpose: every required
+// field must be present and well-formed (entityId, non-empty patch limited to
+// metadata keys, and the updated `entity` row matching the id). Malformed or
+// partial events return false and listeners refresh everything.
 export function isScopedPatchDetail(detail) {
-	return (
-		!!detail &&
-		!detail.timelineOnly &&
-		!detail.contentOnly &&
-		!detail.action &&
-		typeof detail.entityId === 'string' &&
-		detail.patch != null &&
-		typeof detail.patch === 'object' &&
-		!Array.isArray(detail.patch)
-	);
+	if (!isPlainObject(detail)) return false;
+	if (detail.timelineOnly || detail.contentOnly) return false;
+	if (detail.action !== undefined && detail.action !== null) return false;
+	if (!isNonEmptyString(detail.entityId)) return false;
+	if (!isValidPatchObject(detail.patch)) return false;
+	const ent = detail.entity;
+	if (!isPlainObject(ent) || ent.id !== detail.entityId) return false;
+	return true;
+}
+
+// Classify an entity-changed event detail so every listener reacts the same way
+// and unknown/missing-field details can never be silently skipped:
+//   'patch'        complete scoped metadata update (apply locally)
+//   'links'        link table changed for entityId <-> targetId
+//   'reorder'      Kanban order/status change with ids + updatedAt
+//   'columns'      Kanban columns changed
+//   'timelineOnly' daily_timeline rows only (no entity row changed)
+//   'contentOnly'  note body autosave (metadata unchanged)
+//   'plain'        anything else -> listeners MUST refresh
+export function classifyEntityChange(detail) {
+	if (!isPlainObject(detail)) return 'plain';
+	const hasId = isNonEmptyString(detail.entityId);
+	const rawTimeline = detail.timelineOnly;
+	const rawContent = detail.contentOnly;
+	if (rawTimeline || rawContent) {
+		// Only the literal boolean flags are recognized; conflicting scope
+		// flags or a metadata patch alongside a narrow scope refresh fully.
+		if (rawTimeline && rawTimeline !== true) return 'plain';
+		if (rawContent && rawContent !== true) return 'plain';
+		if (rawTimeline === true && rawContent === true) return 'plain';
+		if (detail.action !== undefined && detail.action !== null) return 'plain';
+		if (detail.patch !== undefined) return 'plain';
+		if (!hasId) return 'plain';
+		return rawTimeline === true ? 'timelineOnly' : 'contentOnly';
+	}
+	if (detail.action !== undefined && detail.action !== null) {
+		if (detail.patch !== undefined) return 'plain';
+		if (detail.action === 'links') {
+			if (!hasId || !isNonEmptyString(detail.targetId)) return 'plain';
+			return detail.targetId === detail.entityId ? 'plain' : 'links';
+		}
+		if (detail.action === 'reorder') {
+			if (!Array.isArray(detail.ids) || detail.ids.length === 0) return 'plain';
+			if (!detail.ids.every(isNonEmptyString)) return 'plain';
+			if (!isNonEmptyString(detail.updatedAt)) return 'plain';
+			if (detail.patches !== undefined) {
+				if (!Array.isArray(detail.patches)) return 'plain';
+				for (const p of detail.patches) {
+					if (!isPlainObject(p)) return 'plain';
+					if (!isNonEmptyString(p.entityId)) return 'plain';
+					if (!isValidPatchObject(p.patch)) return 'plain';
+				}
+			}
+			return 'reorder';
+		}
+		if (detail.action === 'columns') {
+			return isNonEmptyString(detail.source) ? 'columns' : 'plain';
+		}
+		return 'plain';
+	}
+	if (isScopedPatchDetail(detail)) return 'patch';
+	return 'plain';
 }
 
 // Apply a scoped metadata patch to a list of entity rows. Existing rows get

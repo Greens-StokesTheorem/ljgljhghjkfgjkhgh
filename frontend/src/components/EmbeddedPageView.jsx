@@ -1,11 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { NodeViewWrapper } from '@tiptap/react';
 import { FileText, X } from 'lucide-react';
 import { api } from '../api.js';
-import {
-	dispatchEntityChanged,
-	isScopedPatchDetail,
-} from '../events.js';
+import { dispatchEntityChanged } from '../events.js';
 import useEntityChange from '../hooks/useEntityChange.js';
 import { useToast } from '../toast.jsx';
 
@@ -14,54 +11,63 @@ export default function EmbeddedPageView({ node, deleteNode, onNavigate }) {
 	const [entity, setEntity] = useState(null);
 	const [deleted, setDeleted] = useState(false);
 	const [menuOpen, setMenuOpen] = useState(false);
+	const changeVersionRef = useRef(0);
+	const nodeIdRef = useRef(node.attrs.id);
+	nodeIdRef.current = node.attrs.id;
+	const mountedRef = useRef(true);
 
-	useEffect(() => {
-		let cancelled = false;
-		api.getEntity(node.attrs.id)
+	useEffect(
+		() => () => {
+			mountedRef.current = false;
+		},
+		[],
+	);
+
+	const refresh = () => {
+		const targetId = node.attrs.id;
+		const version = changeVersionRef.current;
+		api.getEntity(targetId)
 			.then((data) => {
-				if (cancelled) return;
+				if (!mountedRef.current || nodeIdRef.current !== targetId) return;
+				if (changeVersionRef.current !== version) {
+					refresh();
+					return;
+				}
 				setEntity(data);
 				setDeleted(false);
 			})
 			.catch(() => {
-				if (!cancelled) setDeleted(true);
+				if (!mountedRef.current || nodeIdRef.current !== targetId) return;
+				if (changeVersionRef.current !== version) {
+					refresh();
+					return;
+				}
+				setDeleted(true);
 			});
-		return () => {
-			cancelled = true;
-		};
-	}, [node.attrs.id]);
-
-	const refresh = () => {
-		api.getEntity(node.attrs.id)
-			.then((data) => {
-				setEntity(data);
-				setDeleted(false);
-			})
-			.catch(() => setDeleted(true));
 	};
+
+	useEffect(() => {
+		mountedRef.current = true;
+		refresh();
+	}, [node.attrs.id]);
 
 	// Keep the live title/icon in sync (rename, unfavorite, etc.). Scoped
 	// metadata events for this note patch title/icon locally; events for other
-	// entities, content saves and link/reorder events are ignored. Plain events
-	// (delete/restore/import…) still re-fetch this card.
-	useEntityChange((detail) => {
-		if (detail.timelineOnly || detail.contentOnly) return true;
-		if (detail.action) return true;
-		if (isScopedPatchDetail(detail)) {
-			if (detail.entityId === node.attrs.id) {
+	// entities, content saves and link/reorder events are ignored; plain and
+	// unknown events re-fetch this card.
+	useEntityChange(
+		(detail, kind) => {
+			if (kind === 'patch' && detail.entityId === node.attrs.id) {
 				setEntity((prev) =>
-					prev
-						? { ...prev, ...detail.patch }
-						: detail.entity
-							? { ...detail.entity }
-							: prev,
+					prev ? { ...prev, ...detail.patch } : detail.entity ? { ...detail.entity } : prev,
 				);
 				setDeleted(false);
 			}
 			return true;
-		}
-		return false;
-	}, refresh);
+		},
+		refresh,
+		changeVersionRef,
+	);
 
 	const title = entity?.title || node.attrs.title || 'Deleted page';
 

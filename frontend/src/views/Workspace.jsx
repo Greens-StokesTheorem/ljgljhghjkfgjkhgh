@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback, Fragment } from 'react';
+import { useState, useEffect, useCallback, useRef, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
-import { isScopedPatchDetail, applyEntityPatch } from '../events.js';
+import { applyEntityPatch } from '../events.js';
 import useEntityChange from '../hooks/useEntityChange.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 import { yearlyCountdowns } from '../holidays.js';
@@ -147,14 +147,25 @@ export default function Workspace() {
 		});
 	}, []);
 
+	const changeVersionRef = useRef(0);
 	const fetchAll = useCallback(() => {
+		const version = changeVersionRef.current;
 		Promise.all([api.getEntities(), api.getCategories()])
 			.then(([ents, cats]) => {
+				if (changeVersionRef.current !== version) {
+					fetchAll();
+					return;
+				}
 				setEntities(ents);
 				setCategories(cats);
 			})
-			.catch((err) => setError(err.message))
-			.finally(() => setLoading(false));
+			.catch((err) => {
+				if (changeVersionRef.current !== version) return;
+				setError(err.message);
+			})
+			.finally(() => {
+				if (changeVersionRef.current === version) setLoading(false);
+			});
 	}, []);
 
 	useEffect(() => {
@@ -162,8 +173,15 @@ export default function Workspace() {
 	}, [fetchAll]);
 
 	const fetchInsights = useCallback(() => {
+		const version = changeVersionRef.current;
 		api.getInsights()
-			.then(setInsights)
+			.then((data) => {
+				if (changeVersionRef.current !== version) {
+					fetchInsights();
+					return;
+				}
+				setInsights(data);
+			})
 			.catch(() => {});
 	}, []);
 
@@ -174,37 +192,10 @@ export default function Workspace() {
 	const DATE_TITLE_RE = /^\d{4}-\d{2}-\d{2}$/;
 	// Scoped metadata events patch the one entity locally (cards, due lists,
 	// countdowns and recent order all derive from `entities`); insights only
-	// refetch when completion changed. Plain events refresh both as before.
+	// refetch when completion changed. Plain/unknown events refresh both.
 	useEntityChange(
-		(detail) => {
-			if (detail.timelineOnly) return true;
-			if (detail.action === 'links' || detail.action === 'columns') return true;
-			if (detail.action === 'reorder') {
-				if (Array.isArray(detail.ids) && detail.updatedAt) {
-					const ids = new Set(detail.ids);
-					setEntities((prev) =>
-						prev.map((e) =>
-							ids.has(e.id) ? { ...e, updated_at: detail.updatedAt } : e,
-						),
-					);
-				}
-				if (Array.isArray(detail.patches) && detail.patches.length) {
-					setEntities((prev) => {
-						let next = prev;
-						for (const p of detail.patches) {
-							next = applyEntityPatch(next, {
-								entityId: p.entityId,
-								patch: p.patch,
-								entity: p.entity,
-							});
-						}
-						return next;
-					});
-				}
-				return true;
-			}
-			if (detail.contentOnly) return false;
-			if (isScopedPatchDetail(detail)) {
+		(detail, kind) => {
+			if (kind === 'patch') {
 				setEntities((prev) =>
 					applyEntityPatch(prev, detail, {
 						upsert: true,
@@ -214,13 +205,34 @@ export default function Workspace() {
 				if ('completed' in detail.patch) fetchInsights();
 				return true;
 			}
-			return false;
+			if (kind === 'reorder') {
+				const ids = new Set(detail.ids);
+				const patchesById = new Map(
+					(detail.patches || []).map((p) => [p.entityId, p.patch]),
+				);
+				setEntities((prev) =>
+					prev.map((e) => {
+						const extra = patchesById.get(e.id);
+						if (!ids.has(e.id) && !extra) return e;
+						return {
+							...e,
+							...(ids.has(e.id) ? { updated_at: detail.updatedAt } : {}),
+							...(extra || {}),
+						};
+					}),
+				);
+				return true;
+			}
+			if (kind === 'contentOnly') return false;
+			// timelineOnly / links / columns never change dashboard data.
+			return true;
 		},
-		(detail) => {
+		(detail, kind) => {
 			fetchAll();
 			// Note body autosaves never move productivity metrics.
-			if (!detail?.contentOnly) fetchInsights();
+			if (kind !== 'contentOnly') fetchInsights();
 		},
+		changeVersionRef,
 	);
 
 	if (loading) return <div className="loading">Loading workspace...</div>;

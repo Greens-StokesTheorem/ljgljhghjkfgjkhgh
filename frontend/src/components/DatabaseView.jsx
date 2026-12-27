@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { NodeViewWrapper } from '@tiptap/react';
 import { X } from 'lucide-react';
 import { api } from '../api.js';
-import { isScopedPatchDetail, applyEntityPatch } from '../events.js';
+import { applyEntityPatch } from '../events.js';
 import useEntityChange from '../hooks/useEntityChange.js';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -17,41 +17,54 @@ function fmtDate(str) {
 
 export default function DatabaseViewComponent({ node, deleteNode, onNavigate }) {
 	const [entities, setEntities] = useState([]);
+	const changeVersionRef = useRef(0);
+	const mountedRef = useRef(true);
+
+	useEffect(
+		() => () => {
+			mountedRef.current = false;
+		},
+		[],
+	);
 
 	const refresh = () => {
+		const version = changeVersionRef.current;
 		api.getEntities({ type: 'note' })
-			.then(setEntities)
+			.then((data) => {
+				if (!mountedRef.current) return;
+				if (changeVersionRef.current !== version) {
+					refresh();
+					return;
+				}
+				setEntities(data);
+			})
 			.catch(() => {});
 	};
 
 	useEffect(() => {
-		let cancelled = false;
-		api.getEntities({ type: 'note' })
-			.then((data) => !cancelled && setEntities(data))
-			.catch(() => {});
-		return () => {
-			cancelled = true;
-		};
+		mountedRef.current = true;
+		refresh();
 	}, []);
 
 	// Scoped metadata events patch the one row locally (title/icon/type/
 	// updated_at); rows entering/leaving the notebook-style list do so through
-	// the updated entity in the event. Content-only autosaves can't change the
+	// the updated entity in the event. Content-only autosaves don't change the
 	// displayed columns, so they're skipped rather than refetching every note.
-	useEntityChange((detail) => {
-		if (detail.timelineOnly || detail.contentOnly) return true;
-		if (detail.action) return true;
-		if (isScopedPatchDetail(detail)) {
-			setEntities((prev) =>
-				applyEntityPatch(prev, detail, {
-					upsert: true,
-					accept: (e) => e.type === 'note' && !DATE_RE.test(e.title || ''),
-				}),
-			);
+	useEntityChange(
+		(detail, kind) => {
+			if (kind === 'patch') {
+				setEntities((prev) =>
+					applyEntityPatch(prev, detail, {
+						upsert: true,
+						accept: (e) => e.type === 'note' && !DATE_RE.test(e.title || ''),
+					}),
+				);
+			}
 			return true;
-		}
-		return false;
-	}, refresh);
+		},
+		refresh,
+		changeVersionRef,
+	);
 
 	const shown = entities.slice(0, 30);
 

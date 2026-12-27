@@ -5,7 +5,6 @@ import { entityDotColor, catColor } from '../color.js';
 import {
 	dispatchEntityChanged,
 	dispatchEntityUpdate,
-	isScopedPatchDetail,
 	applyEntityPatch,
 } from '../events.js';
 import useEntityChange from '../hooks/useEntityChange.js';
@@ -375,12 +374,18 @@ export default function Notes() {
 		} catch {}
 	}, [currentFolderId]);
 
+	const changeVersionRef = useRef(0);
 	const fetchNotes = useCallback(() => {
+		const version = changeVersionRef.current;
 		const notesReq = api.getEntities({ type: 'note' });
 		const foldersReq = api.getEntities({ type: 'folder' }).catch(() => []);
 		const catsReq = api.getCategories();
 		Promise.all([notesReq, foldersReq, catsReq])
 			.then(([allNotes, allFolders, cats]) => {
+				if (changeVersionRef.current !== version) {
+					fetchNotes();
+					return;
+				}
 				// daily notes (YYYY-MM-DD) live only in the Daily tab — never in Notes
 				const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 				const filteredDaily = allNotes.filter((e) => !DATE_RE.test(e.title || ''));
@@ -397,8 +402,13 @@ export default function Notes() {
 				setFolders(allFolders);
 				setCategories(cats);
 			})
-			.catch((err) => setError(err.message))
-			.finally(() => setLoading(false));
+			.catch((err) => {
+				if (changeVersionRef.current !== version) return;
+				setError(err.message);
+			})
+			.finally(() => {
+				if (changeVersionRef.current === version) setLoading(false);
+			});
 	}, [filterCat, currentFolderId]);
 
 	useEffect(() => {
@@ -407,40 +417,43 @@ export default function Notes() {
 	// Scoped metadata events patch the one card/folder row locally instead of
 	// refetching every note. Content saves still refresh (cards show previews +
 	// updated_at); hidden tabs defer any refresh until activated.
-	useEntityChange((detail) => {
-		const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-		if (detail.origin && detail.origin === originRef.current) return true;
-		if (detail.timelineOnly) return true;
-		if (detail.action) return true;
-		if (detail.contentOnly) return false;
-		if (isScopedPatchDetail(detail)) {
-			const ent = detail.entity;
-			const type = ent?.type || detail.entityType;
-			if (type === 'folder') {
-				setFolders((prev) =>
-					applyEntityPatch(prev, detail, {
-						upsert: true,
-						accept: (e) => e.type === 'folder',
-					}),
-				);
-			} else if (type === 'note') {
-				setNotes((prev) =>
-					applyEntityPatch(prev, detail, {
-						upsert: true,
-						accept: (e) =>
-							e.type === 'note' &&
-							!DATE_RE.test(e.title || '') &&
-							(!filterCat || e.category_id === filterCat),
-					}),
-				);
-			} else {
-				setNotes((prev) => applyEntityPatch(prev, detail, { upsert: false }));
-				setFolders((prev) => applyEntityPatch(prev, detail, { upsert: false }));
+	useEntityChange(
+		(detail, kind) => {
+			const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+			if (kind === 'contentOnly') return false;
+			if (kind === 'patch') {
+				if (detail.origin && detail.origin === originRef.current) return true;
+				const ent = detail.entity;
+				const type = ent?.type || detail.entityType;
+				if (type === 'folder') {
+					setFolders((prev) =>
+						applyEntityPatch(prev, detail, {
+							upsert: true,
+							accept: (e) => e.type === 'folder',
+						}),
+					);
+				} else if (type === 'note') {
+					setNotes((prev) =>
+						applyEntityPatch(prev, detail, {
+							upsert: true,
+							accept: (e) =>
+								e.type === 'note' &&
+								!DATE_RE.test(e.title || '') &&
+								(!filterCat || e.category_id === filterCat),
+						}),
+					);
+				} else {
+					setNotes((prev) => applyEntityPatch(prev, detail, { upsert: false }));
+					setFolders((prev) => applyEntityPatch(prev, detail, { upsert: false }));
+				}
+				return true;
 			}
+			// timelineOnly / links / reorder / columns don't touch note cards/folders.
 			return true;
-		}
-		return false;
-	}, fetchNotes);
+		},
+		fetchNotes,
+		changeVersionRef,
+	);
 
 	async function handleNewNote() {
 		try {

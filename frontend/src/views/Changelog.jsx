@@ -1,5 +1,32 @@
 const RELEASES = [
 	{
+		title: 'Metadata events hardened: strict fallback, ordered queue, fresh fetches',
+		date: 'Dec 27, 2026',
+		desc: 'Tightens the scoped entity-changed contract so malformed events always refresh, hidden-tab patches replay in order, and racing fetches can never overwrite a newer patch.',
+		sections: [
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'classifyEntityChange() is now the single source of truth for every listener: only complete, well-formed metadata patches (entityId + non-empty patch limited to metadata keys + matching updated entity row), valid link/reorder/columns actions, and literal timelineOnly/contentOnly scopes are accepted. Unknown actions, missing/empty fields, conflicting scope flags or non-metadata keys classify as plain and force a full refresh.',
+					'useEntityChange now increments a shared change-version ref on every event; list fetches capture it and retry when an event raced the response, so a stale in-flight GET can never overwrite a newer local patch. Events arriving while a hidden queue is replaying append behind it (order preserved), queue overflow (>200) falls back to one activation refresh, and EntityDetail guards GET /:id with the same epoch + updated_at checks.',
+					'Offline draft flush now broadcasts a plain entity-changed refresh after replaying saved content/metadata patches, so other views reflect recovered changes; updateEntitySafe re-merges canonical server fields after PUT and keeps optimistic values on failure.',
+				],
+			},
+			{
+				label: '🗄️ Data',
+				items: [
+					'Consolidated picker endpoint naming/schema with the picker PR: GET /api/entities/picker returns id/type/title/status/icon/cover/due_date/tags/updated_at plus a short search_text excerpt (no bodies), powering the EntityDetail link picker, TagEditor suggestions, editor @/[[/page picker, MiniCalendar dots and CommandPalette-compatible previews.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'e2e/10wh-metadata-events.spec.js expanded to 16 tests: malformed/missing-field fallback matrix, hidden queue ordering + 400-event overflow refresh, plain-event deferral across Notes/Calendar/Tasks/Dashboard/EntityDetail, UI create/delete, Notes-folder and Sidebar-tree reparent drag, recurring-task fallback producing the next occurrence, content-save 409 conflict + overwrite, offline metadata draft flush on reconnect, Review cards refresh rules, TimelinePanel auto due rows, CountdownPicker props save, TagEditor tag suggestions and the editor mention picker endpoint.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Metadata edits stop refetching the whole workspace',
 		date: 'Dec 26, 2026',
 		desc: 'Favoriting, renaming, tagging, recoloring, rescheduling or completing something now patches the views that show it instead of re-downloading every collection.',
@@ -15,7 +42,7 @@ const RELEASES = [
 			{
 				label: '🗄️ Data',
 				items: [
-					'New lightweight GET /api/entities/options returns only id/type/title/status/icon/cover/due_date/tags/updated_at (no note bodies or search text). It powers the EntityDetail link picker, tag autocomplete, editor @/[[/page entity picker and sidebar MiniCalendar due dots, removing the 53 MB / 161 MB full-list download when those open on large/huge workspaces.',
+					'New lightweight GET /api/entities/picker returns only id/type/title/status/icon/cover/due_date/tags/updated_at plus a short excerpt (no note bodies). It powers the EntityDetail link picker, tag autocomplete, editor @/[[/page entity picker and sidebar MiniCalendar due dots, removing the 53 MB / 161 MB full-list download when those open on large/huge workspaces.',
 				],
 			},
 			{

@@ -1,8 +1,8 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { api } from '../api.js';
-import { isScopedPatchDetail } from '../events.js';
+
 import useEntityChange from '../hooks/useEntityChange.js';
 import { useTabs } from '../contexts/TabContext.jsx';
 
@@ -27,6 +27,7 @@ export default function ReviewView() {
 	const [filterTag, setFilterTag] = useState('');
 	const [showAll, setShowAll] = useState(false);
 	const [query, setQuery] = useState('');
+	const changeVersionRef = useRef(0);
 	const { openEntity } = useTabs();
 
 	// :cards lands here with ?mode=browse even when the tab is already open
@@ -44,40 +45,41 @@ export default function ReviewView() {
 		const p = {};
 		if (filterTag) p.tag = filterTag;
 		if (mode === 'browse' || showAll) p.all = 1;
-		api.getDueCards(p)
-			.then((next) => {
+		const version = changeVersionRef.current;
+		Promise.all([api.getDueCards(p), api.getCardStats()])
+			.then(([next, st]) => {
+				if (changeVersionRef.current !== version) {
+					load();
+					return;
+				}
 				setCards(next);
 				setIdx(0);
 				setShowBack(false);
+				setStats(st);
 			})
-			.catch(() => {});
-		api.getCardStats()
-			.then(setStats)
 			.catch(() => {});
 	}
 
 	useEffect(load, [filterTag, showAll, mode]);
 	// Review only depends on card data, entity tags (tag filter), titles
 	// (browse grouping) and props (Exam ordering). Scoped metadata edits that
-	// don't touch those are ignored; plain events refresh as before. Content
-	// autosaves refresh only when the synced card set actually changed.
-	useEntityChange((detail) => {
-		if (detail.timelineOnly) return true;
-		if (detail.action) return true;
-		if (detail.contentOnly) {
-			if (detail.cardsChanged) {
-				load();
+	// don't touch those are ignored; plain/unknown events refresh as before.
+	// Content autosaves refresh only when the synced card set actually changed.
+	useEntityChange(
+		(detail, kind) => {
+			if (kind === 'contentOnly') {
+				if (detail.cardsChanged) load();
 				return true;
 			}
+			if (kind === 'patch') {
+				const p = detail.patch;
+				if ('title' in p || 'tags' in p || 'props' in p) return false;
+			}
 			return true;
-		}
-		if (isScopedPatchDetail(detail)) {
-			const p = detail.patch;
-			if ('title' in p || 'tags' in p || 'props' in p) return false;
-			return true;
-		}
-		return false;
-	}, load);
+		},
+		load,
+		changeVersionRef,
+	);
 
 	const card = cards[idx];
 

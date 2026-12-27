@@ -5,7 +5,6 @@ import { entityDotColor } from '../color.js';
 import {
 	dispatchEntityChanged,
 	dispatchEntityUpdate,
-	isScopedPatchDetail,
 	applyEntityPatch,
 } from '../events.js';
 import useEntityChange from '../hooks/useEntityChange.js';
@@ -81,21 +80,28 @@ export default function KanbanBoard() {
 	const originRef = useRef(null);
 	if (originRef.current === null) originRef.current = `kanban-${++kanbanOriginSeq}`;
 
+	const changeVersionRef = useRef(0);
 	const fetchAll = useCallback(async () => {
+		const version = changeVersionRef.current;
 		try {
 			const [cols, ts, cats] = await Promise.all([
 				api.getColumns(),
 				api.getEntities({ type: 'task' }),
 				api.getCategories(),
 			]);
+			if (changeVersionRef.current !== version) {
+				fetchAll();
+				return;
+			}
 			setColumns(cols);
 			setTasks(ts);
 			setCategories(cats);
 			setError(null);
 		} catch (err) {
+			if (changeVersionRef.current !== version) return;
 			setError(err.message);
 		} finally {
-			setLoading(false);
+			if (changeVersionRef.current === version) setLoading(false);
 		}
 	}, []);
 
@@ -104,27 +110,28 @@ export default function KanbanBoard() {
 	}, [fetchAll]);
 	// Scoped metadata events patch the one task row locally (completion moves
 	// it in/out of the done filter, subtask completion updates the parent pill,
-	// title/tags/due/parent edits re-render in place). Filtered lists can gain
-	// or lose a task based on the updated row carried in the event. Reorder and
-	// column events refresh only this board (deferred while hidden); unrelated
-	// scoped events are ignored.
-	useEntityChange((detail) => {
-		if (detail.timelineOnly || detail.contentOnly) return true;
-		if (detail.action === 'links') return true;
-		if (detail.action === 'columns') return false;
-		if (detail.origin && detail.origin === originRef.current) return true;
-		if (detail.action === 'reorder') return false;
-		if (isScopedPatchDetail(detail)) {
-			setTasks((prev) =>
-				applyEntityPatch(prev, detail, {
-					upsert: true,
-					accept: (e) => e.type === 'task',
-				}),
-			);
+	// title/tags/due/parent edits re-render in place). Reorder and column events
+	// refresh only this board (deferred while hidden); unrelated scoped events
+	// are ignored; plain/unknown events refresh fully via the hook.
+	useEntityChange(
+		(detail, kind) => {
+			if (kind === 'columns') return false;
+			if (detail.origin && detail.origin === originRef.current) return true;
+			if (kind === 'reorder') return false;
+			if (kind === 'patch') {
+				setTasks((prev) =>
+					applyEntityPatch(prev, detail, {
+						upsert: true,
+						accept: (e) => e.type === 'task',
+					}),
+				);
+			}
+			// timelineOnly / contentOnly / links never change task cards.
 			return true;
-		}
-		return false;
-	}, fetchAll);
+		},
+		fetchAll,
+		changeVersionRef,
+	);
 
 	useEffect(() => {
 		if (addingCol && addInputRef.current) addInputRef.current.focus();
@@ -170,14 +177,20 @@ export default function KanbanBoard() {
 			);
 			try {
 				const res = await api.reorderEntities(targetStatus, ids);
-				dispatchEntityChanged({
-					action: 'reorder',
-					source: 'kanban',
-					origin: originRef.current,
-					entityType: 'task',
-					ids,
-					updatedAt: res?.updated_at || null,
-				});
+				if (res?.updated_at) {
+					dispatchEntityChanged({
+						action: 'reorder',
+						source: 'kanban',
+						origin: originRef.current,
+						entityType: 'task',
+						ids,
+						updatedAt: res.updated_at,
+					});
+				} else {
+					// Older backend without updated_at: fall back to a plain refresh
+					// so timestamp-sorted views can't go stale.
+					dispatchEntityChanged();
+				}
 			} catch {
 				fetchAll();
 			}
@@ -204,15 +217,20 @@ export default function KanbanBoard() {
 					api.reorderEntities(sourceStatus, sourceIds),
 					api.reorderEntities(targetStatus, targetIds),
 				]);
-				dispatchEntityChanged({
-					action: 'reorder',
-					source: 'kanban',
-					origin: originRef.current,
-					entityType: 'task',
-					ids: [...sourceIds, ...targetIds],
-					updatedAt: resTarget?.updated_at || resSource?.updated_at || null,
-					patches: [{ entityId: draggedTaskId, patch: { status: targetStatus } }],
-				});
+				const updatedAt = resTarget?.updated_at || resSource?.updated_at || null;
+				if (updatedAt) {
+					dispatchEntityChanged({
+						action: 'reorder',
+						source: 'kanban',
+						origin: originRef.current,
+						entityType: 'task',
+						ids: [...sourceIds, ...targetIds],
+						updatedAt,
+						patches: [{ entityId: draggedTaskId, patch: { status: targetStatus } }],
+					});
+				} else {
+					dispatchEntityChanged();
+				}
 			} catch {
 				fetchAll();
 			}

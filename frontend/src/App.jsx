@@ -180,7 +180,12 @@ function AppInner() {
 			// On reconnect, flush any drafts saved while offline
 			if (online && !wasOnline) {
 				const n = await flushDrafts(api);
-				if (n > 0) toast(`Synced ${n} offline change${n === 1 ? '' : 's'}`, 'success');
+				if (n > 0) {
+					// Drafts (content OR metadata patches) landed on the server —
+					// let every view pick them up with a plain refresh.
+					dispatchEntityChanged();
+					toast(`Synced ${n} offline change${n === 1 ? '' : 's'}`, 'success');
+				}
 			}
 			wasOnline = online;
 		}

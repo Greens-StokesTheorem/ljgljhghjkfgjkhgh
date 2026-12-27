@@ -1,11 +1,7 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { api } from '../api.js';
-import {
-	onCalendarJump,
-	dispatchCalendarJump,
-	isScopedPatchDetail,
-} from '../events.js';
+import { onCalendarJump, dispatchCalendarJump } from '../events.js';
 import useEntityChange from '../hooks/useEntityChange.js';
 
 function toISO(d) {
@@ -60,10 +56,16 @@ export default function MiniCalendar() {
 	const [sel, setSel] = useState(toISO(now));
 	const dueDays = useMemo(() => new Set(Object.values(dueMap)), [dueMap]);
 
+	const changeVersionRef = useRef(0);
 	const loadDots = useCallback(() => {
-		// Lightweight options list — dots only need id + due_date.
-		api.getEntityOptions()
+		const version = changeVersionRef.current;
+		// Lightweight picker list — dots only need id + due_date.
+		api.getPickerEntities()
 			.then((all) => {
+				if (changeVersionRef.current !== version) {
+					loadDots();
+					return;
+				}
 				const next = {};
 				for (const e of all) {
 					if (e.deleted_at) continue;
@@ -76,15 +78,15 @@ export default function MiniCalendar() {
 	}, []);
 
 	useEffect(loadDots, [loadDots]);
-	useEntityChange((detail) => {
-		if (detail.timelineOnly || detail.contentOnly) return true;
-		if (detail.action) return true;
-		if (isScopedPatchDetail(detail)) {
-			fireDuePatch(setDueMap, detail);
+	useEntityChange(
+		(detail, kind) => {
+			if (kind === 'patch') fireDuePatch(setDueMap, detail);
+			// timelineOnly / contentOnly / links / reorder / columns never move a due dot.
 			return true;
-		}
-		return false;
-	}, loadDots);
+		},
+		loadDots,
+		changeVersionRef,
+	);
 	useEffect(
 		() =>
 			onCalendarJump((ev) => {
