@@ -1,0 +1,97 @@
+{
+  "summary": {
+    "label": "after-huge",
+    "runs": 3,
+    "cpu": 1,
+    "latency": 0,
+    "bw": 0,
+    "readyMsMedian": 1967.2999997138977,
+    "itemsMsMedian": 1938.1999998092651,
+    "responseDoneMsMedian": 1654.7999997138977,
+    "renderAfterResponseMsMedian": 312.5,
+    "rowsMedian": 50,
+    "nodesAddedMedian": 104,
+    "payloadBytes": 160975374,
+    "longTasksOpenTotalMsMedian": 421,
+    "longTasksOpenMaxMsMedian": 258,
+    "longTasksOpenCountMedian": 2,
+    "filterMsMedian": 24.5,
+    "filterRowsMedian": 50,
+    "filterLongTasksMsMedian": 0,
+    "countTextSample": "Showing first 50 of 23168 — type to filter",
+    "filterCountTextSample": "Showing first 50 of 1199 matches"
+  },
+  "results": [
+    {
+      "run": 0,
+      "nodesBefore": 153622,
+      "linksBtn": "Links",
+      "readyMs": 3892.800000190735,
+      "itemsMs": 3869.800000190735,
+      "responseDoneMs": 3563.199999809265,
+      "renderAfterResponseMs": 329.6000003814697,
+      "rows": 50,
+      "countText": "Showing first 50 of 23168 — type to filter",
+      "nodesAdded": 104,
+      "payloadBytes": 160975374,
+      "longTasksOpen": [
+        149,
+        233,
+        175,
+        261
+      ],
+      "longTasksOpenTotalMs": 818,
+      "longTasksOpenMaxMs": 261,
+      "filterMs": 27.59999990463257,
+      "filterRows": 50,
+      "filterCountText": "Showing first 50 of 1199 matches",
+      "filterLongTasksMs": 0
+    },
+    {
+      "run": 1,
+      "nodesBefore": 153622,
+      "linksBtn": "Links",
+      "readyMs": 1831.4000000953674,
+      "itemsMs": 1808.6999998092651,
+      "responseDoneMs": 1541.9000000953674,
+      "renderAfterResponseMs": 289.5,
+      "rows": 50,
+      "countText": "Showing first 50 of 23168 — type to filter",
+      "nodesAdded": 104,
+      "payloadBytes": 160975374,
+      "longTasksOpen": [
+        164,
+        251
+      ],
+      "longTasksOpenTotalMs": 415,
+      "longTasksOpenMaxMs": 251,
+      "filterMs": 11.5,
+      "filterRows": 50,
+      "filterCountText": "Showing first 50 of 1199 matches",
+      "filterLongTasksMs": 0
+    },
+    {
+      "run": 2,
+      "nodesBefore": 153622,
+      "linksBtn": "Links",
+      "readyMs": 1967.2999997138977,
+      "itemsMs": 1938.1999998092651,
+      "responseDoneMs": 1654.7999997138977,
+      "renderAfterResponseMs": 312.5,
+      "rows": 50,
+      "countText": "Showing first 50 of 23168 — type to filter",
+      "nodesAdded": 104,
+      "payloadBytes": 160975374,
+      "longTasksOpen": [
+        163,
+        258
+      ],
+      "longTasksOpenTotalMs": 421,
+      "longTasksOpenMaxMs": 258,
+      "filterMs": 24.5,
+      "filterRows": 50,
+      "filterCountText": "Showing first 50 of 1199 matches",
+      "filterLongTasksMs": 0
+    }
+  ]
+}

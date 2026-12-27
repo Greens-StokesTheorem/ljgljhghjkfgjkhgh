@@ -1,0 +1,98 @@
+{
+  "summary": {
+    "label": "before-huge",
+    "runs": 3,
+    "cpu": 1,
+    "latency": 0,
+    "bw": 0,
+    "readyMsMedian": 2893.5999999046326,
+    "itemsMsMedian": 2869.2000002861023,
+    "responseDoneMsMedian": 1512.6000003814697,
+    "renderAfterResponseMsMedian": 1272.8000001907349,
+    "rowsMedian": 23168,
+    "nodesAddedMedian": 46339,
+    "payloadBytes": 160975374,
+    "longTasksOpenTotalMsMedian": 1176,
+    "longTasksOpenMaxMsMedian": 742,
+    "longTasksOpenCountMedian": 3,
+    "filterMsMedian": 48.69999980926514,
+    "filterRowsMedian": 1199,
+    "filterLongTasksMsMedian": 0,
+    "countTextSample": null,
+    "filterCountTextSample": null
+  },
+  "results": [
+    {
+      "run": 0,
+      "nodesBefore": 153622,
+      "linksBtn": "Links",
+      "readyMs": 2893.5999999046326,
+      "itemsMs": 2869.2000002861023,
+      "responseDoneMs": 1634.7000002861023,
+      "renderAfterResponseMs": 1258.8999996185303,
+      "rows": 23168,
+      "countText": null,
+      "nodesAdded": 46339,
+      "payloadBytes": 160975374,
+      "longTasksOpen": [
+        170,
+        254,
+        731
+      ],
+      "longTasksOpenTotalMs": 1155,
+      "longTasksOpenMaxMs": 731,
+      "filterMs": 46.5,
+      "filterRows": 1199,
+      "filterCountText": null,
+      "filterLongTasksMs": 0
+    },
+    {
+      "run": 1,
+      "nodesBefore": 153622,
+      "linksBtn": "Links",
+      "readyMs": 3533.7000002861023,
+      "itemsMs": 3516.7000002861023,
+      "responseDoneMs": 1512.6000003814697,
+      "renderAfterResponseMs": 2021.0999999046326,
+      "rows": 23168,
+      "countText": null,
+      "nodesAdded": 46339,
+      "payloadBytes": 160975374,
+      "longTasksOpen": [
+        161,
+        249,
+        1509
+      ],
+      "longTasksOpenTotalMs": 1919,
+      "longTasksOpenMaxMs": 1509,
+      "filterMs": 48.69999980926514,
+      "filterRows": 1199,
+      "filterCountText": null,
+      "filterLongTasksMs": 0
+    },
+    {
+      "run": 2,
+      "nodesBefore": 153622,
+      "linksBtn": "Links",
+      "readyMs": 2720.800000190735,
+      "itemsMs": 2701.699999809265,
+      "responseDoneMs": 1448,
+      "renderAfterResponseMs": 1272.8000001907349,
+      "rows": 23168,
+      "countText": null,
+      "nodesAdded": 46339,
+      "payloadBytes": 160975374,
+      "longTasksOpen": [
+        178,
+        256,
+        742
+      ],
+      "longTasksOpenTotalMs": 1176,
+      "longTasksOpenMaxMs": 742,
+      "filterMs": 51.19999980926514,
+      "filterRows": 1199,
+      "filterCountText": null,
+      "filterLongTasksMs": 0
+    }
+  ]
+}

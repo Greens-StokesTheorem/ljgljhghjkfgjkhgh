@@ -1,0 +1,140 @@
+{
+  "summary": {
+    "label": "after-large",
+    "runs": 5,
+    "cpu": 1,
+    "latency": 0,
+    "bw": 0,
+    "readyMsMedian": 591,
+    "itemsMsMedian": 562.6999998092651,
+    "responseDoneMsMedian": 472.80000019073486,
+    "renderAfterResponseMsMedian": 116.2999997138977,
+    "rowsMedian": 50,
+    "nodesAddedMedian": 104,
+    "payloadBytes": 53294840,
+    "longTasksOpenTotalMsMedian": 137,
+    "longTasksOpenMaxMsMedian": 79,
+    "longTasksOpenCountMedian": 2,
+    "filterMsMedian": 30.699999809265137,
+    "filterRowsMedian": 50,
+    "filterLongTasksMsMedian": 0,
+    "countTextSample": "Showing first 50 of 5984 — type to filter",
+    "filterCountTextSample": "Showing first 50 of 299 matches"
+  },
+  "results": [
+    {
+      "run": 0,
+      "nodesBefore": 39021,
+      "linksBtn": "Links",
+      "readyMs": 585.4000000953674,
+      "itemsMs": 559.4000000953674,
+      "responseDoneMs": 472.80000019073486,
+      "renderAfterResponseMs": 112.59999990463257,
+      "rows": 50,
+      "countText": "Showing first 50 of 5984 — type to filter",
+      "nodesAdded": 104,
+      "payloadBytes": 53294840,
+      "longTasksOpen": [
+        61,
+        78
+      ],
+      "longTasksOpenTotalMs": 139,
+      "longTasksOpenMaxMs": 78,
+      "filterMs": 30.700000286102295,
+      "filterRows": 50,
+      "filterCountText": "Showing first 50 of 299 matches",
+      "filterLongTasksMs": 0
+    },
+    {
+      "run": 1,
+      "nodesBefore": 39021,
+      "linksBtn": "Links",
+      "readyMs": 713,
+      "itemsMs": 682.7000002861023,
+      "responseDoneMs": 596.7000002861023,
+      "renderAfterResponseMs": 116.2999997138977,
+      "rows": 50,
+      "countText": "Showing first 50 of 5984 — type to filter",
+      "nodesAdded": 104,
+      "payloadBytes": 53294840,
+      "longTasksOpen": [
+        79
+      ],
+      "longTasksOpenTotalMs": 79,
+      "longTasksOpenMaxMs": 79,
+      "filterMs": 30.199999809265137,
+      "filterRows": 50,
+      "filterCountText": "Showing first 50 of 299 matches",
+      "filterLongTasksMs": 0
+    },
+    {
+      "run": 2,
+      "nodesBefore": 39021,
+      "linksBtn": "Links",
+      "readyMs": 550.6999998092651,
+      "itemsMs": 533.1999998092651,
+      "responseDoneMs": 447.59999990463257,
+      "renderAfterResponseMs": 103.09999990463257,
+      "rows": 50,
+      "countText": "Showing first 50 of 5984 — type to filter",
+      "nodesAdded": 104,
+      "payloadBytes": 53294840,
+      "longTasksOpen": [
+        54,
+        77
+      ],
+      "longTasksOpenTotalMs": 131,
+      "longTasksOpenMaxMs": 77,
+      "filterMs": 30.59999990463257,
+      "filterRows": 50,
+      "filterCountText": "Showing first 50 of 299 matches",
+      "filterLongTasksMs": 0
+    },
+    {
+      "run": 3,
+      "nodesBefore": 39021,
+      "linksBtn": "Links",
+      "readyMs": 591,
+      "itemsMs": 562.6999998092651,
+      "responseDoneMs": 472.69999980926514,
+      "renderAfterResponseMs": 118.30000019073486,
+      "rows": 50,
+      "countText": "Showing first 50 of 5984 — type to filter",
+      "nodesAdded": 104,
+      "payloadBytes": 53294840,
+      "longTasksOpen": [
+        58,
+        79
+      ],
+      "longTasksOpenTotalMs": 137,
+      "longTasksOpenMaxMs": 79,
+      "filterMs": 30.699999809265137,
+      "filterRows": 50,
+      "filterCountText": "Showing first 50 of 299 matches",
+      "filterLongTasksMs": 0
+    },
+    {
+      "run": 4,
+      "nodesBefore": 39021,
+      "linksBtn": "Links",
+      "readyMs": 595.9000000953674,
+      "itemsMs": 567.5,
+      "responseDoneMs": 475.90000009536743,
+      "renderAfterResponseMs": 120,
+      "rows": 50,
+      "countText": "Showing first 50 of 5984 — type to filter",
+      "nodesAdded": 104,
+      "payloadBytes": 53294840,
+      "longTasksOpen": [
+        59,
+        83
+      ],
+      "longTasksOpenTotalMs": 142,
+      "longTasksOpenMaxMs": 83,
+      "filterMs": 31,
+      "filterRows": 50,
+      "filterCountText": "Showing first 50 of 299 matches",
+      "filterLongTasksMs": 0
+    }
+  ]
+}

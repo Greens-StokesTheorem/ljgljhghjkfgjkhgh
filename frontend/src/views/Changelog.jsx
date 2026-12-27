@@ -1,5 +1,25 @@
 const RELEASES = [
 	{
+		title: 'Link picker stays fast on huge workspaces',
+		date: 'Dec 26, 2026',
+		desc: 'The Links popover no longer renders every entity in the workspace at once.',
+		sections: [
+			{
+				label: '🎨 Views',
+				items: [
+					'The Links popover in EntityDetail now renders at most 50 candidate rows with a count line ("Showing first 50 of N — type to filter"). Typing in the search box still filters every candidate first, then caps the visible rows the same way ("Showing first 50 of N matches"), and shows "No matches" when nothing matches. Small workspaces (≤50 candidates) look exactly as before.',
+					'Available candidates are now computed with a Set of already-linked ids instead of scanning links and backlinks for every entity, so opening the picker is linear in entity count.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-link-picker-cap.spec.js: creates 60 target notes, asserts 50 rendered rows + count line, searches for the oldest target by title, clicks to create the link, verifies the link and backlink via the API, checks the "No matches" empty state and the capped search-matches count, and confirms a small workspace shows no count line. Every created entity is permanently deleted.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

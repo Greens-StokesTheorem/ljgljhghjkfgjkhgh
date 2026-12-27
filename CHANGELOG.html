@@ -75,6 +75,26 @@
    <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
   </header>
 
+  <!-- ============ RELEASE: DEC 26 (LINK PICKER CAP) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Link picker stays fast on huge workspaces</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">The Links popover no longer renders every entity in the workspace at once.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>The Links popover in <code>EntityDetail</code> now renders at most 50 candidate rows with a count line (<code>Showing first 50 of N — type to filter</code>). Typing in the search box still filters every candidate first, then caps the visible rows the same way (<code>Showing first 50 of N matches</code>), and shows <code>No matches</code> when nothing matches. Small workspaces (≤50 candidates) look exactly as before.</li>
+      <li>Available candidates are now computed with a <code>Set</code> of already-linked ids instead of scanning links and backlinks for every entity, so opening the picker is linear in entity count.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-link-picker-cap.spec.js</code>: creates 60 target notes, asserts 50 rendered rows + count line, searches for the oldest target by title, clicks to create the link, verifies the link and backlink via the API, checks the <code>No matches</code> empty state and the capped search-matches count, and confirms a small workspace shows no count line. Every created entity is permanently deleted.</li>
+    </ul>
+  </section>
+
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">
     <div class="release-head">
