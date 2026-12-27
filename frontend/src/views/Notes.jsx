@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo, memo, lazy, Suspense } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { api } from '../api.js';
 import { entityDotColor, catColor } from '../color.js';
@@ -87,6 +87,28 @@ function noteFirstImage(note) {
 	return extractFirstImage(note?.content);
 }
 
+// Per-note derived display/search data, computed once per fetched note object
+// (WeakMap keyed by identity) so filtering, sorting and re-renders never
+// re-parse content JSON or tags for the same row.
+const noteDerivedCache = new WeakMap();
+function deriveNote(note) {
+	let d = noteDerivedCache.get(note);
+	if (d) return d;
+	const preview = notePreview(note);
+	const tags = parseTags(note.tags);
+	d = {
+		preview,
+		previewLower: preview.toLowerCase(),
+		tags,
+		tagsLower: tags.map((t) => String(t).toLowerCase()),
+		tagSet: new Set(tags),
+		firstImage: noteFirstImage(note),
+		titleLower: String(note.title || '').toLowerCase(),
+	};
+	noteDerivedCache.set(note, d);
+	return d;
+}
+
 function formatDate(dateStr) {
 	if (!dateStr) return '';
 	const d = new Date(dateStr);
@@ -102,6 +124,10 @@ function formatDate(dateStr) {
 	return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
+// Short debounce between the search box and the list filter so each keystroke
+// on a large account only re-renders the input until typing pauses.
+const SEARCH_DEBOUNCE_MS = 150;
+
 function loadViewConfig() {
 	try {
 		return JSON.parse(localStorage.getItem('ss-notes-view') || '{}');
@@ -110,6 +136,194 @@ function loadViewConfig() {
 	}
 }
 
+// Memoized note cards: unchanged cards skip re-rendering when the search,
+// sort or filter changes, keeping large accounts interactive.
+const NoteGridCard = memo(function NoteGridCard({
+	note,
+	cat,
+	preview,
+	dragging,
+	onOpen,
+	onToggleFavorite,
+	onDelete,
+	onDragStart,
+	onDragEnd,
+}) {
+	const tags = deriveNote(note).tags;
+	return (
+		<div
+			className={`note-card${dragging ? ' dragging' : ''}`}
+			draggable
+			onDragStart={(e) => onDragStart(note, e)}
+			onDragEnd={onDragEnd}
+			onClick={(e) => onOpen(note, e)}
+		>
+			{note.cover && (
+				<div
+					className="note-card-cover"
+					style={{ backgroundImage: `url(${note.cover})` }}
+				/>
+			)}
+			<button
+				className={`note-star${note.favorited ? ' on' : ''}`}
+				title={note.favorited ? 'Remove from favorites' : 'Add to favorites'}
+				onClick={(e) => onToggleFavorite(note, e)}
+			>
+				<Star size={14} />
+			</button>
+			<button className="note-delete" title="Delete note" onClick={(e) => onDelete(note, e)}>
+				<Trash2 size={13} />
+			</button>
+			<div className="note-card-date">
+				<span className={`entity-type-badge-mini ${note.type || 'note'}`}>
+					{note.type || 'note'}
+				</span>
+				{formatDate(note.updated_at)}
+			</div>
+			<div className="note-card-title">
+				{note.icon && <span className="note-card-icon">{note.icon}</span>}
+				{note.title}
+			</div>
+			{preview && <div className="note-card-preview">{preview}</div>}
+			<div className="note-card-tags">
+				{cat && (
+					<span className="note-tag">
+						<span className="cal-event-dot" style={{ background: catColor(cat) }} />
+						{cat.name}
+					</span>
+				)}
+				{tags.map((tag) => (
+					<span key={tag} className="note-tag note-tag-hash">
+						#{tag}
+					</span>
+				))}
+			</div>
+		</div>
+	);
+});
+
+const NoteListRow = memo(function NoteListRow({
+	note,
+	cat,
+	preview,
+	dragging,
+	onOpen,
+	onToggleFavorite,
+	onDelete,
+	onDragStart,
+	onDragEnd,
+}) {
+	const tags = deriveNote(note).tags;
+	return (
+		<div
+			className={`note-list-row${dragging ? ' dragging' : ''}`}
+			draggable
+			onDragStart={(e) => onDragStart(note, e)}
+			onDragEnd={onDragEnd}
+			onClick={(e) => onOpen(note, e)}
+		>
+			<span className={`entity-type-badge-mini ${note.type || 'note'}`}>
+				{note.type || 'note'}
+			</span>
+			<div className="note-list-main">
+				<div className="note-list-title">
+					{note.icon && <span className="note-card-icon">{note.icon}</span>}
+					{note.title}
+				</div>
+				{preview && <div className="note-list-preview">{preview}</div>}
+				{(tags.length > 0 || cat) && (
+					<div className="note-card-tags">
+						{cat && (
+							<span className="note-tag">
+								<span
+									className="cal-event-dot"
+									style={{ background: entityDotColor(note, cat) }}
+								/>
+								{cat.name}
+							</span>
+						)}
+						{tags.map((tag) => (
+							<span key={tag} className="note-tag note-tag-hash">
+								#{tag}
+							</span>
+						))}
+					</div>
+				)}
+			</div>
+			<span className="note-list-date">{formatDate(note.updated_at)}</span>
+			<button className="note-delete" title="Delete note" onClick={(e) => onDelete(note, e)}>
+				<Trash2 size={13} />
+			</button>
+			<button
+				className={`note-star${note.favorited ? ' on' : ''}`}
+				title={note.favorited ? 'Remove from favorites' : 'Add to favorites'}
+				onClick={(e) => onToggleFavorite(note, e)}
+			>
+				<Star size={14} />
+			</button>
+		</div>
+	);
+});
+
+const GalleryCard = memo(function GalleryCard({
+	note,
+	cat,
+	cover,
+	dragging,
+	onOpen,
+	onToggleFavorite,
+	onDelete,
+	onDragStart,
+	onDragEnd,
+}) {
+	return (
+		<div
+			className={`gallery-card${dragging ? ' dragging' : ''}`}
+			draggable
+			onDragStart={(e) => onDragStart(note, e)}
+			onDragEnd={onDragEnd}
+			onClick={(e) => onOpen(note, e)}
+		>
+			<button
+				className={`note-star gallery-star${note.favorited ? ' on' : ''}`}
+				title={note.favorited ? 'Remove from favorites' : 'Add to favorites'}
+				onClick={(e) => onToggleFavorite(note, e)}
+			>
+				<Star size={13} />
+			</button>
+			<button
+				className="note-delete gallery-delete"
+				title="Delete note"
+				onClick={(e) => onDelete(note, e)}
+			>
+				<Trash2 size={12} />
+			</button>
+			{cover ? (
+				<div className="gallery-cover" style={{ backgroundImage: `url(${cover})` }} />
+			) : (
+				<div className="gallery-cover gallery-cover-empty">{note.icon || 'N'}</div>
+			)}
+			<div className="gallery-body">
+				<div className="gallery-title">
+					{note.icon && <span className="note-card-icon">{note.icon}</span>}
+					{note.title}
+				</div>
+				{cat && (
+					<div className="note-card-tags">
+						<span className="note-tag">
+							<span
+								className="cal-event-dot"
+								style={{ background: entityDotColor(note, cat) }}
+							/>
+							{cat.name}
+						</span>
+					</div>
+				)}
+			</div>
+		</div>
+	);
+});
+
 export default function Notes() {
 	const [notes, setNotes] = useState([]);
 	const [folders, setFolders] = useState([]);
@@ -117,8 +331,20 @@ export default function Notes() {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
 	const [search, setSearch] = useState('');
+	// Input value stays instant; the filter runs on the debounced term.
+	const [activeSearch, setActiveSearch] = useState('');
+	useEffect(() => {
+		if (SEARCH_DEBOUNCE_MS <= 0) return undefined;
+		if (!search) {
+			setActiveSearch('');
+			return undefined;
+		}
+		const t = setTimeout(() => setActiveSearch(search), SEARCH_DEBOUNCE_MS);
+		return () => clearTimeout(t);
+	}, [search]);
+	const searchTerm = SEARCH_DEBOUNCE_MS > 0 ? activeSearch : search;
 	// Server FTS hits for the current search text: finds body matches beyond
-	// the 200-char cached excerpt. `{ q, ids: Set }` (undefined when idle).
+	// the cached excerpt. `{ q, ids: Set }` (null when idle).
 	const [searchHits, setSearchHits] = useState(null);
 	const [filterCat, setFilterCat] = useState('');
 	const [filterTag, setFilterTag] = useState('');
@@ -403,34 +629,29 @@ export default function Notes() {
 	useEffect(() => onEntityChanged(fetchNotes), [fetchNotes]);
 
 	// Debounced server-side full-text search supplies ids for body matches that
-	// fall outside the cached excerpt; local title/tag/excerpt matching still
-	// filters instantly while this is in flight. Fail-safe offline: if the FTS
-	// call fails, keep any hits already fetched for this exact query and
-	// otherwise fall back to local matching only (search never crashes).
+	// fall outside the cached excerpt; local matching filters instantly while
+	// this runs. Offline-safe: failures fall back to local matches only.
 	useEffect(() => {
-		const q = search.trim();
+		const q = searchTerm.trim();
 		if (!q) {
 			setSearchHits(null);
 			return undefined;
 		}
 		let cancelled = false;
-		const timer = setTimeout(() => {
-			api.getEntities({ type: 'note', q })
-				.then((rows) => {
-					if (cancelled) return;
-					const list = Array.isArray(rows) ? rows : [];
-					setSearchHits({ q, ids: new Set(list.map((r) => r.id)) });
-				})
-				.catch(() => {
-					if (cancelled) return;
-					setSearchHits((prev) => (prev && prev.q === q ? prev : null));
-				});
-		}, 150);
+		api.getEntities({ type: 'note', q })
+			.then((rows) => {
+				if (cancelled) return;
+				const list = Array.isArray(rows) ? rows : [];
+				setSearchHits({ q, ids: new Set(list.map((r) => r.id)) });
+			})
+			.catch(() => {
+				if (cancelled) return;
+				setSearchHits((prev) => (prev && prev.q === q ? prev : null));
+			});
 		return () => {
 			cancelled = true;
-			clearTimeout(timer);
 		};
-	}, [search]);
+	}, [searchTerm]);
 
 	async function handleNewNote() {
 		try {
@@ -509,13 +730,43 @@ export default function Notes() {
 		if (activeTabId) updateTab(activeTabId, { title: activeCat ? activeCat.name : 'Notes' });
 	}
 
-	const catMap = Object.fromEntries(categories.map((c) => [c.id, c]));
+	// Stable action props so memoized cards only re-render when their own data
+	// (note / category / dragging) changes.
+	const actionsRef = useRef(null);
+	actionsRef.current = {
+		open: (note, e) => {
+			openEntity(note.id, note.title, note.type || 'note', note.status, e.shiftKey);
+		},
+		toggleFavorite: (note, e) => toggleFavorite(note, e),
+		delete: (note, e) => handleDeleteNote(note, e),
+		dragStart: (note, e) => beginDrag(e, note.id, note.title, 'note'),
+		dragEnd: (e) => endDrag(e),
+	};
+	const cardActions = useMemo(
+		() => ({
+			onOpen: (note, e) => actionsRef.current.open(note, e),
+			onToggleFavorite: (note, e) => actionsRef.current.toggleFavorite(note, e),
+			onDelete: (note, e) => actionsRef.current.delete(note, e),
+			onDragStart: (note, e) => actionsRef.current.dragStart(note, e),
+			onDragEnd: (e) => actionsRef.current.dragEnd(e),
+		}),
+		[],
+	);
 
-	const allTags = [...new Set(notes.flatMap((n) => parseTags(n.tags)))].sort();
+	const catMap = useMemo(
+		() => Object.fromEntries(categories.map((c) => [c.id, c])),
+		[categories],
+	);
+
+	const allTags = useMemo(() => {
+		const set = new Set();
+		for (const n of notes) for (const t of deriveNote(n).tags) set.add(t);
+		return [...set].sort();
+	}, [notes]);
 
 	// folder helpers
-	const folderMap = new Map(folders.map((f) => [f.id, f]));
-	const folderAncestors = (() => {
+	const folderMap = useMemo(() => new Map(folders.map((f) => [f.id, f])), [folders]);
+	const folderAncestors = useMemo(() => {
 		if (!currentFolderId) return [];
 		const chain = [];
 		let curId = currentFolderId;
@@ -528,60 +779,78 @@ export default function Notes() {
 			curId = cur.parent_id || null;
 		}
 		return chain;
-	})();
-	const foldersInCurrent = folders.filter(
-		(f) => (f.parent_id || null) === (currentFolderId || null),
+	}, [currentFolderId, folderMap]);
+	const foldersInCurrent = useMemo(
+		() => folders.filter((f) => (f.parent_id || null) === (currentFolderId || null)),
+		[folders, currentFolderId],
 	);
-	const notesInCurrent = notes.filter((n) => (n.parent_id || null) === (currentFolderId || null));
-	const filteredFolders = foldersInCurrent.filter((f) => {
-		if (search && !f.title.toLowerCase().includes(search.toLowerCase())) return false;
-		return true;
-	});
-	const searchHitIds =
-		searchHits && searchHits.q === search.trim() ? searchHits.ids : null;
-	const filtered = notesInCurrent.filter((n) => {
-		if (search) {
-			const q = search.toLowerCase();
-			const localMatch =
-				n.title.toLowerCase().includes(q) ||
-				notePreview(n).toLowerCase().includes(q) ||
-				parseTags(n.tags).some((t) => t.toLowerCase().includes(q));
-			if (!localMatch && !(searchHitIds && searchHitIds.has(n.id))) return false;
-		}
-		if (filterCat && n.category_id !== filterCat) return false;
-		if (filterTag && !parseTags(n.tags).includes(filterTag)) return false;
-		for (const [key, f] of Object.entries(propFilters)) {
-			if (!f) continue;
-			const val = propsOf(n)[key];
-			if (f.op === 'checked') {
-				if (val !== 'true') return false;
-			} else if (f.op === 'unchecked') {
-				if (val === 'true') return false;
-			} else if (f.op === 'contains') {
-				const q = String(f.value || '').toLowerCase();
-				if (
-					q &&
-					!String(val ?? '')
-						.toLowerCase()
-						.includes(q)
-				)
-					return false;
+	const notesInCurrent = useMemo(
+		() => notes.filter((n) => (n.parent_id || null) === (currentFolderId || null)),
+		[notes, currentFolderId],
+	);
+	const searchLower = searchTerm.toLowerCase();
+	const filteredFolders = useMemo(
+		() =>
+			searchLower
+				? foldersInCurrent.filter((f) =>
+						String(f.title || '')
+							.toLowerCase()
+							.includes(searchLower),
+					)
+				: foldersInCurrent,
+		[foldersInCurrent, searchLower],
+	);
+	const filtered = useMemo(() => {
+		const q = searchLower;
+		const searchHitIds =
+			searchHits && searchHits.q === searchTerm.trim() ? searchHits.ids : null;
+		const propEntries = Object.entries(propFilters).filter(([, f]) => f);
+		return notesInCurrent.filter((n) => {
+			if (q) {
+				const d = deriveNote(n);
+				const localMatch =
+					d.titleLower.includes(q) ||
+					d.previewLower.includes(q) ||
+					d.tagsLower.some((t) => t.includes(q));
+				if (!localMatch && !(searchHitIds && searchHitIds.has(n.id))) return false;
 			}
-		}
-		return true;
-	});
+			if (filterCat && n.category_id !== filterCat) return false;
+			if (filterTag && !deriveNote(n).tagSet.has(filterTag)) return false;
+			for (const [key, f] of propEntries) {
+				const val = propsOf(n)[key];
+				if (f.op === 'checked') {
+					if (val !== 'true') return false;
+				} else if (f.op === 'unchecked') {
+					if (val === 'true') return false;
+				} else if (f.op === 'contains') {
+					const v = String(f.value || '').toLowerCase();
+					if (
+						v &&
+						!String(val ?? '')
+							.toLowerCase()
+							.includes(v)
+					)
+						return false;
+				}
+			}
+			return true;
+		});
+	}, [notesInCurrent, searchLower, searchTerm, searchHits, filterCat, filterTag, propFilters]);
 
 	const activeCat = filterCat ? catMap[filterCat] : null;
 
-	const currentViewQuery = {
-		search,
-		filterCat,
-		filterTag,
-		mode: viewMode,
-		sortKey,
-		sortDir,
-		propFilters,
-	};
+	const currentViewQuery = useMemo(
+		() => ({
+			search,
+			filterCat,
+			filterTag,
+			mode: viewMode,
+			sortKey,
+			sortDir,
+			propFilters,
+		}),
+		[search, filterCat, filterTag, viewMode, sortKey, sortDir, propFilters],
+	);
 
 	function isViewActive(v) {
 		return JSON.stringify(v.query || {}) === JSON.stringify(currentViewQuery);
@@ -654,37 +923,111 @@ export default function Notes() {
 		return 'text';
 	}
 
-	const colKeys = [...new Set(filtered.flatMap((n) => Object.keys(propsOf(n))))].sort();
-	const colTypes = Object.fromEntries(colKeys.map((k) => [k, inferColType(filtered, k)]));
+	const colKeys = useMemo(
+		() => [...new Set(filtered.flatMap((n) => Object.keys(propsOf(n))))].sort(),
+		[filtered],
+	);
+	const colTypes = useMemo(
+		() => Object.fromEntries(colKeys.map((k) => [k, inferColType(filtered, k)])),
+		[filtered, colKeys],
+	);
 
-	const sorted = [...filtered].sort((a, b) => {
-		let av, bv;
-		if (sortKey === 'title') {
-			av = a.title;
-			bv = b.title;
-		} else if (sortKey === 'created') {
-			av = a.created_at;
-			bv = b.created_at;
-		} else if (sortKey.startsWith('prop:')) {
-			const key = sortKey.slice(5);
-			const type = colTypes[key];
-			if (type === 'number') {
-				av = Number(propsOf(a)[key]) || 0;
-				bv = Number(propsOf(b)[key]) || 0;
+	const sorted = useMemo(() => {
+		const arr = [...filtered];
+		arr.sort((a, b) => {
+			let av, bv;
+			if (sortKey === 'title') {
+				av = a.title;
+				bv = b.title;
+			} else if (sortKey === 'created') {
+				av = a.created_at;
+				bv = b.created_at;
+			} else if (sortKey.startsWith('prop:')) {
+				const key = sortKey.slice(5);
+				const type = colTypes[key];
+				if (type === 'number') {
+					av = Number(propsOf(a)[key]) || 0;
+					bv = Number(propsOf(b)[key]) || 0;
+				} else {
+					av = propsOf(a)[key] ?? '';
+					bv = propsOf(b)[key] ?? '';
+				}
 			} else {
-				av = propsOf(a)[key] ?? '';
-				bv = propsOf(b)[key] ?? '';
+				av = a.updated_at;
+				bv = b.updated_at;
 			}
-		} else {
-			av = a.updated_at;
-			bv = b.updated_at;
+			const cmp =
+				typeof av === 'number' && typeof bv === 'number'
+					? av - bv
+					: String(av ?? '').localeCompare(String(bv ?? ''));
+			return sortDir === 'asc' ? cmp : -cmp;
+		});
+		return arr;
+	}, [filtered, sortKey, sortDir, colTypes]);
+
+	// Folder card counts (notes + child folders) computed once per data change.
+	const folderCounts = useMemo(() => {
+		const counts = new Map();
+		for (const f of folders) if (!counts.has(f.id)) counts.set(f.id, 0);
+		for (const f of folders) {
+			if (f.parent_id && counts.has(f.parent_id))
+				counts.set(f.parent_id, counts.get(f.parent_id) + 1);
 		}
-		const cmp =
-			typeof av === 'number' && typeof bv === 'number'
-				? av - bv
-				: String(av ?? '').localeCompare(String(bv ?? ''));
-		return sortDir === 'asc' ? cmp : -cmp;
-	});
+		for (const n of notes) {
+			if (n.parent_id && counts.has(n.parent_id))
+				counts.set(n.parent_id, counts.get(n.parent_id) + 1);
+		}
+		return counts;
+	}, [notes, folders]);
+
+	// Card lists are memoized as elements too: re-renders that don't change the
+	// sorted notes (e.g. typing before the debounce fires) bail out entirely.
+	const notesList = useMemo(() => {
+		if (viewMode === 'list')
+			return (
+				<div className="notes-list animate-in-fast animate-in-4">
+					{sorted.map((note) => (
+						<NoteListRow
+							key={note.id}
+							note={note}
+							cat={catMap[note.category_id]}
+							preview={deriveNote(note).preview}
+							dragging={draggedId === note.id}
+							{...cardActions}
+						/>
+					))}
+				</div>
+			);
+		if (viewMode === 'gallery')
+			return (
+				<div className="notes-gallery animate-in-fast animate-in-4">
+					{sorted.map((note) => (
+						<GalleryCard
+							key={note.id}
+							note={note}
+							cat={catMap[note.category_id]}
+							cover={note.cover || deriveNote(note).firstImage}
+							dragging={draggedId === note.id}
+							{...cardActions}
+						/>
+					))}
+				</div>
+			);
+		return (
+			<div className="notes-grid animate-in-fast animate-in-4">
+				{sorted.map((note) => (
+					<NoteGridCard
+						key={note.id}
+						note={note}
+						cat={catMap[note.category_id]}
+						preview={deriveNote(note).preview}
+						dragging={draggedId === note.id}
+						{...cardActions}
+					/>
+				))}
+			</div>
+		);
+	}, [viewMode, sorted, catMap, draggedId, cardActions]);
 
 	function updatePropFilter(key, next) {
 		setPropFilters((prev) => {
@@ -1090,9 +1433,7 @@ export default function Notes() {
 			{filteredFolders.length > 0 && (
 				<div className="notes-folder-grid animate-in-fast animate-in-4">
 					{filteredFolders.map((folder) => {
-						const count =
-							notes.filter((n) => n.parent_id === folder.id).length +
-							folders.filter((f) => f.parent_id === folder.id).length;
+						const count = folderCounts.get(folder.id) || 0;
 						return (
 							<div
 								key={folder.id}
@@ -1166,241 +1507,8 @@ export default function Notes() {
 								: 'No notes yet.'}
 					</div>
 				</div>
-			) : viewMode === 'list' ? (
-				<div className="notes-list animate-in-fast animate-in-4">
-					{sorted.map((note) => {
-						const cat = catMap[note.category_id];
-						const preview = notePreview(note);
-						return (
-							<div
-								key={note.id}
-								className={`note-list-row${draggedId === note.id ? ' dragging' : ''}`}
-								draggable
-								onDragStart={(e) => beginDrag(e, note.id, note.title, 'note')}
-								onDragEnd={endDrag}
-								onClick={(e) => {
-									openEntity(
-										note.id,
-										note.title,
-										note.type || 'note',
-										note.status,
-										e.shiftKey,
-									);
-								}}
-							>
-								<span className={`entity-type-badge-mini ${note.type || 'note'}`}>
-									{note.type || 'note'}
-								</span>
-								<div className="note-list-main">
-									<div className="note-list-title">
-										{note.icon && (
-											<span className="note-card-icon">{note.icon}</span>
-										)}
-										{note.title}
-									</div>
-									{preview && <div className="note-list-preview">{preview}</div>}
-									{(parseTags(note.tags).length > 0 || cat) && (
-										<div className="note-card-tags">
-											{cat && (
-												<span className="note-tag">
-													<span
-														className="cal-event-dot"
-														style={{
-															background: entityDotColor(note, cat),
-														}}
-													/>
-													{cat.name}
-												</span>
-											)}
-											{parseTags(note.tags).map((tag) => (
-												<span key={tag} className="note-tag note-tag-hash">
-													#{tag}
-												</span>
-											))}
-										</div>
-									)}
-								</div>
-								<span className="note-list-date">
-									{formatDate(note.updated_at)}
-								</span>
-								<button
-									className="note-delete"
-									title="Delete note"
-									onClick={(e) => handleDeleteNote(note, e)}
-								>
-									<Trash2 size={13} />
-								</button>
-								<button
-									className={`note-star${note.favorited ? ' on' : ''}`}
-									title={
-										note.favorited
-											? 'Remove from favorites'
-											: 'Add to favorites'
-									}
-									onClick={(e) => toggleFavorite(note, e)}
-								>
-									<Star size={14} />
-								</button>
-							</div>
-						);
-					})}
-				</div>
-			) : viewMode === 'gallery' ? (
-				<div className="notes-gallery animate-in-fast animate-in-4">
-					{sorted.map((note) => {
-						const cat = catMap[note.category_id];
-						const cover = note.cover || noteFirstImage(note);
-						return (
-							<div
-								key={note.id}
-								className={`gallery-card${draggedId === note.id ? ' dragging' : ''}`}
-								draggable
-								onDragStart={(e) => beginDrag(e, note.id, note.title, 'note')}
-								onDragEnd={endDrag}
-								onClick={(e) => {
-									openEntity(
-										note.id,
-										note.title,
-										note.type || 'note',
-										note.status,
-										e.shiftKey,
-									);
-								}}
-							>
-								<button
-									className={`note-star gallery-star${note.favorited ? ' on' : ''}`}
-									title={
-										note.favorited
-											? 'Remove from favorites'
-											: 'Add to favorites'
-									}
-									onClick={(e) => toggleFavorite(note, e)}
-								>
-									<Star size={13} />
-								</button>
-								<button
-									className="note-delete gallery-delete"
-									title="Delete note"
-									onClick={(e) => handleDeleteNote(note, e)}
-								>
-									<Trash2 size={12} />
-								</button>
-								{cover ? (
-									<div
-										className="gallery-cover"
-										style={{ backgroundImage: `url(${cover})` }}
-									/>
-								) : (
-									<div className="gallery-cover gallery-cover-empty">
-										{note.icon || 'N'}
-									</div>
-								)}
-								<div className="gallery-body">
-									<div className="gallery-title">
-										{note.icon && (
-											<span className="note-card-icon">{note.icon}</span>
-										)}
-										{note.title}
-									</div>
-									{cat && (
-										<div className="note-card-tags">
-											<span className="note-tag">
-												<span
-													className="cal-event-dot"
-													style={{
-														background: entityDotColor(note, cat),
-													}}
-												/>
-												{cat.name}
-											</span>
-										</div>
-									)}
-								</div>
-							</div>
-						);
-					})}
-				</div>
 			) : (
-				<div className="notes-grid animate-in-fast animate-in-4">
-					{sorted.map((note) => {
-						const cat = catMap[note.category_id];
-						const preview = notePreview(note);
-						return (
-							<div
-								key={note.id}
-								className={`note-card${draggedId === note.id ? ' dragging' : ''}`}
-								draggable
-								onDragStart={(e) => beginDrag(e, note.id, note.title, 'note')}
-								onDragEnd={endDrag}
-								onClick={(e) => {
-									openEntity(
-										note.id,
-										note.title,
-										note.type || 'note',
-										note.status,
-										e.shiftKey,
-									);
-								}}
-							>
-								{note.cover && (
-									<div
-										className="note-card-cover"
-										style={{ backgroundImage: `url(${note.cover})` }}
-									/>
-								)}
-								<button
-									className={`note-star${note.favorited ? ' on' : ''}`}
-									title={
-										note.favorited
-											? 'Remove from favorites'
-											: 'Add to favorites'
-									}
-									onClick={(e) => toggleFavorite(note, e)}
-								>
-									<Star size={14} />
-								</button>
-								<button
-									className="note-delete"
-									title="Delete note"
-									onClick={(e) => handleDeleteNote(note, e)}
-								>
-									<Trash2 size={13} />
-								</button>
-								<div className="note-card-date">
-									<span
-										className={`entity-type-badge-mini ${note.type || 'note'}`}
-									>
-										{note.type || 'note'}
-									</span>
-									{formatDate(note.updated_at)}
-								</div>
-								<div className="note-card-title">
-									{note.icon && (
-										<span className="note-card-icon">{note.icon}</span>
-									)}
-									{note.title}
-								</div>
-								{preview && <div className="note-card-preview">{preview}</div>}
-								<div className="note-card-tags">
-									{cat && (
-										<span className="note-tag">
-											<span
-												className="cal-event-dot"
-												style={{ background: catColor(cat) }}
-											/>
-											{cat.name}
-										</span>
-									)}
-									{parseTags(note.tags).map((tag) => (
-										<span key={tag} className="note-tag note-tag-hash">
-											#{tag}
-										</span>
-									))}
-								</div>
-							</div>
-						);
-					})}
-				</div>
+				notesList
 			)}
 			{templatesOpen && (
 				<Suspense fallback={null}>
