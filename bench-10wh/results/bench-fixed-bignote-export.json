@@ -1,0 +1,46 @@
+{
+  "export": {
+    "label": "fixed-bignote",
+    "mode": "export",
+    "status": 200,
+    "body": "{\"written\":1171}",
+    "medianMs": 61,
+    "minMs": 60.1,
+    "maxMs": 71.7,
+    "medianTtfb": 60.9,
+    "maxStallMs": 2.8,
+    "medianStallMs": 1.3,
+    "runs": [
+      {
+        "total": 66,
+        "stall": 2.8,
+        "probes": 6
+      },
+      {
+        "total": 71.7,
+        "stall": 1.7,
+        "probes": 6
+      },
+      {
+        "total": 61,
+        "stall": 1.2,
+        "probes": 6
+      },
+      {
+        "total": 60.1,
+        "stall": 1,
+        "probes": 5
+      },
+      {
+        "total": 60.2,
+        "stall": 1.3,
+        "probes": 5
+      }
+    ],
+    "files": 1171,
+    "bytes": 1480871,
+    "mb": 1.41,
+    "digest": "48e52382c2252993ec178ad80864424c7dea661ecbcd731067ee6f8ace5558dd",
+    "manifest": "/private/var/folders/x1/j8r8p9z94bnbjp4sy7dyxy900000gn/T/opencode/wh/worktrees/vault-export/bench-10wh/results/manifest-fixed-bignote.txt"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "import": {
+    "label": "base-large",
+    "mode": "import",
+    "status": 500,
+    "body": "{\"error\":\"18 values for 17 columns\"}",
+    "medianMs": 6,
+    "minMs": 5.4,
+    "maxMs": 7.2,
+    "maxStallMs": 1.8,
+    "medianStallMs": 1.5,
+    "runs": [
+      {
+        "total": 7.2,
+        "stall": 1.5,
+        "probes": 1
+      },
+      {
+        "total": 6,
+        "stall": 1.8,
+        "probes": 1
+      },
+      {
+        "total": 5.4,
+        "stall": 0.8,
+        "probes": 1
+      }
+    ]
+  }
+}

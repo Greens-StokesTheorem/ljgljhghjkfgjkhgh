@@ -99,7 +99,7 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 - **Countdowns + customizable dashboard** — Workspace has a new **Countdowns** section: any date-valued custom prop in the future (Exam, Deadline…) shows as a soonest-first list with day badges ("Today"/"Tomorrow"/"in Nd", urgent ≤7d). An **Add** button in the section header opens a picker (`CountdownPicker.jsx`): search any note/task/event, reuse an existing date (due date or date prop) or set a new named date, saved as a custom prop via `PUT /entities/:id` + `entity-changed`; empty state instead of hiding when there are no countdowns. Rows can be **dismissed** from the dashboard outright (hover ×, per-browser `ss-hidden-countdowns`, entity + date prop untouched; re-adding through the picker brings one back). A **Customize** button in the header opens a panel to show/hide every dashboard section (Overview, Glance, Courses, Countdowns, Due, Insights, Activity) and **drag-to-reorder** them (HTML5 DnD, grip handle, drop line in the gap between rows with hairline dividers between rows; hidden sections stay in place faded when you toggle the eye, they no longer jump to the bottom); layout persists to `localStorage` (`ss-dashboard-layout`), unknown/new section ids append automatically.
 - **Course Hub** — Workspace dashboard section grouping notes by their `Course` custom property, with per-course counts and previews.
 - **Duplicate / save-as-template / embed / TOC** — `POST /entities/:id/duplicate`; `TipTapEditor` gains `embed` (iframe), `toc` (`/embed`, `/toc`), and `embeddedPage` (`/page`) nodes.
-- **Markdown vault + export** — `routes/vault.js` (config folder + export/import of `.md` files with frontmatter) and `GET /api/export/markdown/:id`; JSON→markdown in `backend/markdown.js`.
+- **Markdown vault + export** — `routes/vault.js` (config folder + export/import of `.md` files with frontmatter) and `GET /api/export/markdown/:id`; JSON→markdown in `backend/markdown.js`. Export stays off the main thread's critical path: entities are read in 200-row pages (explicit frontmatter columns only, skipping `search_text`) with `setImmediate` yields, custom props come from one grouped `entity_props` query ordered `(entity_id, key)` (was N+1), duplicate-title suffixes resume from a per-name counter (`-2`, `-3`…, same collision order, no O(n²) rescan), and files are written via a 32-worker `fs.promises.writeFile` pool — same files, frontmatter order, `{written}`, and still every non-trashed entity. Import hoists its by-id/by-title/exists/parent-link prepared statements out of the loops and its `INSERT` has 17 placeholders for 17 columns (the extra `?` used to 500 every import before reading a file), so updates and new-note creates both work. Benchmarks in `bench-10wh/`; regression coverage in `e2e/10wh-vault.spec.js`.
 - **Recurrence extension** — `advanceDueDate` now supports `weekdays` and `biweekly`.
 - **Polish** — toast supports an Undo action (delete → Undo), loading skeletons (`Skeleton.jsx`), sidebar tree drag-to-reparent. Notes drag-to-folder uses a **custom drag preview** (`.drag-ghost-preview`): the browser's native drag ghost is hidden via `setDragImage` on an invisible anchor, and a floating pill (icon + note/folder title) follows the cursor, turning teal (`drop-ready`) while a folder drop target is under it.
 - **Sidebar page tree + favorites** — Sidebar has a collapsible "Pages" tree (from `parent_id`) and a "Favorites" section. `favorited` column (schema v8); star toggle in the `EntityDetail` topbar. Expand state persists to `localStorage` (`ss-tree-expanded`).
@@ -143,7 +143,7 @@ syncedspace/
 │       ├── sync.js          # GitHub Gist push/pull (config in ../sync-config.json)
 │       ├── settings.js      # GET/PUT /api/settings (key/value)
 │       ├── templates.js     # Template CRUD
-│       ├── vault.js         # Markdown folder export/import
+│       ├── vault.js         # Markdown folder export (paged reads, async writes) / import
 │       ├── daily.js         # Daily notes find-or-create + streak
 │       ├── graph.js         # Graph nodes/edges for GraphView (?tag= filter)
 │       ├── cards.js         # Flashcards: sync / due / stats / SM-2 review
@@ -270,8 +270,8 @@ POST   /api/entities/:id/duplicate    # Clone an entity (content + props + icon/
 GET    /api/export/markdown/:id       # Single entity as Markdown (frontmatter + body)
 GET    /api/vault/config              # { path }
 POST   /api/vault/config              # { path }
-POST   /api/vault/export              # Write all notes to .md files
-POST   /api/vault/import              # Read .md files → create/update notes
+POST   /api/vault/export              # Write all non-trashed entities to .md files (paged read + 32-worker async writes)
+POST   /api/vault/import              # Read .md files → create/update notes (hoisted prepares)
 GET    /api/daily/:date               # Find-or-create the YYYY-MM-DD note ("today" works)
 GET    /api/daily/streak/current      # { streak } consecutive daily notes
 GET    /api/graph?tag=                # { nodes, edges } for GraphView

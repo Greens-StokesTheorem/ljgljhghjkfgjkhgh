@@ -1,5 +1,25 @@
 const RELEASES = [
 	{
+		title: 'Markdown vault export stops freezing the app (and import works again)',
+		date: 'Dec 26, 2026',
+		desc: 'One grouped properties query, paged reads, and parallel async writes cut vault export event-loop stalls from 619 ms to 2.5 ms on a 6,350-entity workspace — with byte-identical files; a placeholder mismatch that made every vault import return 500 is fixed too.',
+		sections: [
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'Vault export (backend/routes/vault.js) no longer blocks the event loop for the whole run: the per-entity properties SELECT (6,350 queries) is now one grouped entity_props query in (entity_id, key) order, entities are read in 200-row pages with setImmediate yields and only the columns frontmatter uses (skipping search_text), duplicate-title suffixes resume from the last suffix tried instead of rescanning from -2 (was O(n²) for many duplicates), and files are written by a 32-worker fs.promises.writeFile pool. Large workspace: median latency 632 ms → 338 ms, max /api/health stall 619 ms → 3.5 ms (~245× lower), 6,350 files / 22.78 MB with identical SHA-256 manifest. Duplicate/large-props stress (7,750 entities, 1,200 duplicate titles, 10,000 props): stall 838 ms → 7.4 ms, identical manifest. Same files, frontmatter property order, collision suffixes, and {written} response; still exports every non-trashed entity.',
+					'Vault import works again: the INSERT statement had 18 placeholders for 17 columns, so every POST /api/vault/import returned 500 before reading a file. Removed the extra placeholder, and hoisted the by-id / by-title / existence / parent-link statements so they are prepared once instead of per file (~19k compiles on large). Importing the 6,350-file vault now updates 6,350 entities in ~1.2 s and creates new notes from standalone .md files.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-vault.spec.js: exports notes with special characters, tags/icon/due/parent/favorite/remind and props added out of alphabetical order, duplicate titles (-2) and overlapping suffix collisions (-3); asserts exact file bytes and written count; mutates then re-imports to check metadata/content restoration and new-note creation, and 404s on a missing folder; permanently deletes its notes and restores the vault config. Reproducible benchmarks live in bench-10wh/.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',

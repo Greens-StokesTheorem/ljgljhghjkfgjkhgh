@@ -75,6 +75,26 @@
    <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
   </header>
 
+  <!-- ============ RELEASE: DEC 26 (VAULT EXPORT/IMPORT PERFORMANCE) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Markdown vault export stops freezing the app (and import works again)</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">One grouped properties query, paged reads, and parallel async writes cut vault export event-loop stalls from 619 ms to 2.5 ms on a 6,350-entity workspace — with byte-identical files; a placeholder mismatch that made every vault import return 500 is fixed too.</p>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Vault export (<code>backend/routes/vault.js</code>) no longer blocks the event loop for the whole run: the per-entity properties <code>SELECT</code> (6,350 queries) is now one grouped <code>entity_props</code> query in <code>(entity_id, key)</code> order, entities are read in 200-row pages with <code>setImmediate</code> yields and only the columns frontmatter uses (skipping <code>search_text</code>), duplicate-title suffixes resume from the last suffix tried instead of rescanning from <code>-2</code> (was O(n²) for many duplicates), and files are written by a 32-worker <code>fs.promises.writeFile</code> pool. Large workspace: median latency 632 ms → 338 ms, max <code>/api/health</code> stall 619 ms → 3.5 ms (~245× lower), 6,350 files / 22.78 MB with identical SHA-256 manifest. Duplicate/large-props stress (7,750 entities, 1,200 duplicate titles, 10,000 props): stall 838 ms → 7.4 ms, identical manifest. Same files, frontmatter property order, collision suffixes, and <code>{written}</code> response; still exports every non-trashed entity.</li>
+      <li>Vault import works again: the <code>INSERT</code> statement had 18 placeholders for 17 columns, so every <code>POST /api/vault/import</code> returned 500 before reading a file. Removed the extra placeholder, and hoisted the by-id / by-title / existence / parent-link statements so they are prepared once instead of per file (~19k compiles on large). Importing the 6,350-file vault now updates 6,350 entities in ~1.2 s and creates new notes from standalone <code>.md</code> files.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-vault.spec.js</code>: exports notes with special characters, tags/icon/due/parent/favorite/remind and props added out of alphabetical order, duplicate titles (<code>-2</code>) and overlapping suffix collisions (<code>-3</code>); asserts exact file bytes and written count; mutates then re-imports to check metadata/content restoration and new-note creation, and 404s on a missing folder; permanently deletes its notes and restores the vault config. Reproducible benchmarks live in <code>bench-10wh/</code>.</li>
+    </ul>
+  </section>
+
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">
     <div class="release-head">
