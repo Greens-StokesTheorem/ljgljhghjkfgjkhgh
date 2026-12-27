@@ -75,7 +75,7 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 - **Gallery view** — a 4th Notes view (`Images` toggle) using the cover image or the first image in a note.
 - **Inline database block** — `/database` slash inserts an atom `databaseView` node rendering a live table of notes (React node view in `components/DatabaseView.jsx`), refreshed on `entity-changed`.
 - **Conflict detection** — `PUT /api/entities/:id` accepts `ifUpdatedAt`; a mismatch returns 409. The editor content save sends it and, on conflict, prompts to overwrite or reload (`api.js` errors carry `status`/`data`).
-- **Integrity check** — `GET /api/uploads/check` lists `/uploads/` references with missing files; the app toasts on startup if any are broken.
+- **Integrity check** — `GET /api/uploads/check` lists `/uploads/` references with missing files; the app toasts on startup if any are broken. Schema v18 adds the expression index `idx_entities_upload_ref` (`(content LIKE '%/uploads/%' OR cover LIKE '%/uploads/%')`), and `candidateUploadRows()` in `uploads-store.js` queries it with `= 1`, so zero-ref workspaces return `{missing:[]}` without reading entity bodies (and `backup.js` reuses it for upload embedding). Missing content/cover refs, valid uploads, external cover URLs, and trashed entities behave exactly as before.
 - **Sync bridge** — `routes/sync.js`: GitHub Gist push/pull of the full self-contained backup. Config (token + gist id) stored in `backend/sync-config.json` (gitignored). UI: `SyncManager.jsx` via the sidebar sync button.
 - **Full-text search + operators** — `entities_fts` (FTS5, `bm25` ranking) backed by `search_text` (plain-text extracted from content JSON via `backend/search-text.js`). `GET /entities?q=` supports `type:`, `tag:`/`#`, `before:`/`after:` operators.
 - **Settings + onboarding** — `settings` table via `GET/PUT /api/settings`. `Settings.jsx` (font size, default view, reminders toggle, vault folder) + `Onboarding.jsx` (shown only on a truly empty workspace).
@@ -129,11 +129,11 @@ npx prettier --write "src/**/*.{js,jsx,css}" "../backend/**/*.js"
 syncedspace/
 ├── backend/
 │   ├── server.js            # Express entrypoint, CORS, route mount
-│   ├── db/database.js       # SQLite schema (user_version pragma migration, v14)
+│   ├── db/database.js       # SQLite schema (user_version pragma migration, v18)
 │   ├── ai.js                # OpenAI-compatible client + ai-config.json load/save
 │   ├── study.js             # 2357 study method: pure session-date math + model teaching block
 │   ├── backup.js            # Self-contained snapshots (VACUUM INTO + upload blobs), prune
-│   ├── uploads-store.js     # Upload dir helpers: scan refs, read/write/clear, safe-name check
+│   ├── uploads-store.js     # Upload dir helpers: scan refs, candidateUploadRows prefilter, read/write/clear, safe-name check
 │   └── routes/
 │       ├── entities.js      # CRUD + links + soft-delete + backlinks + versions + recurrence + nesting
 │       ├── categories.js    # CRUD
@@ -235,6 +235,7 @@ syncedspace/
 - **Migration v15** — Adds `done` (INTEGER 0/1) to `daily_timeline` — plan items are checkable; stays struck in place
 - **Migration v16** — Adds `position` (REAL) + `kind` (TEXT) to `daily_timeline` with a backfill from `t`; carried by export/import and backup-restore
 - **Migration v17** — Adds `color` (TEXT) to entities — per-entity calendar color as a native `hsl(H S L)` string; whitelisted on PUT, carried by duplicate, recurrence clones and export/import
+- **Migration v18** — Adds the expression index `idx_entities_upload_ref` on entities `(content LIKE '%/uploads/%' OR cover LIKE '%/uploads/%')` so `GET /api/uploads/check` (via `candidateUploadRows`) is an index lookup instead of a full content scan
 
 ## New API Endpoints
 

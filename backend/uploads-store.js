@@ -46,6 +46,19 @@ export function isSafeUploadName(name) {
   );
 }
 
+// Candidate entities for upload reference scanning: only rows whose content or
+// cover mention "/uploads/" at all. Backed by idx_entities_upload_ref (schema
+// v18) — keep the expression text and the `= 1` comparison identical to the
+// index definition or SQLite falls back to a full table scan.
+export function candidateUploadRows(database) {
+  return database
+    .prepare(
+      `SELECT content, cover FROM entities
+       WHERE (content LIKE '%/uploads/%' OR cover LIKE '%/uploads/%') = 1`,
+    )
+    .all();
+}
+
 export function readUpload(name) {
   if (!isSafeUploadName(name)) return null;
   const p = path.join(UPLOAD_DIR, name);

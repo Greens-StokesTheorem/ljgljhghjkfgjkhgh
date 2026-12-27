@@ -75,6 +75,20 @@
    <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
   </header>
 
+  <!-- ============ RELEASE: DEC 26 (UPLOADS CHECK FAST PATH) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Upload integrity check stops reading every note on startup</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">The boot-time missing-image check is now an index lookup instead of a full-workspace content scan.</p>
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li><code>GET /api/uploads/check</code> no longer loads and regex-scans every entity's <code>content</code> and <code>cover</code> on each app boot. Schema v18 adds the expression index <code>idx_entities_upload_ref</code> over whether a row mentions <code>/uploads/</code>; a zero-ref workspace returns <code>{missing:[]}</code> without reading a single note body (huge dataset: ~88 ms → ~1 ms, event-loop stall ~88 ms → ~1.5 ms). Missing content/cover references, valid uploads, ignored external cover URLs, and trashed entities keep identical behavior, and the startup toast is unchanged. The backup upload-embedding scan uses the same <code>candidateUploadRows</code> prefilter.</li>
+      <li>New <code>e2e/10wh-uploads-check.spec.js</code> covers the clean-workspace empty result, missing content and cover refs, valid uploaded files, external cover URLs, non-image paths, and trashed entities, cleaning up every entity and uploaded file it creates.</li>
+    </ul>
+  </section>
+
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">
     <div class="release-head">

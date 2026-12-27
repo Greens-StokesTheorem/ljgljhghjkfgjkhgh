@@ -328,6 +328,18 @@ if (db.pragma("user_version", { simple: true }) < 17) {
   db.pragma("user_version = 17");
 }
 
+// Expression index so the upload integrity check can find only the entities
+// that mention "/uploads/" instead of reading every entity body
+// (LIKE '%/uploads/%' alone can't use an index on content). The query in
+// candidateUploadRows() uses the exact same expression + `= 1` to hit it.
+if (db.pragma("user_version", { simple: true }) < 18) {
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_entities_upload_ref
+    ON entities((content LIKE '%/uploads/%' OR cover LIKE '%/uploads/%'))
+  `);
+  db.pragma("user_version = 18");
+}
+
 const seedCategories = db.prepare(
   "INSERT OR IGNORE INTO categories (id, name, color) VALUES (?, ?, ?)",
 );
