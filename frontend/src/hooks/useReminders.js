@@ -27,7 +27,7 @@ export default function useReminders(enabled) {
 		let cancelled = false;
 		async function check() {
 			try {
-				const list = await api.getEntities();
+				const list = await api.getReminders();
 				if (cancelled) return;
 				const now = new Date();
 				const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -58,9 +58,11 @@ export default function useReminders(enabled) {
 					if (notifiedRef.current.has(key)) continue;
 					notifiedRef.current.add(key);
 					try {
+						// Keep every notified key: trimming to the last 200 made
+						// older overdue items re-notify after every reload.
 						localStorage.setItem(
 							'ss-reminders-notified',
-							JSON.stringify([...notifiedRef.current].slice(-200)),
+							JSON.stringify([...notifiedRef.current]),
 						);
 					} catch {}
 					const opts = { body: label };

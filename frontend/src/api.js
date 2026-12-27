@@ -83,6 +83,7 @@ export const api = {
 		request('/sync/config', { method: 'POST', body: JSON.stringify(data) }),
 	syncPush: () => request('/sync/push', { method: 'POST' }),
 	syncPull: () => request('/sync/pull', { method: 'POST' }),
+	getReminders: () => request('/reminders'),
 	getSettings: () => request('/settings'),
 	updateSettings: (data) => request('/settings', { method: 'PUT', body: JSON.stringify(data) }),
 	getTemplates: () => request('/templates'),
