@@ -389,6 +389,15 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_entities_upload_ref
   ON entities((content LIKE '%/uploads/%' OR cover LIKE '%/uploads/%'))
 `);
+
+// Covering partial index for GET /api/tags so collecting live tag suggestions
+// scans a tiny tag index instead of every entity leaf page (huge workspace).
+// Create it unconditionally (idempotent) so a parallel migration that already
+// bumped user_version past 18 never skips or loses the index; only advance the
+// schema version, never downgrade a newer DB.
+db.exec(
+  "CREATE INDEX IF NOT EXISTS idx_entities_tags_live ON entities(tags) WHERE deleted_at IS NULL",
+);
 if (db.pragma("user_version", { simple: true }) < 18) {
   db.pragma("user_version = 18");
 }

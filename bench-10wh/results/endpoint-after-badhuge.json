@@ -1,0 +1,23 @@
+{
+  "label": "after-badhuge",
+  "url": "http://localhost:3987/api/tags",
+  "status": 200,
+  "bytes": 63101,
+  "runs": 15,
+  "medianMs": 12.87,
+  "minMs": 8.09,
+  "maxMs": 54.97,
+  "firstMs": 54.97,
+  "compare": {
+    "count": 3510,
+    "unique": 3510,
+    "sorted": true,
+    "first": "exam",
+    "last": "work",
+    "expectedCount": 3510,
+    "matchesExpectedSet": true,
+    "missingSample": [],
+    "extraSample": []
+  },
+  "when": "2026-12-26T17:59:25.835Z"
+}

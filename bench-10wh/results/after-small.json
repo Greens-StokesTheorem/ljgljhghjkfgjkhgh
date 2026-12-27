@@ -1,0 +1,1262 @@
+{
+  "label": "after-small",
+  "base": "http://localhost:3987",
+  "entity": "ecad9117-9a91-4072-a55b-fbe02f5092e2",
+  "title": "Gracie Abrams",
+  "when": "2026-12-26T17:47:46.185Z",
+  "flows": {
+    "direct": {
+      "renderedMs": 174,
+      "totalMs": 4236,
+      "suggestions": [],
+      "requests": 27,
+      "pending": 0,
+      "totalBodyBytes": 1368661,
+      "totalWireBytes": 1371044,
+      "apiRequests": 11,
+      "apiBodyBytes": 12328,
+      "apiWireBytes": 8965,
+      "byPath": {
+        "/entity/ecad9117-9a91-4072-a55b-fbe02f5092e2": {
+          "count": 1,
+          "bodyBytes": 2255,
+          "wireBytes": 2604,
+          "maxMs": 5.778999999165535,
+          "sumMs": 5.778999999165535,
+          "statuses": [
+            200
+          ]
+        },
+        "/assets/index-8CbLpvz_.js": {
+          "count": 1,
+          "bodyBytes": 88881,
+          "wireBytes": 89246,
+          "maxMs": 8.047000039368868,
+          "sumMs": 8.047000039368868,
+          "statuses": [
+            200
+          ]
+        },
+        "/assets/react-DFFRzl1D.js": {
+          "count": 1,
+          "bodyBytes": 166498,
+          "wireBytes": 166864,
+          "maxMs": 10.460000019520521,
+          "sumMs": 10.460000019520521,
+          "statuses": [
+            200
+          ]
+        },
+        "/assets/lucide-BRHsrgFt.js": {
+          "count": 1,
+          "bodyBytes": 27996,
+          "wireBytes": 28360,
+          "maxMs": 8.963999804109335,
+          "sumMs": 8.963999804109335,
+          "statuses": [
+            200
+          ]
+        },
+        "/assets/index-DaSszKtL.css": {
+          "count": 1,
+          "bodyBytes": 167073,
+          "wireBytes": 167425,
+          "maxMs": 10.093000251799822,
+          "sumMs": 10.093000251799822,
+          "statuses": [
+            200
+          ]
+        },
+        "/css2?family=Elms+Sans:wght@400;500;600;700;800&family=Calistoga&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,400&display=swap": {
+          "count": 1,
+          "bodyBytes": 1996,
+          "wireBytes": 1996,
+          "maxMs": 92.28899981826544,
+          "sumMs": 92.28899981826544,
+          "statuses": [
+            200
+          ]
+        },
+        "/assets/FocusTimer-6nJydZQp.js": {
+          "count": 1,
+          "bodyBytes": 2790,
+          "wireBytes": 3152,
+          "maxMs": 14.558000024408102,
+          "sumMs": 14.558000024408102,
+          "statuses": [
+            200
+          ]
+        },
+        "/api/categories": {
+          "count": 3,
+          "bodyBytes": 2883,
+          "wireBytes": 1652,
+          "maxMs": 4.954999778419733,
+          "sumMs": 9.754999540746212,
+          "statuses": [
+            200,
+            200,
+            200
+          ]
+        },
+        "/api/entities": {
+          "count": 2,
+          "bodyBytes": 8426,
+          "wireBytes": 4696,
+          "maxMs": 6.267999764531851,
+          "sumMs": 11.206999886780977,
+          "statuses": [
+            200,
+            200
+          ]
+        },
+        "/api/uploads/check": {
+          "count": 1,
+          "bodyBytes": 14,
+          "wireBytes": 280,
+          "maxMs": 8.403999730944633,
+          "sumMs": 8.403999730944633,
+          "statuses": [
+            200
+          ]
+        },
+        "/api/settings": {
+          "count": 1,
+          "bodyBytes": 2,
+          "wireBytes": 267,
+          "maxMs": 9.860999882221222,
+          "sumMs": 9.860999882221222,
+          "statuses": [
+            200
+          ]
+        },
+        "/api/health": {
+          "count": 1,
+          "bodyBytes": 15,
+          "wireBytes": 281,
+          "maxMs": 10.55400026962161,
+          "sumMs": 10.55400026962161,
+          "statuses": [
+            200
+          ]
+        },
+        "/assets/EntityDetail-BVEAnBaW.js": {
+          "count": 1,
+          "bodyBytes": 124315,
+          "wireBytes": 124681,
+          "maxMs": 6.213000044226646,
+          "sumMs": 6.213000044226646,
+          "statuses": [
+            200
+          ]
+        },
+        "/assets/editor-DU3islHy.js": {
+          "count": 1,
+          "bodyBytes": 588460,
+          "wireBytes": 588826,
+          "maxMs": 23.358999751508236,
+          "sumMs": 23.358999751508236,
+          "statuses": [
+            200
+          ]
+        },
+        "/assets/tags-CV2tRyfP.js": {
+          "count": 1,
+          "bodyBytes": 280,
+          "wireBytes": 641,
+          "maxMs": 15.933000016957521,
+          "sumMs": 15.933000016957521,
+          "statuses": [
+            200
+          ]
+        },
+        "/assets/ai-C16ohkOp.css": {
+          "count": 1,
+          "bodyBytes": 9271,
+          "wireBytes": 9620,
+          "maxMs": 9.736000094562769,
+          "sumMs": 9.736000094562769,
+          "statuses": [
+            200
+          ]
+        },
+        "/api/focus/stats": {
+          "count": 1,
+          "bodyBytes": 52,
+          "wireBytes": 319,
+          "maxMs": 2.199999988079071,
+          "sumMs": 2.199999988079071,
+          "statuses": [
+            200
+          ]
+        },
+        "/api/entities/ecad9117-9a91-4072-a55b-fbe02f5092e2": {
+          "count": 1,
+          "bodyBytes": 934,
+          "wireBytes": 1203,
+          "maxMs": 2.479999791830778,
+          "sumMs": 2.479999791830778,
+          "statuses": [
+            200
+          ]
+        },
+        "/l/font?kit=q5ursoS_Lf9xv7Su1FpSCByoURnrD9-jpp3aRCVUzGum59OlyIsNEsJMXsN6MxTA&skey=f656b193b23bc984&v=v7": {
+          "count": 1,
+          "bodyBytes": 35128,
+          "wireBytes": 35287,
+          "maxMs": 79.94400011375546,
+          "sumMs": 79.94400011375546,
+          "statuses": [
+            200
+          ]
+        },
+        "/l/font?kit=tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYaTNPxDcwgknk-4&skey=48ad01c60053c2ae&v=v24": {
+          "count": 1,
+          "bodyBytes": 30372,
+          "wireBytes": 30779,
+          "maxMs": 68.11399990692735,
+          "sumMs": 68.11399990692735,
+          "statuses": [
+            200
+          ]
+        },
+        "/api/tags": {
+          "count": 1,
+          "bodyBytes": 2,
+          "wireBytes": 267,
+          "maxMs": 2.3680003359913826,
+          "sumMs": 2.3680003359913826,
+          "statuses": [
+            200
+          ]
+        },
+        "/images/I/61R8486wQjL._AC_UF894,1000_QL80_.jpg": {
+          "count": 1,
+          "bodyBytes": 51834,
+          "wireBytes": 52715,
+          "maxMs": 44.9129999615252,
+          "sumMs": 44.9129999615252,
+          "statuses": [
+            200
+          ]
+        },
+        "/uploads/53ceaf4f-f929-4eaa-969f-70126fbf7007.jpeg": {
+          "count": 1,
+          "bodyBytes": 57495,
+          "wireBytes": 57832,
+          "maxMs": 4.2929998598992825,
+          "sumMs": 4.2929998598992825,
+          "statuses": [
+            200
+          ]
+        },
+        "/assets/QuickNote-yT0JI5b_.js": {
+          "count": 1,
+          "bodyBytes": 1689,
+          "wireBytes": 2051,
+          "maxMs": 2.4060001596808434,
+          "sumMs": 2.4060001596808434,
+          "statuses": [
+            200
+          ]
+        }
+      },
+      "api": [
+        {
+          "url": "/api/categories",
+          "status": 200,
+          "ms": 3.4,
+          "bodyBytes": 961,
+          "wireBytes": 1230,
+          "startMs": 67
+        },
+        {
+          "url": "/api/entities",
+          "status": 200,
+          "ms": 6.3,
+          "bodyBytes": 4213,
+          "wireBytes": 4484,
+          "startMs": 67
+        },
+        {
+          "url": "/api/uploads/check",
+          "status": 200,
+          "ms": 8.4,
+          "bodyBytes": 14,
+          "wireBytes": 280,
+          "startMs": 67
+        },
+        {
+          "url": "/api/settings",
+          "status": 200,
+          "ms": 9.9,
+          "bodyBytes": 2,
+          "wireBytes": 267,
+          "startMs": 67
+        },
+        {
+          "url": "/api/health",
+          "status": 200,
+          "ms": 10.6,
+          "bodyBytes": 15,
+          "wireBytes": 281,
+          "startMs": 74
+        },
+        {
+          "url": "/api/entities",
+          "status": 200,
+          "ms": 4.9,
+          "bodyBytes": 4213,
+          "wireBytes": 212,
+          "startMs": 79
+        },
+        {
+          "url": "/api/focus/stats",
+          "status": 200,
+          "ms": 2.2,
+          "bodyBytes": 52,
+          "wireBytes": 319,
+          "startMs": 81
+        },
+        {
+          "url": "/api/entities/ecad9117-9a91-4072-a55b-fbe02f5092e2",
+          "status": 200,
+          "ms": 2.5,
+          "bodyBytes": 934,
+          "wireBytes": 1203,
+          "startMs": 115
+        },
+        {
+          "url": "/api/categories",
+          "status": 200,
+          "ms": 5,
+          "bodyBytes": 961,
+          "wireBytes": 211,
+          "startMs": 119
+        },
+        {
+          "url": "/api/tags",
+          "status": 200,
+          "ms": 2.4,
+          "bodyBytes": 2,
+          "wireBytes": 267,
+          "startMs": 159
+        },
+        {
+          "url": "/api/categories",
+          "status": 200,
+          "ms": 1.4,
+          "bodyBytes": 961,
+          "wireBytes": 211,
+          "startMs": 1253
+        }
+      ]
+    },
+    "notes": {
+      "openedMs": 127,
+      "totalMs": 8109,
+      "pageLoad": {
+        "requests": 26,
+        "pending": 0,
+        "totalBodyBytes": 1145237,
+        "totalWireBytes": 1146634,
+        "apiRequests": 13,
+        "apiBodyBytes": 15043,
+        "apiWireBytes": 12161,
+        "byPath": {
+          "/notes": {
+            "count": 1,
+            "bodyBytes": 2255,
+            "wireBytes": 2604,
+            "maxMs": 2.9770000837743282,
+            "sumMs": 2.9770000837743282,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/index-8CbLpvz_.js": {
+            "count": 1,
+            "bodyBytes": 88881,
+            "wireBytes": 89246,
+            "maxMs": 7.262999657541513,
+            "sumMs": 7.262999657541513,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/react-DFFRzl1D.js": {
+            "count": 1,
+            "bodyBytes": 166498,
+            "wireBytes": 166864,
+            "maxMs": 8.080999832600355,
+            "sumMs": 8.080999832600355,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/lucide-BRHsrgFt.js": {
+            "count": 1,
+            "bodyBytes": 27996,
+            "wireBytes": 28360,
+            "maxMs": 7.395000196993351,
+            "sumMs": 7.395000196993351,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/index-DaSszKtL.css": {
+            "count": 1,
+            "bodyBytes": 167073,
+            "wireBytes": 167425,
+            "maxMs": 5.923999939113855,
+            "sumMs": 5.923999939113855,
+            "statuses": [
+              200
+            ]
+          },
+          "/css2?family=Elms+Sans:wght@400;500;600;700;800&family=Calistoga&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,400&display=swap": {
+            "count": 1,
+            "bodyBytes": 1843,
+            "wireBytes": 1843,
+            "maxMs": 63.77100013196468,
+            "sumMs": 63.77100013196468,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/Notes-BAU2K2HO.js": {
+            "count": 1,
+            "bodyBytes": 23073,
+            "wireBytes": 23437,
+            "maxMs": 6.382999941706657,
+            "sumMs": 6.382999941706657,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/tags-CV2tRyfP.js": {
+            "count": 1,
+            "bodyBytes": 280,
+            "wireBytes": 641,
+            "maxMs": 5.30200032517314,
+            "sumMs": 5.30200032517314,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/FocusTimer-6nJydZQp.js": {
+            "count": 1,
+            "bodyBytes": 2790,
+            "wireBytes": 3152,
+            "maxMs": 6.23599998652935,
+            "sumMs": 6.23599998652935,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/categories": {
+            "count": 3,
+            "bodyBytes": 2883,
+            "wireBytes": 1652,
+            "maxMs": 6.087000016123056,
+            "sumMs": 9.490999858826399,
+            "statuses": [
+              200,
+              200,
+              200
+            ]
+          },
+          "/api/entities": {
+            "count": 2,
+            "bodyBytes": 8426,
+            "wireBytes": 4696,
+            "maxMs": 3.3909999765455723,
+            "sumMs": 5.118999630212784,
+            "statuses": [
+              200,
+              200
+            ]
+          },
+          "/api/uploads/check": {
+            "count": 1,
+            "bodyBytes": 14,
+            "wireBytes": 280,
+            "maxMs": 4.705999977886677,
+            "sumMs": 4.705999977886677,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/settings": {
+            "count": 2,
+            "bodyBytes": 4,
+            "wireBytes": 476,
+            "maxMs": 5.377999972552061,
+            "sumMs": 10.41699992492795,
+            "statuses": [
+              200,
+              200
+            ]
+          },
+          "/api/health": {
+            "count": 1,
+            "bodyBytes": 15,
+            "wireBytes": 281,
+            "maxMs": 5.264999810606241,
+            "sumMs": 5.264999810606241,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/views": {
+            "count": 1,
+            "bodyBytes": 851,
+            "wireBytes": 1120,
+            "maxMs": 2.2259997203946114,
+            "sumMs": 2.2259997203946114,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/entities?type=note": {
+            "count": 1,
+            "bodyBytes": 2353,
+            "wireBytes": 2623,
+            "maxMs": 3.692000173032284,
+            "sumMs": 3.692000173032284,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/entities?type=folder": {
+            "count": 1,
+            "bodyBytes": 445,
+            "wireBytes": 714,
+            "maxMs": 4.4929999858140945,
+            "sumMs": 4.4929999858140945,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/focus/stats": {
+            "count": 1,
+            "bodyBytes": 52,
+            "wireBytes": 319,
+            "maxMs": 5.58699993416667,
+            "sumMs": 5.58699993416667,
+            "statuses": [
+              200
+            ]
+          },
+          "/s/elmssans/v7/q5uFsoS_Lf9xv7Su1Fp4BDRZq4ZYCA.woff2": {
+            "count": 1,
+            "bodyBytes": 28016,
+            "wireBytes": 28142,
+            "maxMs": 63.18700034171343,
+            "sumMs": 63.18700034171343,
+            "statuses": [
+              200
+            ]
+          },
+          "/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2": {
+            "count": 1,
+            "bodyBytes": 31340,
+            "wireBytes": 31882,
+            "maxMs": 56.38300022110343,
+            "sumMs": 56.38300022110343,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/QuickNote-yT0JI5b_.js": {
+            "count": 1,
+            "bodyBytes": 1689,
+            "wireBytes": 2051,
+            "maxMs": 1.7980001866817474,
+            "sumMs": 1.7980001866817474,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/editor-DU3islHy.js": {
+            "count": 1,
+            "bodyBytes": 588460,
+            "wireBytes": 588826,
+            "maxMs": 3.4489999525249004,
+            "sumMs": 3.4489999525249004,
+            "statuses": [
+              200
+            ]
+          }
+        },
+        "api": [
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "ms": 2.5,
+            "bodyBytes": 961,
+            "wireBytes": 1230,
+            "startMs": 50
+          },
+          {
+            "url": "/api/entities",
+            "status": 200,
+            "ms": 3.4,
+            "bodyBytes": 4213,
+            "wireBytes": 4484,
+            "startMs": 50
+          },
+          {
+            "url": "/api/uploads/check",
+            "status": 200,
+            "ms": 4.7,
+            "bodyBytes": 14,
+            "wireBytes": 280,
+            "startMs": 50
+          },
+          {
+            "url": "/api/settings",
+            "status": 200,
+            "ms": 5,
+            "bodyBytes": 2,
+            "wireBytes": 267,
+            "startMs": 50
+          },
+          {
+            "url": "/api/health",
+            "status": 200,
+            "ms": 5.3,
+            "bodyBytes": 15,
+            "wireBytes": 281,
+            "startMs": 50
+          },
+          {
+            "url": "/api/views",
+            "status": 200,
+            "ms": 2.2,
+            "bodyBytes": 851,
+            "wireBytes": 1120,
+            "startMs": 62
+          },
+          {
+            "url": "/api/settings",
+            "status": 200,
+            "ms": 5.4,
+            "bodyBytes": 2,
+            "wireBytes": 209,
+            "startMs": 62
+          },
+          {
+            "url": "/api/entities?type=note",
+            "status": 200,
+            "ms": 3.7,
+            "bodyBytes": 2353,
+            "wireBytes": 2623,
+            "startMs": 62
+          },
+          {
+            "url": "/api/entities?type=folder",
+            "status": 200,
+            "ms": 4.5,
+            "bodyBytes": 445,
+            "wireBytes": 714,
+            "startMs": 62
+          },
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "ms": 6.1,
+            "bodyBytes": 961,
+            "wireBytes": 211,
+            "startMs": 62
+          },
+          {
+            "url": "/api/focus/stats",
+            "status": 200,
+            "ms": 5.6,
+            "bodyBytes": 52,
+            "wireBytes": 319,
+            "startMs": 62
+          },
+          {
+            "url": "/api/entities",
+            "status": 200,
+            "ms": 1.7,
+            "bodyBytes": 4213,
+            "wireBytes": 212,
+            "startMs": 62
+          },
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "ms": 0.9,
+            "bodyBytes": 961,
+            "wireBytes": 211,
+            "startMs": 1275
+          }
+        ]
+      },
+      "openDelta": {
+        "requests": 8,
+        "pending": 0,
+        "totalBodyBytes": 244827,
+        "totalWireBytes": 246812,
+        "apiRequests": 4,
+        "apiBodyBytes": 1912,
+        "apiWireBytes": 1962,
+        "byPath": {
+          "/assets/EntityDetail-BVEAnBaW.js": {
+            "count": 1,
+            "bodyBytes": 124315,
+            "wireBytes": 124681,
+            "maxMs": 4.840000066906214,
+            "sumMs": 4.840000066906214,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/ai-C16ohkOp.css": {
+            "count": 1,
+            "bodyBytes": 9271,
+            "wireBytes": 9620,
+            "maxMs": 3.6839996464550495,
+            "sumMs": 3.6839996464550495,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/entities/ecad9117-9a91-4072-a55b-fbe02f5092e2": {
+            "count": 1,
+            "bodyBytes": 934,
+            "wireBytes": 1203,
+            "maxMs": 1.4340002089738846,
+            "sumMs": 1.4340002089738846,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/categories": {
+            "count": 1,
+            "bodyBytes": 961,
+            "wireBytes": 211,
+            "maxMs": 1.8790001049637794,
+            "sumMs": 1.8790001049637794,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/tags": {
+            "count": 1,
+            "bodyBytes": 2,
+            "wireBytes": 267,
+            "maxMs": 2.6650000363588333,
+            "sumMs": 2.6650000363588333,
+            "statuses": [
+              200
+            ]
+          },
+          "/images/I/61R8486wQjL._AC_UF894,1000_QL80_.jpg": {
+            "count": 1,
+            "bodyBytes": 51834,
+            "wireBytes": 52717,
+            "maxMs": 39.5429995842278,
+            "sumMs": 39.5429995842278,
+            "statuses": [
+              200
+            ]
+          },
+          "/uploads/53ceaf4f-f929-4eaa-969f-70126fbf7007.jpeg": {
+            "count": 1,
+            "bodyBytes": 57495,
+            "wireBytes": 57832,
+            "maxMs": 1.9910000264644623,
+            "sumMs": 1.9910000264644623,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/health": {
+            "count": 1,
+            "bodyBytes": 15,
+            "wireBytes": 281,
+            "maxMs": 1.616000197827816,
+            "sumMs": 1.616000197827816,
+            "statuses": [
+              200
+            ]
+          }
+        },
+        "api": [
+          {
+            "url": "/api/entities/ecad9117-9a91-4072-a55b-fbe02f5092e2",
+            "status": 200,
+            "ms": 1.4,
+            "bodyBytes": 934,
+            "wireBytes": 1203,
+            "startMs": 3716
+          },
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "ms": 1.9,
+            "bodyBytes": 961,
+            "wireBytes": 211,
+            "startMs": 3718
+          },
+          {
+            "url": "/api/tags",
+            "status": 200,
+            "ms": 2.7,
+            "bodyBytes": 2,
+            "wireBytes": 267,
+            "startMs": 3735
+          },
+          {
+            "url": "/api/health",
+            "status": 200,
+            "ms": 1.6,
+            "bodyBytes": 15,
+            "wireBytes": 281,
+            "startMs": 5047
+          }
+        ]
+      },
+      "wholeOpen": {
+        "requests": 34,
+        "pending": 0,
+        "totalBodyBytes": 1390064,
+        "totalWireBytes": 1393446,
+        "apiRequests": 17,
+        "apiBodyBytes": 16955,
+        "apiWireBytes": 14123,
+        "byPath": {
+          "/notes": {
+            "count": 1,
+            "bodyBytes": 2255,
+            "wireBytes": 2604,
+            "maxMs": 2.9770000837743282,
+            "sumMs": 2.9770000837743282,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/index-8CbLpvz_.js": {
+            "count": 1,
+            "bodyBytes": 88881,
+            "wireBytes": 89246,
+            "maxMs": 7.262999657541513,
+            "sumMs": 7.262999657541513,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/react-DFFRzl1D.js": {
+            "count": 1,
+            "bodyBytes": 166498,
+            "wireBytes": 166864,
+            "maxMs": 8.080999832600355,
+            "sumMs": 8.080999832600355,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/lucide-BRHsrgFt.js": {
+            "count": 1,
+            "bodyBytes": 27996,
+            "wireBytes": 28360,
+            "maxMs": 7.395000196993351,
+            "sumMs": 7.395000196993351,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/index-DaSszKtL.css": {
+            "count": 1,
+            "bodyBytes": 167073,
+            "wireBytes": 167425,
+            "maxMs": 5.923999939113855,
+            "sumMs": 5.923999939113855,
+            "statuses": [
+              200
+            ]
+          },
+          "/css2?family=Elms+Sans:wght@400;500;600;700;800&family=Calistoga&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,400&display=swap": {
+            "count": 1,
+            "bodyBytes": 1843,
+            "wireBytes": 1843,
+            "maxMs": 63.77100013196468,
+            "sumMs": 63.77100013196468,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/Notes-BAU2K2HO.js": {
+            "count": 1,
+            "bodyBytes": 23073,
+            "wireBytes": 23437,
+            "maxMs": 6.382999941706657,
+            "sumMs": 6.382999941706657,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/tags-CV2tRyfP.js": {
+            "count": 1,
+            "bodyBytes": 280,
+            "wireBytes": 641,
+            "maxMs": 5.30200032517314,
+            "sumMs": 5.30200032517314,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/FocusTimer-6nJydZQp.js": {
+            "count": 1,
+            "bodyBytes": 2790,
+            "wireBytes": 3152,
+            "maxMs": 6.23599998652935,
+            "sumMs": 6.23599998652935,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/categories": {
+            "count": 4,
+            "bodyBytes": 3844,
+            "wireBytes": 1863,
+            "maxMs": 6.087000016123056,
+            "sumMs": 11.369999963790178,
+            "statuses": [
+              200,
+              200,
+              200,
+              200
+            ]
+          },
+          "/api/entities": {
+            "count": 2,
+            "bodyBytes": 8426,
+            "wireBytes": 4696,
+            "maxMs": 3.3909999765455723,
+            "sumMs": 5.118999630212784,
+            "statuses": [
+              200,
+              200
+            ]
+          },
+          "/api/uploads/check": {
+            "count": 1,
+            "bodyBytes": 14,
+            "wireBytes": 280,
+            "maxMs": 4.705999977886677,
+            "sumMs": 4.705999977886677,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/settings": {
+            "count": 2,
+            "bodyBytes": 4,
+            "wireBytes": 476,
+            "maxMs": 5.377999972552061,
+            "sumMs": 10.41699992492795,
+            "statuses": [
+              200,
+              200
+            ]
+          },
+          "/api/health": {
+            "count": 2,
+            "bodyBytes": 30,
+            "wireBytes": 562,
+            "maxMs": 5.264999810606241,
+            "sumMs": 6.881000008434057,
+            "statuses": [
+              200,
+              200
+            ]
+          },
+          "/api/views": {
+            "count": 1,
+            "bodyBytes": 851,
+            "wireBytes": 1120,
+            "maxMs": 2.2259997203946114,
+            "sumMs": 2.2259997203946114,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/entities?type=note": {
+            "count": 1,
+            "bodyBytes": 2353,
+            "wireBytes": 2623,
+            "maxMs": 3.692000173032284,
+            "sumMs": 3.692000173032284,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/entities?type=folder": {
+            "count": 1,
+            "bodyBytes": 445,
+            "wireBytes": 714,
+            "maxMs": 4.4929999858140945,
+            "sumMs": 4.4929999858140945,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/focus/stats": {
+            "count": 1,
+            "bodyBytes": 52,
+            "wireBytes": 319,
+            "maxMs": 5.58699993416667,
+            "sumMs": 5.58699993416667,
+            "statuses": [
+              200
+            ]
+          },
+          "/s/elmssans/v7/q5uFsoS_Lf9xv7Su1Fp4BDRZq4ZYCA.woff2": {
+            "count": 1,
+            "bodyBytes": 28016,
+            "wireBytes": 28142,
+            "maxMs": 63.18700034171343,
+            "sumMs": 63.18700034171343,
+            "statuses": [
+              200
+            ]
+          },
+          "/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2": {
+            "count": 1,
+            "bodyBytes": 31340,
+            "wireBytes": 31882,
+            "maxMs": 56.38300022110343,
+            "sumMs": 56.38300022110343,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/QuickNote-yT0JI5b_.js": {
+            "count": 1,
+            "bodyBytes": 1689,
+            "wireBytes": 2051,
+            "maxMs": 1.7980001866817474,
+            "sumMs": 1.7980001866817474,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/editor-DU3islHy.js": {
+            "count": 1,
+            "bodyBytes": 588460,
+            "wireBytes": 588826,
+            "maxMs": 3.4489999525249004,
+            "sumMs": 3.4489999525249004,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/EntityDetail-BVEAnBaW.js": {
+            "count": 1,
+            "bodyBytes": 124315,
+            "wireBytes": 124681,
+            "maxMs": 4.840000066906214,
+            "sumMs": 4.840000066906214,
+            "statuses": [
+              200
+            ]
+          },
+          "/assets/ai-C16ohkOp.css": {
+            "count": 1,
+            "bodyBytes": 9271,
+            "wireBytes": 9620,
+            "maxMs": 3.6839996464550495,
+            "sumMs": 3.6839996464550495,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/entities/ecad9117-9a91-4072-a55b-fbe02f5092e2": {
+            "count": 1,
+            "bodyBytes": 934,
+            "wireBytes": 1203,
+            "maxMs": 1.4340002089738846,
+            "sumMs": 1.4340002089738846,
+            "statuses": [
+              200
+            ]
+          },
+          "/api/tags": {
+            "count": 1,
+            "bodyBytes": 2,
+            "wireBytes": 267,
+            "maxMs": 2.6650000363588333,
+            "sumMs": 2.6650000363588333,
+            "statuses": [
+              200
+            ]
+          },
+          "/images/I/61R8486wQjL._AC_UF894,1000_QL80_.jpg": {
+            "count": 1,
+            "bodyBytes": 51834,
+            "wireBytes": 52717,
+            "maxMs": 39.5429995842278,
+            "sumMs": 39.5429995842278,
+            "statuses": [
+              200
+            ]
+          },
+          "/uploads/53ceaf4f-f929-4eaa-969f-70126fbf7007.jpeg": {
+            "count": 1,
+            "bodyBytes": 57495,
+            "wireBytes": 57832,
+            "maxMs": 1.9910000264644623,
+            "sumMs": 1.9910000264644623,
+            "statuses": [
+              200
+            ]
+          }
+        },
+        "api": [
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "ms": 2.5,
+            "bodyBytes": 961,
+            "wireBytes": 1230,
+            "startMs": 50
+          },
+          {
+            "url": "/api/entities",
+            "status": 200,
+            "ms": 3.4,
+            "bodyBytes": 4213,
+            "wireBytes": 4484,
+            "startMs": 50
+          },
+          {
+            "url": "/api/uploads/check",
+            "status": 200,
+            "ms": 4.7,
+            "bodyBytes": 14,
+            "wireBytes": 280,
+            "startMs": 50
+          },
+          {
+            "url": "/api/settings",
+            "status": 200,
+            "ms": 5,
+            "bodyBytes": 2,
+            "wireBytes": 267,
+            "startMs": 50
+          },
+          {
+            "url": "/api/health",
+            "status": 200,
+            "ms": 5.3,
+            "bodyBytes": 15,
+            "wireBytes": 281,
+            "startMs": 50
+          },
+          {
+            "url": "/api/views",
+            "status": 200,
+            "ms": 2.2,
+            "bodyBytes": 851,
+            "wireBytes": 1120,
+            "startMs": 62
+          },
+          {
+            "url": "/api/settings",
+            "status": 200,
+            "ms": 5.4,
+            "bodyBytes": 2,
+            "wireBytes": 209,
+            "startMs": 62
+          },
+          {
+            "url": "/api/entities?type=note",
+            "status": 200,
+            "ms": 3.7,
+            "bodyBytes": 2353,
+            "wireBytes": 2623,
+            "startMs": 62
+          },
+          {
+            "url": "/api/entities?type=folder",
+            "status": 200,
+            "ms": 4.5,
+            "bodyBytes": 445,
+            "wireBytes": 714,
+            "startMs": 62
+          },
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "ms": 6.1,
+            "bodyBytes": 961,
+            "wireBytes": 211,
+            "startMs": 62
+          },
+          {
+            "url": "/api/focus/stats",
+            "status": 200,
+            "ms": 5.6,
+            "bodyBytes": 52,
+            "wireBytes": 319,
+            "startMs": 62
+          },
+          {
+            "url": "/api/entities",
+            "status": 200,
+            "ms": 1.7,
+            "bodyBytes": 4213,
+            "wireBytes": 212,
+            "startMs": 62
+          },
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "ms": 0.9,
+            "bodyBytes": 961,
+            "wireBytes": 211,
+            "startMs": 1275
+          },
+          {
+            "url": "/api/entities/ecad9117-9a91-4072-a55b-fbe02f5092e2",
+            "status": 200,
+            "ms": 1.4,
+            "bodyBytes": 934,
+            "wireBytes": 1203,
+            "startMs": 3716
+          },
+          {
+            "url": "/api/categories",
+            "status": 200,
+            "ms": 1.9,
+            "bodyBytes": 961,
+            "wireBytes": 211,
+            "startMs": 3718
+          },
+          {
+            "url": "/api/tags",
+            "status": 200,
+            "ms": 2.7,
+            "bodyBytes": 2,
+            "wireBytes": 267,
+            "startMs": 3735
+          },
+          {
+            "url": "/api/health",
+            "status": 200,
+            "ms": 1.6,
+            "bodyBytes": 15,
+            "wireBytes": 281,
+            "startMs": 5047
+          }
+        ]
+      },
+      "suggestions": []
+    }
+  }
+}

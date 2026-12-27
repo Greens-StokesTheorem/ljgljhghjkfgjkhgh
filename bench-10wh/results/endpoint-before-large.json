@@ -1,0 +1,24 @@
+{
+  "label": "before-large",
+  "url": "http://localhost:3987/api/entities",
+  "status": 200,
+  "bytes": 53294840,
+  "runs": 3,
+  "medianMs": 1106.75,
+  "minMs": 650.99,
+  "maxMs": 1356.85,
+  "firstMs": 1356.85,
+  "compare": {
+    "responseCount": 5985,
+    "count": 10,
+    "unique": 10,
+    "sorted": true,
+    "first": "exam",
+    "last": "work",
+    "expectedCount": 10,
+    "matchesExpectedSet": true,
+    "missingSample": [],
+    "extraSample": []
+  },
+  "when": "2026-12-26T18:00:54.833Z"
+}
