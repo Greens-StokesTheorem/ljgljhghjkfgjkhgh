@@ -3952,6 +3952,58 @@ line that fits, instead of two stacked lines clipping the title away */
 	background: var(--danger);
 	color: white;
 }
+/* Chunked column footer: "Showing N of M" + Show more / Show all */
+.kanban-more {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.2rem 0 0.1rem;
+}
+.kanban-more-count {
+	font-family: var(--font-mono);
+	font-size: 0.64rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	color: var(--muted-fg);
+	font-variant-numeric: tabular-nums;
+}
+.kanban-more-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+.kanban-show-more,
+.kanban-show-all {
+	padding: 0.34rem 0.65rem;
+	border-radius: 8px;
+	border: 1px solid var(--border);
+	background: var(--card);
+	color: var(--fg);
+	font-family: var(--font-mono);
+	font-size: 0.64rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	cursor: pointer;
+	transition-property: background-color, border-color, color;
+	transition-duration: 0.13s;
+	transition-timing-function: ease-out;
+}
+.kanban-show-more:hover {
+	background: var(--accent-soft);
+	border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+	color: var(--accent);
+}
+.kanban-show-all {
+	background: transparent;
+	color: var(--muted-fg);
+	border-color: transparent;
+}
+.kanban-show-all:hover {
+	background: var(--muted);
+	color: var(--fg);
+}
 /* Ghost "new task" row at the end of every lane */
 .kanban-card-add {
 	display: flex;

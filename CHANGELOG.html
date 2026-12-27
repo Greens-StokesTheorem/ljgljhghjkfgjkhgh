@@ -75,6 +75,33 @@
    <div class="sub">Local workspace → reliable, Notion-like replacement. Last updated: <strong>Sep 10, 2026</strong>.</div>
   </header>
 
+  <!-- ============ RELEASE: DEC 26 (KANBAN CHUNKED COLUMNS) ============ -->
+  <section class="release">
+    <div class="release-head">
+      <h2 class="release-title">Kanban board renders huge columns in chunks</h2>
+      <span class="release-date">Dec 26, 2026</span>
+    </div>
+    <p class="release-desc">The Tasks board stays responsive on accounts with thousands of tasks by rendering the first 50 cards per column and loading more on demand.</p>
+
+    <h3>🎨 Views</h3>
+    <ul>
+      <li>Each Kanban column now renders its first 50 visible cards with a footer showing <strong>Showing 50 of N</strong>, a <strong>Show more</strong> button that appends the next 50, and a sticky <strong>Show all</strong>. Columns with 50 or fewer visible cards render exactly as before, with no footer.</li>
+      <li>Header counts and the done-progress rail are still computed over the full column list, independent of how many cards are rendered. Adding a task inline reveals the column so the newly appended card is visible; <strong>Show done</strong> reveals the Done column in chunks too (50 of 340, etc.).</li>
+      <li><code>TaskCard</code> is memoized and subtask expand/draft state lives inside the card, so toggling a checkbox or opening subtasks no longer re-renders every card. Column grouping, sorting, done filtering and the subtask map are computed once per data change; rendering a column no longer rescans the whole task list per card.</li>
+      <li>Drag-and-drop, move-left/right, inline add, subtask add/toggle/delete, and column add/rename/delete are unchanged. Reorder still computes positions from the full task array, so dragging a visible card keeps hidden cards in their relative order; dropping below the loaded chunk appends to the end of the full column.</li>
+    </ul>
+
+    <h3>🛡️ Reliability</h3>
+    <ul>
+      <li>Removed the per-card <code>tasks.filter</code>/<code>tasks.some</code> scans (O(cards &times; tasks) on every render) in favour of one set/map build per fetch.</li>
+    </ul>
+
+    <h3>🧪 Tests</h3>
+    <ul>
+      <li>New <code>e2e/10wh-kanban-virtualization.spec.js</code>: creates 120 tasks in a fresh column and asserts the 50-card window, count text, Show more, Show all, checkbox toggle and Show done; creates 60 tasks in a second column and asserts drag reorder preserves the hidden tail, inline add reveals the new card, subtask add/toggle and column rename still work; verifies small columns render no footer. Every task, subtask and column is permanently deleted in cleanup.</li>
+    </ul>
+  </section>
+
   <!-- ============ RELEASE: OCT 2 (PHASE 0 DATA TRUST) ============ -->
   <section class="release">
     <div class="release-head">

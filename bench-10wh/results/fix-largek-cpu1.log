@@ -1,0 +1,53 @@
+[fix-largek] run 1/3: load 2360ms cards=100 dom=41392 toggle=2031ms toggleBytes=55582281
+[fix-largek] run 2/3: load 2330ms cards=100 dom=41392 toggle=2045ms toggleBytes=55582281
+[fix-largek] run 3/3: load 2329ms cards=100 dom=41392 toggle=2033ms toggleBytes=55582281
+{
+  "loadWallMs": 2330,
+  "domNodes": 41392,
+  "mainDomNodes": 2435,
+  "boardDomNodes": 2427,
+  "sidebarDomNodes": 38889,
+  "kanbanCards": 100,
+  "longtaskTotalMs": 289,
+  "longtaskMaxMs": 83,
+  "heapUsedMB": 171.5,
+  "totalBytes": 110006177,
+  "toggleWallMs": 2033,
+  "toggleDomUpdateMs": 521,
+  "toggleLongtaskTotalMs": 124,
+  "toggleLongtaskMaxMs": 74,
+  "toggleBytes": 55582281,
+  "toggleDomNodes": 41394,
+  "showDonePaintMs": 30.7,
+  "showDoneWallMs": 923,
+  "showDoneLongtaskTotalMs": null,
+  "showDoneCards": 150,
+  "loadMoreCards": 200,
+  "loadMorePaintMs": 17.4,
+  "columns": [
+    {
+      "name": "To Do",
+      "count": "674",
+      "rendered": 50,
+      "more": "Show 50 more"
+    },
+    {
+      "name": "In Progress",
+      "count": "399",
+      "rendered": 50,
+      "more": "Show 50 more"
+    },
+    {
+      "name": "Done",
+      "count": "0",
+      "rendered": 0,
+      "more": null
+    },
+    {
+      "name": "",
+      "count": "",
+      "rendered": 0,
+      "more": null
+    }
+  ]
+}

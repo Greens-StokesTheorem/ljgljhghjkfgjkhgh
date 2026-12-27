@@ -1,5 +1,39 @@
 const RELEASES = [
 	{
+		title: 'Kanban board renders huge columns in chunks',
+		date: 'Dec 26, 2026',
+		desc: 'The Tasks board stays responsive on accounts with thousands of tasks by rendering the first 50 cards per column and loading more on demand.',
+		sections: [
+			{
+				label: '🎨 Views',
+				items: [
+					'Each Kanban column now renders its first 50 visible cards with a footer showing Showing 50 of N, a Show more button that appends the next 50, and a sticky Show all. Columns with 50 or fewer visible cards render exactly as before, with no footer.',
+					'Header counts and the done-progress rail are still computed over the full column list, independent of how many cards are rendered. Adding a task inline reveals the column so the newly appended card is visible; Show done reveals the Done column in chunks too (50 of 340, etc.).',
+					'TaskCard is memoized and subtask expand/draft state lives inside the card, so toggling a checkbox or opening subtasks no longer re-renders every card. Column grouping, sorting, done filtering and the subtask map are computed once per data change; rendering a column no longer rescans the whole task list per card.',
+					'Drag-and-drop, move-left/right, inline add, subtask add/toggle/delete, and column add/rename/delete are unchanged. Reorder still computes positions from the full task array, so dragging a visible card keeps hidden cards in their relative order; dropping below the loaded chunk appends to the end of the full column.',
+				],
+			},
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'Removed the per-card tasks.filter/tasks.some scans (O(cards × tasks) on every render) in favour of one set/map build per fetch.',
+				],
+			},
+			{
+				label: '🛡️ Reliability',
+				items: [
+					'Removed the per-card tasks.filter/tasks.some scans (O(cards × tasks) on every render) in favour of one set/map build per fetch.',
+				],
+			},
+			{
+				label: '🧪 Tests',
+				items: [
+					'New e2e/10wh-kanban-virtualization.spec.js: creates 120 tasks in a fresh column and asserts the 50-card window, count text, Show more, Show all, checkbox toggle and Show done; creates 60 tasks in a second column and asserts drag reorder preserves the hidden tail, inline add reveals the new card, subtask add/toggle and column rename still work; verifies small columns render no footer. Every task, subtask and column is permanently deleted in cleanup.',
+				],
+			},
+		],
+	},
+	{
 		title: 'Backups and restores stop dropping your data',
 		date: 'Oct 2, 2026',
 		desc: 'Phase 0 of the UX wholeness audit: the places where the app silently lost your work now keep it.',
@@ -32,7 +66,7 @@ const RELEASES = [
 			{
 				label: '🗄️ Data',
 				items: [
-					'The rollover rule is now explicit and pure: on the day the card points at this year\'s occurrence, and the very next day it derives next year\'s from new Date() on every render. Nothing is written, no job runs, and nothing can go stale — frontend/src/holidays.js reduced to a documented nextAnniversary() helper over the two dates.',
+					"The rollover rule is now explicit and pure: on the day the card points at this year's occurrence, and the very next day it derives next year's from new Date() on every render. Nothing is written, no job runs, and nothing can go stale — frontend/src/holidays.js reduced to a documented nextAnniversary() helper over the two dates.",
 				],
 			},
 			{
@@ -63,7 +97,7 @@ const RELEASES = [
 			{
 				label: '🎨 Views',
 				items: [
-					'July 4th and Thanksgiving stay visible as yearly countdowns on the dashboard — the same cards with the bunting, fireworks, falling leaves, and turkey, but computed from date math that rolls to next year by itself instead of living in the calendar as an event. They can\'t be dismissed, and they never appear in Due, Overdue, or AI prep.',
+					"July 4th and Thanksgiving stay visible as yearly countdowns on the dashboard — the same cards with the bunting, fireworks, falling leaves, and turkey, but computed from date math that rolls to next year by itself instead of living in the calendar as an event. They can't be dismissed, and they never appear in Due, Overdue, or AI prep.",
 				],
 			},
 			{
